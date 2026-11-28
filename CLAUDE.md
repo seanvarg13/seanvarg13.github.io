@@ -6576,3 +6576,5 @@ line can bring them back.
 * **Player bias (Sean, 28 Nov 2026: "a player bias where I can select specific players")**: the Mock draft's bias (setup and room Settings, now "Team and player bias") also takes specific players (`mkSet.bias.players`, found by name search, chips to remove). `mkBiasMul` gives a picked player the full intensity (1 + amt) whatever his club or rank; clubs keep the top-three-weighted push.
 
 * **Auction volatility (Sean, 28 Nov 2026)**: in `mkNominate`, ~8% of the earlier lots (ADP 7 to 6 rounds' worth) slip to 70-85% of their price, and ~12% of the later ones (to 16 rounds) draw a bidding war: two or three computer teams value him 1.3-1.8x. Both are on top of the room mood.
+
+* **The draft room popup's fantasy boxes scroll (Sean, 28 Nov 2026: "shows all 5 of the fantasy boxes, right now it just shows 3 ... scroll")**: `.pbfant` is held to the band's width (`width / max-width: 100%`) so its `.fanttiles` row scrolls sideways (`touch-action: pan-x pan-y`) instead of the band clipping the extra tiles; each tile is 118px. Block at the end of `styles.css`.
