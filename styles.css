@@ -6574,3 +6574,8 @@ body.rankroom #setbar, body.rankroom #setrow { display: none !important; }
 :root:root:root:root:root:root:root body.boardon:not(#k1) #rows.boardlist > li.tier > .th { position: sticky !important; top: 8px !important; box-shadow: 0 -8px 0 var(--surface) !important; z-index: 4 !important; }
 
 .mkbpl { display: flex; flex-direction: column; gap: 6px; margin: 8px 0; } .mkbchips, .mkbres { display: flex; flex-wrap: wrap; gap: 6px; } .mkbpl input { width: 100%; box-sizing: border-box; }
+
+/* Draft room popup: the fantasy boxes slide sideways inside the band, all five reachable (Sean, 28 Nov 2026) */
+:root:root:root:root:root .pbfant { width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; overflow: hidden; }
+:root:root:root:root:root .pbfant .fanttiles { width: 100% !important; max-width: 100% !important; overflow-x: auto !important; touch-action: pan-x pan-y; }
+:root:root:root:root:root .pbfant .fanttile { flex: 0 0 118px !important; }
