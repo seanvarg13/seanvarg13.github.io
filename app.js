@@ -13991,7 +13991,7 @@
   mkSet.roster = Object.assign({}, MK_DEF.roster, mkSet.roster || {});
   let mk = load("draft2027.mockdraft", null);             // the draft in progress, or null
   if (mk) mk.paused = true;                               // a reload comes back paused
-  const mkUI = { tab: "players", side: "team", pos: "ALL", q: "", sort: "adp", hide: true, boardTeam: null };
+  const mkUI = { tab: "players", side: "queue", pos: "ALL", q: "", sort: "adp", hide: true, boardTeam: null };
   // the draft room is a popup over the Mock draft page (Sean, 29 Oct 2026: "for the mock draft, when that is selected make it so it brings up a
   // button that gives you the option to enter the draft room which is then its own pop up window type thing which you can exit out of to get
   // back to the fantasy page"): mkRoom says it is up. The page under it is the bar (Enter the draft room) and a card saying where the draft
@@ -14040,7 +14040,7 @@
   };
   function mkNav() {
     const n = el("nav", "mknav"); n.setAttribute("aria-label", "Draft room");
-    for (const [k, l] of [["players", "Players"], ["team", "My team"], ["teams", "Teams"], ["board", "Board"], ["queue", "Queue"], ["log", "Picks"]]) {
+    for (const [k, l] of [["players", "Players"], ["queue", "Queue"], ["team", "My team"], ["teams", "Teams"], ["board", "Board"], ["log", "Picks"]]) {
       const b = el("button", "mknavb"); b.type = "button"; b.innerHTML = MK_ICON[k] + `<span>${l}</span>`; if (mkUI.tab === k) b.setAttribute("aria-current", "page");
       b.addEventListener("click", () => { mkUI.tab = k; mkDraw(); }); n.append(b); }
     return n;
@@ -14366,7 +14366,7 @@
     if (mk.set.type === "snake" ? mk.teams[mkOnClock()].me : mk.teams[mk.auc.nom].me) setTimeout(() => mkSnd("turn"), 700);
     mkSave(); mkDraw();
   }
-  function mkFinish() { mk.status = "done"; mk.paused = false; }
+  function mkFinish() { mk.status = "done"; mk.paused = false; try { localStorage.setItem("draft2027.mocklast", JSON.stringify(mk)); } catch {} }   /* the latest finished draft, kept for the setup page (Sean, 29 Nov 2026) */
   // rewind (Sean, 27 Nov 2026: "add an ability like espn has to rewind the draft from a certain pick slot or bidding slot"): pick n and every pick
   // after it come off the teams' rosters (an auction's money goes back) and it's pick n again — that team on the clock, or in an auction the team
   // whose nomination it was, the order replayed from the start the way mkSold hands it on. The draft waits paused; Resume starts the clock
@@ -14542,7 +14542,8 @@
     row.append(enter, end); w.append(row); box.append(w);
   }
   function mkDrawSetup(box) {
-    box.replaceChildren(mkChrome([]).row);
+    const lastB = []; { const lm = load("draft2027.mocklast", null); if (lm && lm.teams && lm.status === "done") { const b = el("button", "sbview", "Last mock results"); b.type = "button"; b.addEventListener("click", () => { mk = lm; mkRoom = true; mkSave(); render(); }); lastB.push(b); } }
+    box.replaceChildren(mkChrome(lastB).row);
     const w = el("div", "mkset");
     w.append(el("h2", "mkh", "Mock Draft"), el("p", "note", "Practice against computer teams drafting from a 2027 consensus. Settings are saved on this device."));
     const row = (label, ctrl, note) => { const r = el("div", "aset"); const l = el("div", "asetl"); l.append(el("div", "asetn", label)); if (note) l.append(el("div", "asetd", note)); r.append(l, ctrl); w.append(r); };
@@ -14604,7 +14605,7 @@
       box.append(main, mkNav());
     } else {
       const main = el("div", "mkmain"), side = el("div", "mkside" + (MK_FIX.has(mkUI.side) ? " mkfix" : ""));
-      const st = el("div", "seg mktabs"); for (const [k, l] of [["team", "My team"], ["teams", "Teams"], ["board", "Board"], ["log", "Picks"], ["queue", "Queue"]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String(mkUI.side === k)); b.addEventListener("click", () => { mkUI.side = k; mkDraw(); }); st.append(b); }
+      const st = el("div", "seg mktabs"); for (const [k, l] of [["queue", "Queue"], ["team", "My team"], ["teams", "Teams"], ["board", "Board"], ["log", "Picks"]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String(mkUI.side === k)); b.addEventListener("click", () => { mkUI.side = k; mkDraw(); }); st.append(b); }
       side.append(st, mkSidePane(mkUI.side));
       main.append(mkListPane(), side); box.append(main);
     }
