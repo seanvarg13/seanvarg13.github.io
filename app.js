@@ -12018,7 +12018,7 @@
     const row1 = el("div", "pbrow1"); row1.append(bioStrip(p, b)); if (backAt || hasChips) row1.append(ctl);   /* Back and the chips at the bio line's right */
     txt.append(row1);   /* the bio rides in the sticky bar under his name (Sean, 9 Oct 2026: "make the bio stuff scroll with it too") */
     // in the draft room the band carries his fantasy boxes in the Summary's place, sliding sideways (Sean, 27 Nov 2026)
-    if (state.mode === "mock" && xPop) { const fb = renderFantasyTab(p), t = fb.querySelector(".fanttiles"), w = el("div", "pbfant");
+    if ((state.mode === "mock" || state.mode === "rankings" || state.mode === "draft") && xPop) { const fb = renderFantasyTab(p), t = fb.querySelector(".fanttiles"), w = el("div", "pbfant");
       if (t) { if (st && st.pct) plate.append(summaryBlock(p, st)); const hd = fb.querySelector(".rollsub"); if (hd) w.append(el("div", "pbfanthd", hd.textContent)); w.append(t); plate.append(w); } else if (st && st.pct) plate.append(summaryBlock(p, st)); }
     else if (st && st.pct) plate.append(summaryBlock(p, st));
     if (o.entry && !isMulti(o.key)) { const sum = filtersWindow(p, twoWay, inWin); if (!state.cardTools && sum.childNodes.length) plate.append(sum); }
@@ -14282,7 +14282,10 @@
     const early = x.adp <= mk.set.teams * 6, late = x.adp > mk.set.teams * 6 && x.adp <= mk.set.teams * 16, rr = Math.random();
     const slip = early && x.adp > 6 && rr < 0.08 ? 0.7 + 0.15 * Math.random() : 1, war = late && rr < 0.12;
     const warTeams = war ? new Set(mk.teams.map((t, i) => i).filter((i) => !mk.teams[i].me).sort(() => Math.random() - 0.5).slice(0, 2 + (Math.random() < 0.4 ? 1 : 0))) : null;
-    const base = mkMarket(x) * mood * mkBiasMul(x) * slip, infl = mkInflation();
+    // calibrated against Sean's 2026 league (28 Nov 2026, 3 simulated auctions beside the real recap): the second-tier stars sold 15-25% over his
+    // prices and the $10-15 middle (ranks ~60-110) was thin, so too many players went for $1-2 (240 against 191)
+    const calib = x.adp <= 5 ? 1 : x.adp <= 40 ? 0.85 : x.adp <= 60 ? 0.95 : x.adp <= 120 ? 1.2 : 1;
+    const base = mkMarket(x) * calib * mood * mkBiasMul(x) * slip, infl = mkInflation();
     const per = mk.teams.reduce((s, t) => s + t.budget, 0) / Math.max(1, mk.teams.reduce((s, t) => s + mkOpen(t), 0));
     A.vals = mk.teams.map((t, i) => {
       if (t.me) return 0;
