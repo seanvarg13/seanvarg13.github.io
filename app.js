@@ -14040,11 +14040,7 @@
   };
   function mkNav() {
     const n = el("nav", "mknav"); n.setAttribute("aria-label", "Draft room");
-<<<<<<< HEAD
     for (const [k, l] of [["players", "Players"], ["queue", "Queue"], ["team", "My team"], ["teams", "Teams"], ["board", "Board"], ["log", "Picks"]]) {
-=======
-    for (const [k, l] of [["players", "Players"], ["team", "My team"], ["teams", "Teams"], ["board", "Board"], ["queue", "Queue"], ["log", "Picks"]]) {
->>>>>>> origin/main
       const b = el("button", "mknavb"); b.type = "button"; b.innerHTML = MK_ICON[k] + `<span>${l}</span>`; if (mkUI.tab === k) b.setAttribute("aria-current", "page");
       b.addEventListener("click", () => { mkUI.tab = k; mkDraw(); }); n.append(b); }
     return n;
