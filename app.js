@@ -14284,7 +14284,7 @@
     const warTeams = war ? new Set(mk.teams.map((t, i) => i).filter((i) => !mk.teams[i].me).sort(() => Math.random() - 0.5).slice(0, 2 + (Math.random() < 0.4 ? 1 : 0))) : null;
     // calibrated against Sean's 2026 league (28 Nov 2026, 3 simulated auctions beside the real recap): the second-tier stars sold 15-25% over his
     // prices and the $10-15 middle (ranks ~60-110) was thin, so too many players went for $1-2 (240 against 191)
-    const calib = x.adp <= 5 ? 1 : x.adp <= 40 ? 0.85 : x.adp <= 60 ? 0.95 : x.adp <= 120 ? 1.2 : 1;
+    const calib = x.adp <= 5 ? 0.88 : x.adp <= 40 ? 0.69 : x.adp <= 60 ? 0.76 : x.adp <= 90 ? 0.85 : x.adp <= 150 ? 1.45 : x.adp <= 210 ? 2.1 : x.adp <= 260 ? 1.4 : 1;
     const base = mkMarket(x) * calib * mood * mkBiasMul(x) * slip, infl = mkInflation();
     const per = mk.teams.reduce((s, t) => s + t.budget, 0) / Math.max(1, mk.teams.reduce((s, t) => s + mkOpen(t), 0));
     A.vals = mk.teams.map((t, i) => {
