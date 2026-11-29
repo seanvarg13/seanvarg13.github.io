@@ -14016,6 +14016,23 @@
   function mkStay() { mkUI.leave = false; mkResumeHold("leaveHold"); mkDraw(); }
   function mkCloseSettings() { mkUI.timer = false; mkResumeHold("setHold"); mkDraw(); }
   function mkEscape() { if (mkUI.off) { mkUI.off = null; mkDraw(); } else if (mkUI.rewind) mkRewindCancel(); else if (mkUI.leave) mkStay(); else if (mkUI.timer) mkCloseSettings(); else mkAskLeave(); }
+  /* simulate the rest of an unfinished draft, every seat (yours too) played by the computer, so it finishes and is saved as the last mock (Sean, 29 Nov 2026) */
+  /* pinned mock drafts (Sean, 29 Nov 2026): a finished draft kept under a name of his own, per device */
+  const mkPins = () => { const p = load("draft2027.mockpins", []); return Array.isArray(p) ? p : []; };
+  const mkPinSave = (p) => { try { localStorage.setItem("draft2027.mockpins", JSON.stringify(p)); } catch {} };
+  function mkSimRest() {
+    if (!mk || mk.status === "done") return;
+    const room = mkRoom, was = mk.set.sim; mkRoom = false; mk.set.sim = true; mk.paused = false;
+    try {
+      if (mk.status === "pre") mkGo();
+      for (let n = 0; n < 4000 && mk.status !== "done"; n++) {
+        if (mk.set.type === "snake") { const ti = mkOnClock(), x = mkAiChoice(ti); if (!x) break; mkRecord(ti, x.k, 0); mk.pick++; if (mk.pick >= mkTotal()) mkFinish(); }
+        else { const A = mk.auc; if (A.phase !== "bid") { mkAiNominate(A.nom); if (A.phase !== "bid") break; } mkSkip(); }
+      }
+    } catch (e) { console.warn("simulate rest", e); }
+    mk.set.sim = was; if (mk.status !== "done") mkFinish();
+    mkUI.leave = mkUI.leaveHold = false; mkRoom = room; mkSave(); render();
+  }
   function mkLeaveWin() {
     const bg = el("div", "mksetbg"); bg.addEventListener("click", mkStay);
     const w = el("div", "mktimer mksetwin mkleave"); w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Leave the draft room");
@@ -14024,9 +14041,10 @@
     const acts = el("div", "mksetacts");
     const pz = el("button", "btn mkpause", "Pause draft"); pz.type = "button"; pz.addEventListener("click", () => { mkUI.leaveHold = false; mkLeave(); });
     const end = el("button", "btn btn-quiet", "End draft"); end.type = "button"; end.addEventListener("click", () => { mkUI.leave = mkUI.leaveHold = false; mk = null; mkRoom = false; mkSave(); render(); });
-    acts.append(pz, end);
+    const sim = el("button", "btn mkgo", "Simulate the rest and save"); sim.type = "button"; sim.addEventListener("click", mkSimRest);
+    acts.append(pz, sim, end);
     const stay = el("button", "linkbtn mkstay", "Keep drafting"); stay.type = "button"; stay.addEventListener("click", mkStay);
-    w.append(hd, el("p", "note", "Pause keeps the draft right where it is: the Mock draft page has a Return to draft button. Ending it can't be undone."), acts, stay);
+    w.append(hd, el("p", "note", "Pause keeps the draft right where it is: the Mock draft page has a Return to draft button. Ending it can't be undone, or simulate the rest so it finishes and is saved to Last mock results."), acts, stay);
     return [bg, w];
   }
   // the room's tabs along the foot of a phone's screen, where the site's bar is (it hides while the room is up): the room is one window
@@ -14539,13 +14557,18 @@
     const row = el("div", "mkpagebtns"), enter = el("button", "btn mkgo", done ? "See the results" : "Return to draft"); enter.type = "button"; enter.addEventListener("click", mkEnter);
     const end = el("button", "btn btn-quiet", done ? "New mock draft" : "End this draft"); end.type = "button";
     end.addEventListener("click", () => { if (done || confirm("End this mock draft? It can't be resumed.")) { mk = null; mkRoom = false; mkSave(); render(); } });
-    row.append(enter, end); w.append(row); box.append(w);
+    if (!done) { const sm = el("button", "btn btn-quiet", "Simulate the rest and save"); sm.type = "button"; sm.addEventListener("click", mkSimRest); row.append(enter, sm, end); } else row.append(enter, end); w.append(row); box.append(w);
   }
   function mkDrawSetup(box) {
     const lastB = []; { const lm = load("draft2027.mocklast", null); if (lm && lm.teams && lm.status === "done") { const b = el("button", "sbview", "Last mock results"); b.type = "button"; b.addEventListener("click", () => { mk = lm; mkRoom = true; mkSave(); render(); }); lastB.push(b); } }
     box.replaceChildren(mkChrome(lastB).row);
     const w = el("div", "mkset");
     w.append(el("h2", "mkh", "Mock Draft"), el("p", "note", "Practice against computer teams drafting from a 2027 consensus. Settings are saved on this device."));
+    { const ps = mkPins(); if (ps.length) { const pw = el("div", "mkpins"); pw.append(el("h4", "pwh", "Pinned drafts"));
+      ps.forEach((p, n) => { const r = el("div", "mkpinrow"), o = el("button", "linkbtn", p.name); o.type = "button"; o.addEventListener("click", () => { mk = JSON.parse(JSON.stringify(p.d)); mkRoom = true; mkSave(); render(); });
+        const rn = el("button", "linkbtn", "Rename"); rn.type = "button"; rn.addEventListener("click", () => { const v = prompt("Name this draft:", p.name); if (v && v.trim()) { p.name = v.trim(); mkPinSave(ps); mkDrawSetup(box); } });
+        const rm = el("button", "linkbtn", "Unpin"); rm.type = "button"; rm.addEventListener("click", () => { ps.splice(n, 1); mkPinSave(ps); mkDrawSetup(box); });
+        r.append(o, el("span", "note", new Date(p.at).toLocaleDateString()), rn, rm); pw.append(r); }); w.append(pw); } }
     const row = (label, ctrl, note) => { const r = el("div", "aset"); const l = el("div", "asetl"); l.append(el("div", "asetn", label)); if (note) l.append(el("div", "asetd", note)); r.append(l, ctrl); w.append(r); };
     const seg = (opts, val, on) => { const s = el("div", "seg"); for (const [v, l] of opts) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String(String(val) === String(v))); b.addEventListener("click", () => { on(v); mkSaveSet(); mkDrawSetup(box); }); s.append(b); } return s; };
     const num = (val, min, max, on, step = 1) => { const i = el("input", "mknum"); i.type = "number"; i.min = min; i.max = max; i.step = step; i.value = val; i.addEventListener("change", () => { const v = Math.max(min, Math.min(max, Math.round(+i.value || min))); i.value = v; on(v); mkSaveSet(); }); return i; };
@@ -14850,10 +14873,12 @@
     rows.forEach((r, n) => { const tr = el("tr"); if (r.t.me) tr.className = "mkmine"; tr.append(el("td", "rk", String(n + 1)), el("td", "l nm", r.t.name), el("td", "kd", String(Math.round(r.pts)))); body.append(tr); });
     tb.append(body); w.append(tb);
     mkUI.boardTeam = mk.me; w.append(el("h4", "pwh", "Your team")); w.append(mkSidePane("team"));
+    const pin = el("button", "btn btn-quiet", "Pin this draft"); pin.type = "button";
+    pin.addEventListener("click", () => { const nm = (prompt("Name this draft (optional):", "") || "").trim(); const ps = mkPins(); ps.unshift({ name: nm || "Mock draft " + new Date().toLocaleDateString(), at: Date.now(), d: JSON.parse(JSON.stringify(mk)) }); mkPinSave(ps); pin.textContent = "Pinned ✓"; pin.disabled = true; });
     const again = el("button", "btn mkgo", "New mock draft"); again.type = "button"; again.addEventListener("click", () => { mk = null; mkSave(); render(); });
     const brd = el("details", "mksrc"); brd.append(el("summary", null, "The board")); brd.append(mkSidePane("board"));
     const pk = el("details", "mksrc"); pk.append(el("summary", null, "Every pick · rewind from any of them")); pk.append(mkSidePane("log"));
-    w.append(brd, pk, again); box.append(w);
+    w.append(brd, pk, pin, again); box.append(w);
   }
   /* ---------- League (Sean, 11 Nov 2026: "Can you add in an ability to connect to fantasy leagues on like whatever site and do it similar to this
      site https://kaizenschanz.github.io/papa-board/ I want to be able to have it as a separate tab", then "Add it to the baseball site for now") ----------

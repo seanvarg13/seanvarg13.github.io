@@ -6583,3 +6583,5 @@ body.rankroom #setbar, body.rankroom #setrow { display: none !important; }
 /* Draft mode's ☆ queue (Sean, 30 Nov 2026) */
 body.boardon #rows.boardlist .dqstar { margin-left: auto; padding: 0 4px; font-size: 15px; color: var(--ink); background: none; border: 0; box-shadow: none; cursor: pointer; min-width: 22px; }
 body.boardon #rows.boardlist .dqstar:disabled { opacity: .3; }
+
+.mkpins { margin: 10px 0; } .mkpinrow { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 4px 0; border-top: 1px solid var(--hair, #ddd); }
