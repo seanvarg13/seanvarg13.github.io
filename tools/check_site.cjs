@@ -201,7 +201,7 @@ function minorsId() {
         await pg.evaluate(() => document.querySelector("#mkroom .mkgear").click()); await until(() => !!document.querySelector("#mkroom .mksetwin") && /Paused/.test(document.querySelector("#mkclock").textContent));
         await pg.evaluate(() => document.querySelector("#mkroom .mksetwin .pop-close").click()); await until(() => !document.querySelector("#mkroom .mksetwin") && !/Paused/.test(document.querySelector("#mkclock").textContent));
         // a phone's room is one window (27 Nov 2026): the site's bottom bar hides, the room's tabs are the bar at its foot; My team's head holds still
-        if (name.startsWith("phone")) { await until(() => getComputedStyle(document.querySelector("nav.pbar")).visibility === "hidden" && document.querySelectorAll("#mkroom .mknav .mknavb").length === 5);
+        if (name.startsWith("phone")) { await until(() => getComputedStyle(document.querySelector("nav.pbar")).visibility === "hidden" && document.querySelectorAll("#mkroom .mknav .mknavb").length === 6);
           await pg.evaluate(() => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /My team/.test(x.textContent)).click());
           await until(() => { const sc = document.querySelector("#mkroom .mkside.mkfix .mkscroll"), th = sc && sc.querySelector("thead th"); return !!th && !!document.querySelector("#mkroom .mkpanehd select") && Math.abs(th.getBoundingClientRect().top - sc.getBoundingClientRect().top) < 1; });
           await pg.evaluate(() => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Players/.test(x.textContent)).click()); await until(() => !!document.querySelector("#mkroom .mklist")); }
