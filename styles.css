@@ -6579,3 +6579,7 @@ body.rankroom #setbar, body.rankroom #setrow { display: none !important; }
 :root:root:root:root:root .pbfant { width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box; overflow: hidden; }
 :root:root:root:root:root .pbfant .fanttiles { width: 100% !important; max-width: 100% !important; overflow-x: auto !important; touch-action: pan-x pan-y; }
 :root:root:root:root:root .pbfant .fanttile { flex: 0 0 118px !important; }
+
+/* Draft mode's ☆ queue (Sean, 30 Nov 2026) */
+body.boardon #rows.boardlist .dqstar { margin-left: auto; padding: 0 4px; font-size: 15px; color: var(--ink); background: none; border: 0; box-shadow: none; cursor: pointer; min-width: 22px; }
+body.boardon #rows.boardlist .dqstar:disabled { opacity: .3; }
