@@ -14291,11 +14291,11 @@
     const warTeams = war ? new Set(mk.teams.map((t, i) => i).filter((i) => !mk.teams[i].me).sort(() => Math.random() - 0.5).slice(0, 2 + (Math.random() < 0.4 ? 1 : 0))) : null;
     // calibrated against Sean's 2026 league (28 Nov 2026, 3 simulated auctions beside the real recap): the second-tier stars sold 15-25% over his
     // prices and the $10-15 middle (ranks ~60-110) was thin, so too many players went for $1-2 (240 against 191)
-    const calib = x.adp <= 5 ? 0.88 : x.adp <= 40 ? 0.69 : x.adp <= 60 ? 0.76 : x.adp <= 90 ? 0.85 : x.adp <= 120 ? 1.1 : x.adp <= 150 ? 1.6 : x.adp <= 210 ? 2.7 : x.adp <= 260 ? 1.4 : 1;
+    const calib = x.adp <= 5 ? 0.97 : x.adp <= 40 ? 0.77 : x.adp <= 60 ? 0.8 : x.adp <= 90 ? 0.72 : x.adp <= 120 ? 0.95 : x.adp <= 150 ? 1.6 : x.adp <= 210 ? 2.7 : x.adp <= 260 ? 1.4 : 1;
     const base = mkMarket(x) * calib * mood * mkBiasMul(x) * slip, infl = mkInflation();
     const per = mk.teams.reduce((s, t) => s + t.budget, 0) / Math.max(1, mk.teams.reduce((s, t) => s + mkOpen(t), 0));
     A.vals = mk.teams.map((t, i) => {
-      if (t.me) return 0;
+      if (t.me && !mk.set.sim) return 0;   /* set.sim: a test flag that lets the user's seat bid like a computer team (28 Nov 2026) */
       // centred under the market: he goes to the second-highest of a dozen prices, which sits ~1.3 spreads up (the first run of this
       // overpaid the second tier of stars — $85 / $84 / $79 against Sean's $74 / $70 / $60)
       let v = base * 0.8 * infl * mkStyleMul(t, x) * Math.exp(0.2 * gauss()) * Math.sqrt(Math.max(0.5, Math.min(2, (t.budget / Math.max(1, mkOpen(t))) / per)));
@@ -14403,7 +14403,7 @@
     return [bg, w];
   }
   // the computer teams still willing to raise on the player up for bid, and one of them's next bid
-  const mkBidders = () => { const A = mk.auc; return mk.teams.map((t, i) => i).filter((i) => !mk.teams[i].me && i !== A.high && A.vals[i] > A.bid && mkMaxBid(mk.teams[i]) > A.bid && mkCanAdd(mk.teams[i], mkP(A.k), mk.set.roster)); };
+  const mkBidders = () => { const A = mk.auc; return mk.teams.map((t, i) => i).filter((i) => (!mk.teams[i].me || mk.set.sim) && i !== A.high && A.vals[i] > A.bid && mkMaxBid(mk.teams[i]) > A.bid && mkCanAdd(mk.teams[i], mkP(A.k), mk.set.roster)); };
   function mkAiRaise(cand) {
     const A = mk.auc, i = cand[Math.floor(Math.random() * cand.length)], room = A.vals[i] - A.bid;
     // jumps while the price is far under what he's worth to them, then a dollar at a time — the way a room bids
