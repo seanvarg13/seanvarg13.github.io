@@ -2998,6 +2998,23 @@
   // carry the mode for the stylesheet (a desktop's edit mode holds a tier column to 230px).
   const boardOn = () => state.mode === "rankings" || state.mode === "draft";
   const POOL_SHOW = 48;   // Not tiered shows this many before its Show all
+  // Draft mode's queue (Sean, 30 Nov 2026): the players he stars on the board, in his order, per device
+  const DQ = "draft2027.dqueue", dqList = () => { try { const v = load(DQ, []); return Array.isArray(v) ? v : []; } catch { return []; } };
+  const dqHas = (k) => dqList().includes(k);
+  function dqToggle(k) { const q = dqList(), i = q.indexOf(k); if (i < 0) q.push(k); else q.splice(i, 1); save(DQ, q); }
+  function dqBoard(ol) {
+    const drafted = draftedIds(), q = dqList(), by = new Map(DATA.players.map((p) => [p.type + p.id, p]));
+    const li = el("li", "tier pool"), th = el("div", "th"); const left = q.filter((k) => by.get(k) && !drafted.has(by.get(k).id));
+    th.append(el("span", "tname", "Queue"), el("span", "n", `${left.length} player${left.length === 1 ? "" : "s"} · ☆ a player on the board to add him`)); li.append(th);
+    const body = el("ol", "tbody");
+    if (!q.length) body.append(el("li", "tdz", "Nobody queued yet. Tap ☆ beside a player."));
+    q.forEach((k, i) => { const p = by.get(k); if (!p) return; const r = el("li", "brow"); r.dataset.key = k; if (drafted.has(p.id)) r.classList.add("drafted");
+      r.append(el("span", "rk", String(i + 1)), el("span", "nm", p.name), el("span", "pos", posLabel(p)));
+      const mk = (t, f, d) => { const b = el("button", "linkbtn dqstar", t); b.type = "button"; b.disabled = !!d; b.addEventListener("click", (e) => { e.stopPropagation(); f(); }); return b; };
+      r.append(mk("↑", () => { const a = dqList(); [a[i - 1], a[i]] = [a[i], a[i - 1]]; save(DQ, a); renderRows(); }, !i), mk("×", () => { dqToggle(k); renderRows(); }));
+      r.addEventListener("click", () => { if (drafted.has(p.id)) undraft(p.id); else draft(p); }); body.append(r); });
+    li.append(body); ol.append(li);
+  }
   function renderBoard({ list, g, rankMode, src, tiers, idx, fullRank, rankOf, groups }) {
     void idx; void fullRank; void g;
     const ol = $("rows"), draftMode = state.mode === "draft", mobile = document.documentElement.dataset.view === "mobile";
@@ -3006,6 +3023,7 @@
     const drafted = draftedIds(), listDs = DS === CUR ? null : DS.key;
     const names = ((src && src.names) || {})[state.pos] || [], T = tiers.length;
     const AUC = draftMode && auc.on, AV = AUC ? aucValues() : null;
+    if (draftMode && state.dqView) { dqBoard(ol); return; }
     const row = (p, i) => {
       const key = p.type + p.id, li = el("li", "brow"); li.dataset.key = key;
       if (drafted.has(p.id)) li.classList.add("drafted");
@@ -3024,6 +3042,8 @@
       if (AUC) { const d = drafted.has(p.id) ? state.drafted.find((z) => z.id === p.id) : null, v = d ? null : AV && AV.val(p);   // the price and the team once sold, else his value
         if (d && d.price != null) li.append(el("span", "aucv sold", `$${d.price} · ${aucName(d.team)}`)); else if (v != null) li.append(el("span", "aucv", "$" + v)); }
       li.append(el("span", "pos", posLabel(p)));
+      if (draftMode) { const qd = dqHas(key), st = el("button", "linkbtn dqstar", qd ? "★" : "☆"); st.type = "button"; st.title = qd ? "Take out of your queue" : "Add to your queue";
+        st.addEventListener("click", (e) => { e.stopPropagation(); dqToggle(key); renderRows(); }); li.append(st); }
       if (draftMode) li.title = drafted.has(p.id) ? "Tap to return him to the board" : AUC ? "Tap to record who bought him and for how much" : "Tap to mark him drafted";
       li.addEventListener("click", (e) => { if (rankMode) { toggleSel(key, e); return; } if (draftMode) { if (drafted.has(p.id)) undraft(p.id); else if (AUC) { aucPick = p; aucSheetSync(); } else draft(p); return; } openPlayer(p, { ds: p.dsKey ? (p.dsKey === CUR.key ? null : p.dsKey) : listDs }); });
       return li;
@@ -5595,6 +5615,7 @@
       const b = el("button", "rrpill" + (state.pos === pos ? " on" : ""), pos === "EVERY" ? "All" : pos === "ALL" ? "Hitters" : pos === "ALLP" ? "Pitchers" : pos); b.type = "button";
       b.addEventListener("click", () => { if (state.pos === pos) return; state.pos = pos; state.expanded = null; state.selKeys = []; ensureSortValid(); savePrefs(); render(); }); pills.append(b);
     }
+    if (state.mode === "draft") { const b = el("button", "rrpill" + (state.dqView ? " on" : ""), "★ Queue"); b.type = "button"; b.addEventListener("click", () => { state.dqView = !state.dqView; render(); }); pills.append(b); }
     bar.append(q, pills);
     top.prepend(r1);
     const board = $("board"), prev = document.getElementById("rrfind"); if (prev) prev.remove(); bar.classList.add("rrbox"); tools.after(bar);   // search and positions: a box of their own above the board
@@ -14014,11 +14035,12 @@
     team: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.6" r="4.4"></circle><path d="M3.6 20.2c0-4.3 3.8-7.4 8.4-7.4s8.4 3.1 8.4 7.4a.9.9 0 0 1-.9.9H4.5a.9.9 0 0 1-.9-.9z"></path></svg>',
     teams: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.5" r="3.6"></circle><path d="M2.5 19.6C2.5 15.9 5.4 13 9 13s6.5 2.9 6.5 6.6a.9.9 0 0 1-.9.9H3.4a.9.9 0 0 1-.9-.9z"></path><circle cx="16.8" cy="8.3" r="2.9"></circle><path d="M16.2 13.1c3.2.1 5.8 2.8 5.8 6a.9.9 0 0 1-.9.9h-3.9c.2-.4.3-.8.3-1.3 0-2.2-.5-4-1.3-5.6z"></path></svg>',
     board: '<svg viewBox="0 0 24 24" aria-hidden="true">' + [3, 9.5, 16].map((y) => [3, 9.5, 16].map((x) => `<rect x="${x}" y="${y}" width="5" height="5" rx="1.2"></rect>`).join("")).join("") + "</svg>",
+    queue: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z"></path></svg>',
     log: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zM11 6.5v6.1l4.4 2.6.95-1.6-3.35-2V6.5z"></path></svg>',
   };
   function mkNav() {
     const n = el("nav", "mknav"); n.setAttribute("aria-label", "Draft room");
-    for (const [k, l] of [["players", "Players"], ["team", "My team"], ["teams", "Teams"], ["board", "Board"], ["log", "Picks"]]) {
+    for (const [k, l] of [["players", "Players"], ["team", "My team"], ["teams", "Teams"], ["board", "Board"], ["queue", "Queue"], ["log", "Picks"]]) {
       const b = el("button", "mknavb"); b.type = "button"; b.innerHTML = MK_ICON[k] + `<span>${l}</span>`; if (mkUI.tab === k) b.setAttribute("aria-current", "page");
       b.addEventListener("click", () => { mkUI.tab = k; mkDraw(); }); n.append(b); }
     return n;
