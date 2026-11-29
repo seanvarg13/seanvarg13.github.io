@@ -14266,6 +14266,13 @@
     mkSave(); mkDraw();
   }
   // auction
+  // share of a team's money his league had spent after n lots (MK_PRICE's running total over its sum); a team's pace multiplier against it
+  const mkCum = (n) => { const P = MK_PRICE, M = Math.min(P.length, MK_MKT.teams * MK_MKT.spots); let a = 0, b = 0; const k = Math.max(0, Math.min(M, Math.round(n * M / (mk.set.teams * mkSpots())))); for (let i = 0; i < M; i++) { b += P[i]; if (i < k) a += P[i]; } return a / b; };
+  function mkPace(t) {
+    const T = mk.teams.length, avg = mk.teams.reduce((q, u) => q + (mk.set.budget - u.budget), 0) / T, target = mk.set.budget * mkCum(mk.log.length + 1);
+    const room = Math.max(0.6, Math.min(1, Math.pow((target + 6) / (avg + 6), 0.9))), own = Math.max(0.75, Math.min(1.1, Math.pow((avg + 6) / ((mk.set.budget - t.budget) + 6), 0.3)));
+    return room * own;
+  }
   function mkNominate(ti, k, open) {
     const A = mk.auc; A.phase = "bid"; A.k = k; A.bid = Math.max(1, open || 1); A.high = ti; A.hist = [[ti, A.bid]]; A.nomBy = ti;
     // each computer team's price for him: the market for his ADP (the $ column), moved by the room's inflation, its
@@ -14284,7 +14291,7 @@
     const warTeams = war ? new Set(mk.teams.map((t, i) => i).filter((i) => !mk.teams[i].me).sort(() => Math.random() - 0.5).slice(0, 2 + (Math.random() < 0.4 ? 1 : 0))) : null;
     // calibrated against Sean's 2026 league (28 Nov 2026, 3 simulated auctions beside the real recap): the second-tier stars sold 15-25% over his
     // prices and the $10-15 middle (ranks ~60-110) was thin, so too many players went for $1-2 (240 against 191)
-    const calib = x.adp <= 5 ? 0.88 : x.adp <= 40 ? 0.69 : x.adp <= 60 ? 0.76 : x.adp <= 90 ? 0.85 : x.adp <= 150 ? 1.45 : x.adp <= 210 ? 2.1 : x.adp <= 260 ? 1.4 : 1;
+    const calib = x.adp <= 5 ? 0.88 : x.adp <= 40 ? 0.69 : x.adp <= 60 ? 0.76 : x.adp <= 90 ? 0.85 : x.adp <= 120 ? 1.1 : x.adp <= 150 ? 1.6 : x.adp <= 210 ? 2.7 : x.adp <= 260 ? 1.4 : 1;
     const base = mkMarket(x) * calib * mood * mkBiasMul(x) * slip, infl = mkInflation();
     const per = mk.teams.reduce((s, t) => s + t.budget, 0) / Math.max(1, mk.teams.reduce((s, t) => s + mkOpen(t), 0));
     A.vals = mk.teams.map((t, i) => {
@@ -14292,6 +14299,10 @@
       // centred under the market: he goes to the second-highest of a dozen prices, which sits ~1.3 spreads up (the first run of this
       // overpaid the second tier of stars — $85 / $84 / $79 against Sean's $74 / $70 / $60)
       let v = base * 0.8 * infl * mkStyleMul(t, x) * Math.exp(0.2 * gauss()) * Math.sqrt(Math.max(0.5, Math.min(2, (t.budget / Math.max(1, mkOpen(t))) / per)));
+      // budget pacing (Sean, 29 Nov 2026: "a very very very close proxy to what my draft had"): his teams spent their $200 along the curve of
+      // the prices (23% on the first ten lots, 47% by lot 40, 67% by lot 70), where the room's teams ran dry around lot 100 and sold the last
+      // 200 players at $1. A team ahead of that pace shades its bids, one behind raises them (clamped), so the money lasts to the end.
+      if (x.adp > 40) v *= mkPace(t);   /* the stars sell at his prices; the brake is for everyone after them */
       if (!mkFillsStarter(t, x, mk.set.roster)) v *= 0.5;
       if (warTeams && warTeams.has(i)) v *= 1.3 + 0.5 * Math.random();
       return Math.max(1, Math.min(mkMaxBid(t), Math.round(v)));
