@@ -2070,7 +2070,7 @@
       const PK = { pera: (i) => (pes[i] ? -pes[i].uera : null), nk: (i) => (pes[i] ? pes[i].ik.k : null), nbb: (i) => (pes[i] ? -pes[i].ik.bb : null),
                    nwhf: (i) => (pjs[i] ? pjs[i].xw : null), ngb: (i) => (pjs[i] ? 100 * pjs[i].xg : null), npu: (i) => (pjs[i] ? 100 * pjs[i].xp : null),
                    xkf: (i) => (pjs[i] ? xKModel(V(list[i]).m, pjs[i].xw, srs[i] ? srs[i].xw : null) : null),   // xK%: the same-season fit on his rates
-                   xks: (i) => (pjs[i] ? xKStuff(V(list[i]).m, pjs[i].xw, srs[i] ? srs[i].xw : null, foulChance(list[i])) : null),   // Pitching+ xK%: the whiff side expected
+                   xks: (i) => { const q = XN_STUFF ? srs[i] : pjs[i]; return q ? xKStuff(V(list[i]).m, q.xw, srs[i] ? srs[i].xw : null, foulChance(list[i])) : null; },   /* the same inputs xnERA and its build-up use (30 Nov 2026) */   // Pitching+ xK%: the whiff side expected
                    xkbb: (i) => { const k = PK.xkf(i), b = V(list[i]).m.xbbf; return k == null || b == null ? null : Math.round(10 * (k - b)) / 10; },   // x(K-BB)% (Sean, 4 Oct 2026)
                    xkbbs: (i) => { const k = PK.xks(i), b = V(list[i]).m.xbbf; return k == null || b == null ? null : Math.round(10 * (k - b)) / 10; },   // Pitching+ x(K-BB)%: the xRating's strikeout-minus-walk half
                    // Whiff% − xK% (Sean, 5 Oct 2026: "I'll use that to identify guys that maybe could k more next year", then "make the formula
@@ -2183,7 +2183,7 @@
     const pe0 = pj && pl.sorted.pera ? stuffUeraCore(V(p), pj.xw, pj.xg, pj.xp, pct.strk, pl.sorted, null, true) : null;   // pERA: next season's
     const xe0 = pj ? (pl.sorted.calP ? pl.sorted.calP.la + (pj.xw - pl.sorted.calP.lx) * pl.sorted.calP.s : pj.xw) : null;   // the stretched expected whiff rate (the fair gap)
     const nx = { pera: pe0 ? pe0.uera : null, nk: pe0 ? pe0.ik.k : null, nbb: pe0 ? pe0.ik.bb : null, nwhf: pj ? pj.xw : null, ngb: pj ? 100 * pj.xg : null, npu: pj ? 100 * pj.xp : null,
-                 xkf: xk0, xks: pj ? xKStuff(V(p).m, pj.xw, sr ? sr.xw : null, foulChance(p)) : null,
+                 xkf: xk0, xks: (XN_STUFF ? sr : pj) ? xKStuff(V(p).m, (XN_STUFF ? sr : pj).xw, sr ? sr.xw : null, foulChance(p)) : null,
                  xkbb: xkbb0,
                  wgap: pj && V(p).m.whf != null ? Math.round(10 * (V(p).m.whf - xe0)) / 10 : null, nmix: pj ? mixOfShares(pj.xg, pj.xp, pl.sorted) : null,
                  pjwhf: pj && V(p).m.whf != null ? Math.round(10 * (V(p).m.whf + xe0) / 2) / 10 : null };
