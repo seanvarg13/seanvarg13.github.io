@@ -228,6 +228,12 @@ function minorsId() {
         // simulate the rest (29 Nov 2026): the draft finishes, every team full, and it is kept as the last mock
         await pg.evaluate(() => document.querySelector("#mkroom .mkleave .mkgo").click());
         await until(() => { const l = JSON.parse(localStorage.getItem("draft2027.mocklast") || "null"); return l && l.status === "done" && l.teams.every((t) => t.picks.length > 5); }, 90000);
+        await until(() => (JSON.parse(localStorage.getItem("draft2027.mockhist") || "[]")).length > 0);
+        await pg.evaluate(() => { const x = document.querySelector("#mkroom .mkx"); if (x) x.click(); }); await pg.waitForTimeout(300);
+        await pg.evaluate(() => [...document.querySelectorAll("#pitchboard .sbview")].find((b) => b.textContent === "History").click());
+        await until(() => !!document.querySelector("#pitchboard .mkhrow .mkhname")); await pg.evaluate(() => document.querySelector("#pitchboard .mkhrow .mkhname").click());
+        await until(() => document.querySelectorAll("#pitchboard .mkall tbody tr").length > 20);
+        await pg.evaluate(() => localStorage.removeItem("draft2027.mockhist"));
         await pg.evaluate(() => { localStorage.removeItem("draft2027.mocklast"); const d = JSON.parse(localStorage.getItem("draft2027.mockdraft") || "null"); });
         await pg.evaluate(() => { const x = document.querySelector("#mkroom .mkx"); if (x) x.click(); }); await pg.waitForTimeout(300);
         await pg.evaluate(() => { localStorage.removeItem("draft2027.mockdraft"); localStorage.removeItem("draft2027.mocklast"); }); await pg.reload(); return;

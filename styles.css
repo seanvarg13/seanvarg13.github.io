@@ -6585,3 +6585,6 @@ body.boardon #rows.boardlist .dqstar { margin-left: auto; padding: 0 4px; font-s
 body.boardon #rows.boardlist .dqstar:disabled { opacity: .3; }
 
 .mkpins { margin: 10px 0; } .mkpinrow { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; padding: 4px 0; border-top: 1px solid var(--hair, #ddd); }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #xboard .pgbar3 > .pgchiprow { order: -1 !important; margin-top: 0 !important; margin-bottom: 6px !important; }
+.mkhrow { display: flex; flex-direction: column; gap: 4px; padding: 10px 0; border-top: 1px solid var(--hair, #ddd); } .mkhrow.pinned { background: color-mix(in srgb, var(--ink, #000) 4%, transparent); }
+.mkhname { font-weight: 600; text-align: left; font-size: 15px; } .mkhact { display: flex; gap: 14px; } .mkhist .sbscroll { max-height: 420px; overflow: auto; margin-bottom: 14px; } .mkhist th { white-space: nowrap; }
