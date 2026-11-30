@@ -14079,6 +14079,7 @@
   }
   // the pool, built once per scoring: every 2026 MLB player with a projection, his eligibility, role and projected points
   let mkPoolCache = null;
+  const MK_SP = new Set(["800311"]);   /* a 2026 reliever drafted as a 2027 starter (Sean, 30 Nov 2026: Didier Fuentes) */
   function mkPool() {
     // 2027 projections (hist/proj-2027.js, tools/build_proj27.py — Sean, 2 Oct 2026: "use like some sort of 2027 projection system"):
     // Marcel's weighted, regressed, aged rates on every official category, H / TB / ER pulled halfway to Statcast's expected, and
@@ -14089,12 +14090,12 @@
     for (const p of CUR.players) {
       const a = J && J[p.type === "H" ? "hitters" : "pitchers"][p.id]; if (!a) continue;
       const o = {}; (p.type === "H" ? J.hk : J.pk).forEach((k, i) => { o[k] = a[i] || 0; }); fDerive(o, p.type === "H" ? "H" : "P");
-      const grp = p.type === "H" ? "H" : "P", role = p.type === "P" ? (o.GS * 2 >= (o.G || 1) ? "SP" : "RP") : null;
+      const grp = p.type === "H" ? "H" : "P", role = p.type === "P" ? (o.GS * 2 >= (o.G || 1) || MK_SP.has(String(p.id)) ? "SP" : "RP") : null;
       const espn = fPts(wEspn[grp], o), mine = fPts(wMe[grp], o);
       if (espn <= 20 && mine <= 20) continue;
       pool.push({ k: p.type + p.id, p, id: p.id, type: p.type, name: p.name, team: p.team, age: (p.age ?? 28) + 1, line: o,
         elig: p.type === "H" ? eligiblePositions(p) : (role === "SP" ? ["SP", ...pitcherRoles(p).filter((x) => x === "RP")] : ["RP", ...pitcherRoles(p).filter((x) => x === "SP")]),
-        role, time: Math.round(p.type === "H" ? o.PA : o.IP), espn, mine, gp: role === "SP" ? o.GS : o.G });   /* Proj per game / start / appearance (27 Nov 2026) */
+        role, time: Math.round(p.type === "H" ? o.PA : o.IP), espn, mine, gp: role === "SP" ? (MK_SP.has(String(p.id)) ? Math.max(o.GS || 0, 27) : o.GS) : o.G });   /* Proj per game / start / appearance (27 Nov 2026) */
     }
     // a two-way player is one player (Sean, 2 Oct 2026: "ohtani should be valued as a pitcher and hitter"): his pitching points ride
     // on his hitting entry, he fills a hitter's slot, and the separate pitcher entry goes — so he's the one way-out-front price
@@ -14384,7 +14385,7 @@
     if (mk.set.type === "snake" ? mk.teams[mkOnClock()].me : mk.teams[mk.auc.nom].me) setTimeout(() => mkSnd("turn"), 700);
     mkSave(); mkDraw();
   }
-  function mkFinish() { mk.status = "done"; mk.paused = false; try { localStorage.setItem("draft2027.mocklast", JSON.stringify(mk)); } catch {} }   /* the latest finished draft, kept for the setup page (Sean, 29 Nov 2026) */
+  function mkFinish() { mk.status = "done"; mk.paused = false; try { localStorage.setItem("draft2027.mocklast", JSON.stringify(mk)); } catch {} mkHistAdd(mk); }   /* the latest finished draft, kept for the setup page (Sean, 29 Nov 2026) */
   // rewind (Sean, 27 Nov 2026: "add an ability like espn has to rewind the draft from a certain pick slot or bidding slot"): pick n and every pick
   // after it come off the teams' rosters (an auction's money goes back) and it's pick n again — that team on the clock, or in an auction the team
   // whose nomination it was, the order replayed from the start the way mkSold hands it on. The draft waits paused; Resume starts the clock
@@ -14539,6 +14540,7 @@
     if (mk && !mkRoom && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkSave(); }   // a draft the room isn't open on is paused
     mkRoomSync();
     if (!mkReady()) { box.replaceChildren(mkChrome([]).row, el("p", "note", "Loading players, projections and the 2027 rankings…")); return; }
+    if (mkHview && !mkRoom) { mkDrawHist(box); return; }
     if (!mk) { mkDrawSetup(box); return; }
     mkDrawPage(box);
     if (mkRoom) { mkDraw(); mkTick(true); }
@@ -14549,7 +14551,7 @@
     const done = mk.status === "done";
     // a paused draft is waiting here (Sean, 27 Nov 2026: "when I pause, when I go back to the mock draft area it gives me the option to return to that paused draft")
     const go = el("button", "sbview mkenter", done ? "See the results" : "Return to draft"); go.type = "button"; go.addEventListener("click", (e) => { e.stopPropagation(); mkEnter(); });
-    box.replaceChildren(mkChrome([go]).row);
+    box.replaceChildren(mkChrome([go, mkHistBtn()]).row);
     const w = el("div", "mkset mkcard"), T = mk.set.teams;
     w.append(el("h2", "mkh", done ? "Draft complete" : "Your mock draft is paused"));
     const where = done ? `${mk.log.length} players drafted` : mk.status === "pre" ? "the room opens with a minute on the clock" : mk.set.type === "snake" ? `round ${Math.floor(mk.pick / T) + 1}, pick ${(mk.pick % T) + 1} · ${mk.pick} of ${mkTotal()} picks made` : `${mk.log.length} of ${mkTotal()} sold`;
@@ -14559,16 +14561,90 @@
     end.addEventListener("click", () => { if (done || confirm("End this mock draft? It can't be resumed.")) { mk = null; mkRoom = false; mkSave(); render(); } });
     if (!done) { const sm = el("button", "btn btn-quiet", "Simulate the rest and save"); sm.type = "button"; sm.addEventListener("click", mkSimRest); row.append(enter, sm, end); } else row.append(enter, end); w.append(row); box.append(w);
   }
+  /* ---------- Mock draft history (Sean, 30 Nov 2026: "a separate page or area that houses each mock draft with an auto name for when it started ...
+     let me name and pin mock drafts that I liked that'll appear at the top") ---------- every finished draft is kept whole in draft2027.mockhist
+     ({id = the start time, at, name, pinned, d = the draft}); the old last-mock and pins stores move in once. Pinned first, then newest. */
+  const MKH_LS = "draft2027.mockhist";
+  function mkHistSave(h) { for (;;) { try { localStorage.setItem(MKH_LS, JSON.stringify(h)); return; } catch { const i = h.map((e) => e.pinned).lastIndexOf(false); if (i < 0) return; h.splice(i, 1); } } }
+  function mkHist() {
+    let h = load(MKH_LS, null); if (Array.isArray(h)) return h;
+    h = []; const lm = load("draft2027.mocklast", null);
+    if (lm && lm.teams && lm.status === "done") h.push({ id: lm.started || Date.now(), at: lm.started || Date.now(), name: "", pinned: false, d: lm });
+    for (const p of mkPins()) if (p && p.d) h.push({ id: (p.d.started || p.at) + 1, at: p.d.started || p.at, name: p.name || "", pinned: true, d: p.d });
+    h.sort((a, b) => b.at - a.at); mkHistSave(h); return h;
+  }
+  function mkHistAdd(d) {
+    const h = mkHist(), id = d.started || Date.now(), c = JSON.parse(JSON.stringify(d)), e = h.find((x) => x.id === id);
+    if (e) e.d = c; else h.unshift({ id, at: id, name: "", pinned: false, d: c }); mkHistSave(h);
+  }
+  let mkHview = null, mkHteam = null;   // null = the draft page, "list" = the history, an id = one draft
+  const mkHsort = { team: { k: "slot", d: 1 }, all: { k: "cost", d: -1 } };
+  const mkHFmt = (at) => new Date(at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  const mkHName = (e) => e.name || "Mock draft · " + mkHFmt(e.at);
+  const mkHistBtn = () => { const b = el("button", "sbview", "History"); b.type = "button"; b.addEventListener("click", () => { mkHview = "list"; render(); }); return b; };
+  function mkHRows(d) {   // each team's roster placed in its slots, starters first
+    const pickN = new Map(d.log.map((l) => [l.k, l.n]));
+    return d.teams.map((t, ti) => { const ps = t.picks.map((q) => mkP(q.k)), a = mkAssign(ps, d.set.roster), rows = [];
+      a.own.forEach((o, j) => { if (o >= 0) rows.push({ ti, slot: a.slots[j], si: j, p: ps[o], cost: t.picks[o].cost || 0, n: pickN.get(ps[o].k) || 0 }); });
+      return { t, ti, rows, pts: rows.reduce((s, r) => s + (r.slot !== "BN" ? r.p.mine : 0), 0) }; });
+  }
+  function mkHTable(cls, cols, rows, st, redraw) {
+    const sw = el("div", "sbscroll brscroll"), tb = el("table", "sbt brt " + cls), hd = el("tr");
+    cols.forEach((c) => { const th = el("th", c.l ? "l" : null, c.h + (st && st.k === c.k ? (st.d > 0 ? " ▲" : " ▼") : "")); if (c.k && st) { th.style.cursor = "pointer"; th.addEventListener("click", () => { if (st.k === c.k) st.d = -st.d; else { st.k = c.k; st.d = c.d0 || 1; } redraw(); }); } hd.append(th); });
+    const th = el("thead"); th.append(hd); tb.append(th); const body = el("tbody");
+    rows.forEach((r) => { const tr = el("tr"); if (r.mine) tr.className = "mkmine"; cols.forEach((c) => tr.append(el("td", c.l ? "l nm" : "kd", String(c.v(r)))));
+      if (r.click) { tr.style.cursor = "pointer"; tr.addEventListener("click", r.click); } body.append(tr); });
+    tb.append(body); sw.append(tb); return sw;
+  }
+  function mkHSort(rows, st) {
+    const get = { slot: (r) => r.si, cost: (r) => r.cost, proj: (r) => r.p.mine, name: (r) => r.p.name, pick: (r) => r.n, team: (r) => r.ti };
+    const f = get[st.k]; return rows.slice().sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * st.d || a.si - b.si || a.n - b.n; });
+  }
+  function mkDrawHist(box) {
+    const back = el("button", "sbview", mkHview === "list" ? "‹ Mock draft" : "‹ History"); back.type = "button";
+    back.addEventListener("click", () => { mkHview = mkHview === "list" ? null : "list"; mkHteam = null; render(); });
+    box.replaceChildren(mkChrome([back]).row);
+    const w = el("div", "mkset mkhist"); box.append(w);
+    const h = mkHist(), e = mkHview === "list" ? null : h.find((x) => x.id === mkHview);
+    if (mkHview !== "list" && !e) { mkHview = "list"; mkDrawHist(box); return; }
+    if (!e) {
+      w.append(el("h2", "mkh", "Mock draft history"), el("p", "note", "Every finished mock draft is kept here, named for when it started. Pin the ones you liked to keep them at the top, and name them if you like."));
+      if (!h.length) w.append(el("p", "note", "No finished drafts yet."));
+      const list = h.slice().sort((a, b) => (b.pinned - a.pinned) || b.at - a.at);
+      for (const x of list) {
+        const d = x.d, r = mkHRows(d), me = r.find((z) => z.t.me), rank = r.slice().sort((a, b) => b.pts - a.pts).findIndex((z) => z.t.me) + 1;
+        const row = el("div", "mkhrow" + (x.pinned ? " pinned" : "")), o = el("button", "linkbtn mkhname", (x.pinned ? "📌 " : "") + mkHName(x)); o.type = "button"; o.addEventListener("click", () => { mkHview = x.id; mkHteam = null; render(); });
+        const meta = el("div", "note", `${d.set.type === "snake" ? "Snake" : "Auction"} · ${d.set.teams} teams · ${mkHFmt(x.at)}${x.name ? "" : ""} · your starters ${Math.round(me ? me.pts : 0)} pts (${rank}${["th", "st", "nd", "rd"][rank % 10 > 3 || (rank > 10 && rank < 14) ? 0 : rank % 10]} of ${d.set.teams})`);
+        const act = el("div", "mkhact"), btn = (t, f) => { const b = el("button", "linkbtn", t); b.type = "button"; b.addEventListener("click", f); act.append(b); };
+        btn(x.pinned ? "Unpin" : "Pin", () => { x.pinned = !x.pinned; mkHistSave(h); mkDrawHist(box); });
+        btn("Rename", () => { const v = prompt("Name this draft (blank for the date):", x.name || ""); if (v !== null) { x.name = v.trim(); mkHistSave(h); mkDrawHist(box); } });
+        let sure = false; const del = el("button", "linkbtn", "Delete"); del.type = "button"; del.addEventListener("click", () => { if (!sure) { sure = true; del.textContent = "Sure? Tap again"; return; } h.splice(h.indexOf(x), 1); mkHistSave(h); mkDrawHist(box); }); act.append(del);
+        row.append(o, meta, act); w.append(row);
+      }
+      return;
+    }
+    const d = e.d, T = mkHRows(d), ranked = T.slice().sort((a, b) => b.pts - a.pts), auc = d.set.type === "auction";
+    if (mkHteam == null || !T[mkHteam]) mkHteam = (T.find((z) => z.t.me) || T[0]).ti;
+    const redraw = () => mkDrawHist(box), lbl = Object.fromEntries(MK_SLOTS);
+    w.append(el("h2", "mkh", mkHName(e)), el("p", "note", `${d.set.type === "snake" ? "Snake" : "Auction"} · ${d.set.teams} teams · started ${mkHFmt(e.at)}`));
+    w.append(el("h4", "pwh", "Teams · starters' projected points"));
+    w.append(mkHTable("mkdone", [{ h: "#", v: (r) => r.rk }, { h: "Team", l: 1, v: (r) => r.t.name }, { h: "Starters' proj.", v: (r) => Math.round(r.pts) }].concat(auc ? [{ h: "Spent", v: (r) => "$" + r.t.picks.reduce((s, q) => s + (q.cost || 0), 0) }] : []),
+      ranked.map((r, n) => Object.assign({}, r, { rk: n + 1, mine: r.t.me || r.ti === mkHteam, click: () => { mkHteam = r.ti; redraw(); } })), null));
+    const sel = T[mkHteam], tr = sel.rows.map((r) => Object.assign({}, r));
+    w.append(el("h4", "pwh", `${sel.t.name} · ${Math.round(sel.pts)} starters' pts`));
+    const cT = [{ h: "Slot", k: "slot", v: (r) => lbl[r.slot] || r.slot }, { h: "Player", k: "name", l: 1, v: (r) => r.p.name }, { h: "Pos", v: (r) => r.p.elig[0] }].concat(auc ? [{ h: "Cost", k: "cost", d0: -1, v: (r) => "$" + r.cost }] : [{ h: "Pick", k: "pick", v: (r) => r.n }], [{ h: "Proj", k: "proj", d0: -1, v: (r) => Math.round(r.p.mine) }]);
+    w.append(mkHTable("mkteam", cT, mkHSort(tr, mkHsort.team), mkHsort.team, redraw));
+    w.append(el("h4", "pwh", auc ? "All players by cost" : "All players by pick"));
+    const all = T.flatMap((t) => t.rows.map((r) => Object.assign({}, r, { mine: t.t.me, tn: t.t.name })));
+    if (!auc && mkHsort.all.k === "cost") { mkHsort.all.k = "pick"; mkHsort.all.d = 1; }
+    const cA = [{ h: "Player", k: "name", l: 1, v: (r) => r.p.name }, { h: "Pos", v: (r) => r.p.elig[0] }, { h: "Team", k: "team", l: 1, v: (r) => r.tn }, { h: "Slot", k: "slot", v: (r) => lbl[r.slot] || r.slot }].concat(auc ? [{ h: "Cost", k: "cost", d0: -1, v: (r) => "$" + r.cost }] : [], [{ h: "Pick", k: "pick", v: (r) => r.n }, { h: "Proj", k: "proj", d0: -1, v: (r) => Math.round(r.p.mine) }]);
+    w.append(mkHTable("mkteam mkall", cA, mkHSort(all, mkHsort.all), mkHsort.all, redraw));
+  }
   function mkDrawSetup(box) {
-    const lastB = []; { const lm = load("draft2027.mocklast", null); if (lm && lm.teams && lm.status === "done") { const b = el("button", "sbview", "Last mock results"); b.type = "button"; b.addEventListener("click", () => { mk = lm; mkRoom = true; mkSave(); render(); }); lastB.push(b); } }
-    box.replaceChildren(mkChrome(lastB).row);
+    box.replaceChildren(mkChrome([mkHistBtn()]).row);
     const w = el("div", "mkset");
     w.append(el("h2", "mkh", "Mock Draft"), el("p", "note", "Practice against computer teams drafting from a 2027 consensus. Settings are saved on this device."));
-    { const ps = mkPins(); if (ps.length) { const pw = el("div", "mkpins"); pw.append(el("h4", "pwh", "Pinned drafts"));
-      ps.forEach((p, n) => { const r = el("div", "mkpinrow"), o = el("button", "linkbtn", p.name); o.type = "button"; o.addEventListener("click", () => { mk = JSON.parse(JSON.stringify(p.d)); mkRoom = true; mkSave(); render(); });
-        const rn = el("button", "linkbtn", "Rename"); rn.type = "button"; rn.addEventListener("click", () => { const v = prompt("Name this draft:", p.name); if (v && v.trim()) { p.name = v.trim(); mkPinSave(ps); mkDrawSetup(box); } });
-        const rm = el("button", "linkbtn", "Unpin"); rm.type = "button"; rm.addEventListener("click", () => { ps.splice(n, 1); mkPinSave(ps); mkDrawSetup(box); });
-        r.append(o, el("span", "note", new Date(p.at).toLocaleDateString()), rn, rm); pw.append(r); }); w.append(pw); } }
+
     const row = (label, ctrl, note) => { const r = el("div", "aset"); const l = el("div", "asetl"); l.append(el("div", "asetn", label)); if (note) l.append(el("div", "asetd", note)); r.append(l, ctrl); w.append(r); };
     const seg = (opts, val, on) => { const s = el("div", "seg"); for (const [v, l] of opts) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String(String(val) === String(v))); b.addEventListener("click", () => { on(v); mkSaveSet(); mkDrawSetup(box); }); s.append(b); } return s; };
     const num = (val, min, max, on, step = 1) => { const i = el("input", "mknum"); i.type = "number"; i.min = min; i.max = max; i.step = step; i.value = val; i.addEventListener("change", () => { const v = Math.max(min, Math.min(max, Math.round(+i.value || min))); i.value = v; on(v); mkSaveSet(); }); return i; };
@@ -14755,7 +14831,7 @@
   function mkListPane() {
     const pane = el("div", "mklistw"), bar = el("div", "mkbar");
     const q = el("input", "mksearch"); q.id = "mkq"; q.type = "search"; q.placeholder = "Find a player"; q.value = mkUI.q; q.addEventListener("input", () => { mkUI.q = q.value; mkDrawList(); });
-    const pos = el("div", "mkpos"); for (const p of ["ALL", "C", "1B", "2B", "3B", "SS", "OF", "DH", "SP", "RP"]) { const b = el("button", "mkpill", p === "ALL" ? "All" : p); b.type = "button"; b.setAttribute("aria-pressed", String(mkUI.pos === p)); b.addEventListener("click", () => { mkUI.pos = p; mkDraw(); }); pos.append(b); }
+    const pos = el("div", "mkpos"); for (const p of ["ALL", "HIT", "PIT", "C", "1B", "2B", "3B", "SS", "2B/SS", "1B/3B", "OF", "DH", "SP", "RP"]) { const b = el("button", "mkpill", p === "ALL" ? "All" : p === "HIT" ? "All hitters" : p === "PIT" ? "All pitchers" : p); b.type = "button"; b.setAttribute("aria-pressed", String(mkUI.pos === p)); b.addEventListener("click", () => { mkUI.pos = p; mkDraw(); }); pos.append(b); }
     const sort = el("select", "mksel"); for (const [v, l] of [["adp", "Sort: 2027 ADP"], ["proj", "Sort: Proj (your scoring)"], ...(mk.set.type === "auction" ? [["val", "Sort: $ value"]] : [])]) { const o = el("option", null, l); o.value = v; o.selected = mkUI.sort === v; sort.append(o); }
     sort.addEventListener("change", () => { mkUI.sort = sort.value; mkDraw(); });
     const hide = el("label", "mkhide"); const hc = el("input"); hc.type = "checkbox"; hc.checked = mkUI.hide; hc.addEventListener("change", () => { mkUI.hide = hc.checked; mkDraw(); }); hide.append(hc, " Hide drafted");
@@ -14768,7 +14844,7 @@
     const taken = mkTaken(), me = mk.teams[mk.me], auc = mk.set.type === "auction", A = mk.auc;
     const off = mk.set.offline, myTurn = off ? mk.status === "live" : !mk.paused && mk.status === "live" && (auc ? A.phase === "nom" && mk.teams[A.nom].me : mk.teams[mkOnClock()].me);
     const nq = norm(mkUI.q || "");
-    let rows = mkPool().filter((x) => (!mkUI.hide || !taken.has(x.k)) && (mkUI.pos === "ALL" || (mkUI.pos === "DH" ? x.type === "H" : x.elig.includes(mkUI.pos))) && (!nq || norm(x.name).includes(nq)));
+    let rows = mkPool().filter((x) => (!mkUI.hide || !taken.has(x.k)) && (mkUI.pos === "ALL" || (mkUI.pos === "HIT" ? x.type === "H" : mkUI.pos === "PIT" ? x.type === "P" : mkUI.pos === "2B/SS" ? x.elig.includes("2B") || x.elig.includes("SS") : mkUI.pos === "1B/3B" ? x.elig.includes("1B") || x.elig.includes("3B") : mkUI.pos === "DH" ? x.type === "H" : x.elig.includes(mkUI.pos))) && (!nq || norm(x.name).includes(nq)));
     if (mkUI.sort === "proj") rows.sort((a, b) => b.mine - a.mine); else if (mkUI.sort === "val") rows.sort((a, b) => mkVal(b.k) - mkVal(a.k) || a.adp - b.adp);
     rows = rows.slice(0, 250);
     const t = el("table", "sbt brt mktable" + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
@@ -14859,7 +14935,10 @@
       const ul = el("ol", "mklog"); q.forEach((k, i) => { const x = mkP(k), li = el("li"); li.append(el("b", null, x.name), ` ${x.elig[0]} · ADP ${x.adp} `);
         const up = el("button", "linkbtn", "↑"); up.type = "button"; up.disabled = !i; up.addEventListener("click", () => { const j = mk.queue.indexOf(k), p = mk.queue.indexOf(q[i - 1]); [mk.queue[j], mk.queue[p]] = [mk.queue[p], mk.queue[j]]; mkSave(); mkDraw(); });
         const rm = el("button", "linkbtn", "×"); rm.type = "button"; rm.addEventListener("click", () => { mk.queue = mk.queue.filter((z) => z !== k); mkSave(); mkDraw(); });
-        li.append(up, rm); ul.append(li); });
+        li.append(up, rm);
+        { const A = mk.auc, auc = mk.set.type === "auction", mine = auc && A && !mk.paused && mk.status === "live" && A.phase === "nom" && mk.teams[A.nom].me;   /* nominate from the queue (30 Nov 2026) */
+          if (mine && mkCanAdd(mk.teams[mk.me], x, mk.set.roster)) { const nb = el("button", "btn mkdraft", "Nominate"); nb.type = "button"; nb.addEventListener("click", () => mkNominate(mk.me, x.k, Math.min(mkMaxBid(mk.teams[mk.me]), A.open || 1))); li.append(nb); } }
+        ul.append(li); });
       w.append(ul);
     }
     return w;
@@ -14874,7 +14953,7 @@
     tb.append(body); w.append(tb);
     mkUI.boardTeam = mk.me; w.append(el("h4", "pwh", "Your team")); w.append(mkSidePane("team"));
     const pin = el("button", "btn btn-quiet", "Pin this draft"); pin.type = "button";
-    pin.addEventListener("click", () => { const nm = (prompt("Name this draft (optional):", "") || "").trim(); const ps = mkPins(); ps.unshift({ name: nm || "Mock draft " + new Date().toLocaleDateString(), at: Date.now(), d: JSON.parse(JSON.stringify(mk)) }); mkPinSave(ps); pin.textContent = "Pinned ✓"; pin.disabled = true; });
+    pin.addEventListener("click", () => { const nm = (prompt("Name this draft (optional):", "") || "").trim(); const h = mkHist(), e = h.find((x) => x.id === mk.started); if (e) { e.pinned = true; if (nm) e.name = nm; mkHistSave(h); } pin.textContent = "Pinned ✓"; pin.disabled = true; });
     const again = el("button", "btn mkgo", "New mock draft"); again.type = "button"; again.addEventListener("click", () => { mk = null; mkSave(); render(); });
     const brd = el("details", "mksrc"); brd.append(el("summary", null, "The board")); brd.append(mkSidePane("board"));
     const pk = el("details", "mksrc"); pk.append(el("summary", null, "Every pick · rewind from any of them")); pk.append(mkSidePane("log"));
