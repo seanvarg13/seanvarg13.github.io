@@ -6600,3 +6600,5 @@ line can bring them back.
 * **xnERA without "beats his stuff" (Sean, 30 Nov 2026)**: `xnAdj` returns 0, so xnERA is the expected pieces, the sample-size pull and the centring alone; the build-up row, the Game Logs credit and the window credit all vanish with it (`hist/xngap.js` is still loaded, unused).
 
 * **xnERA without the sample-size pull (Sean, 30 Nov 2026)**: `expectedNERA` no longer shrinks the expected walk / hit-batter / popup shares toward the league (`XSH` unused); the build-up's Sample-size pull row disappears (its two steps are equal). xnERA is the expected pieces priced at league values, plus the centring.
+
+* **The xK% / xBB% build-ups end at the expected rate (Sean, 30 Nov 2026)**: the Everything else, luck row, the gap and the K% / BB% band row are gone from both tables (Raw and Stuff); the last row is the marked Expected K% / Expected BB%.
