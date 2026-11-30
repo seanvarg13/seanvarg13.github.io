@@ -6604,3 +6604,5 @@ line can bring them back.
 * **The xK% / xBB% build-ups end at the expected rate (Sean, 30 Nov 2026)**: the Everything else, luck row, the gap and the K% / BB% band row are gone from both tables (Raw and Stuff); the last row is the marked Expected K% / Expected BB%.
 
 * **The xnERA build-up ends at xnERA (Sean, 30 Nov 2026)**: the "Luck and the rest" row carrying it to nERA is gone; the highlighted row is his xnERA (Misiorowski 2025: 3.01).
+
+* **Pitchers' fantasy boxes: points per IP, ranks by role (Sean, 30 Nov 2026)**: the Fantasy tab / draft-room tiles add **points per IP** after points per game, each with its rank among all pitchers and, on the line under it, among the SPs or RPs he was that season (`p.primary`; the season points and points per game tiles rank the same way).
