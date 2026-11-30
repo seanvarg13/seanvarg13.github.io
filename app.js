@@ -10201,14 +10201,10 @@
     // the Stuff side in the Raw side's rows (Sean, 25 Nov 2026: "make the stuff tables look exactly like the raw"): what the four don't explain of
     // the models' K% is the repeatable row, landing on xK% (marked), then the luck row carries it to his actual K% — the same rows, the same end
     if (stuff) { runK += rest; row("", "Everything else, repeatable", undefined, null, dCell(rest), runK, "what the four don't explain of the K% his stuff earns");
-      expMark(tb, "Expected K%");
-      const lk = act.k - his.k; runK += lk; row("", "Everything else, luck", undefined, null, dCell(lk), runK, "his actual K% beyond what his stuff earns"); }
+      expMark(tb, "Expected K%"); }   /* ends at xK%: no luck row or actual K% (Sean, 30 Nov 2026) */
     else { const w = wOf("rest"), rep = w * rest, lk = rest - rep;
       runK += rep; row("", "Everything else, repeatable", undefined, null, dCell(rep), runK, `the share of what the four don't explain that carries to next season: ${Math.round(100 * w)}% of it at ${bf} batters faced`);
-      expMark(tb, "Expected K%");
-      runK += lk; row("", "Everything else, luck", undefined, null, dCell(lk), runK, `the share that doesn't carry to next season`); }
-    tb.append(gap()); band = true;
-    row("tot first", "K%", undefined, null, dCell(stuff ? act.k - base : gap0), act.k, stuff ? `${bf} batters faced · his K% against the K% his expected whiffs alone imply` : `${bf} batters faced · the whole gap: K% − the K% his whiffs alone imply`);
+      expMark(tb, "Expected K%"); }
     appendWrap(box, wrap);
     return box;
   }
@@ -10251,9 +10247,6 @@
     const rest = m.bb - base - sum, w = bf / (bf + BBCONV.rest), rep = w * rest, lk = rest - rep;
     run += rep; row("", "Everything else, repeatable", undefined, null, dCell(rep), run, `the share of what the four don't explain that carries to next season: ${Math.round(100 * w)}% of it at ${bf} batters faced`);
     expMark(tb, "Expected BB%");
-    run += lk; row("", "Everything else, luck", undefined, null, dCell(lk), run, "the share that doesn't carry to next season");
-    tb.append(gap()); band = true;
-    row("tot first", "BB%", undefined, null, dCell(m.bb - base), m.bb, `${bf} batters faced · the whole gap: BB% − the BB% his Strike% alone implies`);
     appendWrap(box, wrap);
     return box;
   }
