@@ -8165,11 +8165,13 @@
     const tile = (big, small, sub, sub2) => { const t = el("div", "fanttile"); t.append(el("b", null, big), el("span", null, small)); if (sub) t.append(el("i", null, sub)); if (sub2) t.append(el("i", "fpos", sub2)); tiles.append(t); };
     const ppg = tot / o.G;
     // and where he ranks at each of his positions (Sean, 27 Nov 2026)
-    const posOf = (q) => (grp === "H" ? eligiblePositions(q) : pitcherRoles(q)) || [];
+    const posOf = (q) => (grp === "H" ? eligiblePositions(q) : [q.primary === "RP" ? "RP" : q.primary === "SP" ? "SP" : (pitcherRoles(q) || ["SP"])[0]]) || [];   /* a pitcher ranks at the role he had that season: SP or RP (30 Nov 2026) */
     const posRank = (list, get, v) => posOf(p).map((ps) => { const a = list.filter((r) => posOf(r.p).includes(ps)).map(get); return a.length ? `${ordinal(rankOf(a, v))} at ${ps}` : ""; }).filter(Boolean).join(" · ");
     tile(f1(tot), vw ? "points" : "season points", rows ? rank(rows.map((r) => r.pts), tot) : "", rows ? posRank(rows, (r) => r.pts, tot) : "");
     const qual = rows ? rows.filter(fMinOK) : [];
     tile(f2(ppg), "points per game", rows && qual.some((r) => r.p.id === p.id) ? rank(qual.map((r) => r.pts / r.o.G), ppg) : "", rows && qual.some((r) => r.p.id === p.id) ? posRank(qual, (r) => r.pts / r.o.G, ppg) : "");
+    if (grp === "P" && o.OUTS) { const ip = (r) => r.o.OUTS / 3, ok = qual.some((r) => r.p.id === p.id), pip = tot / (o.OUTS / 3);   /* points per IP with ranks among all pitchers and at his role */
+      tile(f2(pip), "points per IP", rows && ok ? rank(qual.filter((r) => r.o.OUTS).map((r) => r.pts / ip(r)), pip) : "", rows && ok ? posRank(qual.filter((r) => r.o.OUTS), (r) => r.pts / ip(r), pip) : ""); }
     // points per PA beside per game, heat-coloured by where it sits among the fantasy page's qualified hitters (Sean, 29 Sep 2026)
     // coloured against this season's qualified hitters, whichever season the tab is showing
     const cq = fromLine || vw ? (fRows(String(DATA.meta.season), grp) || []).filter(fMinOK) : qual;
