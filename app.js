@@ -10486,8 +10486,7 @@
     if (c.nsh && Math.abs(r2(e4) - run) >= 0.005) step("Sample-size pull", null, null, (x) => x, null, e4, PULL_TIP(XSH, true));
     if (Math.abs(adj) >= 0.005) step("Beats his stuff", null, null, (x) => x, null, e4 + adj, "0.8 × his nERA minus xnERA over this season and his last two, weighted by batters faced and pulled toward zero by 200: pitchers who keep beating their stuff tend to keep doing it");
     b.mark("xnERA");
-    if (m.nera != null) b.band("Luck and the rest", r2(m.nera - run), m.nera, "what happened beyond what his pitches say: sequencing, deception the models miss, a small sample. nERA is his luck-neutral results");
-    return b.done();
+    return b.done();   /* ends at xnERA, no luck row (Sean, 30 Nov 2026) */
   }
   function renderStuffTab(p, st, g, mode = "stuff") {
     const box = el("div", "rollbox uerabox stuffbox brbox"), P = mode === "pitching";
