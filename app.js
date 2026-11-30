@@ -1756,10 +1756,10 @@
   /* Pitching+ xK%'s 2-strike whiff rate from his expected whiff rate (Sean, 25 Nov 2026): the league's 2-strike Whiff% moved 0.959 a point of
      xWhiff% over the league's Whiff% (every 100+ BF pitcher-season 2020-26, BF-weighted, season-centred). */
   const s2x = (m, xw) => { const L = lgRatesP(); return L && L.s2whf != null && L.whf != null && xw != null ? L.s2whf + 0.959 * (xw - L.whf) : m.s2whf == null ? null : m.whf ? m.s2whf * xw / m.whf : m.s2whf; };
-  const XKM = [{ c: -0.0003, w: { whf: -0.3716, csw: 1.4372, swstr: 0.8246, s2whf: 0.4217, strk: -0.4154, swing: -0.3891, zcon: -0.022, zone: -0.1541, osw: -0.0022, fstrk: -0.0467, b3strk: 0.088, s2sw: -0.1953, s2zone: 0.1456, gb: -0.0097, pu: -0.0134, fbv: 0.0058, ext: 0.1381, pitch: 0.09, sloc: -0.0774, stuff: -0.0768, xw: 0.0233, xws: -0.0147, foul: 1.5573 } },
-               { c: -0.0004, w: { whf: -0.3706, csw: 1.4401, swstr: 0.8716, s2whf: 0.4219, strk: -0.42, swing: -0.4136, zcon: -0.0228, zone: -0.1641, osw: 0.0068, fstrk: -0.0448, b3strk: 0.0877, s2sw: -0.1949, s2zone: 0.1469, fbv: 0.026, ext: 0.1532, foul: 1.586 } },
-               { c: -0.0001, w: { whf: -0.4163, csw: 0.851, swstr: 0.2875, s2whf: 0.4674, strk: 0.1094, swing: 0.0686, zcon: -0.2387, zone: -0.1759, osw: 0.0434, fstrk: -0.0756, b3strk: 0.0935, s2sw: -0.2651, s2zone: 0.2525, gb: -0.0794, pu: 0.0268, fbv: 0.1158, ext: 0.2225, pitch: -0.2046, sloc: 0.2566, stuff: 0.2685, xw: 0.1545, xws: -0.0265 } },
-               { c: -0.0008, w: { whf: -0.3181, csw: 0.8479, swstr: 0.4156, s2whf: 0.4491, strk: 0.0773, swing: 0.1082, zcon: -0.3054, zone: -0.2249, osw: 0.0379, fstrk: -0.0697, b3strk: 0.0907, s2sw: -0.2618, s2zone: 0.2574, fbv: 0.2044, ext: 0.315 } },
+  const XKM = [{ c: -0.0214, w: { whf: 0.2042, csw: 1.0834, swstr: 0.3881, strk: -0.0261, swing: -0.0179, zcon: 0.1433, zone: 0.0179, osw: -0.0633, fstrk: -0.0522, b3strk: 0.0946, s2sw: -0.1302, s2zone: -0.0255, gb: 0.0029, pu: 0.0132, fbv: 0.0319, ext: 0.2373, pitch: 0.0094, sloc: -0.0146, stuff: 0.037, xw: -0.0506, xws: -0.117, fpc: 0.5831 } },
+               { c: -0.0208, w: { whf: 0.1357, csw: 1.0327, swstr: 0.4509, strk: 0.0376, swing: -0.1152, zcon: 0.1118, zone: 0.0236, osw: -0.022, fstrk: -0.0594, b3strk: 0.089, s2sw: -0.1491, s2zone: -0.0041, fbv: 0.0761, ext: 0.2921, fpc: 0.5775 } },
+               { c: 0.0594, w: { whf: 0.2848, csw: 0.7012, swstr: 0.3301, strk: 0.3143, swing: -0.1281, zcon: -0.0887, zone: 0.0013, osw: 0.0034, fstrk: -0.0794, b3strk: 0.1153, s2sw: -0.1983, s2zone: 0.071, gb: -0.0685, pu: 0.0667, fbv: 0.1772, ext: 0.3399, pitch: 0.017, sloc: -0.0589, stuff: 0.0809, xw: 0.0996, xws: -0.1909 } },
+               { c: 0.0344, w: { whf: 0.2597, csw: 0.6591, swstr: 0.4945, strk: 0.3133, swing: -0.1659, zcon: -0.1805, zone: -0.0257, osw: 0.0125, fstrk: -0.086, b3strk: 0.0916, s2sw: -0.2138, s2zone: 0.1, fbv: 0.2602, ext: 0.4881 } },
                { c: 0, w: { whf: 0.8913, strk: 0.8331, swing: -0.5133, zcon: -0.1645, zone: 0.0667, osw: -0.0687 } }];   // refit without 2-strike Whiff% (Sean, 25 Nov 2026): next K% r .724 → .728, xnERA → next nERA .598 → .601
   // the league's expected whiff rates (location-aware over swings, stuff-only over pitches) for the centring — every 20+ BF pitcher, by BF, per view
   const lgXwCache = new Map();
@@ -1803,7 +1803,7 @@
   const xkParts = (m, xw, xf) => {
     if (xw == null || m.swing == null) return null;
     const sws = m.swing * xw / 100, cs = m.ncstr != null ? m.ncstr : m.cstr;   // the expected called-strike rate where the file has it (4 Oct 2026), else his own
-    return { whf: xw, cstr: cs, swstr: sws, csw: cs == null ? null : cs + sws, s2whf: s2x(m, xw), foul: xf == null ? m.foul : m.swing * (1 - xw / 100) * xf / 100 };
+    return { whf: xw, cstr: cs, swstr: sws, csw: cs == null ? null : cs + sws, s2whf: s2x(m, xw), foul: xf == null ? m.foul : m.swing * (1 - xw / 100) * xf / 100, fpc: xf == null ? m.fpc : xf };   /* the fit reads Foul% of contact, the bar's own number (30 Nov 2026) */
   };
   const xKStuff = (m, xw, xws, xf) => {
     const x = xkParts(m, xw, xf); if (!x || x.cstr == null) return null;
@@ -1811,7 +1811,7 @@
   };
   // the league rates + expected whiff levels merged once per view, not once per pitcher (the pool runs this ~1,400 times a build)
   let xkL = null, xkLKey = null;
-  const xKLeague = () => { const k = DS.key + ":" + viewKey(); if (xkLKey !== k) { xkL = Object.assign({}, lgRatesP(), lgXw()); xkLKey = k; } return xkL; };
+  const xKLeague = () => { const k = DS.key + ":" + viewKey(); if (xkLKey !== k) { xkL = Object.assign({}, lgRatesP(), lgXw()); if (xkL.foul != null && xkL.swing && xkL.whf != null) xkL.fpc = 100 * xkL.foul / (xkL.swing * (1 - xkL.whf / 100)); xkLKey = k; } return xkL; };
   const xKModel = (m, xw, xws) => { const v = rateFit(Object.assign({}, m, { xw, xws }), "k", XKM, xKLeague()); return v == null ? null : Math.round(10 * v) / 10; };
   const xBBFormula = (m) => (m.strk == null || m.fstrk == null || m.b3strk == null ? null : Math.round(10 * (XBBF.c + XBBF.strk * m.strk + XBBF.fstrk * m.fstrk + XBBF.b3strk * m.b3strk)) / 10);
   // the Mix wOBA a ground-ball / popup share implies (the expected mix from the Pitching+ model): air balls split at the pool's line-drive share
@@ -10037,7 +10037,7 @@
     bb: { r2: 0.875, share: { b3strk: 25.7, strk: 16.1, swing: 8.9, fstrk: 6.3, zone: 5.7, osw: 5.1, whf: 2.8, csw: 2.4, swstr: 2.3, s2sw: 2.1, xwl: 1.6, s2zone: 1.1, ntypes: 1.0, zcon: 1.0, stuff: 1.0, s2whf: 0.9, swhf: 0.9, fbv: 0.9, gb: 0.5, age: 0.3, sloc: 0.2, pu: 0.2, fb: 0.2, ext: 0.1 } },
   };
   const DRV_LABEL = { strk: "Strike%", whf: "Whiff%", csw: "CSW%", swstr: "SwStr%", zcon: "Z-Contact%", gb: "GB%", pu: "Popup%", fbv: "FB velo", ext: "Extension", pitch: "Pitching+", sloc: "Location+", stuff: "Stuff+", swhf: "Whiff+ (stuff)", xw: "xWhiff% (Pitching+)", xws: "xWhiff% (stuff only)", xwl: "xWhiff% (Pitching+)", fb: "Fastball share", ntypes: "Pitch types (5%+)", age: "Age" };
-  const DRV_XLAB = { whf: "xWhiff%", csw: "xCSW%", swstr: "xSwStr%", s2whf: "x2-strike Whiff%", foul: "xFoul%", cstr: "xCalled Strike%" };
+  const DRV_XLAB = { fpc: "xFoul% of contact", whf: "xWhiff%", csw: "xCSW%", swstr: "xSwStr%", s2whf: "x2-strike Whiff%", foul: "xFoul%", cstr: "xCalled Strike%" };
   function renderDriversTab(p, st, g) {
     const pv = V(p), m0 = pv.m, pl = pool(g), S = stuffSide();
     const box = el("div", "rollbox uerabox stuffbox drivers" + (S ? " stuffside" : ""));
@@ -10130,7 +10130,7 @@
   /* The xK% build-up as the fit itself (Sean, 30 Nov 2026: "My worry is just not being able to explain a guys xk% with that there", "Can you name them"):
      the league's K% plus each input of the xK% fit (XKM, the same tier xK% / xK% reads) at its weight x (his - the league's), added up
      in named groups, so the last row is exactly his xK% and nothing is "everything else". Stuff side: the strike rates the Pitching+ models expect. */
-  const XK_GROUPS = [["Whiffs and swinging strikes", ["whf", "csw", "swstr", "s2whf", "xw", "xws"]], ["Fouls", ["foul"]], ["Called strikes and the zone", ["strk", "cstr", "zone", "fstrk", "b3strk", "s2zone"]],
+  const XK_GROUPS = [["Whiffs and swinging strikes", ["whf", "csw", "swstr", "s2whf", "xw", "xws"]], ["Fouls", ["foul", "fpc"]], ["Called strikes and the zone", ["strk", "cstr", "zone", "fstrk", "b3strk", "s2zone"]],
     ["Swing decisions and contact", ["swing", "osw", "zcon", "s2sw"]], ["Batted-ball mix", ["gb", "pu"]], ["Velocity and stuff grades", ["fbv", "ext", "pitch", "sloc", "stuff"]]];
   function renderXkFit(p, st) {
     const stuff = stuffSide(), v = V(p), m = v.m, pj = projRates(p), sr = stuffRates(p), ex = arsenalExtras(p, m), L = xKLeague();
@@ -10151,7 +10151,7 @@
       const last = i === groups.length - 1;
       b.row(g.lab, null, null, f1, null, Math.round(100 * d) / 100, run, `each input at the fit's weight × (his rate − the league's): ${g.ks.map((k) => names(k)).join(", ")}`);
       if (last) b.mark(stuff ? "xK%" : "xK%");
-      b.kids(g.ks.map((k) => ({ lab: names(k), his: inp[k], lg: L[k], f: f1, pc: null, d: Math.round(100 * eff[k]) / 100, tip: `weight ${f.w[k].toFixed(3)} K% per point` })));
+      b.kids(g.ks.map((k) => ({ lab: names(k), his: inp[k], lg: L[k], f: f1, pc: st && st.pct ? st.pct[stuff ? ({ whf: "nwhf", fpc: "nfpc", cstr: "ncstr" })[k] || k : k] : null, d: Math.round(100 * eff[k]) / 100, tip: `weight ${f.w[k].toFixed(3)} K% per point` })));
     });
     return b.done();
   }
@@ -11215,12 +11215,12 @@
   // Control, Swing & Miss = K% · Whiff% (fold-out: 2-strike Whiff%, Foul%, Called Strike%); the Stuff side the Pitching+ expected ones
   // Walk Avoidance under Swing & Miss, ahead of Batted Ball (Sean, 5 Oct 2026); left 7 rows, right 6
   // Skills = K-BB% · Mix wOBA, K% back atop Swing & Miss and BB% atop Command (Walk Avoidance renamed) with a line break ("|") after each, no Results (Sean, 6 Oct 2026)
-  const PCT_COLS_P = [[["Process", ["nera", "xnera", "siera", "zco"]], ["Swing & Miss", ["k", "whf", "s2whf", "cstr", "fpc"]]],
+  const PCT_COLS_P = [[["Process", ["nera", "xnera", "siera", "zco"]], ["Swing & Miss", ["k", "whf", "cstr", "fpc"]]],
                       [["Command", ["bb", "strk", "fstrk", "b3strk"]], ["Batted Ball", ["gb", "pu", "mixw"]]]];   // the EV-allowed-by-type rows lasted an evening (Sean, 8 Oct 2026); they stay columns   // the Rating's inputs are Skills (Strikeout, Control) and Mix wOBA (5 Oct 2026)
   // the Stuff side (Sean, 6 Oct 2026: "for the swing and miss stuff you use all the expected whiff expected two strike whiff expected called
   // strikes and expected fouls from the pitching+ model, and also use expected batted ball stuff from it too ... an xK% too"): every bar off
   // the Pitching+ models — xK% (Pitching+ xK%), xWhiff%, x2-strike Whiff%, xCalled Strike%, xFoul% of contact, xBB%, xGB% / xPU% / Mix xwOBA
-  const PCT_COLS_PS = [[["Process", ["nera", "xnera", "siera", "zco"]], ["Swing & Miss", ["xks", "nwhf", "ns2whf", "ncstr", "nfpc"]]],
+  const PCT_COLS_PS = [[["Process", ["nera", "xnera", "siera", "zco"]], ["Swing & Miss", ["xks", "nwhf", "ncstr", "nfpc"]]],
                        [["Command", ["xbbf", "strk", "fstrk", "b3strk"]], ["Batted Ball", ["ngb", "npu", "nmix"]]]];
   const STUFF_LABELS = { nfpc: "xFoul% of contact", xnera: "xnERA", xbbf: "xBB%", xks: "xK%", xkbbs: "x(K-BB)%", ngb: "xGB%", npu: "xPU%", nmix: "Mix xwOBA", xrat: "xRating", nwhf: "xWhiff%", nfoul: "xFoul%", xkws: "xWhiff% − xK%", ns2whf: "x2-strike Whiff%", ncstr: "xCalled Strike%" };
   const stuffSide = () => state.cardSide === "stuff";   // the Raw / Stuff switch is back (Sean, 6 Oct 2026: "add back the raw vs stuff button")
@@ -11236,8 +11236,8 @@
   // and spots say them (xkParts) — and the walk formula's, drawn by pctColumns like the card's own sections
   // actual on the left, Pitching+ expected on the right, row for row (Sean, 4 Oct 2026: "next to each other ... horizontally"): K% heads both
   // so the rows line up on a desktop; a phone stacks the two sections
-  const XK_COLS_P = [[["Actual", ["k", "xkf", "whf", "cstr", "swstr", "csw", "s2whf", "foul"]], ["Plate", ["strk", "swing", "zone", "osw", "zcon"]]],
-                     [["Pitching+ expected", ["k", "xks", "nwhf", "ncstr", "nswstr", "ncsw", "ns2whf", "nfoul"]], ["Counts", ["fstrk", "b3strk", "s2sw", "s2zone"]], ["Stuff", ["fbv", "ext", "pitch", "sloc"]]]];
+  const XK_COLS_P = [[["Actual", ["k", "xkf", "whf", "cstr", "swstr", "csw", "foul"]], ["Plate", ["strk", "swing", "zone", "osw", "zcon"]]],
+                     [["Pitching+ expected", ["k", "xks", "nwhf", "ncstr", "nswstr", "ncsw", "nfoul"]], ["Counts", ["fstrk", "b3strk", "s2sw", "s2zone"]], ["Stuff", ["fbv", "ext", "pitch", "sloc"]]]];
   const XBB_COLS_P = [[["Walks", ["bb", "xbbf", "ubb"]], ["The formula", ["strk", "fstrk", "b3strk"]]],
                       [["Zone & Chase", ["zone", "osw", "swing", "zcon"]], ["Whiffs", ["whf", "swstr", "k"]]]];
   function renderPctTab(p, st, g, ref, spec, note, opts) {
@@ -14371,12 +14371,19 @@
       if (warTeams && warTeams.has(i)) v *= 1.3 + 0.5 * Math.random();
       return Math.max(1, Math.min(mkMaxBid(t), Math.round(v)));
     });
-    mk.clock = mk.set.bidSecs * 1000; mkSave(); mkDraw();
+    mk.clock = mk.set.bidSecs * 1000; mkSave(); mkDraw(); mkAutoSell(ti);
+  }
+  /* your bid or nomination stands when nobody else can top it (Sean, 30 Nov 2026: "if i bid on a player for $5 and everyone elses max bid is below that it auto finishes the pick") */
+  function mkAutoSell(ti) {
+    const A = mk.auc; if (!A || A.phase !== "bid" || !mk.teams[ti] || !mk.teams[ti].me || mk.set.offline || mk.paused || mk.status !== "live" || A.high !== ti) return;
+    const x = mkP(A.k); if (!x) return;
+    if (mk.teams.some((t, i) => i !== ti && mkMaxBid(t) > A.bid && mkCanAdd(t, x, mk.set.roster))) return;
+    mkSold();
   }
   function mkBid(ti, amt) {
     const A = mk.auc; if (A.phase !== "bid" || ti === A.high || amt <= A.bid) return false;
     const t = mk.teams[ti]; if (amt > mkMaxBid(t) || !mkCanAdd(t, mkP(A.k), mk.set.roster)) return false;
-    A.bid = amt; A.high = ti; A.hist.push([ti, amt]); mk.clock = mk.set.bidSecs * 1000; mkTickAt = 0; mkSave(); mkDrawLive(); return true;
+    A.bid = amt; A.high = ti; A.hist.push([ti, amt]); mk.clock = mk.set.bidSecs * 1000; mkTickAt = 0; mkSave(); mkDrawLive(); mkAutoSell(ti); return true;
   }
   function mkSold() {
     const A = mk.auc; mkRecord(A.high, A.k, A.bid); mk.pick++; mkSnd(mk.teams[A.high].me ? "won" : "sold"); mkTickAt = 0;
