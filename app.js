@@ -9616,7 +9616,7 @@
     } else if (pick === "stuff") {
       body.append(renderStuffTab(p, o.st, g));
     } else if (pick === "pxkbb") {
-      const bx = el("div", "rollbox uerabox stuffbox brbox"), ka = renderKArchetype(p, o.st, g), bw = renderBBBuild(p, o.st, g);
+      const bx = el("div", "rollbox uerabox stuffbox brbox"), ka = renderXkFit(p, o.st) || renderKArchetype(p, o.st, g), bw = renderBBBuild(p, o.st, g);
       if (ka) bx.append(ka); if (bw) bx.append(bw); if (!ka && !bw) bx.append(el("p", "note", "No strike-rate data for this season."));
       body.append(bx);
     } else if (pick === "pitching") {
@@ -10127,6 +10127,33 @@
     const lg = w._kmarks || (w._kmarks = el("div", "kmarks")), s = el("span", "kmk" + (cls ? " " + cls : "")); s.append(el("i", "kmsw"), word); lg.append(s);
     if (w.parentNode && lg.parentNode !== w.parentNode) w.after(lg); }
   const appendWrap = (box, wrap) => { box.append(wrap); if (wrap._kmarks) box.append(wrap._kmarks); };
+  /* The xK% build-up as the fit itself (Sean, 30 Nov 2026: "My worry is just not being able to explain a guys xk% with that there", "Can you name them"):
+     the league's K% plus each input of the xK% fit (XKM, the same tier xK% / Pitching+ xK% reads) at its weight x (his - the league's), added up
+     in named groups, so the last row is exactly his xK% and nothing is "everything else". Stuff side: the strike rates the Pitching+ models expect. */
+  const XK_GROUPS = [["Whiffs and swinging strikes", ["whf", "csw", "swstr", "s2whf", "xw", "xws"]], ["Fouls", ["foul"]], ["Called strikes and the zone", ["strk", "cstr", "zone", "fstrk", "b3strk", "s2zone"]],
+    ["Swing decisions and contact", ["swing", "osw", "zcon", "s2sw"]], ["Batted-ball mix", ["gb", "pu"]], ["Velocity and stuff grades", ["fbv", "ext", "pitch", "sloc", "stuff"]]];
+  function renderXkFit(p, st) {
+    const stuff = stuffSide(), v = V(p), m = v.m, pj = projRates(p), sr = stuffRates(p), ex = arsenalExtras(p, m), L = xKLeague();
+    const inp = Object.assign({}, m, ex, { xw: pj ? pj.xw : null, xws: sr ? sr.xw : null });
+    if (stuff && pj) { const x = xkParts(m, pj.xw, foulChance(p)); if (x && x.cstr != null) Object.assign(inp, x); }
+    const role = v.role || p.primary, f = XKM.find((q) => (!q.role || q.role === role) && Object.keys(q.w).every((k) => inp[k] != null && ((q.raw && q.raw.includes(k)) || L[k] != null)) && L.k != null);
+    if (!f) return null;
+    const f1 = (x) => (x == null ? "–" : x.toFixed(1)), sg1 = (x) => (Math.abs(x) < 0.05 ? "0.0" : (x > 0 ? "+" : "\u2212") + Math.abs(x).toFixed(1));
+    const b = buildUp(stuff ? "Pitching+ xK% build-up" : "xK% build-up", "the league's K% moved by each input of the xK% fit, in named groups", "K%", f1, sg1, 2.5, false);
+    let run = L.k; const eff = {}; let extra = 0;
+    for (const k of Object.keys(f.w)) { const raw = f.raw && f.raw.includes(k); if (raw) { extra += f.w[k] * inp[k]; eff[k] = null; } else eff[k] = f.w[k] * (inp[k] - L[k]); }
+    b.row("League", null, null, f1, null, "\u2192", L.k, "the league's K% (20+ BF pitchers)");
+    const groups = XK_GROUPS.map(([lab, ks]) => ({ lab, ks: ks.filter((k) => eff[k] != null && f.w[k] != null) })).filter((g) => g.ks.length);
+    const names = (k) => (stuff && DRV_XLAB[k]) || DRV_LABEL[k] || OUTCOME_LABEL_P[k] || k;
+    groups.forEach((g, i) => {
+      const d = g.ks.reduce((a, k) => a + eff[k], 0) + (i === groups.length - 1 ? f.c + extra : 0); run += d;
+      const last = i === groups.length - 1;
+      b.row(g.lab, null, null, f1, null, Math.round(100 * d) / 100, run, `each input at the fit's weight × (his rate − the league's): ${g.ks.map((k) => names(k)).join(", ")}`);
+      if (last) b.mark(stuff ? "Pitching+ xK%" : "xK%");
+      b.kids(g.ks.map((k) => ({ lab: names(k), his: inp[k], lg: L[k], f: f1, pc: null, d: Math.round(100 * eff[k]) / 100, tip: `weight ${f.w[k].toFixed(3)} K% per point` })));
+    });
+    return b.done();
+  }
   function renderKArchetype(p, st, g) {
     const pv = V(p), m = pv.m, L = lgRatesP(), stuff = stuffSide();
     if (!L.cstr || !L.foul || !L.swing || L.whf == null || L.s2whf == null || m.k == null || m.whf == null) return null;
