@@ -1901,6 +1901,7 @@
     if (!xnWin()) { const b = raw + shWin; return b + xnAdj(p, b); }
     const S = xnSeason(p), e = xnCore(p, S.sh); return e == null ? null : e + S.adj; }
   function xnAdj(p, xn) {
+    return 0;   /* the "beats his stuff" credit is off (Sean, 30 Nov 2026) */
     if (DS.level !== "MLB" || DS.kind || DS.multi) return 0;
     const v = V(p), n = v.m.nera, bf = v.bf ?? p.bf; let s = 0, w = 0;
     if (n != null && xn != null && bf) { s += (n - xn) * bf; w += bf; }
@@ -1920,7 +1921,7 @@
     if (!c.bbw || c.wbb == null || c.whbp == null || !ctx.PAw || xk == null || xbb == null || xg == null || xp == null) return null;
     const n = ctx.PAw, sK = xk / 100, sB = xbb / 100, sH = (ctx.HBP || 0) / n, rest = Math.max(0, 1 - sK - sB - sH);
     let s = { n, sK, sB, sH, sG: rest * xg, sP: rest * xp, sA: rest * Math.max(0, 1 - xg - xp), sU: 0 };
-    if (c.nsh && o.pull !== false) s = nShrink(s, c.nsh, XSH);
+    /* the sample-size pull is off for xnERA (Sean, 30 Nov 2026): if (c.nsh && o.pull !== false) s = nShrink(s, c.nsh, XSH); */
     return Math.round(100 * nPrice(s, c)) / 100;
   }
   const poolCache = new Map();
