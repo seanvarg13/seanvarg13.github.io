@@ -1768,7 +1768,9 @@
     let a = 0, b = 0, c = 0, na = 0, nb = 0, nc = 0;
     for (const q of DS.players) { if (q.type !== "P" || !(q.bf >= 20)) continue; const r = pitchRates(q), s = stuffRates(q), m = V(q).m; if (r) { a += r.xw * q.bf; na += q.bf; } if (s) { b += s.xw * q.bf; nb += q.bf; }
       const xf = r && m.swing != null ? foulChance(q) : null; if (xf != null) { c += m.swing * (1 - r.xw / 100) * xf / 100 * q.bf; nc += q.bf; } }   // the league's expected fouls per pitch
-    const out = { xw: na ? a / na : null, xws: nb ? b / nb : null, xfp: nc ? c / nc : null }; lgXwCache.set(key, out); return out;
+    let sc = 0, nsc = 0, sf = 0, nsf = 0, sb = 0, nsb = 0;   /* the four-input xK%'s league means (1 Dec 2026): expected called strikes, expected foul share of contact, xBB% */
+    for (const q of DS.players) { if (q.type !== "P" || !(q.bf >= 20)) continue; const m = V(q).m, r = pitchRates(q); if (m.ncstr != null) { sc += m.ncstr * q.bf; nsc += q.bf; } if (m.xbbf != null) { sb += m.xbbf * q.bf; nsb += q.bf; } const xf = r ? foulChance(q) : null; if (xf != null) { sf += xf * q.bf; nsf += q.bf; } }
+    const out = { xw: na ? a / na : null, xws: nb ? b / nb : null, xfp: nc ? c / nc : null, xnc: nsc ? sc / nsc : null, xnf: nsf ? sf / nsf : null, xnb: nsb ? sb / nsb : null }; lgXwCache.set(key, out); return out;
   }
   // the stuff model's foul chance on contact (%) over his pitches: the day rows' sums in a window, the arsenal otherwise
   function foulChance(p) { const v = foulChanceRaw(p); return v == null ? v : v + xLevel().f; }   // on the season's level (7 Oct 2026)
@@ -1805,9 +1807,14 @@
     const sws = m.swing * xw / 100, cs = m.ncstr != null ? m.ncstr : m.cstr;   // the expected called-strike rate where the file has it (4 Oct 2026), else his own
     return { whf: xw, cstr: cs, swstr: sws, csw: cs == null ? null : cs + sws, s2whf: s2x(m, xw), foul: xf == null ? m.foul : m.swing * (1 - xw / 100) * xf / 100, fpc: xf == null ? m.fpc : xf };   /* the fit reads Foul% of contact, the bar's own number (30 Nov 2026) */
   };
+  /* xK% = the league's K% moved by four expected inputs only (Sean, 1 Dec 2026: "a model for xk% that uses xWhiff xcalled strikes xfoul and xbb"):
+     the Pitching+ models' xWhiff% (.9125 a point), expected called strikes (.4692), expected Foul% of contact (.4345) and xBB% (-.3328), each against the
+     league's own (BF-weighted, 20+ BF); ridge fit over every 100+ BF pitcher-season 2020-26, each input centred on its season. Held out by season: same-season
+     K% error 3.21 (the old stuff-side fit 3.54), next season's 3.81 (3.96; his own K% 3.74) */
+  const XKS = { w: { xw: 0.9125, nc: 0.4692, nf: 0.4345, xb: -0.3328 } };
   const xKStuff = (m, xw, xws, xf) => {
-    const x = xkParts(m, xw, xf); if (!x || x.cstr == null) return null;
-    return xKModel(Object.assign({}, m, x), xw, xws);
+    const L = xKLeague(), nc = m.ncstr, xb = m.xbbf; if (xw == null || xf == null || nc == null || xb == null || L.k == null || L.xw == null || L.xnc == null || L.xnf == null || L.xnb == null) return null;
+    return Math.round(10 * (L.k + XKS.w.xw * (xw - L.xw) + XKS.w.nc * (nc - L.xnc) + XKS.w.nf * (xf - L.xnf) + XKS.w.xb * (xb - L.xnb))) / 10;
   };
   // the league rates + expected whiff levels merged once per view, not once per pitcher (the pool runs this ~1,400 times a build)
   let xkL = null, xkLKey = null;
