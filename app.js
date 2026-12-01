@@ -14370,13 +14370,13 @@
     // calibrated against Sean's 2026 league (28 Nov 2026, 3 simulated auctions beside the real recap): the second-tier stars sold 15-25% over his
     // prices and the $10-15 middle (ranks ~60-110) was thin, so too many players went for $1-2 (240 against 191)
     const calib = rc ? 1 : x.adp <= 5 ? 0.97 : x.adp <= 40 ? 0.77 : x.adp <= 60 ? 0.8 : x.adp <= 90 ? 0.72 : x.adp <= 120 ? 0.95 : x.adp <= 150 ? 1.6 : x.adp <= 210 ? 2.7 : x.adp <= 260 ? 1.4 : 1;
-    const base = mkMarket(x) * calib * mood * mkBiasMul(x) * slip, infl = mkInflation();
+    const base = mkMarket(x) * calib * mood * mkBiasMul(x) * slip, infl = rc ? 1 : mkInflation();   /* a recapped player's price is his own whenever he comes up (Sean, 1 Dec 2026): early or late, no inflation swing */
     const per = mk.teams.reduce((s, t) => s + t.budget, 0) / Math.max(1, mk.teams.reduce((s, t) => s + mkOpen(t), 0));
     A.vals = mk.teams.map((t, i) => {
       if (t.me && !mk.set.sim) return 0;   /* set.sim: a test flag that lets the user's seat bid like a computer team (28 Nov 2026) */
       // centred under the market: he goes to the second-highest of a dozen prices, which sits ~1.3 spreads up (the first run of this
       // overpaid the second tier of stars — $85 / $84 / $79 against Sean's $74 / $70 / $60)
-      let v = base * 0.8 * infl * mkStyleMul(t, x) * Math.exp(0.2 * gauss()) * Math.sqrt(Math.max(0.5, Math.min(2, (t.budget / Math.max(1, mkOpen(t))) / per)));
+      let v = base * 0.8 * infl * mkStyleMul(t, x) * Math.exp(0.2 * gauss()) * Math.sqrt(rc ? Math.max(0.8, Math.min(1.25, (t.budget / Math.max(1, mkOpen(t))) / per)) : Math.max(0.5, Math.min(2, (t.budget / Math.max(1, mkOpen(t))) / per)));
       // budget pacing (Sean, 29 Nov 2026: "a very very very close proxy to what my draft had"): his teams spent their $200 along the curve of
       // the prices (23% on the first ten lots, 47% by lot 40, 67% by lot 70), where the room's teams ran dry around lot 100 and sold the last
       // 200 players at $1. A team ahead of that pace shades its bids, one behind raises them (clamped), so the money lasts to the end.
