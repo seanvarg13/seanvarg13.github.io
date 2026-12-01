@@ -14601,7 +14601,7 @@
     const done = mk.status === "done";
     // a paused draft is waiting here (Sean, 27 Nov 2026: "when I pause, when I go back to the mock draft area it gives me the option to return to that paused draft")
     const go = el("button", "sbview mkenter", done ? "See the results" : "Return to draft"); go.type = "button"; go.addEventListener("click", (e) => { e.stopPropagation(); mkEnter(); });
-    box.replaceChildren(mkChrome([...mkTabs(false), go]).row);
+    box.replaceChildren(mkBarWith(false, [go]));
     const w = el("div", "mkset mkcard"), T = mk.set.teams;
     w.append(el("h2", "mkh", done ? "Draft complete" : "Your mock draft is paused"));
     const where = done ? `${mk.log.length} players drafted` : mk.status === "pre" ? "the room opens with a minute on the clock" : mk.set.type === "snake" ? `round ${Math.floor(mk.pick / T) + 1}, pick ${(mk.pick % T) + 1} · ${mk.pick} of ${mkTotal()} picks made` : `${mk.log.length} of ${mkTotal()} sold`;
@@ -14644,6 +14644,8 @@
     return [["Mock draft", false], ["History", true]].map(([t, h], n) => { const b = el("button", "sbview" + (n === 0 ? " mksep" : "") + (hist === h ? " on" : ""), t); b.type = "button"; b.setAttribute("aria-pressed", String(hist === h));
       b.addEventListener("click", (e) => { e.stopPropagation(); go(h); }); return b; });
   };
+  /* the Mock draft | History pair is a bar of its own beside the picker's, white space between (Sean, 1 Dec 2026) */
+  const mkBarWith = (hist, extra) => { const c = mkChrome(extra), bar2 = el("div", "sbviews lbviews mkbar2"); bar2.append(...mkTabs(hist)); c.row.append(bar2); return c.row; };
   const mkHistBtn = () => mkTabs(false)[1];
   function mkHRows(d) {   // each team's roster placed in its slots, starters first
     const pickN = new Map(d.log.map((l) => [l.k, l.n]));
@@ -14664,7 +14666,7 @@
     const f = get[st.k]; return rows.slice().sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * st.d || a.si - b.si || a.n - b.n; });
   }
   function mkDrawHist(box) {
-    box.replaceChildren(mkChrome(mkTabs(true)).row);
+    box.replaceChildren(mkBarWith(true, []));
     const w = el("div", "mkset mkhist"); box.append(w);
     const h = mkHist(), e = mkHview === "list" ? null : h.find((x) => x.id === mkHview);
     if (mkHview !== "list" && !e) { mkHview = "list"; mkDrawHist(box); return; }
@@ -14707,7 +14709,7 @@
     w.append(mkHTable("mkteam mkall", cA, mkHSort(all, mkHsort.all), mkHsort.all, redraw));
   }
   function mkDrawSetup(box) {
-    box.replaceChildren(mkChrome(mkTabs(false)).row);
+    box.replaceChildren(mkBarWith(false, []));
     const w = el("div", "mkset");
     w.append(el("h2", "mkh", "Mock Draft"), el("p", "note", "Practice against computer teams drafting from a 2027 consensus. Settings are saved on this device."));
 
