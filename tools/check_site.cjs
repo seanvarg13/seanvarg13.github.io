@@ -230,7 +230,7 @@ function minorsId() {
         await until(() => { const l = JSON.parse(localStorage.getItem("draft2027.mocklast") || "null"); return l && l.status === "done" && l.teams.every((t) => t.picks.length > 5); }, 90000);
         await until(() => (JSON.parse(localStorage.getItem("draft2027.mockhist") || "[]")).length > 0);
         await pg.evaluate(() => { const x = document.querySelector("#mkroom .mkx"); if (x) x.click(); }); await pg.waitForTimeout(300);
-        await pg.evaluate(() => { const bs = [...document.querySelectorAll("#pitchboard .sbview")], h = bs.find((b) => b.textContent === "History"); if (h) h.click(); else { bs.find((b) => /^Mock draft/.test(b.textContent)).click(); [...document.querySelectorAll(".ddmenu .ddi")].find((x) => x.textContent === "History").click(); } });   /* a phone has one dropdown (1 Dec 2026) */
+        await pg.evaluate(() => { const bs = [...document.querySelectorAll("#pitchboard .sbview")], h = bs.find((b) => b.textContent === "History"); if (h) h.click(); else { document.querySelector("#pitchboard .sbview.mksep").click(); [...document.querySelectorAll(".ddmenu .ddi")].find((x) => x.textContent === "History").click(); } });   /* a phone has one dropdown (1 Dec 2026) */
         await until(() => !!document.querySelector("#pitchboard .mkhtable tbody .mkhname")); await pg.evaluate(() => document.querySelector("#pitchboard .mkhtable tbody .mkhname").click());
         await until(() => document.querySelectorAll("#pitchboard .mkall tbody tr").length > 20);
         await pg.evaluate(() => localStorage.removeItem("draft2027.mockhist"));
