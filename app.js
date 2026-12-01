@@ -1718,7 +1718,7 @@
     return Math.round(100 * (c.lgERA + (per - lg.per) * lg.bip * c.pa9 / c.wobaScale)) / 100;
   }
   // xnERA's expected rates (Sean's review of the pitching models, 13 Nov 2026): the stuff-only models or the location-aware ones. Set by a test; see the pool
-  let XN_STUFF = true;
+  let XN_STUFF = false;   /* xnERA reads the same expected whiff / GB / PU the card's bars show (the location-aware ones), 30 Nov 2026: Sean, Schlittler's xK% 23.0 beside an xWhiff% bar of 27.0 */
   const CMD_K = 150;   // Command+'s small-sample pull: BF / (BF + 150)
   const XBBF = { c: 61.762, strk: -0.545, fstrk: -0.026, b3strk: -0.229 };   // scratch bbstrk.js, 4 Oct 2026
   // xK% (Sean, 4 Oct 2026: "an xK% in the xSkills and base the whiff% in the model on their xWhiff%"): the K% formula — K% on Whiff%, Strike%,
@@ -10433,8 +10433,8 @@
   // expected batted-ball mix, through expectedNERA, plus the season pool's calibration shift (sh)
   function xnShift(p) { return pool(p.primary === "SP" ? "SP" : "RP").sorted.xneraShift || 0; }
   function xnCore(p, sh, o = {}) {   // o.pull false: a single outing (Game Logs) keeps its raw shares, as its nERA does
-    const pv = V(p), m = pv.m, sr = stuffRates(p); if (!sr) return null;
-    const xk = xKStuff(m, sr.xw, sr.xw, foulChance(p));
+    const pv = V(p), m = pv.m, sr = XN_STUFF ? stuffRates(p) : projRates(p); if (!sr) return null;
+    const xk = xKStuff(m, sr.xw, (stuffRates(p) || sr).xw, foulChance(p));
     // in a date window, xBB% pulled toward his season's by batters faced (50): a start's 3-ball strike rate rests on a handful of pitches — Sheehan's
     // 7 Sep 2026 had three, all balls, and read xBB% 22.4 (25 Nov 2026)
     let xb = m.xbbf;
@@ -10479,9 +10479,9 @@
     return b.done();
   }
   function renderXnBuild(p, st, g) {
-    const pv = V(p), m = pv.m, L = lgRatesP(), pl = pool(g), sr = stuffRates(p), c = K();
+    const pv = V(p), m = pv.m, L = lgRatesP(), pl = pool(g), sr = XN_STUFF ? stuffRates(p) : projRates(p), c = K();
     if (!sr || L.k == null || L.bb == null || L.gb == null || L.pu == null) return null;
-    const xk = xKStuff(m, sr.xw, sr.xw, foulChance(p)), xb = m.xbbf, mx = mixOfShares(sr.xg, sr.xp, pl.sorted), lmx = mixOfShares(L.gb / 100, L.pu / 100, pl.sorted);
+    const xk = xKStuff(m, sr.xw, (stuffRates(p) || sr).xw, foulChance(p)), xb = m.xbbf, mx = mixOfShares(sr.xg, sr.xp, pl.sorted), lmx = mixOfShares(L.gb / 100, L.pu / 100, pl.sorted);
     const S = xnWin() ? xnSeason(p) : null, sh = S ? S.sh : pl.sorted.xneraShift || 0, E = (k, b, gb, pu, o = { pull: false }) => { const v = expectedNERA(pv, k, b, gb, pu, o); return v == null ? null : v + sh; };
     const e0 = E(L.k, L.bb, L.gb / 100, L.pu / 100), e1 = E(xk, L.bb, L.gb / 100, L.pu / 100), e2 = E(xk, xb, L.gb / 100, L.pu / 100), e3 = E(xk, xb, sr.xg, sr.xp), e4 = c.nsh ? E(xk, xb, sr.xg, sr.xp, {}) : e3;
     if ([e0, e1, e2, e3, e4].some((v) => v == null)) return null;
