@@ -6594,3 +6594,10 @@ body.boardon #rows.boardlist .dqstar:disabled { opacity: .3; }
 .mkswitch .seg { display: inline-flex; }
 .mkswitch .segbtn { min-width: 120px; padding: 8px 18px; font: 600 14px var(--body); border: 1px solid var(--btn-line, currentColor); background: var(--surface); color: var(--ink); cursor: pointer; }
 .mkswitch .segbtn.on { background: var(--btn, var(--ink)); color: var(--btn-ink, #fff); }
+
+/* history as a table (Sean, 1 Dec 2026) */
+.mkhtable td.mkhstar, .mkhtable th:last-child { width: 44px; text-align: center; }
+.mkhtable .mkstar { font-size: 20px; line-height: 1; text-decoration: none; }
+.mkhtable tr.pinned .mkstar { color: #e8a800; }
+.mkhtable td.mkhact { white-space: nowrap; } .mkhtable td.mkhact .linkbtn { margin-right: 10px; }
+.mkhtable .mkhname { text-align: left; }

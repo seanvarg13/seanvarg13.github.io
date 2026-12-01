@@ -14376,7 +14376,7 @@
       if (t.me && !mk.set.sim) return 0;   /* set.sim: a test flag that lets the user's seat bid like a computer team (28 Nov 2026) */
       // centred under the market: he goes to the second-highest of a dozen prices, which sits ~1.3 spreads up (the first run of this
       // overpaid the second tier of stars — $85 / $84 / $79 against Sean's $74 / $70 / $60)
-      let v = base * 0.8 * infl * mkStyleMul(t, x) * Math.exp(0.2 * gauss()) * Math.sqrt(rc ? Math.max(0.8, Math.min(1.25, (t.budget / Math.max(1, mkOpen(t))) / per)) : Math.max(0.5, Math.min(2, (t.budget / Math.max(1, mkOpen(t))) / per)));
+      let v = base * 0.8 * infl * mkStyleMul(t, x) * Math.exp(0.2 * gauss()) * Math.sqrt(Math.max(0.5, Math.min(2, (t.budget / Math.max(1, mkOpen(t))) / per)));
       // budget pacing (Sean, 29 Nov 2026: "a very very very close proxy to what my draft had"): his teams spent their $200 along the curve of
       // the prices (23% on the first ten lots, 47% by lot 40, 67% by lot 70), where the room's teams ran dry around lot 100 and sold the last
       // 200 players at $1. A team ahead of that pace shades its bids, one behind raises them (clamped), so the money lasts to the end.
@@ -14435,7 +14435,7 @@
     if (mk.set.type === "snake" ? mk.teams[mkOnClock()].me : mk.teams[mk.auc.nom].me) setTimeout(() => mkSnd("turn"), 700);
     mkSave(); mkDraw();
   }
-  function mkFinish() { mk.status = "done"; mk.paused = false; try { localStorage.setItem("draft2027.mocklast", JSON.stringify(mk)); } catch {} mkHistAdd(mk); }   /* the latest finished draft, kept for the setup page (Sean, 29 Nov 2026) */
+  function mkFinish() { mk.status = "done"; mk.paused = false; mk.ended = Date.now(); try { localStorage.setItem("draft2027.mocklast", JSON.stringify(mk)); } catch {} mkHistAdd(mk); }   /* the latest finished draft, kept for the setup page (Sean, 29 Nov 2026) */
   // rewind (Sean, 27 Nov 2026: "add an ability like espn has to rewind the draft from a certain pick slot or bidding slot"): pick n and every pick
   // after it come off the teams' rosters (an auction's money goes back) and it's pick n again — that team on the clock, or in an auction the team
   // whose nomination it was, the order replayed from the start the way mkSold hands it on. The draft waits paused; Resume starts the clock
@@ -14662,19 +14662,24 @@
     const h = mkHist(), e = mkHview === "list" ? null : h.find((x) => x.id === mkHview);
     if (mkHview !== "list" && !e) { mkHview = "list"; mkDrawHist(box); return; }
     if (!e) {
-      w.append(el("h2", "mkh", "Mock draft history"), el("p", "note", "Every finished mock draft is kept here, named for when it started. Pin the ones you liked to keep them at the top, and name them if you like."));
+      w.append(el("h2", "mkh", "Mock draft history"), el("p", "note", "Every finished mock draft is kept here, named for when it started. Star the ones you liked to keep them at the top, and rename them if you like."));
       if (!h.length) w.append(el("p", "note", "No finished drafts yet."));
       const list = h.slice().sort((a, b) => (b.pinned - a.pinned) || b.at - a.at);
+      const sw = el("div", "sbscroll brscroll"), tb = el("table", "sbt brt mkhtable"), hr = el("tr");
+      ["Name", "Started", "Ended", "", "★"].forEach((t, n) => hr.append(el("th", n === 0 ? "l" : null, t)));
+      const th = el("thead"); th.append(hr); tb.append(th); const body = el("tbody");
+      const fmt = (t) => t ? mkHFmt(t) : "–";
       for (const x of list) {
-        const d = x.d, r = mkHRows(d), me = r.find((z) => z.t.me), rank = r.slice().sort((a, b) => b.pts - a.pts).findIndex((z) => z.t.me) + 1;
-        const row = el("div", "mkhrow" + (x.pinned ? " pinned" : "")), o = el("button", "linkbtn mkhname", (x.pinned ? "📌 " : "") + mkHName(x)); o.type = "button"; o.addEventListener("click", () => { mkHview = x.id; mkHteam = null; render(); });
-        const meta = el("div", "note", `${d.set.type === "snake" ? "Snake" : "Auction"} · ${d.set.teams} teams · ${mkHFmt(x.at)}${x.name ? "" : ""} · your starters ${Math.round(me ? me.pts : 0)} pts (${rank}${["th", "st", "nd", "rd"][rank % 10 > 3 || (rank > 10 && rank < 14) ? 0 : rank % 10]} of ${d.set.teams})`);
-        const act = el("div", "mkhact"), btn = (t, f) => { const b = el("button", "linkbtn", t); b.type = "button"; b.addEventListener("click", f); act.append(b); };
-        btn(x.pinned ? "Unpin" : "Pin", () => { x.pinned = !x.pinned; mkHistSave(h); mkDrawHist(box); });
+        const tr = el("tr", x.pinned ? "pinned" : ""), nm = el("td", "l nm"), o = el("button", "linkbtn mkhname", mkHName(x)); o.type = "button";
+        o.addEventListener("click", () => { mkHview = x.id; mkHteam = null; render(); }); nm.append(o);
+        const act = el("td", "mkhact"), btn = (t, f) => { const b = el("button", "linkbtn", t); b.type = "button"; b.addEventListener("click", f); act.append(b); };
         btn("Rename", () => { const v = prompt("Name this draft (blank for the date):", x.name || ""); if (v !== null) { x.name = v.trim(); mkHistSave(h); mkDrawHist(box); } });
-        let sure = false; const del = el("button", "linkbtn", "Delete"); del.type = "button"; del.addEventListener("click", () => { if (!sure) { sure = true; del.textContent = "Sure? Tap again"; return; } h.splice(h.indexOf(x), 1); mkHistSave(h); mkDrawHist(box); }); act.append(del);
-        row.append(o, meta, act); w.append(row);
+        let sure = false; const del = el("button", "linkbtn", "Delete"); del.type = "button"; del.addEventListener("click", () => { if (!sure) { sure = true; del.textContent = "Sure?"; return; } h.splice(h.indexOf(x), 1); mkHistSave(h); mkDrawHist(box); }); act.append(del);
+        const st = el("td", "mkhstar"), sb = el("button", "linkbtn mkstar", x.pinned ? "★" : "☆"); sb.type = "button"; sb.title = x.pinned ? "Unpin" : "Pin to the top";
+        sb.addEventListener("click", () => { x.pinned = !x.pinned; mkHistSave(h); mkDrawHist(box); }); st.append(sb);
+        tr.append(nm, el("td", "kd", fmt(x.at)), el("td", "kd", fmt(x.d && x.d.ended)), act, st); body.append(tr);
       }
+      tb.append(body); sw.append(tb); w.append(sw);
       return;
     }
     const d = e.d, T = mkHRows(d), ranked = T.slice().sort((a, b) => b.pts - a.pts), auc = d.set.type === "auction";
