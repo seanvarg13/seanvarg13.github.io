@@ -6599,3 +6599,8 @@ body.boardon #rows.boardlist .dqstar:disabled { opacity: .3; }
 .mkhtable tr.pinned .mkstar { color: #e8a800; }
 .mkhtable td.mkhact { white-space: nowrap; } .mkhtable td.mkhact .linkbtn { margin-right: 10px; }
 .mkhtable .mkhname { text-align: left; }
+
+/* the pair is its own bar, white space between it and the picker's (Sean, 1 Dec 2026) */
+.pgrow .sbviews.mkbar2 { margin-left: 16px; }
+.sbviews .sbview.mksep { margin-left: 0; }
+.sbviews .sbview.mksep::before { display: none; }
