@@ -14435,7 +14435,7 @@
     if (mk.set.type === "snake" ? mk.teams[mkOnClock()].me : mk.teams[mk.auc.nom].me) setTimeout(() => mkSnd("turn"), 700);
     mkSave(); mkDraw();
   }
-  function mkFinish() { mk.status = "done"; mk.paused = false; mk.ended = Date.now(); try { localStorage.setItem("draft2027.mocklast", JSON.stringify(mk)); } catch {} mkHistAdd(mk); }   /* the latest finished draft, kept for the setup page (Sean, 29 Nov 2026) */
+  function mkFinish() { mk.status = "done"; mk.paused = false; mk.ended = Date.now(); mk.askName = true; try { localStorage.setItem("draft2027.mocklast", JSON.stringify(mk)); } catch {} mkHistAdd(mk); }   /* the latest finished draft, kept for the setup page (Sean, 29 Nov 2026) */
   // rewind (Sean, 27 Nov 2026: "add an ability like espn has to rewind the draft from a certain pick slot or bidding slot"): pick n and every pick
   // after it come off the teams' rosters (an auction's money goes back) and it's pick n again — that team on the clock, or in an auction the team
   // whose nomination it was, the order replayed from the start the way mkSold hands it on. The draft waits paused; Resume starts the clock
@@ -14590,12 +14590,53 @@
     if (mk && !mkRoom && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkSave(); }   // a draft the room isn't open on is paused
     mkRoomSync();
     if (!mkReady()) { box.replaceChildren(mkChrome([]).row, el("p", "note", "Loading players, projections and the 2027 rankings…")); return; }
+    if (mk && mk.status === "done" && !mkRoom) { mk = null; mkSave(); }   /* a finished draft lives in History; leaving its room lands on the home page (Sean, 2 Dec 2026) */
     if (mkHview && !mkRoom) { mkDrawHist(box); return; }
-    if (!mk) { mkDrawSetup(box); return; }
+    if (mkScreen === "setup" && !mk) { mkDrawSetup(box); return; }
+    if (!mk || !mkRoom) { mkDrawHome(box); return; }
     mkDrawPage(box);
     if (mkRoom) { mkDraw(); mkTick(true); }
   }
+  let mkScreen = "home";   // "home" = the default Mock draft page, "setup" = a new draft's settings (Sean, 2 Dec 2026)
   const mkChrome = (picks) => leadersChrome("mock", picks, FANTASY_PAGES);   // the Fantasy pages' bar, the page picker first
+  /* the Mock draft home (Sean, 2 Dec 2026: "one kinda default home page that lets you choose"): a paused draft to return to, New mock draft, History */
+  function mkDrawHome(box) {
+    mkScreen = "home"; mkHview = null;
+    box.replaceChildren(mkChrome([]).row);
+    const w = el("div", "mkset mkcard"); w.append(el("h2", "mkh", "Mock draft"));
+    const row = el("div", "mkpagebtns");
+    if (mk) {
+      const T = mk.set.teams, where = mk.status === "pre" ? "the room opens with a minute on the clock" : mk.set.type === "snake" ? `round ${Math.floor(mk.pick / T) + 1}, pick ${(mk.pick % T) + 1} · ${mk.pick} of ${mkTotal()} picks made` : `${mk.log.length} of ${mkTotal()} sold`;
+      w.append(el("p", "note", `A mock draft is paused: ${mk.set.type === "snake" ? "snake" : "auction"} · ${T} teams · ${where}. It picks up right where you left it.`));
+      const back = el("button", "btn mkgo", "Return to draft"); back.type = "button"; back.addEventListener("click", mkEnter);
+      const sm = el("button", "btn btn-quiet", "Simulate the rest and save"); sm.type = "button"; sm.addEventListener("click", mkSimRest);
+      const end = el("button", "btn btn-quiet", "End this draft"); end.type = "button"; end.addEventListener("click", () => { if (confirm("End this mock draft? It can't be resumed.")) { mk = null; mkRoom = false; mkSave(); render(); } });
+      row.append(back, sm, end);
+    } else {
+      w.append(el("p", "note", "Practice against computer teams drafting from a 2027 consensus. Start a new draft or look back at your past mocks."));
+      const nw = el("button", "btn mkgo", "New mock draft"); nw.type = "button"; nw.addEventListener("click", () => { mkScreen = "setup"; render(); });
+      row.append(nw);
+    }
+    const hs = el("button", "btn btn-quiet", "History"); hs.type = "button"; hs.addEventListener("click", () => { mkHview = "list"; mkHteam = null; render(); }); row.append(hs);
+    w.append(row); box.append(w);
+  }
+  /* the window that opens when a draft finishes: keep the date-and-time name or give it one (Sean, 2 Dec 2026) */
+  function mkNameWin() {
+    const done = () => { const h = mkHist(), e = h.find((x) => x.id === mk.started); return e; };
+    const fin = (nm) => { const e = done(); if (e && nm) { e.name = nm; mkHistSave(mkHist().map((x) => (x.id === e.id ? Object.assign(x, { name: nm }) : x))); } mk.askName = false; mk = null; mkRoom = false; mkScreen = "home"; mkSave(); render(); };
+    const bg = el("div", "mksetbg");
+    const w = el("div", "mktimer mksetwin mkleave"); w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Name this draft");
+    const hd = el("div", "mksethd"); hd.append(el("b", null, "Draft complete"));
+    const inp = el("input", "mknum"); inp.type = "text"; inp.placeholder = mkHName({ at: mk.started, name: "" }); inp.maxLength = 60; inp.style.width = "100%"; inp.style.margin = "8px 0";
+    const acts = el("div", "mksetacts");
+    const sv = el("button", "btn mkgo", "Save name"); sv.type = "button"; sv.addEventListener("click", () => fin(inp.value.trim()));
+    const kp = el("button", "btn btn-quiet", "Keep default name"); kp.type = "button"; kp.addEventListener("click", () => fin(""));
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") fin(inp.value.trim()); });
+    acts.append(sv, kp);
+    w.append(hd, el("p", "note", "Name this mock draft, or keep its date and time as the name. It's saved in History either way."), inp, acts);
+    setTimeout(() => inp.focus(), 50);
+    return [bg, w];
+  }
   // the page while a draft exists: the bar with Enter the draft room, and a card saying where the draft stands
   function mkDrawPage(box) {
     const done = mk.status === "done";
@@ -14645,7 +14686,9 @@
       b.addEventListener("click", (e) => { e.stopPropagation(); go(h); }); return b; });
   };
   /* the Mock draft | History pair is a bar of its own beside the picker's, white space between (Sean, 1 Dec 2026) */
-  const mkBarWith = (hist, extra) => { const c = mkChrome(extra), bar2 = el("div", "sbviews lbviews mkbar2"); bar2.append(...mkTabs(hist)); c.row.append(bar2); return c.row; };
+  /* the Mock draft | History pair is gone from every page (Sean, 2 Dec 2026): the home page chooses. Setup and History get a way back to it. */
+  const mkBarWith = (hist, extra) => { const c = mkChrome(extra); return c.row; };
+  const mkHomeBtn = () => { const b = el("button", "sbview", "‹ Mock draft home"); b.type = "button"; b.addEventListener("click", (e) => { e.stopPropagation(); mkHview = null; mkHteam = null; mkScreen = "home"; render(); }); return b; };
   const mkHistBtn = () => mkTabs(false)[1];
   function mkHRows(d) {   // each team's roster placed in its slots, starters first
     const pickN = new Map(d.log.map((l) => [l.k, l.n]));
@@ -14666,7 +14709,7 @@
     const f = get[st.k]; return rows.slice().sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * st.d || a.si - b.si || a.n - b.n; });
   }
   function mkDrawHist(box) {
-    box.replaceChildren(mkBarWith(true, []));
+    box.replaceChildren(mkBarWith(true, [mkHomeBtn()]));
     const w = el("div", "mkset mkhist"); box.append(w);
     const h = mkHist(), e = mkHview === "list" ? null : h.find((x) => x.id === mkHview);
     if (mkHview !== "list" && !e) { mkHview = "list"; mkDrawHist(box); return; }
@@ -14709,7 +14752,7 @@
     w.append(mkHTable("mkteam mkall", cA, mkHSort(all, mkHsort.all), mkHsort.all, redraw));
   }
   function mkDrawSetup(box) {
-    box.replaceChildren(mkBarWith(false, []));
+    box.replaceChildren(mkBarWith(false, [mkHomeBtn()]));
     const w = el("div", "mkset");
     w.append(el("h2", "mkh", "Mock Draft"), el("p", "note", "Practice against computer teams drafting from a 2027 consensus. Settings are saved on this device."));
 
@@ -14759,7 +14802,7 @@
     const keep = { list: box.querySelector(".mklist")?.scrollTop || 0, side: box.querySelector(".mkside")?.scrollTop || 0, inner: inner0 ? [inner0.scrollTop, inner0.scrollLeft] : null, tab: box._tab, focus: document.activeElement && document.activeElement.id === "mkq", cust: document.activeElement && document.activeElement.id === "mkcust" };
     box.replaceChildren();
     { const x = el("button", "mkx", "×"); x.type = "button"; x.setAttribute("aria-label", "Leave the draft room"); x.title = "Leave the room: pause the draft or end it"; x.addEventListener("click", mkAskLeave); box.append(x); }
-    if (mk.status === "done") { mkDrawDone(box); if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind)); return; }
+    if (mk.status === "done") { mkDrawDone(box); if (mk.askName) box.append(...mkNameWin()); else if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind)); return; }
     const mob = mobileView(), tabNow = mob ? mkUI.tab : mkUI.side;
     box.append(mkTop());
     if (mk.auc && mk.status === "live") box.append(mkAuctionPanel());
@@ -14776,7 +14819,7 @@
       side.append(st, mkSidePane(mkUI.side));
       main.append(mkListPane(), side); box.append(main);
     }
-    if (mkUI.leave) box.append(...mkLeaveWin());
+    if (mk.askName && mk.status === "done") box.append(...mkNameWin()); else if (mkUI.leave) box.append(...mkLeaveWin());
     if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind));
     if (mkUI.off) box.append(...mkOffWin(mkUI.off));
     const l = box.querySelector(".mklist"); if (l) l.scrollTop = keep.list;
