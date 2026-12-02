@@ -14754,7 +14754,14 @@
     const slotCol = { h: "Slot", k: "slot", v: (r) => lbl[r.slot] || r.slot }, nameCol = { h: "Player", k: "name", l: 1, v: (r) => r.p.name }, posCol = { h: "Pos", v: (r) => r.p.elig[0] };
     const costCol = { h: "Cost", k: "cost", d0: -1, v: (r) => "$" + r.cost }, pickCol = { h: "Pick", k: "pick", v: (r) => r.n }, projCol = { h: "Proj", k: "proj", d0: -1, v: (r) => Math.round(r.p.mine) };
     const teamTable = (t) => { const rr = t.rows.map((r) => Object.assign({}, r)); return mkHTable("mkteam", [slotCol, nameCol, posCol].concat(auc ? [costCol] : [pickCol], [projCol]), mkHSort(rr, mkHsort.team), mkHsort.team, redraw); };
-    if (mkHmode === "team") { const sel = T[mkHteam]; w.append(el("h4", "pwh", `${sel.t.name} · ${Math.round(sel.pts)} starters' pts`), teamTable(sel)); }
+    if (mkHmode === "team") { const sel = T[mkHteam];
+      const nav = el("div", "mkflip"), step = (d) => { mkHteam = (mkHteam + d + T.length) % T.length; redraw(); };
+      const pv = el("button", "btn btn-quiet", "‹ Prev"); pv.type = "button"; pv.addEventListener("click", () => step(-1));
+      const nx = el("button", "btn btn-quiet", "Next ›"); nx.type = "button"; nx.addEventListener("click", () => step(1));
+      const pick = el("select", "mkflipsel"); T.forEach((z) => { const o = el("option", null, z.t.name + (z.t.me ? " (you)" : "")); o.value = String(z.ti); if (z.ti === mkHteam) o.selected = true; pick.append(o); });
+      pick.addEventListener("change", () => { mkHteam = +pick.value; redraw(); });
+      nav.append(pv, pick, nx); w.append(nav);
+      w.append(el("h4", "pwh", `${sel.t.name} · ${Math.round(sel.pts)} starters' pts`), teamTable(sel)); }
     else if (mkHmode === "roster") { for (const t of T.slice().sort((a, b) => b.pts - a.pts)) w.append(el("h4", "pwh", `${t.t.name}${t.t.me ? " (you)" : ""} · ${Math.round(t.pts)} starters' pts`), teamTable(t)); }
     else {
       const all = T.flatMap((t) => t.rows.map((r) => Object.assign({}, r, { mine: t.t.me, tn: t.t.name })));
