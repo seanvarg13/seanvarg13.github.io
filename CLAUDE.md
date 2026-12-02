@@ -6651,3 +6651,7 @@ line can bring them back.
 * **"Tier 1:" bars (Sean, 2 Dec 2026)**: the tier bars read bold "Tier 1: <name>" (no white T1 box); an unnamed tier shows no name ("add a name" while editing).
 
 * **Move N… over the rankings room (Sean, 2 Dec 2026)**: the tier picker (`#modal`) drew at z 50 under the fixed rankings room, so Move 5… seemed dead; under `body.rankroom` it is z 75 (a phone: fixed, full screen, dimmed).
+
+* **Mock draft setup and History are full pages with just an × (Sean, 2 Dec 2026)**: `body.mkhubon` (set in `renderMock` while History or a new draft's setup shows) makes `main.wrap` a fixed full-screen sheet over the site header and bottom bar; the picker bar and ‹ Mock draft home button are replaced by a single × at the top right (`mkXRow`) that goes back to the Mock draft home. Not done yet: History's by-roster / bid-order / price-order views, why drafts ended with End draft weren't saved, auto-sim when your roster is full.
+
+* **Mock draft History views, ended drafts saved, auto-sim (Sean, 2 Dec 2026)**: an opened draft in History has a switch — One team · All rosters (every team's roster table) · Bid / Pick order (everyone in the order bid or picked) · By price (cost, or projection in a snake). Ending a draft early (every End button) now keeps it in History with the picks so far (`mkKeepEnded`) — before, only finished drafts were saved, so ended ones vanished. When your own roster has no open spots in a live mock, `mkTick` runs `mkSimRest` so the draft finishes and saves (`mk.autoSim`).

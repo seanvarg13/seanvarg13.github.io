@@ -44,7 +44,7 @@ function minorsId() {
     const until = async (fn, arg, ms = 60000) => { const t0 = Date.now();
       for (;;) { if (await pg.evaluate(fn, arg).catch(() => false)) return;
         if (errs.slice(stepAt).some((e) => e.startsWith("script error"))) throw new Error("gave up waiting after the error");
-        if (Date.now() - t0 > ms) throw new Error(`timed out after ${ms / 1000} s`); await pg.waitForTimeout(250); } };
+        if (Date.now() - t0 > ms) throw new Error(`timed out after ${ms / 1000} s: ${String(fn).slice(0, 140)}`); await pg.waitForTimeout(250); } };
     const count = (sel, n, ms) => until(([s, k]) => document.querySelectorAll(s).length >= k, [sel, n], ms);
     const clickAll = async (sel) => { const n = await pg.$$eval(sel, (a) => a.length); for (let i = 0; i < n; i++) { await pg.evaluate(([s, k]) => { const b = document.querySelectorAll(s)[k]; if (b) b.click(); }, [sel, i]); await pg.waitForTimeout(500); } return n; };
     // a Similar name in the Leaderboard's popup opens him in the popup, the × still there (Sean, 21 Oct 2026: under a last-N-PA window it drew his
@@ -54,6 +54,7 @@ function minorsId() {
       await until((w) => { const n = document.querySelector("#xboard.xpop .pgbname"); return !!(n && n.textContent.startsWith(w) && document.querySelector("#xboard.xpop .xpopx") && document.getElementById("modal").hidden && document.querySelector("#xboard.xpop table.sbt tbody tr")); }, who, 90000); };
     const prefs = async (patch) => { await pg.evaluate((p) => { let o = {}; try { o = JSON.parse(localStorage.getItem("draft2027.prefs") || "{}"); } catch (e) {} Object.assign(o, { v: 2 }, p); localStorage.setItem("draft2027.prefs", JSON.stringify(o)); }, patch); };
     const step = async (label, fn) => {
+      if (process.env.ONLY && !new RegExp(process.env.ONLY).test(label)) return;
       steps++; const n0 = stepAt = errs.length, t0 = Date.now(); let thrown = null;
       try { await fn(); } catch (e) { thrown = e.message.split("\n")[0]; }
       const bad = errs.slice(n0).concat(thrown ? [thrown] : []);
@@ -192,7 +193,7 @@ function minorsId() {
       // the page offers Enter the draft room; Enter reopens it; Escape leaves again; the draft is cleared so the next run starts clean
       await step("mock draft", async () => { await hash("#mock"); await until(() => document.querySelector("#pitchboard .pgrow .lbviews .pgpick .pgcur")?.textContent.trim() === "Mock draft" && !!document.querySelector("#pitchboard .mkset .mkgo"), 90000);
         await pg.evaluate(() => document.querySelector("#pitchboard .mkset .mkgo").click());   /* the home's New mock draft (2 Dec 2026) */
-        await until(() => /Start/.test(document.querySelector("#pitchboard .mkset .mkgo")?.textContent || "") && !!document.querySelector("#pitchboard .mkhome, #pitchboard .sbview"));
+        await until(() => /Start/.test(document.querySelector("#pitchboard .mkset .mkgo")?.textContent || "") && !!document.querySelector("#pitchboard .mkhubx"));
         await pg.evaluate(() => document.querySelector("#pitchboard .mkset .mkgo").click());
         await until(() => { const r = document.querySelector("#mkroom"); return r && !r.hidden && !!r.querySelector(".mktop") && !!r.querySelector(".mklist") && !!r.querySelector(".mkx"); });
         // a name opens his whole page as the popup over the room and holds the clock; closing it resumes the clock (27 Nov 2026)
@@ -237,7 +238,8 @@ function minorsId() {
         await until(() => document.querySelector("#mkroom").hidden && !!document.querySelector("#pitchboard .mkpagebtns") && /New mock draft/.test(document.querySelector("#pitchboard .mkcard").textContent));
         await pg.evaluate(() => [...document.querySelectorAll("#pitchboard .mkpagebtns .btn")].find((x) => x.textContent === "History").click());
         await until(() => !!document.querySelector("#pitchboard .mkhtable tbody .mkhname")); await pg.evaluate(() => document.querySelector("#pitchboard .mkhtable tbody .mkhname").click());
-        await until(() => document.querySelectorAll("#pitchboard .mkall tbody tr").length > 20);
+        await until(() => document.querySelectorAll("#pitchboard .mkteam tbody tr").length > 5);   /* One team */
+        for (const m of [/All rosters/, /order/, /price/i]) await pg.evaluate((src) => [...document.querySelectorAll("#pitchboard .mkhist .seg .segbtn")].find((b) => new RegExp(src.slice(1, src.lastIndexOf("/")), src.slice(src.lastIndexOf("/") + 1)).test(b.textContent)).click(), String(m)).then(() => until(() => document.querySelectorAll("#pitchboard .mkteam tbody tr").length > 20));
         await pg.evaluate(() => localStorage.removeItem("draft2027.mockhist"));
         await pg.evaluate(() => { localStorage.removeItem("draft2027.mocklast"); const d = JSON.parse(localStorage.getItem("draft2027.mockdraft") || "null"); });
         await pg.evaluate(() => { const x = document.querySelector("#mkroom .mkx"); if (x) x.click(); }); await pg.waitForTimeout(300);

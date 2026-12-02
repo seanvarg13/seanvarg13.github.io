@@ -6616,3 +6616,10 @@ body.boardon #rows.boardlist > li.tier > .th .tname { font-weight: 800 !importan
 /* The tier picker (Move N…) opens over the rankings room (Sean, 2 Dec 2026: Move 5 did nothing — it drew under the room) */
 :root:root:root:root:root:root:root:root:root:root:root:root body.rankroom #modal { z-index: 75; }
 :root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] body.rankroom #modal { position: fixed; inset: 0; overflow-y: auto; display: block; padding: 28px 12px 40px; background: rgba(0,0,0,.35); }
+
+/* Mock draft setup and History as full pages with only an × (Sean, 2 Dec 2026) */
+:root:root:root:root:root:root:root body.mkhubon:not(#k1) main.wrap { position: fixed !important; z-index: 71 !important; inset: 0 !important; width: auto !important; height: auto !important; max-height: none !important; margin: 0 !important; transform: none !important; border: 0 !important; border-radius: 0 !important; padding: env(safe-area-inset-top, 0px) 12px 16px !important; background: var(--ground, var(--surface)) !important; overflow-y: auto !important; display: block !important; }
+body.mkhubon header.top, body.mkhubon .pbar, body.mkhubon .pbarfade { display: none !important; }
+body.mkhubon .mkxrow { display: flex; justify-content: flex-end; padding: 10px 0 4px; position: sticky; top: 0; z-index: 3; }
+body.mkhubon .mkhubx { width: 40px; height: 40px; border: 1px solid var(--outline, #111); border-radius: 0; background: var(--surface); color: var(--ink); font: 400 26px/1 var(--body); padding: 0; cursor: pointer; }
+body.mkhubon #pitchboard { max-width: 1100px; margin: 0 auto; }
