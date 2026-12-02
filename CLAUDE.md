@@ -6647,3 +6647,5 @@ line can bring them back.
 * **Fuentes and Taylor as starters on Rankings (Sean, 2 Dec 2026)**: `RANK_SP` (800311 Didier Fuentes, 691799 Grant Taylor) in `app.js` puts SP first in `pitcherRoles`, so Rankings, Draft mode, the Fantasy lists and the Mock draft's eligibility list them as SPs (the Mock draft already forced Fuentes via `MK_SP`).
 
 * **Tier headers flush (Sean, 2 Dec 2026)**: a stuck tier bar (`li.tier > .th`) sticks at `top: 0` with no cover shadow, so no row shows above it, and every tier bar has a 3px top border in the table-frame colour.
+
+* **"Tier 1:" bars (Sean, 2 Dec 2026)**: the tier bars read bold "Tier 1: <name>" (no white T1 box); an unnamed tier shows no name ("add a name" while editing).
