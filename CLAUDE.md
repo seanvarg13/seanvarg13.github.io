@@ -6649,3 +6649,5 @@ line can bring them back.
 * **Tier headers flush (Sean, 2 Dec 2026)**: a stuck tier bar (`li.tier > .th`) sticks at `top: 0` with no cover shadow, so no row shows above it, and every tier bar has a 3px top border in the table-frame colour.
 
 * **"Tier 1:" bars (Sean, 2 Dec 2026)**: the tier bars read bold "Tier 1: <name>" (no white T1 box); an unnamed tier shows no name ("add a name" while editing).
+
+* **Move N… over the rankings room (Sean, 2 Dec 2026)**: the tier picker (`#modal`) drew at z 50 under the fixed rankings room, so Move 5… seemed dead; under `body.rankroom` it is z 75 (a phone: fixed, full screen, dimmed).

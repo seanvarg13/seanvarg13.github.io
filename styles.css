@@ -6612,3 +6612,7 @@ body.boardon #rows.boardlist .dqstar:disabled { opacity: .3; }
 
 body.boardon #rows.boardlist > li.tier > .th .t { min-width: 0 !important; height: auto !important; padding: 0 !important; background: none !important; color: #fff !important; font: 800 15px/1.2 var(--display) !important; }
 body.boardon #rows.boardlist > li.tier > .th .tname { font-weight: 800 !important; opacity: 1 !important; }   /* "Tier 1: name", bold (Sean, 2 Dec 2026) */
+
+/* The tier picker (Move N…) opens over the rankings room (Sean, 2 Dec 2026: Move 5 did nothing — it drew under the room) */
+:root:root:root:root:root:root:root:root:root:root:root:root body.rankroom #modal { z-index: 75; }
+:root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] body.rankroom #modal { position: fixed; inset: 0; overflow-y: auto; display: block; padding: 28px 12px 40px; background: rgba(0,0,0,.35); }
