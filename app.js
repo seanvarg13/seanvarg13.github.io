@@ -1986,6 +1986,7 @@
       // inputs with Mix wOBA (Strikeout 60 / Control 20 / Mix wOBA 20, meta.pitcherWeights)
       const avgPct = (...ks) => list.map((_, i) => (ks.every((k) => pct[k] && pct[k][i] != null) ? Math.round(ks.reduce((a, k) => a + pct[k][i], 0) / ks.length) : null));
       pct.kskl = avgPct("whf", "s2whf", "foul"); pct.ctrl = avgPct("strk", "b3strk");
+      pct.rawsk = list.map((_, i) => (pct.whf && pct.fpc && pct.strk && pct.whf[i] != null && pct.fpc[i] != null && pct.strk[i] != null ? Math.round(((pct.whf[i] + pct.fpc[i]) / 2 + pct.strk[i]) / 2) : null));   // Raw Skill (Sean, 2 Dec 2026): half the whiff side (Whiff% and Foul% of contact percentiles averaged), half Strike%
       const w = DATA.meta.pitcherWeights, tot = Object.values(w).reduce((a, b) => a + b, 0);
       score = list.map((_, i) => Object.entries(w).reduce((s, [k, v]) => s + ((pct[k] && pct[k][i]) ?? 50) * v, 0) / tot);
       scorePct = score.map((x) => Math.round(x));
@@ -1994,8 +1995,8 @@
     // Control (Sean, 5 Oct 2026: "an average of their strike percentile and their 3 ball strike percentile"): the two walk-formula
     // percentiles averaged, a 0-100 number like the Rating; the card's Skills section and nothing else
     const ctrlOf = (i) => (pct.ctrl ? pct.ctrl[i] : null), ksklOf = (i) => (pct.kskl ? pct.kskl[i] : null);
-    list.forEach((p, i) => stats.set(p.type + p.id, { pct: Object.assign(Object.fromEntries(allFor(g).map((m) => [m.key, pct[m.key][i]])), p.type === "P" ? { ctrl: ctrlOf(i), kskl: ksklOf(i) } : {}),
-                                                       score: score[i], scorePct: scorePct[i], blend: blend ? blend[i] : null, ctrl: p.type === "P" ? ctrlOf(i) : null, kskl: p.type === "P" ? ksklOf(i) : null }));
+    list.forEach((p, i) => stats.set(p.type + p.id, { pct: Object.assign(Object.fromEntries(allFor(g).map((m) => [m.key, pct[m.key][i]])), p.type === "P" ? { ctrl: ctrlOf(i), kskl: ksklOf(i), rawsk: pct.rawsk ? pct.rawsk[i] : null } : {}),
+                                                       score: score[i], scorePct: scorePct[i], blend: blend ? blend[i] : null, ctrl: p.type === "P" ? ctrlOf(i) : null, kskl: p.type === "P" ? ksklOf(i) : null, rawsk: p.type === "P" && pct.rawsk ? pct.rawsk[i] : null }));
     [...stats.entries()].sort((a, b) => b[1].score - a[1].score).forEach(([k, s], i) => { s.rank = i + 1; });
     // sorted oriented values + scores, so a player outside this pool can be placed in it
     const sorted = {};
@@ -2174,6 +2175,7 @@
     pct.xkbb = xkbb0 == null || !pl.sorted.xkbb ? null : insertPct(pl.sorted.xkbb, xkbb0);
     pct.ctrl = pct.strk != null && pct.b3strk != null ? Math.round((pct.strk + pct.b3strk) / 2) : null;   // Control and Strikeout: the Rating's skills (5 Oct 2026)
     pct.kskl = pct.whf != null && pct.s2whf != null && pct.foul != null ? Math.round((pct.whf + pct.s2whf + pct.foul) / 3) : null;
+    pct.rawsk = pct.whf != null && pct.fpc != null && pct.strk != null ? Math.round(((pct.whf + pct.fpc) / 2 + pct.strk) / 2) : null;
     const w = DATA.meta.pitcherWeights, tot = Object.values(w).reduce((a, b) => a + b, 0);
     const score = Object.entries(w).reduce((s, [k, v]) => s + (pct[k] ?? 50) * v, 0) / tot;
     let above = 0; for (const s of pl.scores) if (s > score) above++;
@@ -2209,7 +2211,7 @@
     pct.mera = mera == null || !pl.sorted.mera ? null : insertPct(pl.sorted.mera, -mera);
     const wsgp = wsgpFrom(pct.whf, pct.strk, pct.gb, pct.pu);
     pct.wsgp = wsgp == null || !pl.sorted.wsgp ? null : insertPct(pl.sorted.wsgp, wsgp);
-    return { pct, score, scorePct: Math.round(score), rank: above + 1, outside: true, ukbb, ukb, ctrl: pct.ctrl, kskl: pct.kskl,
+    return { pct, score, scorePct: Math.round(score), rank: above + 1, outside: true, ukbb, ukb, ctrl: pct.ctrl, kskl: pct.kskl, rawsk: pct.rawsk,
              uk: ukbb ? ukbb.k : null, ubb: ukbb ? ukbb.bb : null, uera, suera, puera, mera, mixw, wsgp, ...nx };
   }
 
@@ -6710,6 +6712,7 @@
     nbb: "pBB%: the walk rate his pitches project for next season — a fit trained on the following year's BB% from his strikes, swings, first-pitch and three-ball strikes, stuff, location, mix and age, never his actual BB%.",
     ctrl: "Control: his Strike% percentile and his 3-ball Strike% percentile averaged — the two rates the walk formula reads most, as one 0-100 number (the bubble is the number itself).",
     rating: "Rating: his nERA percentile — luck-neutral ERA, every ball in play at the league's value for its type, ranked among the season's qualifiers (Sean, 6 Oct 2026).",
+    rawsk: "Raw Skill: half his whiff side (the Whiff% and Foul% of contact percentiles averaged) and half his Strike% percentile, as one 0-100 number (the bubble is the number itself). Open it to see the three percentiles.",
     kskl: "Strikeout: his Whiff%, 2-strike Whiff% and Foul% percentiles averaged — the three rates that turn pitches into strikeouts, as one 0-100 number (the bubble is the number itself).",
     ksklx: "xStrikeout: the same three rates as the Pitching+ models expect them from his pitches, where he throws them and the batter's swing — xWhiff%, x2-strike Whiff% and xFoul% percentiles averaged.",
     xkbbs: "Pitching+ x(K-BB)%: xK% minus xBB% — the strikeout-minus-walk rate his stuff and spots say he should have; the xRating's main input (higher is better).",
@@ -11198,6 +11201,7 @@
   // Results first (Sean, 4 Oct 2026: "add results section that goes up top that has the x(K-bb)% mix woba, and then his rating"): the Rating's
   // two inputs and the Rating itself. 9 rows left, 10 right
   const RATING_M = { key: "rating", label: "Rating", hib: true, dec: 0, int: true, unit: "" };
+  const RAWSK_M = { key: "rawsk", label: "Raw Skill", hib: true, dec: 0, int: true, unit: "" };
   const CTRL_M = { key: "ctrl", label: "Control", hib: true, dec: 0, int: true, unit: "" };
   const KSKL_M = { key: "kskl", label: "Strikeout", hib: true, dec: 0, int: true, unit: "" }, KSKLX_M = { key: "ksklx", label: "xStrikeout", hib: true, dec: 0, int: true, unit: "" };   // Whiff% / 2-strike Whiff% / Foul% percentiles averaged; the Pitching+ expected ones on the Stuff side (Sean, 5 Oct 2026)   // Strike% and 3-ball Strike% percentiles averaged (Sean, 5 Oct 2026)
   // then (Sean, minutes later: "get rid of results and in skills show just x(k-bb)%, mix woba and rating"): one section, Skills, with the three
@@ -11224,12 +11228,12 @@
   // Control, Swing & Miss = K% · Whiff% (fold-out: 2-strike Whiff%, Foul%, Called Strike%); the Stuff side the Pitching+ expected ones
   // Walk Avoidance under Swing & Miss, ahead of Batted Ball (Sean, 5 Oct 2026); left 7 rows, right 6
   // Skills = K-BB% · Mix wOBA, K% back atop Swing & Miss and BB% atop Command (Walk Avoidance renamed) with a line break ("|") after each, no Results (Sean, 6 Oct 2026)
-  const PCT_COLS_P = [[["Process", ["nera", "xnera", "siera", "zco"]], ["Swing & Miss", ["k", "whf", "cstr", "fpc"]]],
+  const PCT_COLS_P = [[["Process", ["nera", "xnera", "siera", { k: "zco", sub: ["zcon", "osw"] }, { k: "rawsk", sub: ["whf", "fpc", "strk"] }]], ["Swing & Miss", ["k", "whf", "cstr", "fpc"]]],
                       [["Command", ["bb", "strk", "fstrk", "b3strk"]], ["Batted Ball", ["gb", "pu", "mixw"]]]];   // the EV-allowed-by-type rows lasted an evening (Sean, 8 Oct 2026); they stay columns   // the Rating's inputs are Skills (Strikeout, Control) and Mix wOBA (5 Oct 2026)
   // the Stuff side (Sean, 6 Oct 2026: "for the swing and miss stuff you use all the expected whiff expected two strike whiff expected called
   // strikes and expected fouls from the pitching+ model, and also use expected batted ball stuff from it too ... an xK% too"): every bar off
   // the Pitching+ models — xK% (Pitching+ xK%), xWhiff%, x2-strike Whiff%, xCalled Strike%, xFoul% of contact, xBB%, xGB% / xPU% / Mix xwOBA
-  const PCT_COLS_PS = [[["Process", ["nera", "xnera", "siera", "zco"]], ["Swing & Miss", ["xks", "nwhf", "ncstr", "nfpc"]]],
+  const PCT_COLS_PS = [[["Process", ["nera", "xnera", "siera", { k: "zco", sub: ["zcon", "osw"] }, { k: "rawsk", sub: ["whf", "fpc", "strk"] }]], ["Swing & Miss", ["xks", "nwhf", "ncstr", "nfpc"]]],
                        [["Command", ["xbbf", "strk", "fstrk", "b3strk"]], ["Batted Ball", ["ngb", "npu", "nmix"]]]];
   const STUFF_LABELS = { nfpc: "xFoul% of contact", xnera: "xnERA", xbbf: "xBB%", xks: "xK%", xkbbs: "x(K-BB)%", ngb: "xGB%", npu: "xPU%", nmix: "Mix xwOBA", xrat: "xRating", nwhf: "xWhiff%", nfoul: "xFoul%", xkws: "xWhiff% − xK%", ns2whf: "x2-strike Whiff%", ncstr: "xCalled Strike%" };
   const stuffSide = () => state.cardSide === "stuff";   // the Raw / Stuff switch is back (Sean, 6 Oct 2026: "add back the raw vs stuff button")
@@ -11275,6 +11279,7 @@
     // blend, so the bubble is the number itself; not a column (the headline is), so it isn't in `all`
     const val = (k) => { if (k === "rating") return p.type === "P" && st && st.score != null ? { m: RATING_M, v: Math.round(st.score), k } : null;
       if (k === "ctrl") return p.type === "P" && st && st.ctrl != null ? { m: CTRL_M, v: st.ctrl, k } : null;
+      if (k === "rawsk") return p.type === "P" && st && st.rawsk != null ? { m: RAWSK_M, v: st.rawsk, k } : null;
       if (k === "kskl") return p.type === "P" && st && st.kskl != null ? { m: KSKL_M, v: st.kskl, k } : null;
       if (k === "ksklx") return p.type === "P" && st && st.ksklx != null ? { m: KSKLX_M, v: st.ksklx, k } : null;
       const m = all.find((x) => x.key === k); if (!m || (noEV && NEEDS_EV.has(k))) return null; const v = metricValue(m, pv, st); return v == null ? null : { m, v, k }; };
@@ -11285,7 +11290,7 @@
       if (!got) return null;
       const lab = (labels && labels[key0]) || PCT_LABEL[got.k];
       const m = Object.assign({}, got.m, lab ? { label: lab } : {}, got.k === "xrat" ? { int: true } : {});   // the xRating row prints whole, like the Rating's
-      const own = got.k === "rating" || got.k === "xrat" || got.k === "ctrl" || got.k === "kskl" || got.k === "ksklx";   // percentile blends already: the bubble is the number
+      const own = got.k === "rating" || got.k === "xrat" || got.k === "ctrl" || got.k === "rawsk" || got.k === "kskl" || got.k === "ksklx";   // percentile blends already: the bubble is the number
       const pct = own ? Math.round(got.v) : st.pct[got.k];
       const lg = own ? 50 : lgOf(got.k, m), prev = prevOf ? prevOf(m, got.k) : null;
       const wl = WS_VAL.has(got.k) || WS_VAL.has(m.key) ? wsLab(m.label) : m.label;
