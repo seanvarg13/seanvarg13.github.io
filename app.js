@@ -12068,12 +12068,13 @@
     plate.classList.add("pbone");
     const row1 = el("div", "pbrow1"); row1.append(bioStrip(p, b)); if (backAt || hasChips) row1.append(ctl);   /* Back and the chips at the bio line's right */
     txt.append(row1);   /* the bio rides in the sticky bar under his name (Sean, 9 Oct 2026: "make the bio stuff scroll with it too") */
-    // in the draft room the band carries his fantasy boxes in the Summary's place, sliding sideways (Sean, 27 Nov 2026)
-    if ((state.mode === "mock" || state.mode === "rankings" || state.mode === "draft") && xPop) { const fb = renderFantasyTab(p), t = fb.querySelector(".fanttiles"), w = el("div", "pbfant");
-      if (t) { if (st && st.pct) plate.append(summaryBlock(p, st)); const hd = fb.querySelector(".rollsub"); if (hd) w.append(el("div", "pbfanthd", hd.textContent)); w.append(t); plate.append(w); } else if (st && st.pct) plate.append(summaryBlock(p, st)); }
-    else if (st && st.pct) plate.append(summaryBlock(p, st));
+    if (st && st.pct) plate.append(summaryBlock(p, st));
+    // in the draft room a second band under the Summary carries his fantasy boxes, sliding sideways (Sean, 2 Dec 2026)
+    let fantBand = null;
+    if ((state.mode === "mock" || state.mode === "rankings" || state.mode === "draft") && xPop) { const fb = renderFantasyTab(p), t = fb.querySelector(".fanttiles");
+      if (t) { fantBand = el("div", "mplate pbfantband"); const w = el("div", "pbfant"), hd = fb.querySelector(".rollsub"); if (hd) w.append(el("div", "pbfanthd", hd.textContent)); w.append(t); fantBand.append(w); } }
     if (o.entry && !isMulti(o.key)) { const sum = filtersWindow(p, twoWay, inWin); if (!state.cardTools && sum.childNodes.length) plate.append(sum); }
-    top.append(plate);
+    top.append(plate); if (fantBand) top.append(fantBand);
     return top;
   }
   // pins the page's year / level / Filters group: a placeholder of its size keeps its place in the band and the group is fixed at that spot's
