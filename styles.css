@@ -6623,3 +6623,6 @@ body.mkhubon header.top, body.mkhubon .pbar, body.mkhubon .pbarfade { display: n
 body.mkhubon .mkxrow { display: flex; justify-content: flex-end; padding: 10px 0 4px; position: sticky; top: 0; z-index: 3; }
 body.mkhubon .mkhubx { width: 40px; height: 40px; border: 1px solid var(--outline, #111); border-radius: 0; background: var(--surface); color: var(--ink); font: 400 26px/1 var(--body); padding: 0; cursor: pointer; }
 body.mkhubon #pitchboard { max-width: 1100px; margin: 0 auto; }
+
+.mkflip { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
+.mkflip .mkflipsel { flex: 1 1 auto; min-width: 0; height: 36px; font: 600 14px var(--body); }
