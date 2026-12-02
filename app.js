@@ -2403,8 +2403,10 @@
     if (p.ctx.IPs != null) { if (p.ctx.IPs >= ESPN.spIP) r.push("SP"); if (p.ctx.IPr >= ESPN.rpIP) r.push("RP"); }
     if (!r.length) r.push(p.primary);
     for (const x of addedPos(p)) if ((x === "SP" || x === "RP") && !r.includes(x)) r.push(x);
+    if (RANK_SP.has(String(p.id)) && !r.includes("SP")) r.unshift("SP");   /* 2026 relievers ranked as 2027 starters (Sean, 2 Dec 2026) */
     return r;
   }
+  const RANK_SP = new Set(["800311", "691799"]);   /* Didier Fuentes, Grant Taylor */
   // Where he played that season (Sean, 30 Sep 2026): the positions he spent at least a tenth of his games at, most first, up to
   // three; a pitcher's SP / RP by that season's starts and relief outings. Next year's fantasy eligibility (posLabel) is only
   // what the fantasy pages show — Rankings, the Draft board, Eligibility and Fantasy.
