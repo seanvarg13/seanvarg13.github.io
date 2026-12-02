@@ -3061,9 +3061,9 @@
     const head = (t, untiered) => {
       const th = el("div", "th");
       if (!untiered) {
-        th.append(el("span", "t", `T${t + 1}`));
+        th.append(el("span", "t", `Tier ${t + 1}:`));
         const nm = names[t] || "";
-        const lbl = el("span", "tname" + (nm ? "" : " plain"), nm || `Tier ${t + 1}`);
+        const lbl = el("span", "tname" + (nm ? "" : " plain"), nm || (rankMode ? "add a name" : ""));
         if (rankMode) {
           lbl.classList.add("editable"); lbl.title = "Click to name this tier";
           lbl.addEventListener("click", () => {

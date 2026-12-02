@@ -6609,3 +6609,6 @@ body.boardon #rows.boardlist .dqstar:disabled { opacity: .3; }
 :root:root:root .pbfantband { background: var(--band2); padding: 8px 12px 10px; margin: 0; border-top: 1px solid var(--phsep, rgba(255,255,255,.4)); overflow: visible; }
 :root:root:root .pbfantband .pbfant { padding: 0; }
 .mktable td.mkqc { width: 30px; text-align: center; padding: 0 2px; }
+
+body.boardon #rows.boardlist > li.tier > .th .t { min-width: 0 !important; height: auto !important; padding: 0 !important; background: none !important; color: #fff !important; font: 800 15px/1.2 var(--display) !important; }
+body.boardon #rows.boardlist > li.tier > .th .tname { font-weight: 800 !important; opacity: 1 !important; }   /* "Tier 1: name", bold (Sean, 2 Dec 2026) */
