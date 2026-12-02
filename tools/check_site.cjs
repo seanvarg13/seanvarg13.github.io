@@ -44,7 +44,7 @@ function minorsId() {
     const until = async (fn, arg, ms = 60000) => { const t0 = Date.now();
       for (;;) { if (await pg.evaluate(fn, arg).catch(() => false)) return;
         if (errs.slice(stepAt).some((e) => e.startsWith("script error"))) throw new Error("gave up waiting after the error");
-        if (Date.now() - t0 > ms) throw new Error(`timed out after ${ms / 1000} s`); await pg.waitForTimeout(250); } };
+        if (Date.now() - t0 > ms) throw new Error(`timed out after ${ms / 1000} s: ${String(fn).slice(0, 140)}`); await pg.waitForTimeout(250); } };
     const count = (sel, n, ms) => until(([s, k]) => document.querySelectorAll(s).length >= k, [sel, n], ms);
     const clickAll = async (sel) => { const n = await pg.$$eval(sel, (a) => a.length); for (let i = 0; i < n; i++) { await pg.evaluate(([s, k]) => { const b = document.querySelectorAll(s)[k]; if (b) b.click(); }, [sel, i]); await pg.waitForTimeout(500); } return n; };
     // a Similar name in the Leaderboard's popup opens him in the popup, the × still there (Sean, 21 Oct 2026: under a last-N-PA window it drew his
