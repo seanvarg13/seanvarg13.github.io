@@ -6607,3 +6607,4 @@ body.boardon #rows.boardlist .dqstar:disabled { opacity: .3; }
 /* the draft room's fantasy boxes: a band of their own under the Summary (Sean, 2 Dec 2026) */
 :root:root:root .pbfantband { background: var(--band2); padding: 8px 12px 10px; margin: 0; border-top: 1px solid var(--phsep, rgba(255,255,255,.4)); overflow: visible; }
 :root:root:root .pbfantband .pbfant { padding: 0; }
+.mktable td.mkqc { width: 30px; text-align: center; padding: 0 2px; }

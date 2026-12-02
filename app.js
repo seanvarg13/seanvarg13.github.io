@@ -8184,9 +8184,9 @@
     const cq = fromLine || vw ? (fRows(String(DATA.meta.season), grp) || []).filter(fMinOK) : qual;
     const ppaVals = grp === "H" ? cq.filter((r) => r.o.PA).map((r) => r.pts / r.o.PA) : [];
     const ppaPct = (v) => (ppaVals.length && v != null ? Math.round(100 * ppaVals.filter((x) => x < v).length / ppaVals.length) : null);
-    if (grp === "H" && o.PA) { tile((tot / o.PA).toFixed(3), "points per PA", qual.some((r) => r.p.id === p.id) ? rank(ppaVals, tot / o.PA) : "");
+    if (grp === "H" && o.PA) { tile((tot / o.PA).toFixed(3), "points per PA", qual.some((r) => r.p.id === p.id) ? rank(ppaVals, tot / o.PA) : "", rows && qual.some((r) => r.p.id === p.id) ? posRank(qual.filter((r) => r.o.PA), (r) => r.pts / r.o.PA, tot / o.PA) : "");
       const b = tiles.lastChild.querySelector("b"), pc = ppaPct(tot / o.PA); if (b && pc != null) { paint(b, pc); b.classList.add("ppachip"); } }
-    if (grp === "H" && o.PA) tile((o.PA / o.G).toFixed(2), "PA per game", rows && qual.some((r) => r.p.id === p.id) ? rank(qual.filter((r) => r.o.PA).map((r) => r.o.PA / r.o.G), o.PA / o.G) : "");
+    if (grp === "H" && o.PA) tile((o.PA / o.G).toFixed(2), "PA per game", rows && qual.some((r) => r.p.id === p.id) ? rank(qual.filter((r) => r.o.PA).map((r) => r.o.PA / r.o.G), o.PA / o.G) : "", rows && qual.some((r) => r.p.id === p.id) ? posRank(qual.filter((r) => r.o.PA), (r) => r.o.PA / r.o.G, o.PA / o.G) : "");
     tile(String(o.G), grp === "H" ? "games" : `games · ${o.GS} GS`, grp === "H" ? `${o.PA} PA` : `${outsIP(o.OUTS)} IP`);
     if (grp === "P" && o.games) {                        // per start and per relief outing, when he has had both
       const st = o.games.filter((g) => g.GS), rl = o.games.filter((g) => !g.GS);
@@ -14177,7 +14177,7 @@
   }
   const mkSlotList = (roster, bench = true) => MK_SLOTS.flatMap(([s]) => (s === "BN" && !bench ? [] : Array(roster[s] || 0).fill(s)));
   // the best assignment of players to slots (a bipartite matching, small enough to do by augmenting paths), starters first
-  function mkAssign(players, roster) {
+  function mkAssignMax(players, roster) {
     const slots = mkSlotList(roster), own = new Array(slots.length).fill(-1);
     const order = players.map((_, i) => i).sort((a, b) => (players[b].espn || 0) - (players[a].espn || 0));
     const tryP = (i, seen) => { for (let s = 0; s < slots.length; s++) { if (seen[s] || !mkFits(players[i], slots[s])) continue; seen[s] = true; if (own[s] < 0 || tryP(own[s], seen)) { own[s] = i; return true; } } return false; };
@@ -14189,9 +14189,18 @@
     for (const i of order) if (!placed.has(i)) { for (let s = nb; s < slots.length; s++) if (own[s] < 0) { own[s] = i; placed.add(i); break; } }
     return { slots, own, ok: placed.size === players.length };
   }
-  const mkCanAdd = (team, x, roster) => mkAssign([...team.picks.map((q) => mkP(q.k)), x], roster).ok;
+  /* ESPN's way (Sean, 2 Dec 2026: "down fill their position like espn does and not upfill"): each player, in the order he was picked, takes the first open
+     slot that fits, scanning the lineup from the top (C, 1B, 2B, 3B, SS, then 2B/SS, 1B/3B, OF, UTIL, P), else the bench, and stays where he landed. Whether
+     a pick is allowed at all is still the matching's call (mkAssignMax), so a flex player can't strand a roster. */
+  function mkAssign(players, roster) {
+    const slots = mkSlotList(roster), own = new Array(slots.length).fill(-1), left = [];
+    players.forEach((x, i) => { let s = slots.findIndex((sl, j) => own[j] < 0 && sl !== "BN" && mkFits(x, sl)); if (s < 0) s = slots.findIndex((sl, j) => own[j] < 0 && sl === "BN"); if (s >= 0) own[s] = i; else left.push(i); });
+    if (left.length) { const m = mkAssignMax(players, roster); return { slots: m.slots, own: m.own, ok: m.ok }; }
+    return { slots, own, ok: true };
+  }
+  const mkCanAdd = (team, x, roster) => mkAssignMax([...team.picks.map((q) => mkP(q.k)), x], roster).ok;
   const mkFillsStarter = (team, x, roster) => {
-    const a = mkAssign([...team.picks.map((q) => mkP(q.k)), x], roster), i = team.picks.length;
+    const a = mkAssignMax([...team.picks.map((q) => mkP(q.k)), x], roster), i = team.picks.length;
     return a.own.some((o, s) => o === i && a.slots[s] !== "BN");
   };
   // value over replacement for a league: fill every team's starting slots by projected points, then the benches; replacement at a
@@ -14908,7 +14917,7 @@
     rows = rows.slice(0, 250);
     if (qv) rows = mk.queue.filter((k) => !taken.has(k)).map((k) => mkP(k)).filter(Boolean);
     const t = el("table", "sbt brt mktable" + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
-    for (const [h, c] of [["ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", null]]) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
+    for (const [h, c] of [["ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", null], ...(qv ? [["", null], ["", null], ["", null]] : [])]) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
     th.append(hr); t.append(th); const tb = el("tbody");
     for (const x of rows) {
       const tr = el("tr"); const gone = taken.has(x.k); if (gone) tr.className = "mkgone";
@@ -14923,8 +14932,9 @@
       else {
         if (off && myTurn && !gone) { const b = el("button", "btn mkdraft", "Draft"); b.type = "button"; b.addEventListener("click", () => { mkUI.off = x.k; mkDraw(); }); act.append(b); }
         else if (myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) mkNominate(mk.me, x.k, Math.min(mkMaxBid(me), A.open || 1)); else mkDraftPick(x.k); }); act.append(b); }
-        if (qv) { const i = rows.indexOf(x), up = el("button", "linkbtn", "↑"); up.type = "button"; up.disabled = !i; up.addEventListener("click", () => { const j = mk.queue.indexOf(x.k), p = mk.queue.indexOf(rows[i - 1].k); [mk.queue[j], mk.queue[p]] = [mk.queue[p], mk.queue[j]]; mkSave(); mkDraw(); });
-          const rm = el("button", "linkbtn", "×"); rm.type = "button"; rm.addEventListener("click", () => { mk.queue = mk.queue.filter((z) => z !== x.k); mkSave(); mkDraw(); }); act.append(up, rm); tr.append(act); tb.append(tr); continue; }
+        if (qv) { const i = rows.indexOf(x), mv = (d) => { const j = mk.queue.indexOf(x.k), p = mk.queue.indexOf(rows[i + d].k); [mk.queue[j], mk.queue[p]] = [mk.queue[p], mk.queue[j]]; mkSave(); mkDraw(); };
+          const cell = (txt, ttl, dis, fn) => { const td = el("td", "mkqc"), b = el("button", "linkbtn", txt); b.type = "button"; b.title = ttl; b.disabled = dis; b.addEventListener("click", fn); td.append(b); return td; };   /* ↑ ↓ × each in a column of its own (Sean, 2 Dec 2026) */
+          tr.append(act, cell("↑", "Move up", !i, () => mv(-1)), cell("↓", "Move down", i === rows.length - 1, () => mv(1)), cell("×", "Take out of your queue", false, () => { mk.queue = mk.queue.filter((z) => z !== x.k); mkSave(); mkDraw(); })); tb.append(tr); continue; }
         const qd = mk.queue.includes(x.k), s = el("button", "linkbtn mkstar", qd ? "★" : "☆"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
         s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); act.append(s);
       }
