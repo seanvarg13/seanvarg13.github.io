@@ -238,7 +238,8 @@ function minorsId() {
         await until(() => document.querySelector("#mkroom").hidden && !!document.querySelector("#pitchboard .mkpagebtns") && /New mock draft/.test(document.querySelector("#pitchboard .mkcard").textContent));
         await pg.evaluate(() => [...document.querySelectorAll("#pitchboard .mkpagebtns .btn")].find((x) => x.textContent === "History").click());
         await until(() => !!document.querySelector("#pitchboard .mkhtable tbody .mkhname")); await pg.evaluate(() => document.querySelector("#pitchboard .mkhtable tbody .mkhname").click());
-        await until(() => document.querySelectorAll("#pitchboard .mkall tbody tr").length > 20);
+        await until(() => document.querySelectorAll("#pitchboard .mkteam tbody tr").length > 5);   /* One team */
+        for (const m of [/All rosters/, /order/, /price/i]) await pg.evaluate((src) => [...document.querySelectorAll("#pitchboard .mkhist .seg .segbtn")].find((b) => new RegExp(src.slice(1, src.lastIndexOf("/")), src.slice(src.lastIndexOf("/") + 1)).test(b.textContent)).click(), String(m)).then(() => until(() => document.querySelectorAll("#pitchboard .mkteam tbody tr").length > 20));
         await pg.evaluate(() => localStorage.removeItem("draft2027.mockhist"));
         await pg.evaluate(() => { localStorage.removeItem("draft2027.mocklast"); const d = JSON.parse(localStorage.getItem("draft2027.mockdraft") || "null"); });
         await pg.evaluate(() => { const x = document.querySelector("#mkroom .mkx"); if (x) x.click(); }); await pg.waitForTimeout(300);
