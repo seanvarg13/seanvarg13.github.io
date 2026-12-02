@@ -14899,13 +14899,14 @@
     pane.append(bar, list); return pane;
   }
   function mkDrawList() { const l = document.querySelector(".mklist"); if (l) l.replaceChildren(mkTable()); }
-  function mkTable() {
+  function mkTable(qv) {   /* qv: the queue view — the same table over his queued players in his order, ↑ / × in the action cell (Sean, 2 Dec 2026) */
     const taken = mkTaken(), me = mk.teams[mk.me], auc = mk.set.type === "auction", A = mk.auc;
     const off = mk.set.offline, myTurn = off ? mk.status === "live" : !mk.paused && mk.status === "live" && (auc ? A.phase === "nom" && mk.teams[A.nom].me : mk.teams[mkOnClock()].me);
     const nq = norm(mkUI.q || "");
     let rows = mkPool().filter((x) => (!mkUI.hide || !taken.has(x.k)) && (mkUI.pos === "ALL" || (mkUI.pos === "HIT" ? x.type === "H" : mkUI.pos === "PIT" ? x.type === "P" : mkUI.pos === "2B/SS" ? x.elig.includes("2B") || x.elig.includes("SS") : mkUI.pos === "1B/3B" ? x.elig.includes("1B") || x.elig.includes("3B") : mkUI.pos === "DH" ? x.type === "H" : x.elig.includes(mkUI.pos))) && (!nq || norm(x.name).includes(nq)));
     if (mkUI.sort === "proj") rows.sort((a, b) => b.mine - a.mine); else if (mkUI.sort === "val") rows.sort((a, b) => mkVal(b.k) - mkVal(a.k) || a.adp - b.adp);
     rows = rows.slice(0, 250);
+    if (qv) rows = mk.queue.filter((k) => !taken.has(k)).map((k) => mkP(k)).filter(Boolean);
     const t = el("table", "sbt brt mktable" + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
     for (const [h, c] of [["ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", null]]) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
     th.append(hr); t.append(th); const tb = el("tbody");
@@ -14922,13 +14923,15 @@
       else {
         if (off && myTurn && !gone) { const b = el("button", "btn mkdraft", "Draft"); b.type = "button"; b.addEventListener("click", () => { mkUI.off = x.k; mkDraw(); }); act.append(b); }
         else if (myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) mkNominate(mk.me, x.k, Math.min(mkMaxBid(me), A.open || 1)); else mkDraftPick(x.k); }); act.append(b); }
+        if (qv) { const i = rows.indexOf(x), up = el("button", "linkbtn", "↑"); up.type = "button"; up.disabled = !i; up.addEventListener("click", () => { const j = mk.queue.indexOf(x.k), p = mk.queue.indexOf(rows[i - 1].k); [mk.queue[j], mk.queue[p]] = [mk.queue[p], mk.queue[j]]; mkSave(); mkDraw(); });
+          const rm = el("button", "linkbtn", "×"); rm.type = "button"; rm.addEventListener("click", () => { mk.queue = mk.queue.filter((z) => z !== x.k); mkSave(); mkDraw(); }); act.append(up, rm); tr.append(act); tb.append(tr); continue; }
         const qd = mk.queue.includes(x.k), s = el("button", "linkbtn mkstar", qd ? "★" : "☆"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
         s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); act.append(s);
       }
       tr.append(act); tb.append(tr);
     }
     t.append(tb);
-    if (!rows.length) { const w = el("div"); w.append(t, el("p", "note", "Nobody matches.")); return w; }
+    if (!rows.length) { const w = el("div"); w.append(t, el("p", "note", qv ? "Tap ☆ beside a player to queue him. When your clock runs out you get the first one who fits." : "Nobody matches.")); return w; }
     return t;
   }
   function mkSidePane(which) {
@@ -14989,16 +14992,7 @@
         ul.append(li); }
       w.append(ul);
     } else if (which === "queue") {
-      const taken = mkTaken(), q = mk.queue.filter((k) => !taken.has(k));
-      if (!q.length) w.append(el("p", "note", "Tap ☆ beside a player to queue him. When your clock runs out you get the first one who fits."));
-      const ul = el("ol", "mklog"); q.forEach((k, i) => { const x = mkP(k), li = el("li"); li.append(el("b", null, x.name), ` ${x.elig[0]} · ADP ${x.adp} `);
-        const up = el("button", "linkbtn", "↑"); up.type = "button"; up.disabled = !i; up.addEventListener("click", () => { const j = mk.queue.indexOf(k), p = mk.queue.indexOf(q[i - 1]); [mk.queue[j], mk.queue[p]] = [mk.queue[p], mk.queue[j]]; mkSave(); mkDraw(); });
-        const rm = el("button", "linkbtn", "×"); rm.type = "button"; rm.addEventListener("click", () => { mk.queue = mk.queue.filter((z) => z !== k); mkSave(); mkDraw(); });
-        li.append(up, rm);
-        { const A = mk.auc, auc = mk.set.type === "auction", mine = auc && A && !mk.paused && mk.status === "live" && A.phase === "nom" && mk.teams[A.nom].me;   /* nominate from the queue (30 Nov 2026) */
-          if (mine && mkCanAdd(mk.teams[mk.me], x, mk.set.roster)) { const nb = el("button", "btn mkdraft", "Nominate"); nb.type = "button"; nb.addEventListener("click", () => mkNominate(mk.me, x.k, Math.min(mkMaxBid(mk.teams[mk.me]), A.open || 1))); li.append(nb); } }
-        ul.append(li); });
-      w.append(ul);
+      const sc = el("div", "mkscroll"); sc.append(mkTable(true)); w.append(sc);
     }
     return w;
   }
