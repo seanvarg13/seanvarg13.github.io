@@ -15008,10 +15008,10 @@
       e.preventDefault(); e.stopPropagation(); mkUI.qdrag = true;
       const box = tr.getBoundingClientRect(), off = e.clientY - box.top, ghost = el("div", "mkqghost");
       ghost.style.cssText = `position:fixed;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;z-index:500;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;box-sizing:border-box;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line-soft,#bbb);box-shadow:0 14px 28px rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.2);transform:perspective(700px) rotateX(7deg) scale(1.04);transform-origin:50% 100%;transition:transform .12s;`;
-      const who = tr.querySelector("td.nm"), act = tr.querySelector("td.mkact");
+      const who = tr.querySelector("td.nm"), act = tr.querySelector("td.mkact"), hnd = el("span", null, "≡"); hnd.style.cssText = "font-size:28px;margin-left:10px;color:#888";
       const l = el("div"); l.style.cssText = "display:flex;align-items:center;min-width:0;overflow:hidden;white-space:nowrap;font-weight:600"; if (who) l.append(...[...who.childNodes].map((n) => n.cloneNode(true)));
       const r = el("div"); r.style.cssText = "display:flex;align-items:center;flex:none"; if (act) r.append(...[...act.childNodes].map((n) => n.cloneNode(true)));
-      ghost.append(l, r); document.body.append(ghost); tr.style.visibility = "hidden";
+      r.append(hnd); ghost.append(l, r); document.body.append(ghost); tr.style.visibility = "hidden";
       const move = (ev) => { ev.preventDefault(); ghost.style.top = (ev.clientY - off) + "px";
         const o = document.elementsFromPoint(ev.clientX, ev.clientY).find((n) => n.closest && n.closest("[data-k]") && n.closest("[data-k]") !== tr), r2 = o && o.closest("[data-k]"); if (!r2 || r2.parentNode !== tb) return;
         const bb = r2.getBoundingClientRect(), before = ev.clientY < bb.top + bb.height / 2, ref = before ? r2 : r2.nextSibling; if (ref === tr || ref === tr.nextSibling && !before) return;
@@ -15036,7 +15036,7 @@
     if (qv) rows = mk.queue.filter((k) => !taken.has(k)).map((k) => mkP(k)).filter(Boolean);
     const qedit = false;   /* the queue is always the reorderable list, as ESPN's is (Sean, 3 Dec 2026) */
     const t = el("table", "sbt brt mktable" + (qv ? " mkqv" : "") + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
-    for (const [h, c] of (qv ? [["#", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", null]] : [["ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
+    for (const [h, c] of (qv ? [["#", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", "mkqh"], ["", "mkqh"]] : [["ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
     th.append(hr); t.append(th); const tb = el("tbody");
     for (const x of rows) {
       const tr = el("tr"); const gone = taken.has(x.k); if (gone) tr.className = "mkgone";
@@ -15062,9 +15062,10 @@
         else if (myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) mkNominate(mk.me, x.k, Math.min(mkMaxBid(me), A.open || 1)); else mkDraftPick(x.k); }); act.append(b); }
         const qd = mk.queue.includes(x.k), s = el("button", "mkstar mkqpill" + (qd ? "" : " mkqoff"), qd ? "Queued" : "Queue"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
         s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); act.append(s);
-        if (qv) { const gh = el("span", "mkgh", "≡"); gh.title = "Drag to reorder"; mkQDrag(gh, tr, tb); act.append(gh); }
       }
-      tr.append(act); tb.append(tr);
+      tr.append(act);
+      if (qv) { const hd = el("td", "mkhd mkqh", "≡"); hd.title = "Drag to reorder"; mkQDrag(hd, tr, tb); tr.append(hd); }   /* the drag handle is a column of its own */
+      tb.append(tr);
     }
     t.append(tb);
     if (qv) {
