@@ -14053,7 +14053,7 @@
   }
   function mkStay() { mkUI.leave = false; mkResumeHold("leaveHold"); mkDraw(); }
   function mkCloseSettings() { mkUI.timer = false; mkResumeHold("setHold"); mkDraw(); }
-  function mkEscape() { if (mkUI.off) { mkUI.off = null; mkDraw(); } else if (mkUI.rewind) mkRewindCancel(); else if (mkUI.leave) mkStay(); else if (mkUI.timer) mkCloseSettings(); else mkAskLeave(); }
+  function mkEscape() { if (mkUI.nom) { mkUI.nom = null; mkDraw(); } else if (mkUI.off) { mkUI.off = null; mkDraw(); } else if (mkUI.rewind) mkRewindCancel(); else if (mkUI.leave) mkStay(); else if (mkUI.timer) mkCloseSettings(); else mkAskLeave(); }
   /* simulate the rest of an unfinished draft, every seat (yours too) played by the computer, so it finishes and is saved as the last mock (Sean, 29 Nov 2026) */
   /* pinned mock drafts (Sean, 29 Nov 2026): a finished draft kept under a name of his own, per device */
   const mkPins = () => { const p = load("draft2027.mockpins", []); return Array.isArray(p) ? p : []; };
@@ -14491,6 +14491,23 @@
     const no = el("button", "btn btn-quiet", "Cancel"); no.type = "button"; no.addEventListener("click", close); acts.append(ok, no);
     w.append(hd, f, acts); return [bg, w];
   }
+  /* nominating asks for the opening bid (Sean, 3 Dec 2026: "choose to nominate them for a value above $1"): $1 by default, up to the most you can bid */
+  function mkNomWin(k) {
+    const x = mkP(k), me = mk.teams[mk.me], max = Math.max(1, mkMaxBid(me)), close = () => { mkUI.nom = null; mkDraw(); };
+    const bg = el("div", "mksetbg"); bg.addEventListener("click", close);
+    const w = el("div", "mktimer mksetwin mkleave mkoff"); w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Nominate");
+    const hd = el("div", "mksethd"), xb = el("button", "pop-close", "\u00d7"); xb.type = "button"; xb.addEventListener("click", close); hd.append(el("b", null, "Nominate " + (x ? x.name : "player")), xb);
+    const pr = el("input"); pr.type = "number"; pr.min = 1; pr.max = max; pr.inputMode = "numeric"; pr.value = 1; pr.style.width = "90px";
+    const f = el("div", "mksetacts mkoffrow"), pl = el("label", "mkrcell"); pl.append(el("span", null, `Opening bid $ (max $${max})`), pr); f.append(pl);
+    const quick = el("div", "mksetacts"); for (const v of [1, 5, 10, 20]) { if (v > max) continue; const b = el("button", "btn btn-quiet", "$" + v); b.type = "button"; b.addEventListener("click", () => { pr.value = v; }); quick.append(b); }
+    const val = x ? mkVal(k) : 0; if (val > 1 && val <= max) { const b = el("button", "btn btn-quiet", "Value $" + val); b.type = "button"; b.addEventListener("click", () => { pr.value = val; }); quick.append(b); }
+    const acts = el("div", "mksetacts"), ok = el("button", "btn mkpause", "Nominate"); ok.type = "button";
+    const go = () => { const v = Math.min(max, Math.max(1, Math.round(+pr.value || 1))); mkUI.nom = null; mkNominate(mk.me, k, v); };
+    ok.addEventListener("click", go); pr.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+    const no = el("button", "btn btn-quiet", "Cancel"); no.type = "button"; no.addEventListener("click", close); acts.append(ok, no);
+    setTimeout(() => { pr.focus(); pr.select(); }, 50);
+    w.append(hd, f, quick, acts); return [bg, w];
+  }
   function mkRewindWin(n) {
     const l = mk.log[n - 1]; if (!l) return [];
     const x = mkP(l.k), T = mk.set.teams, snake = mk.set.type === "snake", after = mk.log.length - n;
@@ -14873,6 +14890,7 @@
     if (mk.askName && mk.status === "done") box.append(...mkNameWin()); else if (mkUI.leave) box.append(...mkLeaveWin());
     if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind));
     if (mkUI.off) box.append(...mkOffWin(mkUI.off));
+    if (mkUI.nom) box.append(...mkNomWin(mkUI.nom));
     const l = box.querySelector(".mklist"); if (l) l.scrollTop = keep.list;
     const s = box.querySelector(".mkside"); if (s) s.scrollTop = keep.side;
     if (keep.inner && keep.tab === tabNow) { const n = box.querySelector(".mkside .mkscroll, .mkside .mkboardw"); if (n) { n.scrollTop = keep.inner[0]; n.scrollLeft = keep.inner[1]; } }
@@ -15059,7 +15077,7 @@
       if (gone) { const l = mk.log.find((l) => l.k === x.k); act.append(el("small", null, `${mk.teams[l.t].me ? "You" : mk.teams[l.t].name}${l.cost ? " $" + l.cost : ""}`)); }
       else {
         if (off && myTurn && !gone) { const b = el("button", "btn mkdraft", "Draft"); b.type = "button"; b.addEventListener("click", () => { mkUI.off = x.k; mkDraw(); }); act.append(b); }
-        else if (myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) mkNominate(mk.me, x.k, Math.min(mkMaxBid(me), A.open || 1)); else mkDraftPick(x.k); }); act.append(b); }
+        else if (myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) { mkUI.nom = x.k; mkDraw(); } else mkDraftPick(x.k); }); act.append(b); }
         const qd = mk.queue.includes(x.k), s = el("button", "mkstar mkqpill" + (qd ? "" : " mkqoff"), qd ? "Queued" : "Queue"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
         s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); act.append(s);
       }
