@@ -15071,13 +15071,20 @@
       who.append(tag, nb);
       const pj = mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
       if (qv) tr.append(el("td", "rk"), who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell);   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
-      else tr.append(el("td", "rk", String(x.adp)), who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell);
+      else {
+        /* on your turn the ADP cell holds a round + that nominates / drafts him, so the action column keeps only the Queue pill (Sean, 3 Dec 2026) */
+        const rk = el("td", "rk"), canGo = myTurn && !gone && (off || mkCanAdd(me, x, mk.set.roster));
+        if (canGo) { const pb = el("button", "mkplus", "+"); pb.type = "button"; pb.title = auc ? "Nominate him" : "Draft him"; pb.setAttribute("aria-label", pb.title);
+          pb.addEventListener("click", () => { if (off) mkUI.off = x.k; else if (auc) mkUI.nom = x.k; else { mkDraftPick(x.k); return; } mkDraw(); }); rk.append(pb); }
+        else rk.append(String(x.adp));
+        tr.append(rk, who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell);
+      }
       if (auc) tr.append(el("td", null, mkVal(x.k) ? `$${mkVal(x.k)}` : "–"));
       const act = el("td", "mkact");
       if (gone) { const l = mk.log.find((l) => l.k === x.k); act.append(el("small", null, `${mk.teams[l.t].me ? "You" : mk.teams[l.t].name}${l.cost ? " $" + l.cost : ""}`)); }
       else {
-        if (off && myTurn && !gone) { const b = el("button", "btn mkdraft", "Draft"); b.type = "button"; b.addEventListener("click", () => { mkUI.off = x.k; mkDraw(); }); act.append(b); }
-        else if (myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) { mkUI.nom = x.k; mkDraw(); } else mkDraftPick(x.k); }); act.append(b); }
+        if (qv && off && myTurn) { const b = el("button", "btn mkdraft", "Draft"); b.type = "button"; b.addEventListener("click", () => { mkUI.off = x.k; mkDraw(); }); act.append(b); }
+        else if (qv && myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) { mkUI.nom = x.k; mkDraw(); } else mkDraftPick(x.k); }); act.append(b); }
         const qd = mk.queue.includes(x.k), s = el("button", "mkstar mkqpill" + (qd ? "" : " mkqoff"), qd ? "Queued" : "Queue"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
         s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); act.append(s);
       }
