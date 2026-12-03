@@ -15003,13 +15003,25 @@
   }
   /* drag a queued player to a new spot, ESPN's way: grab the handle, the row follows, drop to keep (pointer events, so a finger works too) */
   function mkQDrag(handle, tr, tb) {
-    /* the listeners sit on the document: moving the row in the DOM drops the handle's pointer capture, which had left a drag stuck */
+    /* ESPN's lift: the row you grab floats under your finger, tilted and shadowed, while the others slide out of its way (Sean, 3 Dec 2026) */
     handle.addEventListener("pointerdown", (e) => {
-      e.preventDefault(); e.stopPropagation(); mkUI.qdrag = true; tr.style.opacity = ".55";
-      const move = (ev) => { ev.preventDefault(); const o = document.elementFromPoint(ev.clientX, ev.clientY), r = o && o.closest && o.closest("[data-k]"); if (!r || r === tr || r.parentNode !== tb) return;
-        const bb = r.getBoundingClientRect(); tb.insertBefore(tr, ev.clientY < bb.top + bb.height / 2 ? r : r.nextSibling); };
-      const up = () => { for (const t of ["pointermove", "pointerup", "pointercancel"]) document.removeEventListener(t, t === "pointermove" ? move : up); tr.style.opacity = ""; mkUI.qdrag = false;
-        const order = [...tb.querySelectorAll("[data-k]")].map((r) => r.dataset.k), rest = mk.queue.filter((k) => !order.includes(k)); mk.queue = order.concat(rest); mkSave(); mkDraw(); };
+      e.preventDefault(); e.stopPropagation(); mkUI.qdrag = true;
+      const box = tr.getBoundingClientRect(), off = e.clientY - box.top, ghost = el("div", "mkqghost");
+      ghost.style.cssText = `position:fixed;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;z-index:500;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;box-sizing:border-box;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line-soft,#bbb);box-shadow:0 14px 28px rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.2);transform:perspective(700px) rotateX(7deg) scale(1.04);transform-origin:50% 100%;transition:transform .12s;`;
+      const who = tr.querySelector("td.nm"), act = tr.querySelector("td.mkact");
+      const l = el("div"); l.style.cssText = "display:flex;align-items:center;min-width:0;overflow:hidden;white-space:nowrap;font-weight:600"; if (who) l.append(...[...who.childNodes].map((n) => n.cloneNode(true)));
+      const r = el("div"); r.style.cssText = "display:flex;align-items:center;flex:none"; if (act) r.append(...[...act.childNodes].map((n) => n.cloneNode(true)));
+      ghost.append(l, r); document.body.append(ghost); tr.style.visibility = "hidden";
+      const move = (ev) => { ev.preventDefault(); ghost.style.top = (ev.clientY - off) + "px";
+        const o = document.elementsFromPoint(ev.clientX, ev.clientY).find((n) => n.closest && n.closest("[data-k]") && n.closest("[data-k]") !== tr), r2 = o && o.closest("[data-k]"); if (!r2 || r2.parentNode !== tb) return;
+        const bb = r2.getBoundingClientRect(), before = ev.clientY < bb.top + bb.height / 2, ref = before ? r2 : r2.nextSibling; if (ref === tr || ref === tr.nextSibling && !before) return;
+        const rows = [...tb.querySelectorAll("[data-k]")], from = new Map(rows.map((x) => [x, x.getBoundingClientRect().top]));
+        tb.insertBefore(tr, ref);
+        for (const x of rows) { if (x === tr) continue; const dy = from.get(x) - x.getBoundingClientRect().top; if (!dy) continue; x.style.transition = "none"; x.style.transform = `translateY(${dy}px)`; x.getBoundingClientRect(); x.style.transition = "transform .16s ease"; x.style.transform = ""; } };
+      const up = () => { for (const t of ["pointermove", "pointerup", "pointercancel"]) document.removeEventListener(t, t === "pointermove" ? move : up);
+        const t0 = tr.getBoundingClientRect().top; ghost.style.transition = "top .12s, transform .12s, box-shadow .12s"; ghost.style.top = t0 + "px"; ghost.style.transform = "none"; ghost.style.boxShadow = "none";
+        setTimeout(() => { ghost.remove(); tr.style.visibility = ""; mkUI.qdrag = false;
+          const order = [...tb.querySelectorAll("[data-k]")].map((x) => x.dataset.k), rest = mk.queue.filter((k) => !order.includes(k)); mk.queue = order.concat(rest); mkSave(); mkDraw(); }, 130); };
       document.addEventListener("pointermove", move, { passive: false }); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
     });
   }
@@ -15048,7 +15060,7 @@
       else {
         if (off && myTurn && !gone) { const b = el("button", "btn mkdraft", "Draft"); b.type = "button"; b.addEventListener("click", () => { mkUI.off = x.k; mkDraw(); }); act.append(b); }
         else if (myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) mkNominate(mk.me, x.k, Math.min(mkMaxBid(me), A.open || 1)); else mkDraftPick(x.k); }); act.append(b); }
-        const qd = mk.queue.includes(x.k), s = el("button", "mkstar mkqpill", qd ? (qv ? "Queue" : "Queued") : "Queue"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
+        const qd = mk.queue.includes(x.k), s = el("button", "mkstar mkqpill", qd ? "Queued" : "Queue"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
         s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); act.append(s);
         if (qv) { const gh = el("span", "mkgh", "≡"); gh.title = "Drag to reorder"; mkQDrag(gh, tr, tb); act.append(gh); }
       }

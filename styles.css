@@ -6643,3 +6643,9 @@ body.mkhubon #pitchboard { max-width: 1100px; margin: 0 auto; }
 :root:root:root:root:root:root #mkroom .mktable.mkqv button.mkqpill { font-size: 11px !important; padding: 0 9px !important; letter-spacing: 0 !important; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom:not(#k1) .mktable.mkqv th:last-child { width: 108px !important; }
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom:not(#k1) .mktable.mkqv.myturn th:last-child { width: 178px !important; }
+:root:root:root:root:root:root #mkroom .mktable button.mkqpill { white-space: nowrap !important; min-width: 66px; padding: 0 10px !important; font-size: 11px !important; letter-spacing: 0 !important; line-height: 26px !important; overflow: visible !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom:not(#k1) .mktable.mkqv th:last-child { width: 124px !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom:not(#k1) .mktable.mkqv.myturn th:last-child { width: 190px !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom:not(#k1) .mktable:not(.mkqv):not(.myturn) th:last-child { width: 86px !important; }
+.mkqghost .mkqpill { background: #111; color: #fff; border: 0; border-radius: 999px; height: 26px; min-width: 66px; font: 700 11px/26px var(--body); white-space: nowrap; }
+.mkqghost .mkgh { font-size: 24px; margin-left: 8px; color: var(--muted); }
