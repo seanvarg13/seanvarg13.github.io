@@ -15064,7 +15064,7 @@
         s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); act.append(s);
       }
       tr.append(act);
-      if (qv) { const hd = el("td", "mkhd mkqh", "≡"); hd.title = "Drag to reorder"; mkQDrag(hd, tr, tb); tr.append(hd); }   /* the drag handle is a column of its own */
+      if (qv) { const hd = el("td", "mkhd mkqh"); hd.title = "Drag to reorder"; mkQDrag(hd, tr, tb); tr.append(hd); }   /* the drag handle is a column of its own */
       tb.append(tr);
     }
     t.append(tb);
