@@ -14675,7 +14675,22 @@
      let me name and pin mock drafts that I liked that'll appear at the top") ---------- every finished draft is kept whole in draft2027.mockhist
      ({id = the start time, at, name, pinned, d = the draft}); the old last-mock and pins stores move in once. Pinned first, then newest. */
   const MKH_LS = "draft2027.mockhist";
-  function mkHistSave(h) { for (;;) { try { localStorage.setItem(MKH_LS, JSON.stringify(h)); return; } catch { const i = h.map((e) => e.pinned).lastIndexOf(false); if (i < 1) { if (i === 0 && h.length > 1) { h.splice(i, 1); continue; } return; } h.splice(i, 1); } } }   /* the oldest unpinned goes first; the newest is never the one dropped (Sean, 3 Dec 2026: a saved mock wasn't in History) */
+  function mkHistSave(h) {
+    const trySet = () => { try { localStorage.setItem(MKH_LS, JSON.stringify(h)); return true; } catch { return false; } };
+    if (trySet()) return true;
+    /* storage is full (an iPhone's web app has ~5 MB for everything): free what's only a backup or a leftover, then drop the oldest unpinned drafts, never the newest */
+    try { for (const k of Object.keys(localStorage)) if (/\.corrupt$|\.bak$|^draft2027\.(mocklast|mockpins)$/.test(k)) localStorage.removeItem(k); } catch {}
+    for (;;) {
+      if (trySet()) return true;
+      const i = h.map((e) => e.pinned).lastIndexOf(false);
+      if (i < 1) break;
+      h.splice(i, 1);
+    }
+    try { localStorage.removeItem("draft2027.mockdraft"); } catch {}
+    if (trySet()) return true;
+    try { alert("Couldn't save this mock draft to History: this device's storage is full. Clearing old History drafts or other saved data in Settings will free room."); } catch {}
+    return false;
+  }
   function mkHist() {
     let h = load(MKH_LS, null); if (Array.isArray(h)) return h;
     h = []; const lm = load("draft2027.mocklast", null);
