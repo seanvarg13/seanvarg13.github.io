@@ -15060,7 +15060,7 @@
       else {
         if (off && myTurn && !gone) { const b = el("button", "btn mkdraft", "Draft"); b.type = "button"; b.addEventListener("click", () => { mkUI.off = x.k; mkDraw(); }); act.append(b); }
         else if (myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) mkNominate(mk.me, x.k, Math.min(mkMaxBid(me), A.open || 1)); else mkDraftPick(x.k); }); act.append(b); }
-        const qd = mk.queue.includes(x.k), s = el("button", "mkstar mkqpill", qd ? "Queued" : "Queue"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
+        const qd = mk.queue.includes(x.k), s = el("button", "mkstar mkqpill" + (qd ? "" : " mkqoff"), qd ? "Queued" : "Queue"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
         s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); act.append(s);
         if (qv) { const gh = el("span", "mkgh", "≡"); gh.title = "Drag to reorder"; mkQDrag(gh, tr, tb); act.append(gh); }
       }
