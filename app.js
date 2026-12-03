@@ -14960,8 +14960,24 @@
   function mkAuctionPanel() {
     const A = mk.auc, w = el("div", "mkauc"), me = mk.teams[mk.me];
     if (A.phase === "nom") {
-      w.append(el("div", "mkaucn", mk.teams[A.nom].me ? "Your nomination: tap the + beside a player. Opening bid:" : `Waiting for ${mk.teams[A.nom].name} to nominate…`));
-      if (mk.teams[A.nom].me) { const i = el("input", "mknum"); i.type = "number"; i.min = 1; i.max = mkMaxBid(me); i.value = A.open || 1; i.id = "mkopen"; i.addEventListener("change", () => { A.open = Math.max(1, Math.min(mkMaxBid(me), +i.value || 1)); i.value = A.open; }); w.append(i); }
+      const mine = mk.teams[A.nom].me, pk = mine && mkUI.nomK && !mkTaken().has(mkUI.nomK) ? mkP(mkUI.nomK) : null;
+      if (!mine) { w.append(el("div", "mkaucn", `Waiting for ${mk.teams[A.nom].name} to nominate…`)); }
+      else if (!pk) { w.append(el("div", "mkaucn", "Your nomination: tap the + beside a player to put him here.")); }
+      else {
+        /* ESPN's way (Sean, 3 Dec 2026): the + puts him in the nomination box, you set the $ here and hit Nominate here */
+        const max = Math.max(1, mkMaxBid(me)), val = mkVal(pk.k);
+        w.append(el("div", "mkaucn", `Nominating ${pk.name}`), el("div", "mklast", `${pk.team || ""} \u00b7 ${mkPosTag(pk)}${val ? " \u00b7 value $" + val : ""} \u00b7 max bid $${max}`));
+        const i = el("input", "mknum"); i.type = "number"; i.min = 1; i.max = max; i.inputMode = "numeric"; i.value = mkUI.nomAmt || 1; i.style.width = "90px"; i.id = "mkopen";
+        i.addEventListener("input", () => { mkUI.nomAmt = Math.max(1, Math.min(max, Math.round(+i.value || 1))); });
+        const row = el("div", "mksetacts mknomrow"); row.append(el("span", null, "Opening bid $"), i);
+        const quick = el("div", "mksetacts");
+        for (const v of [1, 5, 10, 20].concat(val > 1 ? [val] : [])) { if (v > max) continue; const q = el("button", "btn btn-quiet", v === val && v !== 1 && v !== 5 && v !== 10 && v !== 20 ? "Value $" + v : "$" + v); q.type = "button"; q.addEventListener("click", () => { mkUI.nomAmt = v; i.value = v; }); quick.append(q); }
+        const acts = el("div", "mksetacts"), go = el("button", "btn mkpause", "Nominate"); go.type = "button";
+        const fire = () => { const v = Math.min(max, Math.max(1, Math.round(+i.value || 1))); mkUI.nomK = null; mkUI.nomAmt = null; mkNominate(mk.me, pk.k, v); };
+        go.addEventListener("click", fire); i.addEventListener("keydown", (e) => { if (e.key === "Enter") fire(); });
+        const no = el("button", "btn btn-quiet", "Clear"); no.type = "button"; no.addEventListener("click", () => { mkUI.nomK = null; mkUI.nomAmt = null; mkDraw(); });
+        acts.append(go, no); w.append(row, quick, acts);
+      }
       if (A.last) { const x = mkP(A.last.k); w.append(el("div", "mklast", `Last: ${x.name} to ${mk.teams[A.last.t].name} for $${A.last.bid}`)); }
       return w;
     }
@@ -15075,7 +15091,7 @@
         /* on your turn the ADP cell holds a round + that nominates / drafts him, so the action column keeps only the Queue pill (Sean, 3 Dec 2026) */
         const rk = el("td", "rk"), canGo = myTurn && !gone && (off || mkCanAdd(me, x, mk.set.roster));
         if (canGo) { const pb = el("button", "mkplus", "+"); pb.type = "button"; pb.title = auc ? "Nominate him" : "Draft him"; pb.setAttribute("aria-label", pb.title);
-          pb.addEventListener("click", () => { if (off) mkUI.off = x.k; else if (auc) mkUI.nom = x.k; else { mkDraftPick(x.k); return; } mkDraw(); }); rk.append(pb); }
+          pb.addEventListener("click", () => { if (off) mkUI.off = x.k; else if (auc) { mkUI.nomK = x.k; mkUI.nomAmt = null; } else { mkDraftPick(x.k); return; } mkDraw(); }); rk.append(pb); }
         else rk.append(String(x.adp));
         tr.append(rk, who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell);
       }
@@ -15084,7 +15100,7 @@
       if (gone) { const l = mk.log.find((l) => l.k === x.k); act.append(el("small", null, `${mk.teams[l.t].me ? "You" : mk.teams[l.t].name}${l.cost ? " $" + l.cost : ""}`)); }
       else {
         if (qv && off && myTurn) { const b = el("button", "btn mkdraft", "Draft"); b.type = "button"; b.addEventListener("click", () => { mkUI.off = x.k; mkDraw(); }); act.append(b); }
-        else if (qv && myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) { mkUI.nom = x.k; mkDraw(); } else mkDraftPick(x.k); }); act.append(b); }
+        else if (qv && myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) { mkUI.nomK = x.k; mkUI.nomAmt = null; mkDraw(); } else mkDraftPick(x.k); }); act.append(b); }
         const qd = mk.queue.includes(x.k), s = el("button", "mkstar mkqpill" + (qd ? "" : " mkqoff"), qd ? "Queued" : "Queue"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
         s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); act.append(s);
       }
