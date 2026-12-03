@@ -14058,7 +14058,17 @@
   /* pinned mock drafts (Sean, 29 Nov 2026): a finished draft kept under a name of his own, per device */
   const mkPins = () => { const p = load("draft2027.mockpins", []); return Array.isArray(p) ? p : []; };
   const mkPinSave = (p) => { try { localStorage.setItem("draft2027.mockpins", JSON.stringify(p)); } catch {} };
+  let mkSimming = false;
+  /* simulating the rest: silent, behind a "please wait" window that is painted before the work starts (Sean, 3 Dec 2026) */
   function mkSimRest() {
+    if (!mk || mk.status === "done" || mkSimming) return;
+    mkSimming = true;
+    const bg = el("div", "mksetbg"), w = el("div", "mktimer mksetwin mkleave"); bg.style.zIndex = w.style.zIndex = 400; w.style.position = "fixed"; w.setAttribute("role", "alertdialog"); w.setAttribute("aria-label", "Simulating the draft");
+    w.append(el("div", "mksethd", "Simulating the draft…"), el("p", "note", "Please wait while the rest of the draft is simulated. It will be saved to History when it's done."));
+    document.body.append(bg, w);
+    setTimeout(() => { try { mkSimRest0(); } finally { mkSimming = false; bg.remove(); w.remove(); render(); } }, 60);
+  }
+  function mkSimRest0() {
     if (!mk || mk.status === "done") return;
     const room = mkRoom, was = mk.set.sim; mkRoom = false; mk.set.sim = true; mk.paused = false;
     try {
@@ -14442,7 +14452,7 @@
     if (mk.set.type === "snake" ? mk.teams[mkOnClock()].me : mk.teams[mk.auc.nom].me) setTimeout(() => mkSnd("turn"), 700);
     mkSave(); mkDraw();
   }
-  function mkFinish() { mk.status = "done"; mk.paused = false; mk.ended = Date.now(); mk.askName = true; try { localStorage.setItem("draft2027.mocklast", JSON.stringify(mk)); } catch {} mkHistAdd(mk); }   /* the latest finished draft, kept for the setup page (Sean, 29 Nov 2026) */
+  function mkFinish() { mk.status = "done"; mk.paused = false; mk.ended = Date.now(); mk.askName = true; mkHistAdd(mk); }   /* the latest finished draft, kept for the setup page (Sean, 29 Nov 2026) */
   // rewind (Sean, 27 Nov 2026: "add an ability like espn has to rewind the draft from a certain pick slot or bidding slot"): pick n and every pick
   // after it come off the teams' rosters (an auction's money goes back) and it's pick n again — that team on the clock, or in an auction the team
   // whose nomination it was, the order replayed from the start the way mkSold hands it on. The draft waits paused; Resume starts the clock
@@ -14574,7 +14584,7 @@
     o.connect(g); g.connect(mkOut || c.destination); o.start(t); o.stop(t + dur + 0.02);
   }
   function mkSnd(kind) {
-    if (mkSet.sound === false || !mkAudio()) return;
+    if (mkSet.sound === false || mkSimming || !mkAudio()) return;
     // a triangle an octave under each main tone gives it body on a phone speaker, which drops most of a bare sine
     const two = (f, at, dur, vol) => { mkTone(f, at, dur, vol, "square"); mkTone(f / 2, at, dur, vol * 0.8, "triangle"); };
     if (kind === "start") { two(523, 0, 0.28, 0.7); two(659, 0.18, 0.28, 0.7); two(784, 0.36, 0.55, 0.8); }
@@ -14665,7 +14675,7 @@
      let me name and pin mock drafts that I liked that'll appear at the top") ---------- every finished draft is kept whole in draft2027.mockhist
      ({id = the start time, at, name, pinned, d = the draft}); the old last-mock and pins stores move in once. Pinned first, then newest. */
   const MKH_LS = "draft2027.mockhist";
-  function mkHistSave(h) { for (;;) { try { localStorage.setItem(MKH_LS, JSON.stringify(h)); return; } catch { const i = h.map((e) => e.pinned).lastIndexOf(false); if (i < 0) return; h.splice(i, 1); } } }
+  function mkHistSave(h) { for (;;) { try { localStorage.setItem(MKH_LS, JSON.stringify(h)); return; } catch { const i = h.map((e) => e.pinned).lastIndexOf(false); if (i < 1) { if (i === 0 && h.length > 1) { h.splice(i, 1); continue; } return; } h.splice(i, 1); } } }   /* the oldest unpinned goes first; the newest is never the one dropped (Sean, 3 Dec 2026: a saved mock wasn't in History) */
   function mkHist() {
     let h = load(MKH_LS, null); if (Array.isArray(h)) return h;
     h = []; const lm = load("draft2027.mocklast", null);
@@ -14677,6 +14687,7 @@
   function mkKeepEnded() { try { if (mk && mk.status !== "done" && mk.log && mk.log.length) mkHistAdd(Object.assign({}, mk, { ended: Date.now() })); } catch (e) { console.warn(e); } }
   function mkHistAdd(d) {
     const h = mkHist(), id = d.started || Date.now(), c = JSON.parse(JSON.stringify(d)), e = h.find((x) => x.id === id);
+    if (c.auc) { delete c.auc.hist; delete c.auc.vals; } c.queue = []; delete c.askName;   /* bid history is the bulk of a draft's size; History doesn't read it */
     if (e) e.d = c; else h.unshift({ id, at: id, name: "", pinned: false, d: c }); mkHistSave(h);
   }
   let mkHview = null, mkHteam = null, mkHmode = "team";   // null = the draft page, "list" = the history, an id = one draft
@@ -14984,11 +14995,19 @@
     if (mkUI.sort === "proj") rows.sort((a, b) => b.mine - a.mine); else if (mkUI.sort === "val") rows.sort((a, b) => mkVal(b.k) - mkVal(a.k) || a.adp - b.adp);
     rows = rows.slice(0, 250);
     if (qv) rows = mk.queue.filter((k) => !taken.has(k)).map((k) => mkP(k)).filter(Boolean);
+    const qedit = !!(qv && mkUI.qedit);
     const t = el("table", "sbt brt mktable" + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
-    for (const [h, c] of [["ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", null], ...(qv ? [["", null], ["", null], ["", null]] : [])]) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
+    for (const [h, c] of (qedit ? [["Player", "l"], ["Pos", null], ["", null], ["", null], ["", null]] : [["ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
     th.append(hr); t.append(th); const tb = el("tbody");
     for (const x of rows) {
       const tr = el("tr"); const gone = taken.has(x.k); if (gone) tr.className = "mkgone";
+      if (qedit) {   /* edit mode: name, next year's position(s), ↑ ↓ × and nothing else (Sean, 3 Dec 2026) */
+        const i = rows.indexOf(x), who = el("td", "l nm"); who.append(el("span", null, x.name));
+        const cell = (txt, ttl, dis, fn) => { const td = el("td", "mkqc"), b = el("button", "linkbtn", txt); b.type = "button"; b.title = ttl; b.disabled = dis; b.addEventListener("click", fn); td.append(b); return td; };
+        const mv = (d) => { const j = mk.queue.indexOf(x.k), p = mk.queue.indexOf(rows[i + d].k); [mk.queue[j], mk.queue[p]] = [mk.queue[p], mk.queue[j]]; mkSave(); mkDraw(); };
+        tr.append(who, el("td", "c", mkPosTag(x)), cell("↑", "Move up", !i, () => mv(-1)), cell("↓", "Move down", i === rows.length - 1, () => mv(1)), cell("×", "Take out of your queue", false, () => { mk.queue = mk.queue.filter((z) => z !== x.k); mkSave(); mkDraw(); }));
+        tb.append(tr); continue;
+      }
       const who = el("td", "l nm"); const nb = el("button", "linkbtn pbname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x));
       const tag = el("span", "mkptag", x.elig[0] === "DH" ? "DH" : x.elig[0]); tag.style.background = POSCLR[x.elig[0]] || "#5d6d7e";
       who.append(tag, nb);
@@ -15000,15 +15019,19 @@
       else {
         if (off && myTurn && !gone) { const b = el("button", "btn mkdraft", "Draft"); b.type = "button"; b.addEventListener("click", () => { mkUI.off = x.k; mkDraw(); }); act.append(b); }
         else if (myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) mkNominate(mk.me, x.k, Math.min(mkMaxBid(me), A.open || 1)); else mkDraftPick(x.k); }); act.append(b); }
-        if (qv) { const i = rows.indexOf(x), mv = (d) => { const j = mk.queue.indexOf(x.k), p = mk.queue.indexOf(rows[i + d].k); [mk.queue[j], mk.queue[p]] = [mk.queue[p], mk.queue[j]]; mkSave(); mkDraw(); };
-          const cell = (txt, ttl, dis, fn) => { const td = el("td", "mkqc"), b = el("button", "linkbtn", txt); b.type = "button"; b.title = ttl; b.disabled = dis; b.addEventListener("click", fn); td.append(b); return td; };   /* ↑ ↓ × each in a column of its own (Sean, 2 Dec 2026) */
-          tr.append(act, cell("↑", "Move up", !i, () => mv(-1)), cell("↓", "Move down", i === rows.length - 1, () => mv(1)), cell("×", "Take out of your queue", false, () => { mk.queue = mk.queue.filter((z) => z !== x.k); mkSave(); mkDraw(); })); tb.append(tr); continue; }
         const qd = mk.queue.includes(x.k), s = el("button", "linkbtn mkstar", qd ? "★" : "☆"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
         s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); act.append(s);
       }
       tr.append(act); tb.append(tr);
     }
     t.append(tb);
+    if (qv) {
+      const bar = el("div", "mkqbar"), eb = el("button", "btn btn-quiet", qedit ? "Done" : "Edit"); eb.type = "button"; eb.title = qedit ? "Back to the full table" : "Reorder or remove players";
+      eb.addEventListener("click", () => { mkUI.qedit = !qedit; mkDraw(); }); bar.append(eb); bar.style.cssText = "display:flex;justify-content:flex-end;padding:6px 4px";
+      const w = el("div"); w.append(bar);
+      if (!rows.length) w.append(t, el("p", "note", "Tap ☆ beside a player to queue him. When your clock runs out you get the first one who fits.")); else w.append(t);
+      return w;
+    }
     if (!rows.length) { const w = el("div"); w.append(t, el("p", "note", qv ? "Tap ☆ beside a player to queue him. When your clock runs out you get the first one who fits." : "Nobody matches.")); return w; }
     return t;
   }
