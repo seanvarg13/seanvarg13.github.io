@@ -14886,7 +14886,7 @@
   function mkTop() {
     const top = el("div", "mktop"), T = mk.set.teams;
     let what;
-    if (mk.status === "pre") what = `Draft starts in a minute · you ${mk.set.type === "snake" ? "pick " + (mk.me + 1) + (mk.me === 0 ? "st" : mk.me === 1 ? "nd" : mk.me === 2 ? "rd" : "th") : "nominate " + (mk.me + 1) + (mk.me === 0 ? "st" : mk.me === 1 ? "nd" : mk.me === 2 ? "rd" : "th")} of ${T} · ☆ to queue`;
+    if (mk.status === "pre") what = `Draft starts in a minute · you ${mk.set.type === "snake" ? "pick " + (mk.me + 1) + (mk.me === 0 ? "st" : mk.me === 1 ? "nd" : mk.me === 2 ? "rd" : "th") : "nominate " + (mk.me + 1) + (mk.me === 0 ? "st" : mk.me === 1 ? "nd" : mk.me === 2 ? "rd" : "th")} of ${T} · Queue to add a player`;
     else if (mk.set.type === "snake") { const ti = mkOnClock(), r = Math.floor(mk.pick / T) + 1, n = (mk.pick % T) + 1; what = `Round ${r} · Pick ${n} (${mk.pick + 1} of ${mkTotal()}) · ${mk.teams[ti].me ? "You're on the clock" : mk.teams[ti].name + " is picking"}`; }
     // the lot's name only in the auction panel under this row (Sean, 27 Nov 2026: "I see shohei ohtanis name twice I only think we need to see it once")
     else { const A = mk.auc; what = A.phase === "nom" ? (mk.teams[A.nom].me ? "Your nomination" : `${mk.teams[A.nom].name} is nominating`) : "Bidding"; what += ` · ${mk.log.length} of ${mkTotal()} sold`; }
@@ -15005,10 +15005,10 @@
   function mkQDrag(handle, tr, tb) {
     handle.addEventListener("pointerdown", (e) => {
       e.preventDefault(); handle.setPointerCapture(e.pointerId); tr.style.opacity = ".55";
-      const move = (ev) => { const o = document.elementFromPoint(ev.clientX, ev.clientY), r = o && o.closest && o.closest("tr[data-k]"); if (!r || r === tr || r.parentNode !== tb) return;
+      const move = (ev) => { const o = document.elementFromPoint(ev.clientX, ev.clientY), r = o && o.closest && o.closest("[data-k]"); if (!r || r === tr || r.parentNode !== tb) return;
         const bb = r.getBoundingClientRect(); tb.insertBefore(tr, ev.clientY < bb.top + bb.height / 2 ? r : r.nextSibling); };
       const up = () => { handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up); tr.style.opacity = "";
-        const order = [...tb.querySelectorAll("tr[data-k]")].map((r) => r.dataset.k), rest = mk.queue.filter((k) => !order.includes(k)); mk.queue = order.concat(rest); mkSave(); mkDraw(); };
+        const order = [...tb.querySelectorAll("[data-k]")].map((r) => r.dataset.k), rest = mk.queue.filter((k) => !order.includes(k)); mk.queue = order.concat(rest); mkSave(); mkDraw(); };
       handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
     });
   }
@@ -15022,8 +15022,8 @@
     rows = rows.slice(0, 250);
     if (qv) rows = mk.queue.filter((k) => !taken.has(k)).map((k) => mkP(k)).filter(Boolean);
     const qedit = false;   /* the queue is always the reorderable list, as ESPN's is (Sean, 3 Dec 2026) */
-    const t = el("table", "sbt brt mktable" + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
-    for (const [h, c] of (qv ? [["", null], ["#", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", null]] : [["ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
+    const t = el("table", "sbt brt mktable" + (qv ? " mkqv" : "") + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
+    for (const [h, c] of (qv ? [["#", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", null]] : [["ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ...(auc ? [["$", null]] : []), ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
     th.append(hr); t.append(th); const tb = el("tbody");
     for (const x of rows) {
       const tr = el("tr"); const gone = taken.has(x.k); if (gone) tr.className = "mkgone";
@@ -15039,7 +15039,7 @@
       const tag = el("span", "mkptag", x.elig[0] === "DH" ? "DH" : x.elig[0]); tag.style.background = POSCLR[x.elig[0]] || "#5d6d7e";
       who.append(tag, nb);
       const pj = mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
-      if (qv) { const gh = el("td", "mkqc mkgrip", "⠿"); gh.title = "Drag to reorder"; gh.style.cssText = "cursor:grab;touch-action:none;user-select:none;font-size:18px"; mkQDrag(gh, tr, tb); tr.append(gh, el("td", "rk", String(rows.indexOf(x) + 1)), who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell); }
+      if (qv) tr.append(el("td", "rk"), who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell);   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
       else tr.append(el("td", "rk", String(x.adp)), who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell);
       if (auc) tr.append(el("td", null, mkVal(x.k) ? `$${mkVal(x.k)}` : "–"));
       const act = el("td", "mkact");
@@ -15047,8 +15047,9 @@
       else {
         if (off && myTurn && !gone) { const b = el("button", "btn mkdraft", "Draft"); b.type = "button"; b.addEventListener("click", () => { mkUI.off = x.k; mkDraw(); }); act.append(b); }
         else if (myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) mkNominate(mk.me, x.k, Math.min(mkMaxBid(me), A.open || 1)); else mkDraftPick(x.k); }); act.append(b); }
-        const qd = mk.queue.includes(x.k), s = el("button", "linkbtn mkstar", qv ? "×" : qd ? "★" : "☆"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
+        const qd = mk.queue.includes(x.k), s = el("button", "mkstar mkqpill", qv ? "×" : qd ? "Queued" : "Queue"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
         s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); act.append(s);
+        if (qv) { const gh = el("span", "mkgh", "≡"); gh.title = "Drag to reorder"; mkQDrag(gh, tr, tb); act.append(gh); }
       }
       tr.append(act); tb.append(tr);
     }
@@ -15060,10 +15061,10 @@
       const cl = el("button", "btn btn-quiet", "Clear queue"); cl.type = "button"; cl.addEventListener("click", () => { mk.queue = []; mkSave(); mkDraw(); });
       bar.append(lab, cl);
       const w = el("div"); w.append(bar);
-      if (!rows.length) w.append(t, el("p", "note", "Tap ☆ beside a player to queue him. When your clock runs out you get the first one who fits.")); else w.append(t);
+      if (!rows.length) w.append(t, el("p", "note", "Tap Queue beside a player. When your clock runs out you get the first one who fits.")); else w.append(t);
       return w;
     }
-    if (!rows.length) { const w = el("div"); w.append(t, el("p", "note", qv ? "Tap ☆ beside a player to queue him. When your clock runs out you get the first one who fits." : "Nobody matches.")); return w; }
+    if (!rows.length) { const w = el("div"); w.append(t, el("p", "note", qv ? "Tap Queue beside a player. When your clock runs out you get the first one who fits." : "Nobody matches.")); return w; }
     return t;
   }
   function mkSidePane(which) {

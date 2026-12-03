@@ -6371,7 +6371,7 @@ canvas.seasonfx { opacity: .7; }
 :root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable { table-layout: fixed; width: 100% !important; }
 :root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable th, :root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable td { padding: 3px 4px !important; font-size: 13px !important; height: 38px !important; }
 :root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable th:nth-child(3), :root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable td:nth-child(3), :root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable th:nth-child(4), :root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable td:nth-child(4) { display: none !important; }
-:root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable th:nth-child(1) { width: 30px !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable th:nth-child(1) { width: 40px !important; }
 :root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable th:nth-child(2) { width: auto !important; }
 :root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable th:nth-child(5), :root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable th:nth-child(6) { width: 40px !important; }
 :root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom .mktable th:last-child { width: 96px !important; }
@@ -6626,3 +6626,13 @@ body.mkhubon #pitchboard { max-width: 1100px; margin: 0 auto; }
 
 .mkflip { display: flex; gap: 8px; align-items: center; margin: 10px 0; }
 .mkflip .mkflipsel { flex: 1 1 auto; min-width: 0; height: 36px; font: 600 14px var(--body); }
+
+/* the Queue pill and the drag handle, ESPN's way (Sean, 3 Dec 2026): a black Queue pill in place of the star; the queue's rows end in × and a ≡ handle, and hide ADP / # */
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #mkroom .mktable button.mkqpill { background: #111 !important; color: #fff !important; border: 0 !important; border-radius: 999px !important; height: 26px !important; min-height: 0 !important; padding: 0 10px !important; font: 700 12px/26px var(--body) !important; text-transform: uppercase; letter-spacing: .02em; text-decoration: none !important; box-shadow: none !important; margin: 0 !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #mkroom .mktable.mkqv button.mkqpill { width: 26px; padding: 0 !important; text-align: center; font-size: 15px !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #mkroom .mktable .mkgh { display: inline-block; margin-left: 8px; padding: 0 0 0 8px; border-left: 1px solid var(--line-soft, #ccc); font-size: 22px; line-height: 26px; cursor: grab; touch-action: none; user-select: none; color: var(--muted); vertical-align: middle; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root #mkroom .mktable.mkqv :is(th, td):nth-child(1) { display: none !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom:not(#k1) .mktable:not(.mkqv) th:last-child { width: 82px !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom:not(#k1) .mktable.myturn:not(.mkqv) th:last-child { width: 150px !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom:not(#k1) .mktable.mkqv th:last-child { width: 86px !important; }
+:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root[data-view="mobile"] #mkroom:not(#k1) .mktable.mkqv.myturn th:last-child { width: 156px !important; }
