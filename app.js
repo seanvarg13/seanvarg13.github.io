@@ -14960,7 +14960,7 @@
   function mkAuctionPanel() {
     const A = mk.auc, w = el("div", "mkauc"), me = mk.teams[mk.me];
     if (A.phase === "nom") {
-      w.append(el("div", "mkaucn", mk.teams[A.nom].me ? "Your nomination: tap Nominate on a player. Opening bid:" : `Waiting for ${mk.teams[A.nom].name} to nominate…`));
+      w.append(el("div", "mkaucn", mk.teams[A.nom].me ? "Your nomination: tap the + beside a player. Opening bid:" : `Waiting for ${mk.teams[A.nom].name} to nominate…`));
       if (mk.teams[A.nom].me) { const i = el("input", "mknum"); i.type = "number"; i.min = 1; i.max = mkMaxBid(me); i.value = A.open || 1; i.id = "mkopen"; i.addEventListener("change", () => { A.open = Math.max(1, Math.min(mkMaxBid(me), +i.value || 1)); i.value = A.open; }); w.append(i); }
       if (A.last) { const x = mkP(A.last.k); w.append(el("div", "mklast", `Last: ${x.name} to ${mk.teams[A.last.t].name} for $${A.last.bid}`)); }
       return w;
