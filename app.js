@@ -14847,7 +14847,7 @@
   }
   // the whole room; the list and side panes keep their scroll, the search box its text and focus
   function mkDraw() {
-    if (state.mode !== "mock" || !mk || !mkRoom) return;   // the room, a popup since 29 Oct 2026
+    if (state.mode !== "mock" || !mk || !mkRoom || mkUI.qdrag) return;   // the room, a popup since 29 Oct 2026; a queue row mid-drag isn't redrawn under the finger
     const box = mkRoomEl(); mkRoomSync();
     const inner0 = box.querySelector(".mkside .mkscroll, .mkside .mkboardw");
     const keep = { list: box.querySelector(".mklist")?.scrollTop || 0, side: box.querySelector(".mkside")?.scrollTop || 0, inner: inner0 ? [inner0.scrollTop, inner0.scrollLeft] : null, tab: box._tab, focus: document.activeElement && document.activeElement.id === "mkq", cust: document.activeElement && document.activeElement.id === "mkcust" };
@@ -15003,13 +15003,14 @@
   }
   /* drag a queued player to a new spot, ESPN's way: grab the handle, the row follows, drop to keep (pointer events, so a finger works too) */
   function mkQDrag(handle, tr, tb) {
+    /* the listeners sit on the document: moving the row in the DOM drops the handle's pointer capture, which had left a drag stuck */
     handle.addEventListener("pointerdown", (e) => {
-      e.preventDefault(); handle.setPointerCapture(e.pointerId); tr.style.opacity = ".55";
-      const move = (ev) => { const o = document.elementFromPoint(ev.clientX, ev.clientY), r = o && o.closest && o.closest("[data-k]"); if (!r || r === tr || r.parentNode !== tb) return;
+      e.preventDefault(); e.stopPropagation(); mkUI.qdrag = true; tr.style.opacity = ".55";
+      const move = (ev) => { ev.preventDefault(); const o = document.elementFromPoint(ev.clientX, ev.clientY), r = o && o.closest && o.closest("[data-k]"); if (!r || r === tr || r.parentNode !== tb) return;
         const bb = r.getBoundingClientRect(); tb.insertBefore(tr, ev.clientY < bb.top + bb.height / 2 ? r : r.nextSibling); };
-      const up = () => { handle.removeEventListener("pointermove", move); handle.removeEventListener("pointerup", up); handle.removeEventListener("pointercancel", up); tr.style.opacity = "";
+      const up = () => { for (const t of ["pointermove", "pointerup", "pointercancel"]) document.removeEventListener(t, t === "pointermove" ? move : up); tr.style.opacity = ""; mkUI.qdrag = false;
         const order = [...tb.querySelectorAll("[data-k]")].map((r) => r.dataset.k), rest = mk.queue.filter((k) => !order.includes(k)); mk.queue = order.concat(rest); mkSave(); mkDraw(); };
-      handle.addEventListener("pointermove", move); handle.addEventListener("pointerup", up); handle.addEventListener("pointercancel", up);
+      document.addEventListener("pointermove", move, { passive: false }); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
     });
   }
   function mkDrawList() { const l = document.querySelector(".mklist"); if (l) l.replaceChildren(mkTable()); }
@@ -15047,7 +15048,7 @@
       else {
         if (off && myTurn && !gone) { const b = el("button", "btn mkdraft", "Draft"); b.type = "button"; b.addEventListener("click", () => { mkUI.off = x.k; mkDraw(); }); act.append(b); }
         else if (myTurn && mkCanAdd(me, x, mk.set.roster)) { const b = el("button", "btn mkdraft", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (auc) mkNominate(mk.me, x.k, Math.min(mkMaxBid(me), A.open || 1)); else mkDraftPick(x.k); }); act.append(b); }
-        const qd = mk.queue.includes(x.k), s = el("button", "mkstar mkqpill", qv ? "×" : qd ? "Queued" : "Queue"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
+        const qd = mk.queue.includes(x.k), s = el("button", "mkstar mkqpill", qd ? (qv ? "Queue" : "Queued") : "Queue"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
         s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); act.append(s);
         if (qv) { const gh = el("span", "mkgh", "≡"); gh.title = "Drag to reorder"; mkQDrag(gh, tr, tb); act.append(gh); }
       }
@@ -15055,12 +15056,7 @@
     }
     t.append(tb);
     if (qv) {
-      const bar = el("div", "mkqbar"); bar.style.cssText = "display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 4px;flex-wrap:wrap";
-      const lab = el("label", "note"); lab.style.cssText = "display:flex;gap:6px;align-items:center"; const cb = el("input"); cb.type = "checkbox"; cb.checked = mk.autoQ !== false;
-      cb.addEventListener("change", () => { mk.autoQ = cb.checked; mkSave(); }); lab.append(cb, "Auto-draft from my queue when the clock runs out");
-      const cl = el("button", "btn btn-quiet", "Clear queue"); cl.type = "button"; cl.addEventListener("click", () => { mk.queue = []; mkSave(); mkDraw(); });
-      bar.append(lab, cl);
-      const w = el("div"); w.append(bar);
+      const w = el("div");
       if (!rows.length) w.append(t, el("p", "note", "Tap Queue beside a player. When your clock runs out you get the first one who fits.")); else w.append(t);
       return w;
     }
