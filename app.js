@@ -15047,7 +15047,7 @@
       hist.textContent = A.hist.slice(-4).reverse().map(([t, a]) => `${mk.teams[t].me ? "You" : mk.teams[t].name} $${a}`).join(" · ");
     };
     w._refresh();
-    const kids = [...ctl.children]; head.append(amt, ...kids); w.append(head);   /* the concept's lot bar (Sean, 4 Dec 2026) */
+    const kids = [...ctl.children]; ff.textContent = "Skip"; head.append(amt, ...kids, ff); w.append(head);   /* Skip to the right of Offer +1 (Sean, 4 Dec 2026) */   /* the concept's lot bar (Sean, 4 Dec 2026) */
     return w;
   }
   // a name in the room opens his card over the room and holds the clock while it's up (Sean, 27 Nov 2026: "when i click a player in the room ...
