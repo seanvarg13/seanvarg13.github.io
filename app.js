@@ -15015,7 +15015,7 @@
     // typing): the amounts, labels and disabled states change, the elements and the typed bid stay; the typed bid also survives a
     // full redraw (mkUI.cust, per lot), and the buttons hold their width whatever the digits
     const x = mkP(A.k), hi = mk.teams[A.high]; w.dataset.k = String(A.k);
-    const head = el("div", "mkaucp2"); const nb = el("button", "linkbtn mkpname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); { const nm = el("div", "mkaucnm"); nm.append(nb, el("small", null, `${x.team} ${mkPosTag(x)} \u00b7 value $${mkVal(x.k)}`)); head.append(nm); }
+    const head = el("div", "mkaucp2"); const nb = el("button", "linkbtn mkpname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); { const nm = el("div", "mkaucnm"); nm.append(nb, el("small", null, `${x.team}, ${mkPosTag(x)}`)); head.append(nm); }
     const amt = el("span", "mkbamt"), who = el("span", "mkbwho"), bid = el("div", "mkbid"); bid.append(amt, who);
     const ctl = el("div", "mkbctl");
     const can = (v) => A.high !== mk.me && v <= mkMaxBid(me) && mkCanAdd(me, x, mk.set.roster);
@@ -15027,11 +15027,11 @@
     cb.addEventListener("click", () => { const v = Math.round(+i.value); if (can(v) && v > A.bid) { i.value = ""; mkUI.cust = ""; mkBid(mk.me, v); } });
     i.addEventListener("keydown", (e) => { if (e.key === "Enter") cb.click(); });
     const ff = el("button", "btn btn-quiet mkskip", "⏩ Skip"); ff.type = "button"; ff.title = "Not interested: the other teams bid him out now"; ff.addEventListener("click", () => { mkAudio(); mkSkip(); });
-    ctl.append(i, cb);
+    /* ESPN's bidding row: just Offer +1 (Sean, 4 Dec 2026) */
     const hist = el("div", "mkhist");
     w._refresh = () => {
       w.classList.toggle("win", A.high === mk.me); amt.textContent = `$${A.bid}`; who.textContent = mk.teams[A.high].me ? "You're high" : mk.teams[A.high].name;
-      for (const [d, b] of steps) { b.textContent = `+$${d}`; b.disabled = !can(A.bid + d) || mk.paused; }
+      for (const [d, b] of steps) { b.textContent = "Offer +1"; b.disabled = !can(A.bid + d) || mk.paused; }
       i.min = A.bid + 1; i.max = mkMaxBid(me); cb.disabled = mk.paused || A.high === mk.me; ff.disabled = mk.paused;
       hist.textContent = A.hist.slice(-4).reverse().map(([t, a]) => `${mk.teams[t].me ? "You" : mk.teams[t].name} $${a}`).join(" · ");
     };
