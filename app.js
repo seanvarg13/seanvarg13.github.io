@@ -14891,7 +14891,7 @@
     if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind));
     if (mkUI.off) box.append(...mkOffWin(mkUI.off));
     if (mkUI.nom) box.append(...mkNomWin(mkUI.nom));
-    const l = box.querySelector(".mklist"); if (l) l.scrollTop = keep.list;
+    const l = box.querySelector(".mklist"); if (l) l.scrollTop = keep.list; mkUI._ls = keep.list;
     const s = box.querySelector(".mkside"); if (s) s.scrollTop = keep.side;
     if (keep.inner && keep.tab === tabNow) { const n = box.querySelector(".mkside .mkscroll, .mkside .mkboardw"); if (n) { n.scrollTop = keep.inner[0]; n.scrollLeft = keep.inner[1]; } }
     box._tab = tabNow;
@@ -15122,7 +15122,7 @@
     const t = el("table", "sbt brt mktable" + (qv ? " mkqv" : "") + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
     for (const [h, c] of (qv ? [["#", null], ["Player", "l"], ["Tm", null], ["Pos", null], ...(auc ? [["$", null]] : []), ["Proj", null], ["", "mkqh"], ["", "mkqh"]] : [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], [mkUI.col === "season" ? "Season" : mkUI.col === "adp" ? "ADP" : "Proj", null], ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
     th.append(hr); t.append(th); const tb = el("tbody");
-    for (const x of rows) {
+    const addRow = (x) => {
       const tr = el("tr"); const gone = taken.has(x.k); if (gone) tr.className = "mkgone";
       if (qv) tr.dataset.k = x.k;
       if (qedit) {   /* edit mode: name, next year's position(s), ↑ ↓ × and nothing else (Sean, 3 Dec 2026) */
@@ -15130,7 +15130,7 @@
         const cell = (txt, ttl, dis, fn) => { const td = el("td", "mkqc"), b = el("button", "linkbtn", txt); b.type = "button"; b.title = ttl; b.disabled = dis; b.addEventListener("click", fn); td.append(b); return td; };
         const mv = (d) => { const j = mk.queue.indexOf(x.k), p = mk.queue.indexOf(rows[i + d].k); [mk.queue[j], mk.queue[p]] = [mk.queue[p], mk.queue[j]]; mkSave(); mkDraw(); };
         tr.append(who, el("td", "c", mkPosTag(x)), cell("↑", "Move up", !i, () => mv(-1)), cell("↓", "Move down", i === rows.length - 1, () => mv(1)), cell("×", "Take out of your queue", false, () => { mk.queue = mk.queue.filter((z) => z !== x.k); mkSave(); mkDraw(); }));
-        tb.append(tr); continue;
+        tb.append(tr); return;
       }
       const who = el("td", "l nm"); const nb = el("button", "linkbtn pbname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x));
       const tag = el("span", "mkptag", x.elig[0] === "DH" ? "DH" : x.elig[0]); tag.style.background = POSCLR[x.elig[0]] || "#5d6d7e";
@@ -15156,7 +15156,11 @@
       tr.append(act);
       if (qv) { const hd = el("td", "mkhd mkqh"); hd.title = "Drag to reorder"; mkQDrag(hd, tr, tb); tr.append(hd); }   /* the drag handle is a column of its own */
       tb.append(tr);
-    }
+    };
+    /* the first rows draw at once and the rest follow in small chunks, so a redraw (a nomination, a bid) doesn't freeze a phone for seconds (Sean, 4 Dec 2026) */
+    const FIRST = qv ? rows.length : 40;
+    rows.slice(0, FIRST).forEach(addRow);
+    if (rows.length > FIRST) { let n = FIRST, tries = 0; const step = () => { if (!t.isConnected) { if (n > FIRST || ++tries > 40) return; setTimeout(step, 30); return; } rows.slice(n, n + 40).forEach(addRow); n += 40; if (n < rows.length) setTimeout(step, 20); else { const l = document.querySelector("#mkroom .mklist"); if (l && mkUI._ls) l.scrollTop = mkUI._ls; } }; setTimeout(step, 0); }
     t.append(tb);
     if (qv) {
       const w = el("div");
