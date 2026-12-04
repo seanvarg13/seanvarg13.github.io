@@ -14872,7 +14872,7 @@
     { const x = el("button", "mkx", "×"); x.type = "button"; x.setAttribute("aria-label", "Leave the draft room"); x.title = "Leave the room: pause the draft or end it"; x.addEventListener("click", mkAskLeave); box.append(x); }
     if (mk.status === "done") { mkDrawDone(box); if (mk.askName) box.append(...mkNameWin()); else if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind)); return; }
     const mob = mobileView(), tabNow = mob ? mkUI.tab : mkUI.side;
-    box.append(mkTop(), mkTicker());
+    { const top = mkTop(), ttl = top.querySelector(".mktitle"), tbar = el("div", "mktop mkesp mktbar"); if (ttl) tbar.append(ttl); box.append(tbar, mkTicker(), top); }
     if (mk.auc && mk.status === "live") box.append(mkAuctionPanel());
     if (!box._mkwake) { box._mkwake = true; box.addEventListener("pointerdown", () => { if (state.mode === "mock" && mkSet.sound !== false) mkAudio(); }); }
     if (mob) {
@@ -14900,7 +14900,7 @@
     mkClock();
   }
   // just the parts a bid changes
-  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop"); if (t) t.replaceWith(mkTop()); mkClock(); }
+  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"); if (tt) tt.remove(); } mkClock(); }
   /* the strip under the header, ESPN's way (Sean, 4 Dec 2026: "I like this a ton"): a snake draft's picks in order, an auction's teams with money
      and spots left; the team on the clock / nominating is outlined, an auction's high bidder gold, yours tinted */
   let mkTickX = 0;
@@ -14980,7 +14980,7 @@
     // A snake draft keeps its line, the one place that says whose pick it is
     const auc = mk.set.type === "auction";
     { const bx = el("div", "mkbx"); [...btns.children].forEach((c) => { if (!c.classList.contains("mkbudget")) bx.append(c); }); btns.append(bx); }   /* clock | money | buttons, the money centred (Sean, 4 Dec 2026) */
-    const row = el("div", "mkrow1"); row.append(clock); if (!auc) row.append(info); /* the concept's title row: what the room is, and the Auto-draft switch (Sean, 4 Dec 2026: "make it look identical") */
+    const row = el("div", "mkrow1"); row.append(clock); if (!auc) row.append(info); else { const A = mk.auc, st = el("div", "mkwhat", A.phase === "bid" ? "Bidding" : mk.teams[A.nom].me ? "You are on the clock!" : `${mk.teams[A.nom].name} is nominating`); row.prepend(st); } /* the concept's title row: what the room is, and the Auto-draft switch (Sean, 4 Dec 2026: "make it look identical") */
     const ttl = el("div", "mktitle"), tt = el("span", "mktt", (auc ? "Auction" : "Draft") + ` \u00b7 ${T} teams \u00b7 ` + (auc ? "$" + (mk.set.budget || 200) : "snake"));
     const al = el("label", "mkauto"), sw = el("button", "mksw"); sw.type = "button"; sw.setAttribute("aria-pressed", String(mk.autoQ !== false)); sw.setAttribute("aria-label", "Auto-draft from my queue");
     sw.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); al.append("Auto-draft ", sw); ttl.append(tt, al, gear);
@@ -15013,7 +15013,7 @@
     // typing): the amounts, labels and disabled states change, the elements and the typed bid stay; the typed bid also survives a
     // full redraw (mkUI.cust, per lot), and the buttons hold their width whatever the digits
     const x = mkP(A.k), hi = mk.teams[A.high]; w.dataset.k = String(A.k);
-    const head = el("div", "mkaucn mkaucl1"); const nb = el("button", "linkbtn mkpname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); head.append(nb, ` \u00b7 ${x.team} ${mkPosTag(x)} \u00b7 value $${mkVal(x.k)}`);
+    const head = el("div", "mkaucp2"); const nb = el("button", "linkbtn mkpname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); { const nm = el("div", "mkaucnm"); nm.append(nb, el("small", null, `${x.team} ${mkPosTag(x)} \u00b7 value $${mkVal(x.k)}`)); head.append(nm); }
     const amt = el("span", "mkbamt"), who = el("span", "mkbwho"), bid = el("div", "mkbid"); bid.append(amt, who);
     const ctl = el("div", "mkbctl");
     const can = (v) => A.high !== mk.me && v <= mkMaxBid(me) && mkCanAdd(me, x, mk.set.roster);
@@ -15028,13 +15028,13 @@
     ctl.append(i, cb);
     const hist = el("div", "mkhist");
     w._refresh = () => {
-      amt.textContent = `$${A.bid}`; who.textContent = mk.teams[A.high].me ? "You're high" : mk.teams[A.high].name;
+      w.classList.toggle("win", A.high === mk.me); amt.textContent = `$${A.bid}`; who.textContent = mk.teams[A.high].me ? "You're high" : mk.teams[A.high].name;
       for (const [d, b] of steps) { b.textContent = `+$${d} ($${A.bid + d})`; b.disabled = !can(A.bid + d) || mk.paused; }
       i.min = A.bid + 1; i.max = mkMaxBid(me); cb.disabled = mk.paused || A.high === mk.me; ff.disabled = mk.paused;
       hist.textContent = A.hist.slice(-4).reverse().map(([t, a]) => `${mk.teams[t].me ? "You" : mk.teams[t].name} $${a}`).join(" · ");
     };
     w._refresh();
-    const brow = el("div", "mkaucrow"); brow.append(amt, who, ...ctl.children); w.append(head, brow);   /* the concept's lot bar (Sean, 4 Dec 2026) */
+    const kids = [...ctl.children]; head.append(amt, kids[0]); const brow = el("div", "mkaucrow"); brow.append(who, ...kids.slice(1)); w.append(head, brow);   /* the concept's lot bar (Sean, 4 Dec 2026) */
     return w;
   }
   // a name in the room opens his card over the room and holds the clock while it's up (Sean, 27 Nov 2026: "when i click a player in the room ...
