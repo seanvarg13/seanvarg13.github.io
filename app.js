@@ -15057,11 +15057,20 @@
   function mkListPane() {
     const pane = el("div", "mklistw"), bar = el("div", "mkbar");
     const q = el("input", "mksearch"); q.id = "mkq"; q.type = "search"; q.placeholder = "Find a player"; q.value = mkUI.q; q.addEventListener("input", () => { mkUI.q = q.value; mkDrawList(); });
-    const pos = el("div", "mkpos"); for (const p of ["ALL", "HIT", "PIT", "C", "1B", "2B", "3B", "SS", "2B/SS", "1B/3B", "OF", "DH", "SP", "RP"]) { const b = el("button", "mkpill", p === "ALL" ? "All" : p === "HIT" ? "All hitters" : p === "PIT" ? "All pitchers" : p); b.type = "button"; b.setAttribute("aria-pressed", String(mkUI.pos === p)); b.addEventListener("click", () => { mkUI.pos = p; mkDraw(); }); pos.append(b); }
-    const sort = el("select", "mksel"); for (const [v, l] of [["adp", "Sort: 2027 ADP"], ["proj", "Sort: Proj (your scoring)"], ...(mk.set.type === "auction" ? [["val", "Sort: $ value"]] : [])]) { const o = el("option", null, l); o.value = v; o.selected = mkUI.sort === v; sort.append(o); }
-    sort.addEventListener("change", () => { mkUI.sort = sort.value; mkDraw(); });
-    const hide = el("label", "mkhide"); const hc = el("input"); hc.type = "checkbox"; hc.checked = mkUI.hide; hc.addEventListener("change", () => { mkUI.hide = hc.checked; mkDraw(); }); hide.append(hc, " Hide drafted");
-    bar.append(q, sort, hide, pos);
+    /* ESPN's filter row (Sean, 4 Dec 2026): a Position menu, a Stat menu, Reset, and a search button */
+    const POSN = [["ALL", "All Pos"], ["HIT", "All hitters"], ["PIT", "All pitchers"], ...["C", "1B", "2B", "3B", "SS", "2B/SS", "1B/3B", "OF", "DH", "SP", "RP"].map((v) => [v, v])];
+    const COLN = [["per", "Proj per game / start / app"], ["season", "Season proj"], ["adp", "ADP"]];
+    const lab = (arr, v) => (arr.find((z) => z[0] === v) || arr[0])[1];
+    const row = el("div", "mkfrow");
+    const pb = el("button", "mkfbtn", lab(POSN, mkUI.pos || "ALL")); pb.type = "button"; pb.setAttribute("aria-haspopup", "listbox");
+    pb.addEventListener("click", (e) => { e.stopPropagation(); ddOpenOn(pb, POSN, mkUI.pos || "ALL", (v) => { mkUI.pos = v; mkDraw(); }); });
+    const cb2 = el("button", "mkfbtn", lab(COLN, mkUI.col || "per").replace("Proj per game / start / app", "Proj Pts")); cb2.type = "button"; cb2.setAttribute("aria-haspopup", "listbox");
+    cb2.addEventListener("click", (e) => { e.stopPropagation(); ddOpenOn(cb2, COLN, mkUI.col || "per", (v) => { mkUI.col = v; mkDraw(); }); });
+    const rs = el("button", "mkfreset", "Reset"); rs.type = "button"; rs.addEventListener("click", () => { mkUI.pos = "ALL"; mkUI.col = "per"; mkUI.q = ""; mkUI.sort = "adp"; mkUI.hide = false; mkUI.qOpen = false; mkDraw(); });
+    const sb2 = el("button", "mkfsearch"); sb2.type = "button"; sb2.setAttribute("aria-label", "Search players"); sb2.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"></circle><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>';
+    sb2.addEventListener("click", () => { mkUI.qOpen = !mkUI.qOpen; mkDraw(); if (mkUI.qOpen) { const i = document.getElementById("mkq"); if (i) i.focus(); } });
+    row.append(pb, cb2, el("span", "mkfsp"), rs, sb2);
+    bar.append(row); if (mkUI.qOpen || mkUI.q) bar.append(q);
     const list = el("div", "mklist"); list.append(mkTable());
     pane.append(bar, list); return pane;
   }
@@ -15100,7 +15109,7 @@
     if (qv) rows = mk.queue.filter((k) => !taken.has(k)).map((k) => mkP(k)).filter(Boolean);
     const qedit = false;   /* the queue is always the reorderable list, as ESPN's is (Sean, 3 Dec 2026) */
     const t = el("table", "sbt brt mktable" + (qv ? " mkqv" : "") + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
-    for (const [h, c] of (qv ? [["#", null], ["Player", "l"], ["Tm", null], ["Pos", null], ...(auc ? [["$", null]] : []), ["Proj", null], ["", "mkqh"], ["", "mkqh"]] : [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
+    for (const [h, c] of (qv ? [["#", null], ["Player", "l"], ["Tm", null], ["Pos", null], ...(auc ? [["$", null]] : []), ["Proj", null], ["", "mkqh"], ["", "mkqh"]] : [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], [mkUI.col === "season" ? "Season" : mkUI.col === "adp" ? "ADP" : "Proj", null], ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
     th.append(hr); t.append(th); const tb = el("tbody");
     for (const x of rows) {
       const tr = el("tr"); const gone = taken.has(x.k); if (gone) tr.className = "mkgone";
@@ -15115,7 +15124,7 @@
       const who = el("td", "l nm"); const nb = el("button", "linkbtn pbname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x));
       const tag = el("span", "mkptag", x.elig[0] === "DH" ? "DH" : x.elig[0]); tag.style.background = POSCLR[x.elig[0]] || "#5d6d7e";
       const sub = el("span", "mksub", (x.team || "") + " "); sub.append(tag); who.append(nb, sub);
-      const pj = mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
+      const pj = mkUI.col === "season" ? String(Math.round(x.mine)) : mkUI.col === "adp" ? String(x.adp) : mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
       const dcell = () => el("td", null, mkVal(x.k) ? `$${mkVal(x.k)}` : "–");
       if (qv) tr.append(el("td", "rk"), who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), ...(auc ? [dcell()] : []), pcell);   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
       else {
