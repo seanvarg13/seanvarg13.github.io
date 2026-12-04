@@ -14904,7 +14904,9 @@
   /* the strip under the header, ESPN's way (Sean, 4 Dec 2026: "I like this a ton"): a snake draft's picks in order, an auction's teams with money
      and spots left; the team on the clock / nominating is outlined, an auction's high bidder gold, yours tinted */
   let mkTickX = 0;
+  function mkFont() { if (!document.getElementById("mkinter")) { const l = document.createElement("link"); l.id = "mkinter"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"; document.head.append(l); } }
   function mkTicker() {
+    mkFont();
     const box = el("div", "mkticker"), T = mk.set.teams, auc = mk.set.type === "auction";
     box.setAttribute("aria-label", auc ? "Teams" : "Draft order");
     const card = (a, b, c, cls) => { const d = el("div", "mkpk" + (cls ? " " + cls : "")); d.append(el("small", null, a), el("b", null, b), el("span", "who", c)); return d; };
@@ -14977,8 +14979,12 @@
     // top box ... just have the clock and then the $200 left, max $176 and settings button"): the auction panel under it says who's up or nominating.
     // A snake draft keeps its line, the one place that says whose pick it is
     const auc = mk.set.type === "auction";
-    if (auc) { const bx = el("div", "mkbx"); [...btns.children].forEach((c) => { if (!c.classList.contains("mkbudget")) bx.append(c); }); btns.append(bx); }   /* clock | money | buttons, the money centred (Sean, 4 Dec 2026) */
-    const row = el("div", "mkrow1"); row.append(clock); if (!auc) row.append(info); top.append(row, btns); if (auc) top.classList.add("mkc");   /* the clock and what's happening on one line (27 Nov 2026) */
+    { const bx = el("div", "mkbx"); [...btns.children].forEach((c) => { if (!c.classList.contains("mkbudget")) bx.append(c); }); btns.append(bx); }   /* clock | money | buttons, the money centred (Sean, 4 Dec 2026) */
+    const row = el("div", "mkrow1"); row.append(clock); if (!auc) row.append(info); /* the concept's title row: what the room is, and the Auto-draft switch (Sean, 4 Dec 2026: "make it look identical") */
+    const ttl = el("div", "mktitle"), tt = el("span", "mktt", (auc ? "Auction" : "Draft") + ` \u00b7 ${T} teams \u00b7 ` + (auc ? "$" + (mk.set.budget || 200) : "snake"));
+    const al = el("label", "mkauto"), sw = el("button", "mksw"); sw.type = "button"; sw.setAttribute("aria-pressed", String(mk.autoQ !== false)); sw.setAttribute("aria-label", "Auto-draft from my queue");
+    sw.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); al.append("Auto-draft ", sw); ttl.append(tt, al);
+    top.classList.add("mkesp"); top.append(ttl, row, btns); if (auc) top.classList.add("mkc");   /* the clock and what's happening on one line (27 Nov 2026) */
     return top;
   }
   function mkAuctionPanel() {
@@ -15106,7 +15112,7 @@
       }
       const who = el("td", "l nm"); const nb = el("button", "linkbtn pbname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x));
       const tag = el("span", "mkptag", x.elig[0] === "DH" ? "DH" : x.elig[0]); tag.style.background = POSCLR[x.elig[0]] || "#5d6d7e";
-      who.append(tag, nb);
+      const sub = el("span", "mksub", (x.team || "") + " "); sub.append(tag); who.append(nb, sub);
       const pj = mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
       if (qv) tr.append(el("td", "rk"), who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell);   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
       else {
