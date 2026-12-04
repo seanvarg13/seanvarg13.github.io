@@ -14872,7 +14872,7 @@
     { const x = el("button", "mkx", "×"); x.type = "button"; x.setAttribute("aria-label", "Leave the draft room"); x.title = "Leave the room: pause the draft or end it"; x.addEventListener("click", mkAskLeave); box.append(x); }
     if (mk.status === "done") { mkDrawDone(box); if (mk.askName) box.append(...mkNameWin()); else if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind)); return; }
     const mob = mobileView(), tabNow = mob ? mkUI.tab : mkUI.side;
-    box.append(mkTop());
+    box.append(mkTop(), mkTicker());
     if (mk.auc && mk.status === "live") box.append(mkAuctionPanel());
     if (!box._mkwake) { box._mkwake = true; box.addEventListener("pointerdown", () => { if (state.mode === "mock" && mkSet.sound !== false) mkAudio(); }); }
     if (mob) {
@@ -14901,6 +14901,29 @@
   }
   // just the parts a bid changes
   function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop"); if (t) t.replaceWith(mkTop()); mkClock(); }
+  /* the strip under the header, ESPN's way (Sean, 4 Dec 2026: "I like this a ton"): a snake draft's picks in order, an auction's teams with money
+     and spots left; the team on the clock / nominating is outlined, an auction's high bidder gold, yours tinted */
+  let mkTickX = 0;
+  function mkTicker() {
+    const box = el("div", "mkticker"), T = mk.set.teams, auc = mk.set.type === "auction";
+    box.setAttribute("aria-label", auc ? "Teams" : "Draft order");
+    const card = (a, b, c, cls) => { const d = el("div", "mkpk" + (cls ? " " + cls : "")); d.append(el("small", null, a), el("b", null, b), el("span", "who", c)); return d; };
+    let now = null;
+    if (auc) {
+      const A = mk.auc;
+      mk.teams.forEach((t, i) => { const open = mkOpen(t), c = card(`${open} spots`, `$${t.budget}`, t.me ? "You" : t.name, (t.me ? "me " : "") + ((A.phase === "nom" && i === A.nom) || (A.phase === "bid" && i === A.high) ? "now" : "")); if (/now/.test(c.className)) now = c; box.append(c); });
+    } else {
+      const total = mkTotal();
+      for (let n = 0; n < total; n++) {
+        const r = Math.floor(n / T), k = n % T, ti = r % 2 ? T - 1 - k : k, l = mk.log[n], t = mk.teams[ti];
+        const c = card(`R${r + 1} \u00b7 P${k + 1}`, l ? mkP(l.k).name.split(" ").slice(-1)[0] : (t.me ? "You" : t.name), l ? (t.me ? "You" : t.name) : (n === mk.pick ? "On the clock" : ""), (t.me ? "me " : "") + (n === mk.pick && mk.status !== "done" ? "now" : ""));
+        if (n === mk.pick) now = c; box.append(c);
+      }
+    }
+    box.addEventListener("scroll", () => { mkTickX = box.scrollLeft; });
+    requestAnimationFrame(() => { box.scrollLeft = !auc && now ? Math.max(0, now.offsetLeft - 90) : mkTickX; });
+    return box;
+  }
   function mkTop() {
     const top = el("div", "mktop"), T = mk.set.teams;
     let what;
@@ -14954,6 +14977,7 @@
     // top box ... just have the clock and then the $200 left, max $176 and settings button"): the auction panel under it says who's up or nominating.
     // A snake draft keeps its line, the one place that says whose pick it is
     const auc = mk.set.type === "auction";
+    if (auc) { const bx = el("div", "mkbx"); [...btns.children].forEach((c) => { if (!c.classList.contains("mkbudget")) bx.append(c); }); btns.append(bx); }   /* clock | money | buttons, the money centred (Sean, 4 Dec 2026) */
     const row = el("div", "mkrow1"); row.append(clock); if (!auc) row.append(info); top.append(row, btns); if (auc) top.classList.add("mkc");   /* the clock and what's happening on one line (27 Nov 2026) */
     return top;
   }
