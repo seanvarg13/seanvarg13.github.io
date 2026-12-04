@@ -14900,7 +14900,7 @@
     mkClock();
   }
   // just the parts a bid changes
-  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"); if (tt) tt.remove(); } mkClock(); }
+  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"), old = document.querySelector(".mktbar .mktt"); if (tt) { const n2 = tt.querySelector(".mktt"); if (old && n2) old.textContent = n2.textContent; tt.remove(); } } mkClock(); }
   /* the strip under the header, ESPN's way (Sean, 4 Dec 2026: "I like this a ton"): a snake draft's picks in order, an auction's teams with money
      and spots left; the team on the clock / nominating is outlined, an auction's high bidder gold, yours tinted */
   let mkTickX = 0;
@@ -14966,6 +14966,8 @@
       ss.addEventListener("change", () => { mk.set.scoring = ss.value; mkSet.scoring = ss.value; mkSaveSet(); mkSave(); mkDraw(); }); sc.append(el("span", null, "Scoring"), ss); tp.append(sc);
       const sl = el("label", "mkrcell"); const sb = el("button", "btn btn-quiet mksnd", mkSet.sound === false ? "Off" : "On"); sb.type = "button";
       sb.addEventListener("click", () => { mkSet.sound = mkSet.sound === false; mkSaveSet(); if (mkSet.sound) { mkAudio(); mkSnd("tick"); } mkDraw(); }); sl.append(el("span", null, "Sound effects"), sb); tp.append(sl);
+      const ad = el("label", "mkrcell"), ab = el("button", "btn btn-quiet mksnd", mk.autoQ === false ? "Off" : "On"); ab.type = "button";
+      ab.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); ad.append(el("span", null, "Auto-draft from my queue"), ab); tp.append(ad);
       const acts = el("div", "mksetacts");
       const pz = el("button", "btn mkpause", mk.paused ? "Resume" : "Pause"); pz.type = "button";
       pz.addEventListener("click", () => { mkUI.setHold = false; mk.paused = !mk.paused; mkLast = Date.now(); mkSave(); mkTick(true); mkDraw(); });
@@ -14974,16 +14976,16 @@
       top.append(bg, tp);
     }
     // the two numbers bigger and bold (Sean, 27 Nov 2026: "make the left and max bid #s bigger and bold them")
-    if (mk.set.type === "auction") { const me = mk.teams[mk.me], bud = el("span", "mkbudget"), l1 = el("span", "mkbl"), l2 = el("span", "mkbl mkbl2"); l1.append(el("b", null, `$${me.budget} left \u00b7 max $${Math.max(0, mkMaxBid(me))}`)); l2.append(`${mkOpen(me)} spots to fill \u00b7 ${mk.log.length} of ${mkTotal()} sold`); bud.append(l1, l2); btns.prepend(bud); }
+    if (mk.set.type === "auction") { const me = mk.teams[mk.me], bud = el("span", "mkbudget"), l1 = el("span", "mkbl"), l2 = el("span", "mkbl mkbl2"); l1.append(el("b", null, `$${me.budget} left \u00b7 max $${Math.max(0, mkMaxBid(me))}`)); l2.append(`${mkOpen(me)} spots to fill \u00b7 ${mk.log.length} of ${mkTotal()} sold`); bud.append(l1, l2); }
     // an auction's top box is the clock, his money and the buttons, centred (Sean, 27 Nov 2026: "i dont need to see 'bidding 1 of 350 sold' in the
     // top box ... just have the clock and then the $200 left, max $176 and settings button"): the auction panel under it says who's up or nominating.
     // A snake draft keeps its line, the one place that says whose pick it is
     const auc = mk.set.type === "auction";
     { const bx = el("div", "mkbx"); [...btns.children].forEach((c) => { if (!c.classList.contains("mkbudget")) bx.append(c); }); btns.append(bx); }   /* clock | money | buttons, the money centred (Sean, 4 Dec 2026) */
-    const row = el("div", "mkrow1"); row.append(clock); if (!auc) row.append(info); else { const A = mk.auc, st = el("div", "mkwhat", A.phase === "bid" ? "Bidding" : mk.teams[A.nom].me ? "You are on the clock!" : `${mk.teams[A.nom].name} is nominating`); row.prepend(st); } /* the concept's title row: what the room is, and the Auto-draft switch (Sean, 4 Dec 2026: "make it look identical") */
-    const ttl = el("div", "mktitle"), tt = el("span", "mktt", (auc ? "Auction" : "Draft") + ` \u00b7 ${T} teams \u00b7 ` + (auc ? "$" + (mk.set.budget || 200) : "snake"));
+    const row = el("div", "mkrow1"); row.append(clock); if (!auc) row.append(info);  /* the concept's title row: what the room is, and the Auto-draft switch (Sean, 4 Dec 2026: "make it look identical") */
+    const ttl = el("div", "mktitle"), tt = el("span", "mktt", auc ? `$${mk.teams[mk.me].budget} left \u00b7 max $${Math.max(0, mkMaxBid(mk.teams[mk.me]))}` : `Draft \u00b7 ${T} teams \u00b7 snake`);
     const al = el("label", "mkauto"), sw = el("button", "mksw"); sw.type = "button"; sw.setAttribute("aria-pressed", String(mk.autoQ !== false)); sw.setAttribute("aria-label", "Auto-draft from my queue");
-    sw.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); al.append("Auto-draft ", sw); ttl.append(tt, al, gear);
+    sw.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); ttl.append(tt, gear);
     top.classList.add("mkesp"); top.append(ttl, row, btns); if (auc) top.classList.add("mkc");   /* the clock and what's happening on one line (27 Nov 2026) */
     return top;
   }
@@ -15029,12 +15031,12 @@
     const hist = el("div", "mkhist");
     w._refresh = () => {
       w.classList.toggle("win", A.high === mk.me); amt.textContent = `$${A.bid}`; who.textContent = mk.teams[A.high].me ? "You're high" : mk.teams[A.high].name;
-      for (const [d, b] of steps) { b.textContent = `+$${d} ($${A.bid + d})`; b.disabled = !can(A.bid + d) || mk.paused; }
+      for (const [d, b] of steps) { b.textContent = `+$${d}`; b.disabled = !can(A.bid + d) || mk.paused; }
       i.min = A.bid + 1; i.max = mkMaxBid(me); cb.disabled = mk.paused || A.high === mk.me; ff.disabled = mk.paused;
       hist.textContent = A.hist.slice(-4).reverse().map(([t, a]) => `${mk.teams[t].me ? "You" : mk.teams[t].name} $${a}`).join(" · ");
     };
     w._refresh();
-    const kids = [...ctl.children]; head.append(amt, kids[0]); const brow = el("div", "mkaucrow"); brow.append(who, ...kids.slice(1)); w.append(head, brow);   /* the concept's lot bar (Sean, 4 Dec 2026) */
+    const kids = [...ctl.children]; head.append(amt, ...kids); w.append(head);   /* the concept's lot bar (Sean, 4 Dec 2026) */
     return w;
   }
   // a name in the room opens his card over the room and holds the clock while it's up (Sean, 27 Nov 2026: "when i click a player in the room ...
