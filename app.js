@@ -14994,6 +14994,17 @@
     if (A.phase === "nom") {
       /* the box is two fixed lines in every state, so it never changes size (Sean, 4 Dec 2026): who is nominating, then the opening bid, Nominate, Clear */
       const mine = mk.teams[A.nom].me, pk = mine && mkUI.nomK && !mkTaken().has(mkUI.nomK) ? mkP(mkUI.nomK) : null, max = Math.max(1, mkMaxBid(me));
+      if (mine && pk) {
+        /* a picked player comes up in the bar with just the $ box and Nominate (Sean, 4 Dec 2026) */
+        const head = el("div", "mkaucp2"), nm = el("div", "mkaucnm"), nb = el("button", "linkbtn mkpname", pk.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(pk));
+        nm.append(nb, el("small", null, `${pk.team || ""}, ${mkPosTag(pk)}`));
+        const i = el("input", "mknum"); i.type = "number"; i.min = 1; i.max = max; i.inputMode = "numeric"; i.value = mkUI.nomAmt || 1; i.id = "mkopen"; i.setAttribute("aria-label", "Opening bid");
+        i.addEventListener("input", () => { mkUI.nomAmt = Math.max(1, Math.min(max, Math.round(+i.value || 1))); });
+        const fire = () => { const v = Math.min(max, Math.max(1, Math.round(+i.value || 1))); mkUI.nomK = null; mkUI.nomAmt = null; mkNominate(mk.me, pk.k, v); };
+        const go = el("button", "btn mkpause", "Nominate"); go.type = "button"; go.addEventListener("click", fire);
+        i.addEventListener("keydown", (e) => { if (e.key === "Enter") fire(); });
+        head.append(nm, i, go); w.append(head); return w;
+      }
       let line1 = `Waiting for ${mk.teams[A.nom].name} to nominate\u2026`;
       if (mine && !pk) line1 = "Your nomination: tap the + beside a player.";
       else if (pk) { const val = mkVal(pk.k); line1 = `Nominating ${pk.name} \u00b7 ${pk.team || ""} ${mkPosTag(pk)}${val ? " \u00b7 value $" + val : ""}`; }
