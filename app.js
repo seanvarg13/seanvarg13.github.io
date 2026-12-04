@@ -15191,11 +15191,11 @@
       const sel = el("select", "mksel"); mk.teams.forEach((x, i) => { const o = el("option", null, x.name); o.value = i; o.selected = i === teamI; sel.append(o); }); sel.addEventListener("change", () => { mkUI.boardTeam = +sel.value; mkDraw(); });
       const ps = t.picks.map((q) => mkP(q.k)), a = mkAssign(ps, mk.set.roster);
       const tb = el("table", "sbt brt mkteam"); const body = el("tbody");
-      { const hd = el("tr"); for (const h of ["Slot", "Player", "Tm", "Pos", "Proj", ...(mk.set.type === "auction" ? ["$"] : [])]) hd.append(el("th", h === "Player" || h === "Slot" ? "l" : null, h)); const th = el("thead"); th.append(hd); tb.append(th); }
+      { const hd = el("tr"); for (const h of ["Slot", "Player", "Tm", "Proj", ...(mk.set.type === "auction" ? ["$"] : [])]) hd.append(el("th", h === "Player" || h === "Slot" ? "l" : null, h)); const th = el("thead"); th.append(hd); tb.append(th); }
       a.slots.forEach((s, i) => { const o = a.own[i], x = o >= 0 ? ps[o] : null, tr = el("tr"); tr.append(el("td", "mkslot", MK_SLOTS.find(([k]) => k === s)[1]));
         const c = el("td", "l nm"); if (x) { const b = el("button", "linkbtn pbname", x.name); b.type = "button"; b.addEventListener("click", () => mkOpenCard(x)); c.append(b); } else c.append(el("span", "mkslotempty", "—"));   /* the site's table layout: Tm and Pos their own columns (27 Nov 2026) */
         const pc = el("td", "kd"); if (x) { const pj = mkPer(x), pu = pj.indexOf("/"); if (pu > 0) pc.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pc.append(pj); }   // per game / start / appearance, as the player list (Sean, 27 Nov 2026)
-        tr.append(c, el("td", "c", x ? x.team || "" : ""), el("td", "c", x ? mkPosTag(x) : ""), pc); if (mk.set.type === "auction") tr.append(el("td", null, x ? `$${t.picks[o].cost}` : ""));
+        tr.append(c, el("td", "c", x ? x.team || "" : ""), pc); if (mk.set.type === "auction") tr.append(el("td", null, x ? `$${t.picks[o].cost}` : ""));
         body.append(tr); });
       tb.append(body);
       // the team picker and his starters' points over the table as its fixed head; the rows scroll in their own box under the column names
