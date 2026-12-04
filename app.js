@@ -14966,6 +14966,8 @@
       ss.addEventListener("change", () => { mk.set.scoring = ss.value; mkSet.scoring = ss.value; mkSaveSet(); mkSave(); mkDraw(); }); sc.append(el("span", null, "Scoring"), ss); tp.append(sc);
       const sl = el("label", "mkrcell"); const sb = el("button", "btn btn-quiet mksnd", mkSet.sound === false ? "Off" : "On"); sb.type = "button";
       sb.addEventListener("click", () => { mkSet.sound = mkSet.sound === false; mkSaveSet(); if (mkSet.sound) { mkAudio(); mkSnd("tick"); } mkDraw(); }); sl.append(el("span", null, "Sound effects"), sb); tp.append(sl);
+      const ad = el("label", "mkrcell"), ab = el("button", "btn btn-quiet mksnd", mk.autoQ === false ? "Off" : "On"); ab.type = "button";
+      ab.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); ad.append(el("span", null, "Auto-draft from my queue"), ab); tp.append(ad);
       const acts = el("div", "mksetacts");
       const pz = el("button", "btn mkpause", mk.paused ? "Resume" : "Pause"); pz.type = "button";
       pz.addEventListener("click", () => { mkUI.setHold = false; mk.paused = !mk.paused; mkLast = Date.now(); mkSave(); mkTick(true); mkDraw(); });
@@ -14983,7 +14985,7 @@
     const row = el("div", "mkrow1"); row.append(clock); if (!auc) row.append(info);  /* the concept's title row: what the room is, and the Auto-draft switch (Sean, 4 Dec 2026: "make it look identical") */
     const ttl = el("div", "mktitle"), tt = el("span", "mktt", auc ? `$${mk.teams[mk.me].budget} left \u00b7 max $${Math.max(0, mkMaxBid(mk.teams[mk.me]))}` : `Draft \u00b7 ${T} teams \u00b7 snake`);
     const al = el("label", "mkauto"), sw = el("button", "mksw"); sw.type = "button"; sw.setAttribute("aria-pressed", String(mk.autoQ !== false)); sw.setAttribute("aria-label", "Auto-draft from my queue");
-    sw.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); al.append("Auto-draft ", sw); ttl.append(tt, al, gear);
+    sw.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); ttl.append(tt, gear);
     top.classList.add("mkesp"); top.append(ttl, row, btns); if (auc) top.classList.add("mkc");   /* the clock and what's happening on one line (27 Nov 2026) */
     return top;
   }
