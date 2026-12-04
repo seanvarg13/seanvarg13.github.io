@@ -14960,25 +14960,23 @@
   function mkAuctionPanel() {
     const A = mk.auc, w = el("div", "mkauc"), me = mk.teams[mk.me];
     if (A.phase === "nom") {
-      const mine = mk.teams[A.nom].me, pk = mine && mkUI.nomK && !mkTaken().has(mkUI.nomK) ? mkP(mkUI.nomK) : null;
-      if (!mine) { w.append(el("div", "mkaucn", `Waiting for ${mk.teams[A.nom].name} to nominate…`)); }
-      else if (!pk) { w.append(el("div", "mkaucn", "Your nomination: tap the + beside a player to put him here.")); }
-      else {
-        /* ESPN's way (Sean, 3 Dec 2026): the + puts him in the nomination box, you set the $ here and hit Nominate here */
-        const max = Math.max(1, mkMaxBid(me)), val = mkVal(pk.k);
-        w.append(el("div", "mkaucn", `Nominating ${pk.name}`), el("div", "mklast", `${pk.team || ""} \u00b7 ${mkPosTag(pk)}${val ? " \u00b7 value $" + val : ""} \u00b7 max bid $${max}`));
-        const i = el("input", "mknum"); i.type = "number"; i.min = 1; i.max = max; i.inputMode = "numeric"; i.value = mkUI.nomAmt || 1; i.style.width = "90px"; i.id = "mkopen";
+      /* the box is two fixed lines in every state, so it never changes size (Sean, 4 Dec 2026): who is nominating, then the opening bid, Nominate, Clear */
+      const mine = mk.teams[A.nom].me, pk = mine && mkUI.nomK && !mkTaken().has(mkUI.nomK) ? mkP(mkUI.nomK) : null, max = Math.max(1, mkMaxBid(me));
+      let line1 = `Waiting for ${mk.teams[A.nom].name} to nominate\u2026`;
+      if (mine && !pk) line1 = "Your nomination: tap the + beside a player.";
+      else if (pk) { const val = mkVal(pk.k); line1 = `Nominating ${pk.name} \u00b7 ${pk.team || ""} ${mkPosTag(pk)}${val ? " \u00b7 value $" + val : ""}`; }
+      const l1 = el("div", "mkaucn mkaucl1", line1); l1.title = line1; w.append(l1);
+      const row = el("div", "mkaucrow");
+      if (mine) {
+        const i = el("input", "mknum"); i.type = "number"; i.min = 1; i.max = max; i.inputMode = "numeric"; i.value = mkUI.nomAmt || 1; i.id = "mkopen"; i.disabled = !pk;
         i.addEventListener("input", () => { mkUI.nomAmt = Math.max(1, Math.min(max, Math.round(+i.value || 1))); });
-        const row = el("div", "mksetacts mknomrow"); row.append(el("span", null, "Opening bid $"), i);
-        const quick = el("div", "mksetacts");
-        for (const v of [1, 5, 10, 20].concat(val > 1 ? [val] : [])) { if (v > max) continue; const q = el("button", "btn btn-quiet", v === val && v !== 1 && v !== 5 && v !== 10 && v !== 20 ? "Value $" + v : "$" + v); q.type = "button"; q.addEventListener("click", () => { mkUI.nomAmt = v; i.value = v; }); quick.append(q); }
-        const acts = el("div", "mksetacts"), go = el("button", "btn mkpause", "Nominate"); go.type = "button";
-        const fire = () => { const v = Math.min(max, Math.max(1, Math.round(+i.value || 1))); mkUI.nomK = null; mkUI.nomAmt = null; mkNominate(mk.me, pk.k, v); };
-        go.addEventListener("click", fire); i.addEventListener("keydown", (e) => { if (e.key === "Enter") fire(); });
-        const no = el("button", "btn btn-quiet", "Clear"); no.type = "button"; no.addEventListener("click", () => { mkUI.nomK = null; mkUI.nomAmt = null; mkDraw(); });
-        acts.append(go, no); w.append(row, quick, acts);
-      }
-      if (A.last) { const x = mkP(A.last.k); w.append(el("div", "mklast", `Last: ${x.name} to ${mk.teams[A.last.t].name} for $${A.last.bid}`)); }
+        const fire = () => { if (!pk) return; const v = Math.min(max, Math.max(1, Math.round(+i.value || 1))); mkUI.nomK = null; mkUI.nomAmt = null; mkNominate(mk.me, pk.k, v); };
+        const go = el("button", "btn mkpause", "Nominate"); go.type = "button"; go.disabled = !pk; go.addEventListener("click", fire);
+        i.addEventListener("keydown", (e) => { if (e.key === "Enter") fire(); });
+        const no = el("button", "btn btn-quiet", "Clear"); no.type = "button"; no.disabled = !pk; no.addEventListener("click", () => { mkUI.nomK = null; mkUI.nomAmt = null; mkDraw(); });
+        row.append(el("span", "mkaucamt", "Opening bid $"), i, go, no);
+      } else if (A.last) { const x = mkP(A.last.k); row.append(el("span", "mkaucamt", `Last: ${x.name} to ${mk.teams[A.last.t].name} for $${A.last.bid}`)); }
+      w.append(row);
       return w;
     }
     // a new bid updates this panel in place (Sean, 2 Oct 2026: the buttons shouldn't move and a bid coming in shouldn't wipe what he's
