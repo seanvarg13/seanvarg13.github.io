@@ -14617,7 +14617,7 @@
   const mkFmt = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
   function mkClock() { const c = document.getElementById("mkclock"); if (c && mk) { const ms = mk.status === "pre" ? mk.pre : mk.clock; c.textContent = mk.paused ? "Paused" : mkFmt(ms); c.classList.toggle("low", !mk.paused && ms < 10000); } }
   const POSCLR = { C: "#7b5ea7", "1B": "#c0392b", "2B": "#d35400", "3B": "#b7950b", SS: "#1e8449", OF: "#2471a3", DH: "#5d6d7e", SP: "#117a65", RP: "#6c3483" };
-  const mkPosTag = (x) => x.type === "P" ? x.elig.join("/") : x.elig.join(", ") + (x.two ? " + P" : "");
+  const mkPosTag = (x) => x.type === "P" ? x.elig.join("/") : (x.two ? "P, " : "") + x.elig.join(", ");
   // ---- drawing ----
   function renderMock() {
     const box = pitchBoardEl(); mkEnsure();
@@ -14997,7 +14997,7 @@
       if (mine && pk) {
         /* a picked player comes up in the bar with just the $ box and Nominate (Sean, 4 Dec 2026) */
         const head = el("div", "mkaucp2"), nm = el("div", "mkaucnm"), nb = el("button", "linkbtn mkpname", pk.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(pk));
-        nm.append(nb, el("small", null, `${pk.team || ""}, ${mkPosTag(pk)}`));
+        nm.append(nb, el("small", null, `${pk.team || ""} \u2022 ${mkPosTag(pk)}`));
         const i = el("input", "mknum"); i.type = "number"; i.min = 1; i.max = max; i.inputMode = "numeric"; i.value = mkUI.nomAmt || 1; i.id = "mkopen"; i.setAttribute("aria-label", "Opening bid");
         i.addEventListener("input", () => { mkUI.nomAmt = Math.max(1, Math.min(max, Math.round(+i.value || 1))); });
         const fire = () => { const v = Math.min(max, Math.max(1, Math.round(+i.value || 1))); mkUI.nomK = null; mkUI.nomAmt = null; mkNominate(mk.me, pk.k, v); };
@@ -15026,7 +15026,7 @@
     // typing): the amounts, labels and disabled states change, the elements and the typed bid stay; the typed bid also survives a
     // full redraw (mkUI.cust, per lot), and the buttons hold their width whatever the digits
     const x = mkP(A.k), hi = mk.teams[A.high]; w.dataset.k = String(A.k);
-    const head = el("div", "mkaucp2"); const nb = el("button", "linkbtn mkpname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); { const nm = el("div", "mkaucnm"); nm.append(nb, el("small", null, `${x.team}, ${mkPosTag(x)}`)); head.append(nm); }
+    const head = el("div", "mkaucp2"); const nb = el("button", "linkbtn mkpname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); { const nm = el("div", "mkaucnm"); nm.append(nb, el("small", null, `${x.team} \u2022 ${mkPosTag(x)}`)); head.append(nm); }
     const amt = el("span", "mkbamt"), who = el("span", "mkbwho"), bid = el("div", "mkbid"); bid.append(amt, who);
     const ctl = el("div", "mkbctl");
     const can = (v) => A.high !== mk.me && v <= mkMaxBid(me) && mkCanAdd(me, x, mk.set.roster);
@@ -15134,7 +15134,7 @@
       }
       const who = el("td", "l nm"); const nb = el("button", "linkbtn pbname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x));
       const tag = el("span", "mkptag", x.elig[0] === "DH" ? "DH" : x.elig[0]); tag.style.background = POSCLR[x.elig[0]] || "#5d6d7e";
-      const sub = el("span", "mksub", (x.team || "") + " "); sub.append(tag); who.append(nb, sub);
+      const sub = el("span", "mksub", (x.team || "") + " \u2022 "); sub.append(tag); who.append(nb, sub);
       const pj = mkUI.col === "season" ? String(Math.round(x.mine)) : mkUI.col === "adp" ? String(x.adp) : mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
       const dcell = () => el("td", null, mkVal(x.k) ? `$${mkVal(x.k)}` : "–");
       if (qv) tr.append(el("td", "rk"), who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), ...(auc ? [dcell()] : []), pcell);   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
