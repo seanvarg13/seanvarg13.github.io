@@ -14089,10 +14089,10 @@
     const acts = el("div", "mksetacts");
     const pz = el("button", "btn mkpause", "Pause draft"); pz.type = "button"; pz.addEventListener("click", () => { mkUI.leaveHold = false; mkLeave(); });
     const end = el("button", "btn btn-quiet", "End draft"); end.type = "button"; end.addEventListener("click", () => { mkUI.leave = mkUI.leaveHold = false; mkKeepEnded(); mk = null; mkRoom = false; mkSave(); render(); });
-    const sim = el("button", "btn mkgo", "Simulate the rest and save"); sim.type = "button"; sim.addEventListener("click", mkSimRest);
-    acts.append(pz, sim, end);
+    const sim = el("button", "btn mkgo", "Simulate the rest"); sim.type = "button"; sim.addEventListener("click", mkSimRest);
+    acts.append(pz, sim, end); acts.classList.add("mkleaveacts");
     const stay = el("button", "linkbtn mkstay", "Keep drafting"); stay.type = "button"; stay.addEventListener("click", mkStay);
-    w.append(hd, el("p", "note", "Pause keeps the draft right where it is: the Mock draft page has a Return to draft button. Ending it can't be undone, or simulate the rest so it finishes and is saved to Last mock results."), acts, stay);
+    w.append(hd, el("p", "note", "Pause keeps the draft right where it is, and the Mock draft page lets you return to it. Simulate the rest finishes it and saves it to History. Ending it can't be undone."), acts, stay);
     return [bg, w];
   }
   // the room's tabs along the foot of a phone's screen, where the site's bar is (it hides while the room is up): the room is one window
