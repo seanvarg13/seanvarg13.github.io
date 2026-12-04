@@ -14106,7 +14106,7 @@
   };
   function mkNav() {
     const n = el("nav", "mknav"); n.setAttribute("aria-label", "Draft room");
-    for (const [k, l] of [["players", "Players"], ["queue", "Queue" + (mk.queue && mk.queue.length ? " (" + mk.queue.filter((k) => !mkTaken().has(k)).length + ")" : "")], ["team", "My team"], ["board", "Board"], ["log", "Picks"]]) {
+    for (const [k, l] of [["players", "Players"], ["queue", "Queue" + (mk.queue && mk.queue.length ? " (" + mk.queue.filter((k) => !mkTaken().has(k)).length + ")" : "")], ["team", "My team"], ["board", "Board"]]) {
       const b = el("button", "mknavb"); b.type = "button"; b.innerHTML = MK_ICON[k] + `<span>${l}</span>`; if (mkUI.tab === k) b.setAttribute("aria-current", "page");
       b.addEventListener("click", () => { mkUI.tab = k; mkDraw(); }); n.append(b); }
     return n;
@@ -14883,7 +14883,7 @@
       box.append(main, mkNav());
     } else {
       const main = el("div", "mkmain"), side = el("div", "mkside" + (MK_FIX.has(mkUI.side) ? " mkfix" : ""));
-      const st = el("div", "seg mktabs"); for (const [k, l] of [["queue", "Queue"], ["team", "My team"], ["teams", "Teams"], ["board", "Board"], ["log", "Picks"]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String(mkUI.side === k)); b.addEventListener("click", () => { mkUI.side = k; mkDraw(); }); st.append(b); }
+      const st = el("div", "seg mktabs"); for (const [k, l] of [["queue", "Queue"], ["team", "My team"], ["teams", "Teams"], ["board", "Board"]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String(mkUI.side === k)); b.addEventListener("click", () => { mkUI.side = k; mkDraw(); }); st.append(b); }
       side.append(st, mkSidePane(mkUI.side));
       main.append(mkListPane(), side); box.append(main);
     }
@@ -15184,6 +15184,10 @@
       head.append(sel, el("span", "mkpanesum", `Starters' season proj. ${Math.round(startPts)}${mk.set.type === "auction" ? ` · $${t.budget} left` : ""}`));
       sc.append(tb); w.append(head, sc);
     } else if (which === "board") {
+      /* Board is By team (the grid) or Pick by pick (the list, where Rewind lives) (Sean, 4 Dec 2026) */
+      const sw = el("div", "seg mkboardsw"); for (const [v, l] of [["team", "By team"], ["pick", "Pick by pick"]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String((mkUI.boardView || "team") === v)); b.addEventListener("click", () => { mkUI.boardView = v; mkDraw(); }); sw.append(b); }
+      if (mkUI.boardView === "pick") { w.append(sw, mkSidePane("log")); return w; }
+      w.append(sw);
       const T = mk.set.teams, rounds = mkSpots(), g = el("div", "mkboard"); g.style.setProperty("--n", T);
       mk.teams.forEach((t) => g.append(el("div", "mkbh" + (t.me ? " me" : ""), t.name)));
       if (mk.set.type === "snake") {
