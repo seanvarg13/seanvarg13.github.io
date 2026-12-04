@@ -14659,14 +14659,20 @@
   /* the window that opens when a draft finishes: keep the date-and-time name or give it one (Sean, 2 Dec 2026) */
   function mkNameWin() {
     const done = () => { const h = mkHist(), e = h.find((x) => x.id === mk.started); return e; };
-    const fin = (nm) => { const e = done(); if (e && nm) { e.name = nm; mkHistSave(mkHist().map((x) => (x.id === e.id ? Object.assign(x, { name: nm }) : x))); } mk.askName = false; mk = null; mkRoom = false; mkScreen = "home"; mkSave(); render(); };
+    let fired = false;
+    const fin = (nm) => { if (fired) return; fired = true;
+      try { const e = done(); if (e && nm) { e.name = nm; mkHistSave(mkHist().map((x) => (x.id === e.id ? Object.assign(x, { name: nm }) : x))); } } catch (err) { console.warn("name draft", err); }
+      try { if (mk) mk.askName = false; } catch {} mk = null; mkRoom = false; mkScreen = "home";
+      try { mkSave(); } catch {}
+      document.querySelectorAll("#mkroom .mksetbg").forEach((x) => x.remove());
+      try { render(); } catch (err) { console.warn("render", err); try { mkRoomSync(); } catch {} } };
     const bg = el("div", "mksetbg");
     const w = el("div", "mktimer mksetwin mkleave"); w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Name this draft");
     const hd = el("div", "mksethd"); hd.append(el("b", null, "Draft complete"));
     const inp = el("input", "mknum"); inp.type = "text"; inp.placeholder = mkHName({ at: mk.started, name: "" }); inp.maxLength = 60; inp.style.width = "100%"; inp.style.margin = "8px 0";
     const acts = el("div", "mksetacts");
-    const sv = el("button", "btn mkgo", "Save name"); sv.type = "button"; sv.addEventListener("click", () => fin(inp.value.trim()));
-    const kp = el("button", "btn btn-quiet", "Keep default name"); kp.type = "button"; kp.addEventListener("click", () => fin(""));
+    const sv = el("button", "btn mkgo", "Save name"); sv.type = "button"; sv.addEventListener("click", () => fin(inp.value.trim())); sv.addEventListener("touchend", (ev) => { ev.preventDefault(); fin(inp.value.trim()); });
+    const kp = el("button", "btn btn-quiet", "Keep default name"); kp.type = "button"; kp.addEventListener("click", () => fin("")); kp.addEventListener("touchend", (ev) => { ev.preventDefault(); fin(""); });
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter") fin(inp.value.trim()); });
     acts.append(sv, kp);
     w.append(hd, el("p", "note", "Name this mock draft, or keep its date and time as the name. It's saved in History either way."), inp, acts);
@@ -14692,7 +14698,9 @@
      let me name and pin mock drafts that I liked that'll appear at the top") ---------- every finished draft is kept whole in draft2027.mockhist
      ({id = the start time, at, name, pinned, d = the draft}); the old last-mock and pins stores move in once. Pinned first, then newest. */
   const MKH_LS = "draft2027.mockhist";
+  let mkHmem = null;   /* the history as this session holds it, so a full or blocked storage still shows the drafts made since opening */
   function mkHistSave(h) {
+    mkHmem = h;
     const trySet = () => { try { localStorage.setItem(MKH_LS, JSON.stringify(h)); return true; } catch { return false; } };
     if (trySet()) return true;
     /* storage is full (an iPhone's web app has ~5 MB for everything): free what's only a backup or a leftover, then drop the oldest unpinned drafts, never the newest */
@@ -14709,7 +14717,7 @@
     return false;
   }
   function mkHist() {
-    let h = load(MKH_LS, null); if (Array.isArray(h)) return h;
+    let h = load(MKH_LS, null); if (Array.isArray(h)) return h; if (mkHmem) return mkHmem;
     h = []; const lm = load("draft2027.mocklast", null);
     if (lm && lm.teams && lm.status === "done") h.push({ id: lm.started || Date.now(), at: lm.started || Date.now(), name: "", pinned: false, d: lm });
     for (const p of mkPins()) if (p && p.d) h.push({ id: (p.d.started || p.at) + 1, at: p.d.started || p.at, name: p.name || "", pinned: true, d: p.d });
