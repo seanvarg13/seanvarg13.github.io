@@ -14829,7 +14829,7 @@
         w.append(el("h4", "pwh", title));
         if (!list.length) { w.append(el("p", "note", empty)); return; }
       const sw = el("div", "sbscroll brscroll " + cls), tb = el("table", "sbt brt mkhtable"), hr = el("tr");
-      ["Name", "Started", "Ended", "", "★"].forEach((t, n) => hr.append(el("th", n === 0 ? "l" : null, t)));
+      ["Name", "Started", "Ended", "", "Pin"].forEach((t, n) => hr.append(el("th", n === 0 ? "l" : null, t)));
       const th = el("thead"); th.append(hr); tb.append(th); const body = el("tbody");
       const fmt = (t) => { if (!t) return "–"; const d = new Date(t), h = d.getHours() % 12 || 12; return `${d.getMonth() + 1}/${d.getDate()}: ${h}:${String(d.getMinutes()).padStart(2, "0")}${d.getHours() < 12 ? "AM" : "PM"}`; };
       for (const x of list) {
@@ -14838,7 +14838,7 @@
         const act = el("td", "mkhact"), btn = (t, f) => { const b = el("button", "linkbtn", t); b.type = "button"; b.addEventListener("click", f); act.append(b); };
         btn("Rename", () => { const v = prompt("Name this draft (blank for the date):", x.name || ""); if (v !== null) { x.name = v.trim(); mkHistSave(h); mkDrawHist(box); } });
         let sure = false; const del = el("button", "linkbtn", "Delete"); del.type = "button"; del.addEventListener("click", () => { if (!sure) { sure = true; del.textContent = "Sure?"; return; } h.splice(h.indexOf(x), 1); mkHistSave(h); mkDrawHist(box); }); act.append(del);
-        const st = el("td", "mkhstar"), sb = el("button", "linkbtn mkstar", x.pinned ? "★" : "☆"); sb.type = "button"; sb.title = x.pinned ? "Unpin" : "Pin to the top";
+        const st = el("td", "mkhstar"), sb = el("button", "linkbtn mkstar mkpinbtn", x.pinned ? "Pinned" : "Pin"); sb.type = "button"; sb.title = x.pinned ? "Unpin" : "Pin to the top";
         sb.addEventListener("click", () => { x.pinned = !x.pinned; mkHistSave(h); mkDrawHist(box); }); st.append(sb);
         tr.append(nm, el("td", "kd", fmt(x.at)), el("td", "kd", fmt(x.d && x.d.ended)), act, st); body.append(tr);
       }
