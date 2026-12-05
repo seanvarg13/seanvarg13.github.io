@@ -14703,6 +14703,7 @@
     try { if (nm) { const h = mkHist(), e = h.find((x) => x.id === id); if (e) { e.name = nm; mkHistSave(h.map((x) => (x.id === id ? Object.assign(x, { name: nm }) : x))); } } } catch (err) { console.warn("name draft", err); }
     try { mk.askName = false; } catch {} mk = null; mkRoom = false; mkScreen = "home"; mkUI.leave = mkUI.leaveHold = mkUI.rewind = null;
     try { mkSave(); } catch {}
+    try { const n = (load(MKH_LS, []) || []).length; mkCenterPop("Saved to History", "History now holds " + n + " mock draft" + (n === 1 ? "" : "s") + ".", [["OK", () => {}]]); } catch {}
     document.querySelectorAll("#mkroom .mksetbg").forEach((x) => x.remove());
     try { render(); } catch (err) { console.warn("render", err); try { mkRoomSync(); } catch {} }
   }
@@ -14741,10 +14742,11 @@
      let me name and pin mock drafts that I liked that'll appear at the top") ---------- every finished draft is kept whole in draft2027.mockhist
      ({id = the start time, at, name, pinned, d = the draft}); the old last-mock and pins stores move in once. Pinned first, then newest. */
   const MKH_LS = "draft2027.mockhist";
+  let mkHerr = "";
   let mkHmem = null;   /* the history as this session holds it, so a full or blocked storage still shows the drafts made since opening */
   function mkHistSave(h) {
     mkHmem = h;
-    const trySet = () => { try { localStorage.setItem(MKH_LS, JSON.stringify(h)); return true; } catch { return false; } };
+    const trySet = () => { try { const t = JSON.stringify(h); localStorage.setItem(MKH_LS, t); const back = JSON.parse(localStorage.getItem(MKH_LS) || "null"); if (!Array.isArray(back) || back.length !== h.length) throw new Error("read-back mismatch"); mkHerr = ""; return true; } catch (e) { mkHerr = String(e && e.message || e); return false; } };
     if (trySet()) return true;
     /* storage is full (an iPhone's web app has ~5 MB for everything): free what's only a backup or a leftover, then drop the oldest unpinned drafts, never the newest */
     try { for (const k of Object.keys(localStorage)) if (/\.corrupt$|\.bak$|^draft2027\.(mocklast|mockpins)$/.test(k)) localStorage.removeItem(k); } catch {}
@@ -14756,7 +14758,7 @@
     }
     try { localStorage.removeItem("draft2027.mockdraft"); } catch {}
     if (trySet()) return true;
-    try { mkCenterPop("Couldn\u2019t save to History", "This device\u2019s storage is full, so the draft is only kept until you close the app. Clearing saved data in Settings will free room.", [["OK", () => {}]]); } catch {}
+    try { mkCenterPop("Couldn\u2019t save to History", "The draft is only kept until you close the app. Reason: " + (mkHerr || "unknown") + ". Tell Claude this message.", [["OK", () => {}]]); } catch {}
     return false;
   }
   function mkHist() {
