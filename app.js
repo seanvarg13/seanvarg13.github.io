@@ -14109,13 +14109,21 @@
     const mob = mobileView(), was = mob ? mkUI.tab : mkUI.side;
     if (k === "log") { mkUI.boardView = "pick"; k = "board"; }
     if (mob) mkUI.tab = k; else mkUI.side = k;
-    if (k === "settings" && was !== "settings") { if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkUI.setHold = true; mkSave(); } }
-    else if (k !== "settings" && was === "settings") mkResumeHold("setHold");
+    if (mob) {
+      if (k !== "players" && was === "players") { if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkUI.setHold = true; mkSave(); } }
+      else if (k === "players" && was !== "players") mkResumeHold("setHold");
+    } else if (k === "settings" && was !== "settings") { if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkUI.setHold = true; mkSave(); } }
+    else if (!mob && k !== "settings" && was === "settings") mkResumeHold("setHold");
     mkDraw();
+  }
+  function mkTeamsMob() {
+    const roster = (mkUI.teamView || "budget") === "roster", p = mkSidePane(roster ? "team" : "teams");
+    const sw = el("div", "seg mkboardsw"); for (const [v, l] of [["roster", "Roster view"], ["budget", "Budget view"]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String((mkUI.teamView || "budget") === v)); b.addEventListener("click", () => { mkUI.teamView = v; mkDraw(); }); sw.append(b); }
+    p.prepend(sw); return p;
   }
   function mkNav() {
     const n = el("nav", "mknav"); n.setAttribute("aria-label", "Draft room");
-    for (const [k, l] of [["players", "Players"], ["queue", "Queue" + (mk.queue && mk.queue.length ? " (" + mk.queue.filter((k) => !mkTaken().has(k)).length + ")" : "")], ["team", "My team"], ["teams", "Teams"], ["board", "Board"], ["settings", "Settings"]]) {   /* the six tabs again (Sean, 4 Dec 2026) */
+    for (const [k, l] of [["players", "Players"], ["teams", "Teams"], ["board", "Board"], ["settings", "Settings"]]) {   /* the six tabs again (Sean, 4 Dec 2026) */
       const b = el("button", "mknavb"); b.type = "button"; b.innerHTML = MK_ICON[k] + `<span>${l}</span>`; if (mkUI.tab === k) b.setAttribute("aria-current", "page");
       b.addEventListener("click", () => mkSetTab(k)); n.append(b); }
     return n;
@@ -14891,16 +14899,16 @@
     box.replaceChildren();
     if (mk.status === "done") { const x = el("button", "mkx", "×"); x.type = "button"; x.setAttribute("aria-label", "Leave the draft room"); x.title = "Leave the room: pause the draft or end it"; x.addEventListener("click", () => { if (mk && mk.status === "done" && mk.askName) mkNameFin(""); else mkAskLeave(); }); box.append(x); }
     if (mk.status === "done") { mkDrawDone(box); if (mk.askName) box.append(...mkNameWin()); else if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind)); return; }
-    if (mkUI.tab === "log") { mkUI.tab = "board"; mkUI.boardView = "pick"; } if (mkUI.side === "log") { mkUI.side = "board"; mkUI.boardView = "pick"; }
+    if (mkUI.tab === "queue") { mkUI.tab = "players"; mkUI.plView = "queue"; } if (mkUI.tab === "team") { mkUI.tab = "teams"; mkUI.teamView = "roster"; } if (mkUI.tab === "log") { mkUI.tab = "board"; mkUI.boardView = "pick"; } if (mkUI.side === "log") { mkUI.side = "board"; mkUI.boardView = "pick"; }
     const mob = mobileView(), tabNow = mob ? mkUI.tab : mkUI.side;
     { const top = mkTop(), ttl = top.querySelector(".mktitle"), tbar = el("div", "mktop mkesp mktbar"); if (ttl) tbar.append(ttl); box.append(tbar, ...(mk.set.type === "auction" ? [] : [mkTicker()]), top); }
-    if (mk.auc && mk.status === "live") box.append(mkAuctionPanel());
+    if (mk.auc && mk.status === "live" && !(mobileView() && mkUI.tab !== "players")) box.append(mkAuctionPanel());
     if (!box._mkwake) { box._mkwake = true; box.addEventListener("pointerdown", () => { if (state.mode === "mock" && mkSet.sound !== false) mkAudio(); }); }
     if (mob) {
       // the tabs are the room's bottom bar on a phone (Sean, 27 Nov 2026: "once I enter the draft room the bottom bars go away and instead place the
       // players my team board picks bar there")
       const main = el("div", "mkmain one");
-      if (mkUI.tab === "players") main.append(mkListPane()); else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "")); s.append(mkSidePane(mkUI.tab)); main.append(s); }
+      if (mkUI.tab === "players") main.append(mkListPane()); else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "")); s.append(mkUI.tab === "teams" ? mkTeamsMob() : mkSidePane(mkUI.tab)); main.append(s); }
       box.append(main, mkNav());
     } else {
       const main = el("div", "mkmain"), side = el("div", "mkside" + (MK_FIX.has(mkUI.side) ? " mkfix" : ""));
@@ -15101,9 +15109,10 @@
     const rs = el("button", "mkfreset", "Reset"); rs.type = "button"; rs.addEventListener("click", () => { mkUI.pos = "ALL"; mkUI.col = "per"; mkUI.q = ""; mkUI.sort = "adp"; mkUI.hide = false; mkUI.qOpen = false; mkDraw(); });
     const sb2 = el("button", "mkfsearch"); sb2.type = "button"; sb2.setAttribute("aria-label", "Search players"); sb2.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"></circle><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>';
     sb2.addEventListener("click", () => { mkUI.qOpen = !mkUI.qOpen; mkDraw(); if (mkUI.qOpen) { const i = document.getElementById("mkq"); if (i) i.focus(); } });
-    row.append(pb, cb2, el("span", "mkfsp"), sb2);
+    if (mobileView()) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "seg mkplsw"); for (const [v, l] of [["board", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String((mkUI.plView || "board") === v)); b.addEventListener("click", () => { mkUI.plView = v; mkDraw(); }); sw.append(b); } row.append(sw); }
+    row.append(el("span", "mkfsp"), pb, sb2);
     bar.append(row); if (mkUI.qOpen || mkUI.q) bar.append(q);
-    const list = el("div", "mklist"); list.append(mkTable());
+    const list = el("div", "mklist"); list.append(mkTable(mobileView() && mkUI.plView === "queue"));
     pane.append(bar, list); return pane;
   }
   /* drag a queued player to a new spot, ESPN's way: grab the handle, the row follows, drop to keep (pointer events, so a finger works too) */
@@ -15130,7 +15139,7 @@
       document.addEventListener("pointermove", move, { passive: false }); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
     });
   }
-  function mkDrawList() { const l = document.querySelector(".mklist"); if (l) l.replaceChildren(mkTable()); }
+  function mkDrawList() { const l = document.querySelector(".mklist"); if (l) l.replaceChildren(mkTable(mobileView() && mkUI.plView === "queue")); }
   function mkTable(qv) {   /* qv: the queue view — the same table over his queued players in his order, ↑ / × in the action cell (Sean, 2 Dec 2026) */
     const taken = mkTaken(), me = mk.teams[mk.me], auc = mk.set.type === "auction", A = mk.auc;
     const off = mk.set.offline, myTurn = off ? mk.status === "live" : !mk.paused && mk.status === "live" && (auc ? A.phase === "nom" && mk.teams[A.nom].me : mk.teams[mkOnClock()].me);
@@ -15230,7 +15239,7 @@
       const body = el("tbody");
       mk.teams.forEach((t, i) => {
         const tr = el("tr"); if (t.me) tr.classList.add("mkmine");
-        const nb = el("button", "linkbtn", t.me ? "Your team" : t.name); nb.type = "button"; nb.addEventListener("click", () => { mkUI.boardTeam = i; if (mobileView()) mkUI.tab = "team"; else mkUI.side = "team"; mkDraw(); });
+        const nb = el("button", "linkbtn", t.me ? "Your team" : t.name); nb.type = "button"; nb.addEventListener("click", () => { mkUI.boardTeam = i; if (mobileView()) { mkUI.tab = "teams"; mkUI.teamView = "roster"; } else mkUI.side = "team"; mkDraw(); });
         const c = el("td", "l nm"); c.append(nb); if (auc && A && A.phase === "bid" && A.high === i) c.append(el("small", null, " · high bid"));
         tr.append(c);
         if (auc) tr.append(el("td", "n", `$${t.budget}`), el("td", "n", mkOpen(t) > 0 ? `$${mkMaxBid(t)}` : "–"));
