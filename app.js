@@ -1819,7 +1819,11 @@
   // the league rates + expected whiff levels merged once per view, not once per pitcher (the pool runs this ~1,400 times a build)
   let xkL = null, xkLKey = null;
   const xKLeague = () => { const k = DS.key + ":" + viewKey(); if (xkLKey !== k) { xkL = Object.assign({}, lgRatesP(), lgXw()); if (xkL.foul != null && xkL.swing && xkL.whf != null) xkL.fpc = 100 * xkL.foul / (xkL.swing * (1 - xkL.whf / 100)); xkLKey = k; } return xkL; };
-  const xKModel = (m, xw, xws) => { const v = rateFit(Object.assign({}, m, { xw, xws }), "k", XKM, xKLeague()); return v == null ? null : Math.round(10 * v) / 10; };
+  /* the raw xK% is the same four-input shape on his actual rates (Sean, 5 Dec 2026: "do it for the raw xk% table too"): Whiff%, Called Strike%, Foul% of contact and BB%
+     against the league's, ridge fit over every 100+ BF pitcher-season 2020-25, season-centred, BF-weighted (K% error 1.34 points) */
+  const XKR = { w: { whf: 0.794, cstr: 0.857, fpc: 0.611, bb: -0.336 } };
+  const xKRaw = (m, L) => { if (L.k == null || m.whf == null || m.cstr == null || m.fpc == null || m.bb == null || L.whf == null || L.cstr == null || L.fpc == null || L.bb == null) return null; return Math.round(10 * (L.k + XKR.w.whf * (m.whf - L.whf) + XKR.w.cstr * (m.cstr - L.cstr) + XKR.w.fpc * (m.fpc - L.fpc) + XKR.w.bb * (m.bb - L.bb))) / 10; };
+  const xKModel = (m, xw, xws) => { const r4 = xKRaw(m, xKLeague()); if (r4 != null) return r4; const v = rateFit(Object.assign({}, m, { xw, xws }), "k", XKM, xKLeague()); return v == null ? null : Math.round(10 * v) / 10; };
   const xBBFormula = (m) => (m.strk == null || m.fstrk == null || m.b3strk == null ? null : Math.round(10 * (XBBF.c + XBBF.strk * m.strk + XBBF.fstrk * m.fstrk + XBBF.b3strk * m.b3strk)) / 10);
   // the Mix wOBA a ground-ball / popup share implies (the expected mix from the Pitching+ model): air balls split at the pool's line-drive share
   function mixOfShares(xg, xp, sorted) {
@@ -10159,6 +10163,15 @@
         rows.forEach(([lab, h, l, w, pc, tip], i) => { const d = w * (h - l); run += d; b.row(lab, h, l, f1, pc, Math.round(100 * d) / 100, run, `${tip}: weight ${w.toFixed(3)} K% per point × (his ${f1(h)} \u2212 the league's ${f1(l)})`); if (i === rows.length - 1) b.mark("xK%"); });
         return b.done();
       }
+    }
+    if (!stuff && xKRaw(m, L) != null) {   /* the raw side: the same four inputs on his actual rates, landing on the xK% the column shows */
+      const f1 = (x) => (x == null ? "\u2013" : x.toFixed(1)), sg1 = (x) => (Math.abs(x) < 0.05 ? "0.0" : (x > 0 ? "+" : "\u2212") + Math.abs(x).toFixed(1));
+      const b = buildUp("xK% build-up", "the league's K% moved by the four inputs of the xK% model, on his actual rates", "K%", f1, sg1, 2.5, false);
+      const pc = st && st.pct ? st.pct : {};
+      const rows = [["Whiff%", m.whf, L.whf, XKR.w.whf, pc.whf, "whiffs per swing"], ["Called Strike%", m.cstr, L.cstr, XKR.w.cstr, pc.cstr, "called strikes per pitch"], ["Foul% of contact", m.fpc, L.fpc, XKR.w.fpc, pc.fpc, "the share of his contact that goes foul"], ["BB%", m.bb, L.bb, XKR.w.bb, pc.bb, "walks per batter faced (more walks, fewer strikeouts)"]];
+      let run = L.k; b.row("League", null, null, f1, null, "\u2192", L.k, "the league's K% (20+ BF pitchers)");
+      rows.forEach(([lab, h, l, w, p0, tip], i) => { const d = w * (h - l); run += d; b.row(lab, h, l, f1, p0, Math.round(100 * d) / 100, run, `${tip}: weight ${w.toFixed(3)} K% per point × (his ${f1(h)} \u2212 the league's ${f1(l)})`); if (i === rows.length - 1) b.mark("xK%"); });
+      return b.done();
     }
     const role = v.role || p.primary, f = XKM.find((q) => (!q.role || q.role === role) && Object.keys(q.w).every((k) => inp[k] != null && ((q.raw && q.raw.includes(k)) || L[k] != null)) && L.k != null);
     if (!f) return null;
