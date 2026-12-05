@@ -10149,6 +10149,17 @@
     const q = stuff && XN_STUFF ? sr : pj;   /* the same expected whiff rate xks (the bar, the column, xnERA) feeds the fit */
     const inp = Object.assign({}, m, ex, { xw: q ? q.xw : null, xws: sr ? sr.xw : null });
     if (stuff && q) { const x = xkParts(m, q.xw, foulChance(p)); if (x && x.cstr != null) Object.assign(inp, x); }
+    if (stuff && q) {   /* the stuff side's xK% is the four-input model (XKS, 1 Dec 2026): xWhiff%, xCalled strikes, xFoul% of contact and xBB% — one row each, landing on the card's xK% */
+      const xf = foulChance(p), nc = m.ncstr, xb = m.xbbf;
+      if (xf != null && nc != null && xb != null && L.k != null && L.xw != null && L.xnc != null && L.xnf != null && L.xnb != null) {
+        const f1 = (x) => (x == null ? "\u2013" : x.toFixed(1)), sg1 = (x) => (Math.abs(x) < 0.05 ? "0.0" : (x > 0 ? "+" : "\u2212") + Math.abs(x).toFixed(1));
+        const b = buildUp("xK% build-up", "the league's K% moved by the four expected inputs of the xK% model", "K%", f1, sg1, 2.5, false);
+        const rows = [["xWhiff%", q.xw, L.xw, XKS.w.xw, st && st.pct ? st.pct.nwhf : null, "the Pitching+ models' expected whiff rate per swing"], ["xCalled Strike%", nc, L.xnc, XKS.w.nc, st && st.pct ? st.pct.ncstr : null, "expected called strikes per pitch"], ["xFoul% of contact", xf, L.xnf, XKS.w.nf, st && st.pct ? st.pct.nfpc : null, "the foul model's share of contact that goes foul"], ["xBB%", xb, L.xnb, XKS.w.xb, st && st.pct ? st.pct.xbbf : null, "the walk rate his Strike%, 1st-pitch and 3-ball strike rates imply (more walks, fewer strikeouts)"]];
+        let run = L.k; b.row("League", null, null, f1, null, "\u2192", L.k, "the league's K% (20+ BF pitchers)");
+        rows.forEach(([lab, h, l, w, pc, tip], i) => { const d = w * (h - l); run += d; b.row(lab, h, l, f1, pc, Math.round(100 * d) / 100, run, `${tip}: weight ${w.toFixed(3)} K% per point × (his ${f1(h)} \u2212 the league's ${f1(l)})`); if (i === rows.length - 1) b.mark("xK%"); });
+        return b.done();
+      }
+    }
     const role = v.role || p.primary, f = XKM.find((q) => (!q.role || q.role === role) && Object.keys(q.w).every((k) => inp[k] != null && ((q.raw && q.raw.includes(k)) || L[k] != null)) && L.k != null);
     if (!f) return null;
     const f1 = (x) => (x == null ? "–" : x.toFixed(1)), sg1 = (x) => (Math.abs(x) < 0.05 ? "0.0" : (x > 0 ? "+" : "\u2212") + Math.abs(x).toFixed(1));
