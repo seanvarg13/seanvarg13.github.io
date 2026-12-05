@@ -3505,7 +3505,7 @@
     const F = headFont[vw] || '700 11px Verdana, Geneva, "DejaVu Sans", sans-serif';
     const k = F + "|" + base + "|" + ms.map((m) => m.key).join(",");
     if (statColsMemo.has(k)) return statColsMemo.get(k);
-    const v = ms.map((m) => { const w = Math.max(0, ...String(colLab(m)).split(/\s+/).map((s) => textWidth(s, F))); return Math.max(base, Math.ceil(w + 10)) + "px"; }).join(" ");
+    const v = ms.map((m) => { const w = Math.max(0, ...String(colLab(m)).split(/\s+/).map((s) => textWidth(s.toUpperCase(), F.replace(/^\d+/, "800")) * 1.12)); return Math.max(base, Math.ceil(w + 26)) + "px"; }).join(" ");
     statColsMemo.set(k, v); return v;
   }
   function setStatCols(node, ms) {
