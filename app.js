@@ -14831,7 +14831,7 @@
       const sw = el("div", "sbscroll brscroll " + cls), tb = el("table", "sbt brt mkhtable"), hr = el("tr");
       ["Name", "Started", "Ended", "", "★"].forEach((t, n) => hr.append(el("th", n === 0 ? "l" : null, t)));
       const th = el("thead"); th.append(hr); tb.append(th); const body = el("tbody");
-      const fmt = (t) => t ? mkHFmt(t) : "–";
+      const fmt = (t) => { if (!t) return "–"; const d = new Date(t), h = d.getHours() % 12 || 12; return `${d.getMonth() + 1}/${d.getDate()}: ${h}:${String(d.getMinutes()).padStart(2, "0")}${d.getHours() < 12 ? "AM" : "PM"}`; };
       for (const x of list) {
         const tr = el("tr", x.pinned ? "pinned" : ""), nm = el("td", "l nm"), o = el("button", "linkbtn mkhname", mkHName(x)); o.type = "button";
         o.addEventListener("click", () => { mkHview = x.id; mkHteam = null; render(); }); nm.append(o);
