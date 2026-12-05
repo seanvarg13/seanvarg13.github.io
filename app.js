@@ -14826,7 +14826,7 @@
       if (!h.length) w.append(el("p", "note", "No finished drafts yet."));
       const sorted = h.slice().sort((a, b) => (b.pinned - a.pinned) || b.at - a.at);
       const section = (title, list, cls, empty) => {
-        w.append(el("h4", "pwh", title));
+        if (cls !== "mkhpin") w.append(el("h4", "pwh", title));
         if (!list.length) { w.append(el("p", "note", empty)); return; }
       const sw = el("div", "sbscroll brscroll " + cls), tb = el("table", "sbt brt mkhtable"), hr = el("tr");
       ["Name", "Started", "Ended", "", "Pin"].forEach((t, n) => hr.append(el("th", n === 0 ? "l" : null, t)));
