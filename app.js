@@ -14173,7 +14173,7 @@
   }
   function mkNav() {
     const n = el("nav", "mknav"); n.setAttribute("aria-label", "Draft room");
-    for (const [k, l] of (mkWide() ? [["players", "Draft"], ["teams", "Teams"], ["board", "Board"]] : [["players", "Players"], ["teams", "Teams"], ["board", "Board"], ["settings", "Settings"]])) {   /* the six tabs again (Sean, 4 Dec 2026) */
+    for (const [k, l] of (mkWide() ? [["players", "Draft"], ["board", "Board"], ["settings", "Settings"]] : [["players", "Players"], ["teams", "Teams"], ["board", "Board"], ["settings", "Settings"]])) {   /* the six tabs again (Sean, 4 Dec 2026) */
       const b = el("button", "mknavb"); b.type = "button"; b.innerHTML = MK_ICON[k] + `<span>${l}</span>`; if (mkUI.tab === k) b.setAttribute("aria-current", "page");
       b.addEventListener("click", () => mkSetTab(k)); n.append(b); }
     return n;
@@ -14959,14 +14959,15 @@
     if (mk.status === "done") { mkDrawDone(box); if (mk.askName) box.append(...mkNameWin()); else if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind)); return; }
     if (mkUI.tab === "queue") { mkUI.tab = "players"; mkUI.plView = "queue"; } if (mkUI.tab === "team") { mkUI.tab = "teams"; mkUI.teamView = "roster"; } if (mkUI.tab === "log") { mkUI.tab = "board"; mkUI.boardView = "pick"; } if (mkUI.side === "log") { mkUI.side = "board"; mkUI.boardView = "pick"; }
     const mob = mobileView(), tabNow = mob ? mkUI.tab : mkUI.side;
-    { const top = mkTop(), ttl = top.querySelector(".mktitle"), tbar = el("div", "mktop mkesp mktbar"); if (ttl) tbar.append(ttl); box.append(tbar, ...(mk.set.type === "auction" ? [] : [mkTicker()]), top); }
-    if (mk.auc && mk.status === "live" && !(mobileView() && mkUI.tab !== "players")) box.append(mkAuctionPanel());
+    const wideP = mobileView() && mkWide() && mkUI.tab === "players", left = box;   /* a wide screen: the clock, the bid box and the board take the left three fifths, the teams the right two */
+    { const top = mkTop(), ttl = top.querySelector(".mktitle"), tbar = el("div", "mktop mkesp mktbar"); if (ttl) tbar.append(ttl); if (mk.set.type !== "auction") box.append(mkTicker()); left.append(tbar, top); }
+    if (mk.auc && mk.status === "live" && !(mobileView() && mkUI.tab !== "players")) left.append(mkAuctionPanel());
     if (!box._mkwake) { box._mkwake = true; box.addEventListener("pointerdown", () => { if (state.mode === "mock" && mkSet.sound !== false) mkAudio(); }); }
     if (mob) {
       // the tabs are the room's bottom bar on a phone (Sean, 27 Nov 2026: "once I enter the draft room the bottom bars go away and instead place the
       // players my team board picks bar there")
       const wide = mkWide(), main = el("div", "mkmain one" + (wide && mkUI.tab === "players" ? " split" : ""));
-      if (wide && mkUI.tab === "players") { const rt = el("div", "mkside mkfix mkrightcol"); rt.append(mkSidePane("team")); main.append(mkListPane(), rt); }   /* a wide screen: the draft board takes two thirds and My team the right third (Sean, 5 Dec 2026) */
+      if (wide && mkUI.tab === "players") { const rt = el("div", "mkside mkfix mkrightcol"); rt.append(mkTeamsMob()); main.append(mkListPane(), rt); }   /* the Teams tab's whole job is the right two fifths (Sean, 5 Dec 2026) */
       else if (mkUI.tab === "players") main.append(mkListPane()); else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "")); s.append(mkUI.tab === "teams" ? mkTeamsMob() : mkSidePane(mkUI.tab)); main.append(s); }
       box.append(main, mkNav());
     } else {
@@ -15033,7 +15034,6 @@
     gear.addEventListener("click", () => { if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkUI.setHold = true; mkSave(); } mkUI.timer = true; mkDraw(); });
         if (mk.status === "pre") { const go = el("button", "btn", "Start now"); go.type = "button"; go.addEventListener("click", () => { mkAudio(); mkGo(); }); btns.prepend(go); }
     // a paused draft says so with a Resume beside Settings (27 Nov 2026): a draft paused from the × comes back to the room this way
-    if (mkWide()) btns.append(gear);   /* the split room has no Settings tab: the gear opens the same window */
     if ((!mobileView() || mkWide()) && mk.paused && !mkUI.setHold && !mkUI.leaveHold && !mkUI.rwHold && !mkCardHold) { const rs = el("button", "btn mkresume", "Resume"); rs.type = "button"; rs.addEventListener("click", () => { mkAudio(); mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); mkDraw(); }); btns.prepend(rs); }
     if (mkUI.timer) {
       const close = mkCloseSettings;
