@@ -14053,7 +14053,7 @@
   }
   function mkStay() { mkUI.leave = false; mkResumeHold("leaveHold"); mkDraw(); }
   function mkCloseSettings() { mkUI.timer = false; mkResumeHold("setHold"); mkDraw(); }
-  function mkEscape() { if (mkUI.nom) { mkUI.nom = null; mkDraw(); } else if (mkUI.off) { mkUI.off = null; mkDraw(); } else if (mkUI.rewind) mkRewindCancel(); else if (mkUI.leave) mkStay(); else if (mkUI.timer) mkCloseSettings(); else mkAskLeave(); }
+  function mkEscape() { if (mk && mk.status === "done" && mk.askName) { mkNameFin(""); return; } if (mkUI.nom) { mkUI.nom = null; mkDraw(); } else if (mkUI.off) { mkUI.off = null; mkDraw(); } else if (mkUI.rewind) mkRewindCancel(); else if (mkUI.leave) mkStay(); else if (mkUI.timer) mkCloseSettings(); else mkAskLeave(); }
   /* simulate the rest of an unfinished draft, every seat (yours too) played by the computer, so it finishes and is saved as the last mock (Sean, 29 Nov 2026) */
   /* pinned mock drafts (Sean, 29 Nov 2026): a finished draft kept under a name of his own, per device */
   const mkPins = () => { const p = load("draft2027.mockpins", []); return Array.isArray(p) ? p : []; };
@@ -14657,20 +14657,23 @@
     w.append(row); box.append(w);
   }
   /* the window that opens when a draft finishes: keep the date-and-time name or give it one (Sean, 2 Dec 2026) */
+  function mkNameFin(nm) {
+    if (!mk) return;
+    const id = mk.started;
+    try { if (nm) { const h = mkHist(), e = h.find((x) => x.id === id); if (e) { e.name = nm; mkHistSave(h.map((x) => (x.id === id ? Object.assign(x, { name: nm }) : x))); } } } catch (err) { console.warn("name draft", err); }
+    try { mk.askName = false; } catch {} mk = null; mkRoom = false; mkScreen = "home"; mkUI.leave = mkUI.leaveHold = mkUI.rewind = null;
+    try { mkSave(); } catch {}
+    document.querySelectorAll("#mkroom .mksetbg").forEach((x) => x.remove());
+    try { render(); } catch (err) { console.warn("render", err); try { mkRoomSync(); } catch {} }
+  }
   function mkNameWin() {
     const done = () => { const h = mkHist(), e = h.find((x) => x.id === mk.started); return e; };
-    let fired = false;
-    const fin = (nm) => { if (fired) return; fired = true;
-      try { const e = done(); if (e && nm) { e.name = nm; mkHistSave(mkHist().map((x) => (x.id === e.id ? Object.assign(x, { name: nm }) : x))); } } catch (err) { console.warn("name draft", err); }
-      try { if (mk) mk.askName = false; } catch {} mk = null; mkRoom = false; mkScreen = "home";
-      try { mkSave(); } catch {}
-      document.querySelectorAll("#mkroom .mksetbg").forEach((x) => x.remove());
-      try { render(); } catch (err) { console.warn("render", err); try { mkRoomSync(); } catch {} } };
-    const bg = el("div", "mksetbg");
-    const w = el("div", "mktimer mksetwin mkleave"); w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Name this draft");
+    const fin = mkNameFin;
+    const bg = el("div", "mksetbg"); bg.style.zIndex = "500"; bg.addEventListener("click", () => mkNameFin(""));
+    const w = el("div", "mktimer mksetwin mkleave"); w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Name this draft"); Object.assign(w.style, { position: "fixed", left: "50%", top: "40%", transform: "translate(-50%, -50%)", zIndex: "501", pointerEvents: "auto", touchAction: "manipulation" });
     const hd = el("div", "mksethd"); hd.append(el("b", null, "Draft complete"));
     const inp = el("input", "mknum"); inp.type = "text"; inp.placeholder = mkHName({ at: mk.started, name: "" }); inp.maxLength = 60; inp.style.width = "100%"; inp.style.margin = "8px 0";
-    const acts = el("div", "mksetacts");
+    const acts = el("div", "mksetacts mkleaveacts");
     const sv = el("button", "btn mkgo", "Save name"); sv.type = "button"; sv.addEventListener("click", () => fin(inp.value.trim())); sv.addEventListener("touchend", (ev) => { ev.preventDefault(); fin(inp.value.trim()); });
     const kp = el("button", "btn btn-quiet", "Keep default name"); kp.type = "button"; kp.addEventListener("click", () => fin("")); kp.addEventListener("touchend", (ev) => { ev.preventDefault(); fin(""); });
     inp.addEventListener("keydown", (e) => { if (e.key === "Enter") fin(inp.value.trim()); });
@@ -14877,7 +14880,7 @@
     const inner0 = box.querySelector(".mkside .mkscroll, .mkside .mkboardw");
     const keep = { list: box.querySelector(".mklist")?.scrollTop || 0, side: box.querySelector(".mkside")?.scrollTop || 0, inner: inner0 ? [inner0.scrollTop, inner0.scrollLeft] : null, tab: box._tab, focus: document.activeElement && document.activeElement.id === "mkq", cust: document.activeElement && document.activeElement.id === "mkcust" };
     box.replaceChildren();
-    { const x = el("button", "mkx", "×"); x.type = "button"; x.setAttribute("aria-label", "Leave the draft room"); x.title = "Leave the room: pause the draft or end it"; x.addEventListener("click", mkAskLeave); box.append(x); }
+    { const x = el("button", "mkx", "×"); x.type = "button"; x.setAttribute("aria-label", "Leave the draft room"); x.title = "Leave the room: pause the draft or end it"; x.addEventListener("click", () => { if (mk && mk.status === "done" && mk.askName) mkNameFin(""); else mkAskLeave(); }); box.append(x); }
     if (mk.status === "done") { mkDrawDone(box); if (mk.askName) box.append(...mkNameWin()); else if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind)); return; }
     const mob = mobileView(), tabNow = mob ? mkUI.tab : mkUI.side;
     { const top = mkTop(), ttl = top.querySelector(".mktitle"), tbar = el("div", "mktop mkesp mktbar"); if (ttl) tbar.append(ttl); box.append(tbar, ...(mk.set.type === "auction" ? [] : [mkTicker()]), top); }
