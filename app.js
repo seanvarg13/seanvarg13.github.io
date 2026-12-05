@@ -15150,7 +15150,7 @@
     if (qv) rows = mk.queue.filter((k) => !taken.has(k)).map((k) => mkP(k)).filter(Boolean);
     const qedit = false;   /* the queue is always the reorderable list, as ESPN's is (Sean, 3 Dec 2026) */
     const t = el("table", "sbt brt mktable" + (qv ? " mkqv" : "") + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
-    for (const [h, c] of (qv ? [["#", null], ["Player", "l"], ["Tm", null], ["Pos", null], ...(auc ? [["$", null]] : []), ["Proj", null], ["", "mkqh"], ["", "mkqh"]] : [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], [mkUI.col === "season" ? "Season" : mkUI.col === "adp" ? "ADP" : "Proj", null], ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
+    for (const [h, c] of (qv ? [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ["", "mkqh"], ["", "mkqh"]] : [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], [mkUI.col === "season" ? "Season" : mkUI.col === "adp" ? "ADP" : "Proj", null], ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
     th.append(hr); t.append(th); const tb = el("tbody");
     const addRow = (x) => {
       const tr = el("tr"); const gone = taken.has(x.k); if (gone) tr.className = "mkgone";
@@ -15167,7 +15167,7 @@
       const sub = el("span", "mksub", (x.team || "") + " \u2022 "); sub.append(tag); who.append(nb, sub);
       const pj = mkUI.col === "season" ? String(Math.round(x.mine)) : mkUI.col === "adp" ? String(x.adp) : mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
       const dcell = () => el("td", null, mkVal(x.k) ? `$${mkVal(x.k)}` : "–");
-      if (qv) tr.append(el("td", "rk"), who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), ...(auc ? [dcell()] : []), pcell);   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
+      if (qv) { const rk = el("td", "rk"); rk.append(auc ? (mkVal(x.k) ? `$${mkVal(x.k)}` : "–") : String(x.adp)); tr.append(rk, who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell); }   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
       else {
         /* on your turn the ADP cell holds a round + that nominates / drafts him, so the action column keeps only the Queue pill (Sean, 3 Dec 2026) */
         const rk = el("td", "rk"); rk.append(auc ? (mkVal(x.k) ? `$${mkVal(x.k)}` : "\u2013") : String(x.adp));   /* the $ takes the rank column's place in an auction (Sean, 4 Dec 2026) */
