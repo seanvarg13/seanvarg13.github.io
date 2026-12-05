@@ -14230,6 +14230,7 @@
     // a DH list ranks the DH-only bats (Díaz, Rooker), so it's matched against them, not every hitter
     const dhOnly = (x) => x.type === "H" && !x.elig.some((e) => e !== "DH" && e !== "UTIL");
     for (const x of byV) for (const s of [...x.elig.filter((e) => e !== "DH"), dhOnly(x) ? "DH" : null]) if (s) (posOrder[s] = posOrder[s] || []).push(x.k);
+    posOrder.H = byV.filter((x) => x.type === "H").map((x) => x.k);   /* a hitters-only list (RotoGraphs' top 200): the n-th hitter in the projection's order */
     const wmedian = (v) => { v.sort((p, q) => p[0] - q[0]); const tot = v.reduce((s, x) => s + x[1], 0); let acc = 0; for (let i = 0; i < v.length; i++) { acc += v[i][1]; if (acc >= tot / 2) return acc === tot / 2 && i + 1 < v.length ? (v[i][0] + v[i + 1][0]) / 2 : v[i][0]; } return v[v.length - 1][0]; };
     for (const x of pool) {
       const a = A[x.k], votes = [];   // keyed by type + id: Ohtani the hitter and the pitcher share an id

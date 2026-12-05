@@ -262,13 +262,37 @@ def moves(dry=False):
     print(f"wrote {path}"); return True
 
 
+def fghitters(dry=False):
+    """RotoGraphs' Top-200 hitters for 2027 (fantasy.fangraphs.com, Dec 2026): a hitters-only rank, so it goes in as a position list ("H", n)"""
+    url = "https://fantasy.fangraphs.com/top-200-hitters-2027-fantasy-rankings/"
+    try: html = get(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15"})
+    except Exception as e: print(f"RotoGraphs: couldn't reach it ({type(e).__name__})"); return False
+    import html as H
+    rows, seen = [], set()
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
+        c = [H.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
+        if len(c) >= 4 and c[0].isdigit() and int(c[0]) not in seen: seen.add(int(c[0])); rows.append((int(c[0]), c[1], c[2], c[3]))
+    print(f"RotoGraphs: {len(rows)} hitters")
+    if len(rows) < 100 or dry: return len(rows) >= 100
+    _, by = roster(); ranks = {}; miss = []
+    for n, nm, team, pos in rows:
+        m = match(by, nm, team, "H")
+        if m: ranks[m[0] + m[1]] = [["H", n]]
+        else: miss.append(nm)
+    m0 = re.search(r"(January|February|March|October|November|December) \d+, 202\d", html)
+    adp_update("fgh", {"key": "fgh", "name": "FanGraphs RotoGraphs \u00b7 Top-200 hitters for 2027 (hitters only)", "url": url,
+                       "date": datetime.date.today().isoformat(), "kind": "position", "weight": 1.5}, ranks)
+    print(f"  wrote the fgh source: {len(ranks)} matched; not on the site: {', '.join(miss[:12])}")
+    return True
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "check"
     if what == "check":
-        proj(dry=True); nfbc(dry=True); espn(dry=True); moves(dry=True)
+        proj(dry=True); nfbc(dry=True); fghitters(dry=True); espn(dry=True); moves(dry=True)
     elif what == "proj" and len(sys.argv) > 2:          # proj steamer — only the systems named (Sean, 1 Nov 2026: Steamer alone)
         proj(want=tuple(sys.argv[2:]))
-    elif what in ("proj", "nfbc", "espn", "moves"):
+    elif what in ("proj", "nfbc", "espn", "moves", "fghitters"):
         globals()[what]()
     else:
         sys.exit(__doc__)
