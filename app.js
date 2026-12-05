@@ -14060,13 +14060,36 @@
   const mkPinSave = (p) => { try { localStorage.setItem("draft2027.mockpins", JSON.stringify(p)); } catch {} };
   let mkSimming = false;
   /* simulating the rest: silent, behind a "please wait" window that is painted before the work starts (Sean, 3 Dec 2026) */
+  /* a centred popup that sits over everything, built with its own inline styles so it never depends on the room's stylesheet (Sean, 5 Dec 2026) */
+  function mkCenterPop(title, text, buttons) {
+    const bg = document.createElement("div"), w = document.createElement("div");
+    Object.assign(bg.style, { position: "fixed", inset: "0", background: "rgba(0,0,0,.35)", zIndex: "9000" });
+    Object.assign(w.style, { position: "fixed", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: "min(340px, calc(100vw - 40px))", boxSizing: "border-box", background: "#fff", color: "#14171c", borderRadius: "18px", padding: "20px 18px 18px", boxShadow: "0 12px 40px rgba(0,0,0,.35)", zIndex: "9001", textAlign: "center", font: "500 15px/1.4 Manrope, system-ui, sans-serif" });
+    w.setAttribute("role", "alertdialog");
+    const h = document.createElement("div"); h.textContent = title; Object.assign(h.style, { font: "700 18px Manrope, system-ui, sans-serif", marginBottom: "8px" });
+    const p = document.createElement("div"); p.textContent = text; p.style.marginBottom = buttons.length ? "16px" : "4px";
+    w.append(h, p);
+    const close = () => { bg.remove(); w.remove(); };
+    for (const [label, fn] of buttons) {
+      const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = label;
+      Object.assign(b2.style, { display: "block", width: "100%", height: "46px", margin: "8px 0 0", borderRadius: "999px", border: "1.5px solid #13294b", background: "#fff", color: "#111", font: "600 16px Manrope, system-ui, sans-serif", cursor: "pointer" });
+      b2.addEventListener("click", () => { close(); fn(); }); w.append(b2);
+    }
+    document.body.append(bg, w);
+    return close;
+  }
   function mkSimRest() {
     if (!mk || mk.status === "done" || mkSimming) return;
     mkSimming = true;
-    const bg = el("div", "mksetbg"), w = el("div", "mktimer mksetwin mkleave"); bg.style.zIndex = w.style.zIndex = 400; w.style.position = "fixed"; w.setAttribute("role", "alertdialog"); w.setAttribute("aria-label", "Simulating the draft");
-    w.append(el("div", "mksethd", "Simulating the draft…"), el("p", "note", "Please wait while the rest of the draft is simulated. It will be saved to History when it's done."));
-    document.body.append(bg, w);
-    setTimeout(() => { try { mkSimRest0(); } finally { mkSimming = false; bg.remove(); w.remove(); render(); } }, 60);
+    const close = mkCenterPop("Simulating the draft\u2026", "Please wait while the rest of the draft is simulated. It will be saved to History when it's done.", []);
+    setTimeout(() => { try { mkSimRest0(); } finally { mkSimming = false; close(); render(); } }, 60);
+  }
+  /* a full roster asks before simulating (Sean, 5 Dec 2026); Not now keeps drafting, and Settings still has Simulate the rest */
+  function mkAskSim() {
+    if (!mk || mkSimming) return;
+    if (!mk.paused) { mk.paused = true; mkUI.simHold = true; mkSave(); }
+    const back = () => { if (mkUI.simHold) { mkUI.simHold = false; if (mk && mk.paused) { mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } } mkDraw(); };
+    mkCenterPop("Your roster is full", "Simulate the rest of the draft now and save it to History?", [["Simulate the rest", () => { mkUI.simHold = false; if (mk) { mk.paused = false; } mkSimRest(); }], ["Not now", back]]);
   }
   function mkSimRest0() {
     if (!mk || mk.status === "done") return;
@@ -14568,7 +14591,7 @@
     const on = mk && (mk.status === "live" || mk.status === "pre");
     if (state.mode !== "mock" || !mkRoom || !on) { if (on && !mk.paused && (state.mode !== "mock" || !mkRoom)) { mk.paused = true; mkSave(); } clearInterval(mkTimer); mkTimer = null; return; }   // off the page or out of the room: the draft pauses
     if (mk.paused || !mkReady() || mk.set.offline) return;   // an offline draft runs at no pace (27 Nov 2026)
-    { const me = mk.teams.find((t) => t.me); if (me && mkOpen(me) <= 0 && mk.status === "live" && !mk.autoSim && !mk.set.sim) { mk.autoSim = true; mkSimRest(); return; } }   /* a full team: the rest is simulated and saved (Sean, 2 Dec 2026) */
+    { const me = mk.teams.find((t) => t.me); if (me && mkOpen(me) <= 0 && mk.status === "live" && !mk.autoSim && !mk.set.sim) { mk.autoSim = true; mkAskSim(); return; } }   /* a full team: the rest is simulated and saved (Sean, 2 Dec 2026) */
     // a minute in the room before the first pick (Sean, 2 Oct 2026): look the list over, queue players; Start now skips it
     if (mk.status === "pre") { mk.pre -= dt; mkTicks(mk.pre, true); if (mk.pre <= 0) mkGo(); else mkClock(); return; }
     mk.clock -= dt;
@@ -14733,7 +14756,7 @@
     }
     try { localStorage.removeItem("draft2027.mockdraft"); } catch {}
     if (trySet()) return true;
-    try { alert("Couldn't save this mock draft to History: this device's storage is full. Clearing old History drafts or other saved data in Settings will free room."); } catch {}
+    try { mkCenterPop("Couldn\u2019t save to History", "This device\u2019s storage is full, so the draft is only kept until you close the app. Clearing saved data in Settings will free room.", [["OK", () => {}]]); } catch {}
     return false;
   }
   function mkHist() {
