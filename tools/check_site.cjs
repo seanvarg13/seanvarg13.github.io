@@ -195,14 +195,14 @@ function minorsId() {
         await pg.evaluate(() => document.querySelector("#pitchboard .mkset .mkgo").click());   /* the home's New mock draft (2 Dec 2026) */
         await until(() => /Start/.test(document.querySelector("#pitchboard .mkset .mkgo")?.textContent || "") && !!document.querySelector("#pitchboard .mkhubx"));
         await pg.evaluate(() => document.querySelector("#pitchboard .mkset .mkgo").click());
-        await until(() => { const r = document.querySelector("#mkroom"); return r && !r.hidden && !!r.querySelector(".mktop") && !!r.querySelector(".mklist") && !!r.querySelector(".mkx"); });
+        await until(() => { const r = document.querySelector("#mkroom"); return r && !r.hidden && !!r.querySelector(".mktop") && !!r.querySelector(".mklist") ; });
         // a name opens his whole page as the popup over the room and holds the clock; closing it resumes the clock (27 Nov 2026)
         await pg.evaluate(() => document.querySelector("#mkroom .mklist .pbname").click());
         await until(() => { const x = document.querySelector("#xboard"), r = document.querySelector("#mkroom"), b = x && x.getBoundingClientRect(); return x && !x.hidden && x.classList.contains("xpop") && !!x.querySelector(".pgbar") && document.querySelector("#modal").hidden && +getComputedStyle(x).zIndex > +getComputedStyle(r).zIndex && /Paused/.test(document.querySelector("#mkclock").textContent)
           && b.left >= 8 && b.right <= innerWidth - 8 && b.top >= 56 && b.bottom < innerHeight - 40; });   /* a window over the room, the room around it (27 Nov 2026) */
         await pg.keyboard.press("Escape"); await until(() => document.querySelector("#xboard").hidden && !document.querySelector("#mkroom").hidden && !/Paused/.test(document.querySelector("#mkclock").textContent));
-        await pg.evaluate(() => document.querySelector("#mkroom .mkgear").click()); await until(() => !!document.querySelector("#mkroom .mksetwin") && /Paused/.test(document.querySelector("#mkclock").textContent));
-        await pg.evaluate(() => document.querySelector("#mkroom .mksetwin .pop-close").click()); await until(() => !document.querySelector("#mkroom .mksetwin") && !/Paused/.test(document.querySelector("#mkclock").textContent));
+        await pg.evaluate((ph) => [...document.querySelectorAll(ph ? "#mkroom .mknav .mknavb" : "#mkroom .mkside .mktabs .segbtn")].find((x) => /Settings/.test(x.textContent)).click(), name.startsWith("phone")); await until(() => !!document.querySelector("#mkroom .mksetpane") && /Paused/.test(document.querySelector("#mkclock").textContent));
+        await pg.evaluate((ph) => [...document.querySelectorAll(ph ? "#mkroom .mknav .mknavb" : "#mkroom .mkside .mktabs .segbtn")].find((x) => /Board/.test(x.textContent)).click(), name.startsWith("phone")); await until(() => !document.querySelector("#mkroom .mksetpane") && !/Paused/.test(document.querySelector("#mkclock").textContent));
         // a phone's room is one window (27 Nov 2026): the site's bottom bar hides, the room's tabs are the bar at its foot; My team's head holds still
         if (name.startsWith("phone")) { await until(() => getComputedStyle(document.querySelector("nav.pbar")).visibility === "hidden" && document.querySelectorAll("#mkroom .mknav .mknavb").length === 6);
           await pg.evaluate(() => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /My team/.test(x.textContent)).click());
@@ -210,9 +210,9 @@ function minorsId() {
           await pg.evaluate(() => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Players/.test(x.textContent)).click()); await until(() => !!document.querySelector("#mkroom .mklist")); }
         // the × asks (27 Nov 2026): Keep drafting lets the clock run again, Pause draft leaves with the draft paused, the page offers Return to draft,
         // the room comes back paused with a Resume, Escape opens the window again and End draft ends it
-        await pg.evaluate(() => document.querySelector("#mkroom .mkx").click()); await until(() => !!document.querySelector("#mkroom .mkleave") && /Paused/.test(document.querySelector("#mkclock").textContent));
+        await pg.keyboard.press("Escape"); await until(() => !!document.querySelector("#mkroom .mkleave") && /Paused/.test(document.querySelector("#mkclock").textContent));
         await pg.evaluate(() => document.querySelector("#mkroom .mkleave .mkstay").click()); await until(() => !document.querySelector("#mkroom .mkleave") && !/Paused/.test(document.querySelector("#mkclock").textContent));
-        await pg.evaluate(() => document.querySelector("#mkroom .mkx").click()); await until(() => !!document.querySelector("#mkroom .mkleave .mkpause"));
+        await pg.keyboard.press("Escape"); await until(() => !!document.querySelector("#mkroom .mkleave .mkpause"));
         await pg.evaluate(() => document.querySelector("#mkroom .mkleave .mkpause").click());
         await until(() => document.querySelector("#mkroom").hidden && /Return to draft/.test(document.querySelector("#pitchboard .mkpagebtns .mkgo")?.textContent || "") && /paused/.test(document.querySelector("#pitchboard .mkcard")?.textContent || ""));
         if (name.startsWith("phone") && await pg.evaluate(() => getComputedStyle(document.querySelector("nav.pbar")).visibility === "hidden")) throw new Error("the site's bottom bar stayed hidden after leaving the room");
@@ -221,7 +221,7 @@ function minorsId() {
         // rewind (27 Nov 2026): a pick made, the Picks tab's Rewind on it asks, Rewind takes it off the board and leaves the draft paused with Resume
         await pg.evaluate(() => { const s = [...document.querySelectorAll("#mkroom .mkbtns .btn")].find((x) => /Start now/.test(x.textContent)); if (s) s.click(); });
         await until(() => { const d = document.querySelector("#mkroom .mklist .mkdraft"); if (d) d.click(); return (JSON.parse(localStorage.getItem("draft2027.mockdraft") || "{}").log || []).length >= 1; }, null, 45000);
-        await pg.evaluate((ph) => [...document.querySelectorAll(ph ? "#mkroom .mknav .mknavb" : "#mkroom .mkside .mktabs .segbtn")].find((x) => /Picks/.test(x.textContent)).click(), name.startsWith("phone"));
+        await pg.evaluate((ph) => [...document.querySelectorAll(ph ? "#mkroom .mknav .mknavb" : "#mkroom .mkside .mktabs .segbtn")].find((x) => /Board/.test(x.textContent)).click(), name.startsWith("phone")); await pg.evaluate(() => [...document.querySelectorAll("#mkroom .mkboardsw .segbtn")].find((x) => /Picks/.test(x.textContent)).click());
         await until(() => !!document.querySelector("#mkroom .mklog li .mkrw"));
         await pg.evaluate(() => [...document.querySelectorAll("#mkroom .mklog li")].find((li) => +li.value === 1).querySelector(".mkrw").click());
         await until(() => !!document.querySelector("#mkroom .mkrewind .mkpause") && /Paused/.test(document.querySelector("#mkclock").textContent));
