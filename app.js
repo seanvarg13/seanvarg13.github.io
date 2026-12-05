@@ -15034,10 +15034,11 @@
         head.append(nm, i, go); w.append(head); return w;
       }
       let line1 = `Waiting for ${mk.teams[A.nom].name} to nominate\u2026`;
+      if (!mine && A.last) { const lx = mkP(A.last.k); line1 = `Last: ${lx.name} to ${mk.teams[A.last.t].me ? "You" : mk.teams[A.last.t].name} for $${A.last.bid}`; }
       if (mine && !pk) line1 = "Your nomination: tap the + beside a player.";
       else if (pk) { const val = mkVal(pk.k); line1 = `Nominating ${pk.name} \u00b7 ${pk.team || ""} ${mkPosTag(pk)}${val ? " \u00b7 value $" + val : ""}`; }
       const l1 = el("div", "mkaucn mkaucl1", line1); l1.title = line1; w.append(l1);
-      if (mine && !pk) { w.classList.add("mknomwait"); return w; }
+      if (!mine || !pk) { w.classList.add("mknomwait"); return w; }
       const row = el("div", "mkaucrow");
       if (mine) {
         const i = el("input", "mknum"); i.type = "number"; i.min = 1; i.max = max; i.inputMode = "numeric"; i.value = mkUI.nomAmt || 1; i.id = "mkopen"; i.disabled = !pk;
