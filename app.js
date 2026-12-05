@@ -14822,7 +14822,7 @@
     const h = mkHist(), e = mkHview === "list" ? null : h.find((x) => x.id === mkHview);
     if (mkHview !== "list" && !e) { mkHview = "list"; mkDrawHist(box); return; }
     if (!e) {
-      w.append(el("h2", "mkh", "Mock draft history"), el("p", "note", "Every finished mock draft is kept here, named for when it started. Star the ones you liked to keep them at the top, and rename them if you like."));
+      w.append(el("h2", "mkh", "Mock draft history"));
       if (!h.length) w.append(el("p", "note", "No finished drafts yet."));
       const sorted = h.slice().sort((a, b) => (b.pinned - a.pinned) || b.at - a.at);
       const section = (title, list, cls, empty) => {
