@@ -14824,8 +14824,11 @@
     if (!e) {
       w.append(el("h2", "mkh", "Mock draft history"), el("p", "note", "Every finished mock draft is kept here, named for when it started. Star the ones you liked to keep them at the top, and rename them if you like."));
       if (!h.length) w.append(el("p", "note", "No finished drafts yet."));
-      const list = h.slice().sort((a, b) => (b.pinned - a.pinned) || b.at - a.at);
-      const sw = el("div", "sbscroll brscroll"), tb = el("table", "sbt brt mkhtable"), hr = el("tr");
+      const sorted = h.slice().sort((a, b) => (b.pinned - a.pinned) || b.at - a.at);
+      const section = (title, list, cls, empty) => {
+        w.append(el("h4", "pwh", title));
+        if (!list.length) { w.append(el("p", "note", empty)); return; }
+      const sw = el("div", "sbscroll brscroll " + cls), tb = el("table", "sbt brt mkhtable"), hr = el("tr");
       ["Name", "Started", "Ended", "", "★"].forEach((t, n) => hr.append(el("th", n === 0 ? "l" : null, t)));
       const th = el("thead"); th.append(hr); tb.append(th); const body = el("tbody");
       const fmt = (t) => t ? mkHFmt(t) : "–";
@@ -14840,6 +14843,9 @@
         tr.append(nm, el("td", "kd", fmt(x.at)), el("td", "kd", fmt(x.d && x.d.ended)), act, st); body.append(tr);
       }
       tb.append(body); sw.append(tb); w.append(sw);
+      };
+      section("Pinned mocks", sorted.filter((x) => x.pinned), "mkhpin", "Star a mock to pin it here.");
+      section("All other mocks", sorted.filter((x) => !x.pinned), "mkhrest", "No other mocks yet.");
       return;
     }
     const d = e.d, T = mkHRows(d), ranked = T.slice().sort((a, b) => b.pts - a.pts), auc = d.set.type === "auction";
