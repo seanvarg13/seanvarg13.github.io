@@ -14061,9 +14061,11 @@
   // the page did; the draft runs only while the room is open
   let mkRoom = false;
   const mkRoomEl = () => { let r = $("mkroom"); if (!r) { r = el("section", "mkroom"); r.id = "mkroom"; r.hidden = true; r.setAttribute("role", "dialog"); r.setAttribute("aria-label", "Draft room"); const bg = el("div", "mkroombg"); bg.hidden = true; bg.addEventListener("click", mkAskLeave); $("xboard").before(bg, r); r._bg = bg; } return r; };
-  function mkRoomSync() { const r = $("mkroom"); if (!r) return; const on = state.mode === "mock" && mkRoom && !!mk; r.hidden = !on; r._bg.hidden = !on; document.body.classList.toggle("mkroomon", on); }
-  function mkLeave() { if (!mkRoom) return; mkRoom = false; mkUI.leave = mkUI.leaveHold = mkUI.rwHold = false; mkUI.rewind = null; if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkSave(); } render(); }
-  function mkEnter() { if (!mk) return; mkRoom = true; mkUI.leave = mkUI.leaveHold = mkUI.rwHold = mkUI.setHold = false; mkUI.rewind = null; if (mobileView() && mk.status !== "done") { mkUI.tab = "players"; if (mk.paused) { mk.paused = false; mkLast = Date.now(); mkSave(); } } mkAudio(); render(); }
+  function mkRoomSync() { const r = $("mkroom"); if (!r) return; const on = state.mode === "mock" && mkRoom && !!mk; mkForceMobile(on); r.hidden = !on; r._bg.hidden = !on; document.body.classList.toggle("mkroomon", on); }
+  /* the draft room is the phone layout on every screen (Sean, 5 Dec 2026: "make the website mock draft operate identically to the mobile version ... take up the entire page"): while it's up the page is in the phone view, put back when it closes */
+  function mkForceMobile(on) { const r = document.documentElement; if (on) { if (r.dataset.view !== "mobile") { r.dataset.viewWas = r.dataset.view || "desktop"; r.dataset.view = "mobile"; } } else if (r.dataset.viewWas) { r.dataset.view = r.dataset.viewWas; delete r.dataset.viewWas; } }
+  function mkLeave() { mkForceMobile(false); if (!mkRoom) return; mkRoom = false; mkUI.leave = mkUI.leaveHold = mkUI.rwHold = false; mkUI.rewind = null; if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkSave(); } render(); }
+  function mkEnter() { if (!mk) return; mkForceMobile(true); mkRoom = true; mkUI.leave = mkUI.leaveHold = mkUI.rwHold = mkUI.setHold = false; mkUI.rewind = null; if (mobileView() && mk.status !== "done") { mkUI.tab = "players"; if (mk.paused) { mk.paused = false; mkLast = Date.now(); mkSave(); } } mkAudio(); render(); }
   // the room's × (Sean, 27 Nov 2026: "when I X out of it gives me the option to [end] the draft or pause, and when I pause, when I go back to the mock
   // draft area it gives me the option to return to that paused draft"): a window with Pause draft and End draft; the clock holds while it's up and
   // Keep drafting (or its ×, the backdrop, Escape) lets it run again. A finished draft just closes
