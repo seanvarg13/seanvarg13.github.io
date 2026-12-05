@@ -14039,7 +14039,7 @@
   const mkRoomEl = () => { let r = $("mkroom"); if (!r) { r = el("section", "mkroom"); r.id = "mkroom"; r.hidden = true; r.setAttribute("role", "dialog"); r.setAttribute("aria-label", "Draft room"); const bg = el("div", "mkroombg"); bg.hidden = true; bg.addEventListener("click", mkAskLeave); $("xboard").before(bg, r); r._bg = bg; } return r; };
   function mkRoomSync() { const r = $("mkroom"); if (!r) return; const on = state.mode === "mock" && mkRoom && !!mk; r.hidden = !on; r._bg.hidden = !on; document.body.classList.toggle("mkroomon", on); }
   function mkLeave() { if (!mkRoom) return; mkRoom = false; mkUI.leave = mkUI.leaveHold = mkUI.rwHold = false; mkUI.rewind = null; if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkSave(); } render(); }
-  function mkEnter() { if (!mk) return; mkRoom = true; mkUI.leave = mkUI.leaveHold = mkUI.rwHold = false; mkUI.rewind = null; mkAudio(); render(); }
+  function mkEnter() { if (!mk) return; mkRoom = true; mkUI.leave = mkUI.leaveHold = mkUI.rwHold = mkUI.setHold = false; mkUI.rewind = null; if (mobileView() && mk.status !== "done") { mkUI.tab = "players"; if (mk.paused) { mk.paused = false; mkLast = Date.now(); mkSave(); } } mkAudio(); render(); }
   // the room's × (Sean, 27 Nov 2026: "when I X out of it gives me the option to [end] the draft or pause, and when I pause, when I go back to the mock
   // draft area it gives me the option to return to that paused draft"): a window with Pause draft and End draft; the clock holds while it's up and
   // Keep drafting (or its ×, the backdrop, Escape) lets it run again. A finished draft just closes
@@ -14111,7 +14111,7 @@
     if (mob) mkUI.tab = k; else mkUI.side = k;
     if (mob) {
       if (k !== "players" && was === "players") { if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkUI.setHold = true; mkSave(); } }
-      else if (k === "players" && was !== "players") mkResumeHold("setHold");
+      else if (k === "players" && was !== "players") { mkUI.setHold = false; if (mk && mk.paused && mk.status !== "done" && !mkUI.leave && !mkUI.rewind) { mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } }
     } else if (k === "settings" && was !== "settings") { if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkUI.setHold = true; mkSave(); } }
     else if (!mob && k !== "settings" && was === "settings") mkResumeHold("setHold");
     mkDraw();
@@ -14974,7 +14974,7 @@
     gear.addEventListener("click", () => { if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkUI.setHold = true; mkSave(); } mkUI.timer = true; mkDraw(); });
         if (mk.status === "pre") { const go = el("button", "btn", "Start now"); go.type = "button"; go.addEventListener("click", () => { mkAudio(); mkGo(); }); btns.prepend(go); }
     // a paused draft says so with a Resume beside Settings (27 Nov 2026): a draft paused from the × comes back to the room this way
-    if (mk.paused && !mkUI.setHold && !mkUI.leaveHold && !mkUI.rwHold && !mkCardHold) { const rs = el("button", "btn mkresume", "Resume"); rs.type = "button"; rs.addEventListener("click", () => { mkAudio(); mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); mkDraw(); }); btns.prepend(rs); }
+    if (!mobileView() && mk.paused && !mkUI.setHold && !mkUI.leaveHold && !mkUI.rwHold && !mkCardHold) { const rs = el("button", "btn mkresume", "Resume"); rs.type = "button"; rs.addEventListener("click", () => { mkAudio(); mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); mkDraw(); }); btns.prepend(rs); }
     if (mkUI.timer) {
       const close = mkCloseSettings;
       const bg = el("div", "mksetbg"); bg.addEventListener("click", close);
@@ -15203,7 +15203,7 @@
   function mkSettingsPane() {
     const tp = el("div", "mksetpane");
     tp.append(el("h3", "mksetpt", "Draft settings"));
-    tp.append(el("p", "note", "The draft is paused while you're here. Resume to keep going, or leave from the buttons at the bottom."));
+    tp.append(el("p", "note", "The draft is paused whenever you're off the Players tab, and runs while you're on it."));
       const f = (label, key, min, max) => { const l = el("label", "mkrcell"); const i = el("input", "mknum"); i.type = "number"; i.min = min; i.max = max; i.value = mk.set[key];
         i.addEventListener("change", () => { const v = Math.max(min, Math.min(max, Math.round(+i.value || min))); i.value = v; mk.set[key] = v; mkSet[key] = v; mkSaveSet();
           const live = mk.set.type === "snake" ? key === "pickSecs" : (mk.auc.phase === "nom" ? key === "nomSecs" : key === "bidSecs");
@@ -15226,7 +15226,7 @@
       const lv = el("button", "btn", "Pause and leave"); lv.type = "button"; lv.addEventListener("click", () => { mkUI.setHold = false; mkLeave(); });
       const sm = el("button", "btn", "Simulate the rest"); sm.type = "button"; sm.addEventListener("click", () => { mkUI.setHold = false; mkSimRest(); });
       const quit = el("button", "btn", "End draft"); quit.type = "button"; quit.addEventListener("click", () => { if (confirm("End this mock draft? It can't be resumed.")) { mkUI.timer = false; mkUI.setHold = false; mkKeepEnded(); mk = null; mkRoom = false; mkSave(); render(); } });
-      acts.append(pz, lv, sm, quit); tp.append(acts);
+      acts.append(lv, sm, quit); tp.append(acts);
     return tp;
   }
   function mkSidePane(which) {
