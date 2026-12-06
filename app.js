@@ -14975,7 +14975,7 @@
     const mob = mobileView(), tabNow = mob ? mkUI.tab : mkUI.side;
     const wideP = mobileView() && mkWide() && mkUI.tab === "players", left = box;   /* a wide screen: the clock, the bid box and the board take the left three fifths, the teams the right two */
     { const top = mkTop(), ttl = top.querySelector(".mktitle"), tbar = el("div", "mktop mkesp mktbar"); if (ttl) tbar.append(ttl); if (mk.set.type !== "auction") box.append(mkTicker()); left.append(tbar, top); }
-    if (mk.auc && mk.status === "live" && !(mobileView() && mkUI.tab !== "players")) left.append(mkAuctionPanel());
+    if (mk.auc && mk.status === "live") left.append(mkAuctionPanel());   /* on every tab (Sean, 6 Dec 2026) */
     if (!box._mkwake) { box._mkwake = true; box.addEventListener("pointerdown", () => { if (state.mode === "mock" && mkSet.sound !== false) mkAudio(); }); }
     if (mob) {
       // the tabs are the room's bottom bar on a phone (Sean, 27 Nov 2026: "once I enter the draft room the bottom bars go away and instead place the
