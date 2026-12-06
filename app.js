@@ -14160,9 +14160,9 @@
     if (k === "log") { mkUI.boardView = "pick"; k = "board"; }
     if (mob) mkUI.tab = k; else mkUI.side = k;
     if (mob) {
-      if (k !== "players" && was === "players") { if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkUI.setHold = true; mkSave(); } }
+      /* tabs never pause (Sean, 6 Dec 2026): only the Pause button does */ if (false) { }
       else if (k === "players" && was !== "players") { const held = mkUI.setHold; mkUI.setHold = false; if (held && mk && mk.paused && mk.status !== "done" && !mkUI.leave && !mkUI.rewind) { mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } }
-    } else if (k === "settings" && was !== "settings") { if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkUI.setHold = true; mkSave(); } }
+    } else if (k === "settings" && was !== "settings") { /* no pause */ }
     else if (!mob && k !== "settings" && was === "settings") mkResumeHold("setHold");
     mkDraw();
   }
