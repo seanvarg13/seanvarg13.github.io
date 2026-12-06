@@ -14654,6 +14654,11 @@
   // and a 2.5x master gain, at three to four times the old levels, and on an iPhone the page asks for the media channel
   // (audioSession "playback") — Web Audio otherwise rides the ringer volume and goes silent on the mute switch
   let mkOut = null;
+  /* the clock's sounds after a trip to the Home Screen (Sean, 6 Dec 2026): iOS suspends or "interrupts" the audio context while the app is away
+     and only lets it run again from a touch, so the first touch back in the room wakes it (rebuilt when it won't) */
+  const mkWake = () => { if (!mkCtx) return; if (mkCtx.state === "running") return; try { mkCtx.resume(); } catch {} setTimeout(() => { if (mkCtx && mkCtx.state !== "running") { try { mkCtx.close(); } catch {} mkCtx = null; mkOut = null; mkAudio(); } }, 250); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && mkCtx && mkCtx.state !== "running") { try { mkCtx.resume(); } catch {} } });
+  for (const ev of ["pointerdown", "touchend", "click"]) document.addEventListener(ev, () => { if (mk && mkSet.sound !== false) mkWake(); }, true);
   const mkAudio = () => {
     try {
       if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
@@ -15078,6 +15083,10 @@
     const ttl = el("div", "mktitle"), tt = el("span", "mktt", auc ? `$${mk.teams[mk.me].budget} left \u00b7 max $${Math.max(0, mkMaxBid(mk.teams[mk.me]))}` : `Draft \u00b7 ${T} teams \u00b7 snake`);
     const al = el("label", "mkauto"), sw = el("button", "mksw"); sw.type = "button"; sw.setAttribute("aria-pressed", String(mk.autoQ !== false)); sw.setAttribute("aria-label", "Auto-draft from my queue");
     sw.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); ttl.append(tt);
+    /* a Pause / Resume of its own in the big box (Sean, 6 Dec 2026: "a pause button ... so I can just pause the draft timer at my leisure") */
+    const pzb = el("button", "mkpzb", mk.paused ? "Resume" : "Pause"); pzb.type = "button"; pzb.hidden = mk.status === "done";
+    pzb.addEventListener("click", () => { mkAudio(); if (mk.paused) { if (mkUI.setHold || mkUI.leaveHold || mkUI.rwHold) return; mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } else { mk.paused = true; mkSave(); } mkDraw(); });
+    top.append(pzb);
     top.classList.add("mkesp"); top.append(ttl, row, btns); if (auc) top.classList.add("mkc");   /* the clock and what's happening on one line (27 Nov 2026) */
     return top;
   }
