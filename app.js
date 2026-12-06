@@ -14195,6 +14195,7 @@
   // the pool, built once per scoring: every 2026 MLB player with a projection, his eligibility, role and projected points
   let mkPoolCache = null;
   const MK_SP = new Set(["800311"]);   /* a 2026 reliever drafted as a 2027 starter (Sean, 30 Nov 2026: Didier Fuentes) */
+  const MK_STUBS = [{ id: 831664, type: "H", name: "Teruaki Sato", team: "CHC", age: 27, primary: "3B", stub: ["3B", "OF", "UTIL"], m: {}, ctx: {} }];
   function mkPool() {
     // 2027 projections (hist/proj-2027.js, tools/build_proj27.py — Sean, 2 Oct 2026: "use like some sort of 2027 projection system"):
     // Marcel's weighted, regressed, aged rates on every official category, H / TB / ER pulled halfway to Statcast's expected, and
@@ -14202,14 +14203,16 @@
     const wEspn = ESPN_PRESET.w, wMe = mkScoring().w, S = mk ? mk.set : mkSet, sig = JSON.stringify([wMe, S.teams, S.roster]);
     if (mkPoolCache && mkPoolCache.sig === sig) return mkPoolCache.pool;
     const J = window.DRAFT_PROJ27, pool = [];
-    for (const p of CUR.players) {
+    /* players with no MLB line yet (Sean, 6 Dec 2026: "add in teruaki sato"): a stub with his club and positions, his projection in hist/proj-2027.js */
+    const stubs = MK_STUBS.filter((x) => !CUR.players.some((q) => q.type === x.type && String(q.id) === String(x.id)));
+    for (const p of [...CUR.players, ...stubs]) {
       const a = J && J[p.type === "H" ? "hitters" : "pitchers"][p.id]; if (!a) continue;
       const o = {}; (p.type === "H" ? J.hk : J.pk).forEach((k, i) => { o[k] = a[i] || 0; }); fDerive(o, p.type === "H" ? "H" : "P");
       const grp = p.type === "H" ? "H" : "P", role = p.type === "P" ? (o.GS * 2 >= (o.G || 1) || MK_SP.has(String(p.id)) ? "SP" : "RP") : null;
       const espn = fPts(wEspn[grp], o), mine = fPts(wMe[grp], o);
       if (espn <= 20 && mine <= 20) continue;
       pool.push({ k: p.type + p.id, p, id: p.id, type: p.type, name: p.name, team: p.team, age: (p.age ?? 28) + 1, line: o,
-        elig: p.type === "H" ? eligiblePositions(p) : (role === "SP" ? ["SP", ...pitcherRoles(p).filter((x) => x === "RP")] : ["RP", ...pitcherRoles(p).filter((x) => x === "SP")]),
+        elig: p.stub ? p.stub : p.type === "H" ? eligiblePositions(p) : (role === "SP" ? ["SP", ...pitcherRoles(p).filter((x) => x === "RP")] : ["RP", ...pitcherRoles(p).filter((x) => x === "SP")]),
         role, time: Math.round(p.type === "H" ? o.PA : o.IP), espn, mine, gp: role === "SP" ? (MK_SP.has(String(p.id)) ? Math.max(o.GS || 0, 27) : o.GS) : o.G });   /* Proj per game / start / appearance (27 Nov 2026) */
     }
     // a two-way player is one player (Sean, 2 Oct 2026: "ohtani should be valued as a pitcher and hitter"): his pitching points ride

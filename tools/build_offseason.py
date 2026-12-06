@@ -286,13 +286,36 @@ def fghitters(dry=False):
     return True
 
 
+def plhitters(dry=False):
+    """Pitcher List's Top-200 hitters for 2027 (12-team H2H redraft, Dec 2026): hitters only, a position list ("H", n)"""
+    url = "https://pitcherlist.com/top-200-hitters-to-draft-for-fantasy-baseball-2027/"
+    try: html = get(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15"})
+    except Exception as e: print(f"Pitcher List: couldn't reach it ({type(e).__name__})"); return False
+    import html as H
+    t = re.sub(r"\n\s*\n+", "\n", H.unescape(re.sub(r"<[^>]+>", "\n", html)))
+    rows, seen = [], set()
+    for n, nm, team in re.findall(r"(?m)^(\d{1,3})\.\s*\n([^\n]+?)\s*\n\s*\.?\s*\(([A-Z]{2,3}),", t):
+        if int(n) not in seen: seen.add(int(n)); rows.append((int(n), re.sub(r"\s+", " ", nm).strip(), team))
+    print(f"Pitcher List: {len(rows)} hitters")
+    if len(rows) < 100 or dry: return len(rows) >= 100
+    _, by = roster(); ranks = {}; miss = []
+    for n, nm, team in rows:
+        m = match(by, nm, team, "H")
+        if m: ranks[m[0] + m[1]] = [["H", n]]
+        else: miss.append(nm)
+    adp_update("plh", {"key": "plh", "name": "Pitcher List \u00b7 Top-200 hitters for 2027 (hitters only)", "url": url,
+                       "date": datetime.date.today().isoformat(), "kind": "position", "weight": 1.5}, ranks)
+    print(f"  wrote the plh source: {len(ranks)} matched; not on the site: {', '.join(miss[:12])}")
+    return True
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "check"
     if what == "check":
-        proj(dry=True); nfbc(dry=True); fghitters(dry=True); espn(dry=True); moves(dry=True)
+        proj(dry=True); nfbc(dry=True); fghitters(dry=True); plhitters(dry=True); espn(dry=True); moves(dry=True)
     elif what == "proj" and len(sys.argv) > 2:          # proj steamer — only the systems named (Sean, 1 Nov 2026: Steamer alone)
         proj(want=tuple(sys.argv[2:]))
-    elif what in ("proj", "nfbc", "espn", "moves", "fghitters"):
+    elif what in ("proj", "nfbc", "espn", "moves", "fghitters", "plhitters"):
         globals()[what]()
     else:
         sys.exit(__doc__)
