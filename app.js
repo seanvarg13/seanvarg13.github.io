@@ -14659,8 +14659,13 @@
   const mkWake = () => { if (!mkCtx) return; if (mkCtx.state === "running") return; try { mkCtx.resume(); } catch {} setTimeout(() => { if (mkCtx && mkCtx.state !== "running") { try { mkCtx.close(); } catch {} mkCtx = null; mkOut = null; mkAudio(); } }, 250); };
   document.addEventListener("visibilitychange", () => { if (!document.hidden && mkCtx && mkCtx.state !== "running") { try { mkCtx.resume(); } catch {} } });
   for (const ev of ["pointerdown", "touchend", "click"]) document.addEventListener(ev, () => { if (mk && mkSet.sound !== false) mkWake(); }, true);
+  /* leaving the app pauses the draft (Sean, 6 Dec 2026); it comes back paused, and its Resume tap is the touch that wakes the sounds */
+  const mkAway = () => { if (mkCtx) { try { mkCtx.close(); } catch {} mkCtx = null; mkOut = null; } if (mk && mkRoom && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkSave(); try { mkDraw(); } catch {} } };
+  document.addEventListener("visibilitychange", () => { if (document.hidden) mkAway(); });
+  window.addEventListener("pagehide", mkAway);
   const mkAudio = () => {
     try {
+      if (mkCtx && mkCtx.state !== "running" && mkCtx.state !== "suspended") { try { mkCtx.close(); } catch {} mkCtx = null; mkOut = null; }   /* "interrupted" after a phone call or the Home Screen: build a fresh one */
       if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
       if (!mkCtx) {
         mkCtx = new (window.AudioContext || window.webkitAudioContext)();
