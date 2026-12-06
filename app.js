@@ -14327,11 +14327,13 @@
     if (!mk || !x) return 1;
     const T = mk.set.teams, B = mk.set.budget, N = T * mkSpots(), sig = `${T}/${B}/${N}`;
     if (!mkMktCache || mkMktCache.sig !== sig) mkMktCache = { sig, curve: mkCurve(N, T, B) };
-    return x.adp <= N ? mkMktCache.curve[x.adp - 1] : 1;
+    return x.adp <= N ? Math.max(1, mkMktCache.curve[x.adp - 1] * mkRpMul(x)) : 1;
   }
+  /* relievers go for less than their rank's price (Sean, 6 Dec 2026, from his league's 2026 auction: 22 relievers averaged $4.05 where the curve had $8.66, the top ones $16 / $7 / $8 against $43 / $34 / $18): about 0.42 of it */
+  const mkRpMul = (x) => (x && x.role === "RP" ? 0.42 : 1);
   function mkDollars(set) {
     const N = set.teams * mkSlotList(set.roster).length, curve = mkCurve(N, set.teams, set.budget), out = new Map();
-    mkPool().forEach((x) => out.set(x.k, x.adp <= N ? Math.round(curve[x.adp - 1]) : 0));
+    mkPool().forEach((x) => out.set(x.k, x.adp <= N ? Math.max(1, Math.round(curve[x.adp - 1] * mkRpMul(x))) : 0));
     return out;
   }
   // computer teams draft with a style each (stars and scrubs, balanced, bargain hunters, early spenders, pitching- or hitting-heavy),
