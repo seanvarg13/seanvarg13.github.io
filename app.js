@@ -14161,7 +14161,7 @@
     if (mob) mkUI.tab = k; else mkUI.side = k;
     if (mob) {
       if (k !== "players" && was === "players") { if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkUI.setHold = true; mkSave(); } }
-      else if (k === "players" && was !== "players") { mkUI.setHold = false; if (mk && mk.paused && mk.status !== "done" && !mkUI.leave && !mkUI.rewind) { mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } }
+      else if (k === "players" && was !== "players") { const held = mkUI.setHold; mkUI.setHold = false; if (held && mk && mk.paused && mk.status !== "done" && !mkUI.leave && !mkUI.rewind) { mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } }
     } else if (k === "settings" && was !== "settings") { if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkUI.setHold = true; mkSave(); } }
     else if (!mob && k !== "settings" && was === "settings") mkResumeHold("setHold");
     mkDraw();
