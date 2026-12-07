@@ -309,13 +309,59 @@ def plhitters(dry=False):
     return True
 
 
+def fgsp(dry=False):
+    """RotoGraphs' 2027 starting-pitcher rankings (fantasy.fangraphs.com, Dec 2026): a pitchers-only rank, so a position list ("SP", n)"""
+    url = "https://fantasy.fangraphs.com/2027-starting-pitcher-rankings-for-fantasy/"
+    try: html = get(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15"})
+    except Exception as e: print(f"RotoGraphs SP: couldn't reach it ({type(e).__name__})"); return False
+    import html as H
+    rows, seen = [], set()
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", html, re.S):
+        c = [H.unescape(re.sub(r"<[^>]+>", "", x)).strip() for x in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", tr, re.S)]
+        if len(c) >= 4 and c[0].isdigit() and int(c[0]) not in seen: seen.add(int(c[0])); rows.append((int(c[0]), c[1], c[2]))
+    print(f"RotoGraphs SP: {len(rows)} pitchers")
+    if len(rows) < 80 or dry: return len(rows) >= 80
+    _, by = roster(); ranks = {}; miss = []
+    for n, nm, team in rows:
+        m = match(by, nm, team, "P")
+        if m: ranks[m[0] + m[1]] = [["SP", n]]
+        else: miss.append(nm)
+    adp_update("fgsp", {"key": "fgsp", "name": "FanGraphs RotoGraphs \u00b7 2027 starting-pitcher rankings (pitchers only)", "url": url,
+                        "date": datetime.date.today().isoformat(), "kind": "position", "weight": 1.5}, ranks)
+    print(f"  wrote the fgsp source: {len(ranks)} matched; not on the site: {', '.join(miss[:12])}")
+    return True
+
+
+def plsp(dry=False):
+    """Pitcher List's way-too-early top-200 starting pitchers for 2027 (Dec 2026): pitchers only, a position list ("SP", n)"""
+    url = "https://pitcherlist.com/top-200-starting-pitchers-to-draft-for-fantasy-baseball-2027/"
+    try: html = get(url, headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Safari/605.1.15"})
+    except Exception as e: print(f"Pitcher List SP: couldn't reach it ({type(e).__name__})"); return False
+    import html as H
+    t = re.sub(r"\n\s*\n+", "\n", H.unescape(re.sub(r"<[^>]+>", "\n", html)))
+    rows, seen = [], set()
+    for n, nm, team in re.findall(r"(?m)^(\d{1,3})\.\s*\n([^\n]+?)\s*\n\s*\(([A-Z]{2,3})\)", t):
+        if int(n) not in seen: seen.add(int(n)); rows.append((int(n), re.sub(r"\s+", " ", nm).strip(), team))
+    print(f"Pitcher List SP: {len(rows)} pitchers")
+    if len(rows) < 100 or dry: return len(rows) >= 100
+    _, by = roster(); ranks = {}; miss = []
+    for n, nm, team in rows:
+        m = match(by, nm, team, "P")
+        if m: ranks[m[0] + m[1]] = [["SP", n]]
+        else: miss.append(nm)
+    adp_update("plsp", {"key": "plsp", "name": "Pitcher List \u00b7 way-too-early top-200 starting pitchers for 2027 (pitchers only)", "url": url,
+                        "date": datetime.date.today().isoformat(), "kind": "position", "weight": 1.5}, ranks)
+    print(f"  wrote the plsp source: {len(ranks)} matched; not on the site: {', '.join(miss[:12])}")
+    return True
+
+
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "check"
     if what == "check":
-        proj(dry=True); nfbc(dry=True); fghitters(dry=True); plhitters(dry=True); espn(dry=True); moves(dry=True)
+        proj(dry=True); nfbc(dry=True); fghitters(dry=True); plhitters(dry=True); fgsp(dry=True); plsp(dry=True); espn(dry=True); moves(dry=True)
     elif what == "proj" and len(sys.argv) > 2:          # proj steamer — only the systems named (Sean, 1 Nov 2026: Steamer alone)
         proj(want=tuple(sys.argv[2:]))
-    elif what in ("proj", "nfbc", "espn", "moves", "fghitters", "plhitters"):
+    elif what in ("proj", "nfbc", "espn", "moves", "fghitters", "plhitters", "fgsp", "plsp"):
         globals()[what]()
     else:
         sys.exit(__doc__)
