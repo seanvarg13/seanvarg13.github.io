@@ -14662,6 +14662,9 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden && mkCtx && mkCtx.state !== "running") { try { mkCtx.resume(); } catch {} } });
   for (const ev of ["pointerdown", "touchend", "click"]) document.addEventListener(ev, () => { if (mk && mkSet.sound !== false) mkWake(); }, true);
   /* leaving the app pauses the draft (Sean, 6 Dec 2026); it comes back paused, and its Resume tap is the touch that wakes the sounds */
+  /* no zoom (Sean, 6 Dec 2026): tapping a bid button fast made the page zoom in and push the top strip off its edge — the viewport can't scale, taps are never double-tap zooms, and a pinch is ignored */
+  { const vp = document.querySelector('meta[name="viewport"]'); if (vp) vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
+    for (const ev of ["gesturestart", "gesturechange"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }); }
   const mkAway = () => { if (mkCtx) { try { mkCtx.close(); } catch {} mkCtx = null; mkOut = null; } if (mk && mkRoom && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkSave(); try { mkDraw(); } catch {} } };
   document.addEventListener("visibilitychange", () => { if (document.hidden) mkAway(); });
   window.addEventListener("pagehide", mkAway);
