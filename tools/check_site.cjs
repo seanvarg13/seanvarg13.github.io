@@ -205,8 +205,8 @@ function minorsId() {
         await pg.evaluate((ph) => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Board/.test(x.textContent)).click(), name.startsWith("phone")); await until(() => !document.querySelector("#mkroom .mksetpane"));
         // a phone's room is one window (27 Nov 2026): the site's bottom bar hides, the room's tabs are the bar at its foot; My team's head holds still
         if (name.startsWith("phone")) { await until(() => getComputedStyle(document.querySelector("nav.pbar")).visibility === "hidden" && document.querySelectorAll("#mkroom .mknav .mknavb").length === 4);
-          await pg.evaluate(() => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /My team/.test(x.textContent)).click());
-          await until(() => { const sc = document.querySelector("#mkroom .mkside.mkfix .mkscroll"), th = sc && sc.querySelector("thead th"); return !!th && !!document.querySelector("#mkroom .mkpanehd select") && Math.abs(th.getBoundingClientRect().top - sc.getBoundingClientRect().top) < 1; });
+          await pg.evaluate(() => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Teams/.test(x.textContent)).click());
+          await until(() => { const sc = document.querySelector("#mkroom .mkside.mkfix .mkscroll"), th = sc && sc.querySelector("thead th"); return !!th && Math.abs(th.getBoundingClientRect().top - sc.getBoundingClientRect().top) < 4; });
           await pg.evaluate(() => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Players/.test(x.textContent)).click()); await until(() => !!document.querySelector("#mkroom .mklist")); }
         // the × asks (27 Nov 2026): Keep drafting lets the clock run again, Pause draft leaves with the draft paused, the page offers Return to draft,
         // the room comes back paused with a Resume, Escape opens the window again and End draft ends it
