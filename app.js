@@ -15374,7 +15374,7 @@
       const sc = el("div", "mkboardw"); sc.append(g); w.append(sc);
     } else if (which === "log") {
       if (!mk.log.length) w.append(el("p", "note", "No picks yet."));
-      const ul = el("ol", "mklog"); for (const l of mk.log.slice().reverse()) { const x = mkP(l.k), li = el("li"); li.value = l.n; li.append(el("b", null, x.name), ` ${x.elig[0]} · ${mk.teams[l.t].me ? "You" : mk.teams[l.t].name}${l.cost ? " · $" + l.cost : ""}`); if (mk.teams[l.t].me) li.className = "me";
+      const ul = el("ol", "mklog"); for (const l of mk.log.slice().reverse()) { const x = mkP(l.k), li = el("li"); li.value = l.n; li.append(el("b", "mkln", x.name), el("span", "mkli", `${x.elig[0]} · ${mk.teams[l.t].me ? "You" : mk.teams[l.t].name}${l.cost ? " · $" + l.cost : ""}`)); if (mk.teams[l.t].me) li.className = "me";
         const rw = el("button", "linkbtn mkrw", "Rewind"); rw.type = "button"; rw.title = `Rewind to ${mk.set.type === "snake" ? "pick" : "sale"} ${l.n}: it and every one after come off the board`; rw.addEventListener("click", () => mkAskRewind(l.n)); li.append(rw);   /* rewind (27 Nov 2026) */
         ul.append(li); }
       w.append(ul);
