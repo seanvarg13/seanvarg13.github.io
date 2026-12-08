@@ -15363,12 +15363,13 @@
       if (mk.set.type === "snake") {
         for (let r = 0; r < rounds; r++) for (let c = 0; c < T; c++) {
           const n = r * T + (r % 2 === 0 ? c : T - 1 - c), l = mk.log[n], cell = el("div", "mkbc");
-          if (l) { const x = mkP(l.k); cell.style.borderLeftColor = POSCLR[x.elig[0]] || "#5d6d7e"; cell.append(el("b", null, x.name), el("small", null, `${r + 1}.${(n % T) + 1} · ${x.elig[0]}`)); }
-          else if (n === mk.pick) cell.classList.add("now");
+          if (l) { const x = mkP(l.k); cell.style.setProperty("--pc", POSCLR[x.elig[0]] || "#5d6d7e"); cell.classList.add("full"); cell.append(el("small", "mkbn", `${r + 1}.${(n % T) + 1}`), el("b", null, x.name), el("small", "mkbp", `${x.team || ""} · ${x.elig[0]}`)); }
+          else if (n !== mk.pick) cell.append(el("small", "mkbn", `${r + 1}.${(n % T) + 1}`));
+          else if (n === mk.pick) { cell.classList.add("now"); cell.append(el("small", "mkbn", `${r + 1}.${(n % T) + 1}`)); }
           g.append(cell);
         }
       } else {
-        for (let r = 0; r < rounds; r++) mk.teams.forEach((t) => { const q = t.picks[r], cell = el("div", "mkbc"); if (q) { const x = mkP(q.k); cell.style.borderLeftColor = POSCLR[x.elig[0]] || "#5d6d7e"; cell.append(el("b", null, x.name), el("small", null, `$${q.cost} · ${x.elig[0]}`)); } g.append(cell); });
+        for (let r = 0; r < rounds; r++) mk.teams.forEach((t) => { const q = t.picks[r], cell = el("div", "mkbc"); if (q) { const x = mkP(q.k); cell.style.setProperty("--pc", POSCLR[x.elig[0]] || "#5d6d7e"); cell.classList.add("full"); cell.append(el("small", "mkbn", `$${q.cost}`), el("b", null, x.name), el("small", "mkbp", `${x.team || ""} · ${x.elig[0]}`)); } g.append(cell); });
       }
       const sc = el("div", "mkboardw"); sc.append(g); w.append(sc);
     } else if (which === "log") {
