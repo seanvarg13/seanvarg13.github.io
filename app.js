@@ -12369,11 +12369,14 @@
   }
   window.__healViewport = healViewport;   // the page check runs it on a desktop, where it never runs on its own
   let healT = [];
-  const healSoon = () => { healT.forEach(clearTimeout); healT = [150, 500, 1000].map((ms) => setTimeout(healViewport, ms)); };
+  const healSoon = () => { healT.forEach(clearTimeout); healT = [60, 150, 500, 1200].map((ms) => setTimeout(healViewport, ms)); };
   if (IOS) {
     document.addEventListener("focusout", (e) => { const t = e.target; if (t && t.matches && t.matches("input, textarea, select, [contenteditable]")) healSoon(); }, true);
     if (window.visualViewport) { let vh = window.visualViewport.height; window.visualViewport.addEventListener("resize", () => { const h = window.visualViewport.height; if (h > vh + 40) healSoon(); vh = h; }); }
     setTimeout(healViewport, 1500);
+    /* coming back from the Home Screen (Sean, 6 Dec 2026: "my clicks end up processing below where I'm actually clicking"): iOS can bring the app back with its hit-testing offset from what's drawn, so the window is re-measured as it returns */
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) healSoon(); });
+    window.addEventListener("pageshow", healSoon); window.addEventListener("focus", healSoon);
   }
   // the filter chips (each filter in effect with its own ×), as renderPlate draws them for a popup
   function viewChips(p) {
