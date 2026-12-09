@@ -8479,6 +8479,66 @@
   // pitch in points (the velocity tax) — Whiff% / wOBA / xwOBA filled by his percentile among the pool's qualifiers on the same rate, an All pitches
   // band row, then the qualifiers' own rows (League, plate-appearance-weighted by nature) with the league's own gap. A window or split re-derives the
   // sums from the day rows (V); a file built before them says so
+  /* Splits (Sean, 9 Dec 2026: "a tab that is splits that has a fantasy and raw stats switch ... I want to see like fantasy points per PA too"): the card's season split by
+     pitcher hand (vs LHP / RHP; a pitcher's vs LHB / RHB), home / away and a pitcher's SP / RP, always the whole season whatever filters the card has.
+     Fantasy = the card's scoring preset on that part of the season's game logs (a hand split shares each game's line out by that day's Statcast rows, so it's an
+     estimate); Raw = the site's own rates for the same split (wOBA, xwOBA, K%, BB% ...; a pitcher's nERA ...). */
+  function renderSplitsTab(p) {
+    const box = el("div", "rollbox brbox splitsbox"), grp = p.type === "H" ? "H" : "P", mode = state.spMode === "raw" ? "raw" : "fantasy";
+    box.append(viewBar([["fantasy", "Fantasy"], ["raw", "Raw"]], mode, (k) => { state.spMode = k; savePrefs(); render(); }));
+    const hd = el("div", "rollhd"); hd.append(el("span", "rollname", "Splits")); box.append(hd);
+    if (DS.level !== "MLB" && mode === "fantasy") { box.append(el("p", "note", "Fantasy points are for MLB seasons.")); return box; }
+    const hl = p.type === "H" ? ["vs LHP", "vs RHP"] : ["vs LHB", "vs RHB"];
+    const rows = [["Full season", { hand: "all", venue: "all", role: "all" }], [hl[0], { hand: "L", venue: "all", role: "all" }], [hl[1], { hand: "R", venue: "all", role: "all" }],
+                  ["Home", { hand: "all", venue: "home", role: "all" }], ["Away", { hand: "all", venue: "away", role: "all" }]];
+    if (grp === "P" && bothRoles(p)) rows.push(["As SP", { hand: "all", venue: "all", role: "sp" }], ["As RP", { hand: "all", venue: "all", role: "rp" }]);
+    if (needsRowsFor(rows) && !DS.ready(p.type)) { DS.load(p.type); box.append(el("p", "note", "Loading game-by-game data…")); return box; }
+    const PCT = (k) => ({ key: k, unit: "%", dec: 1 });
+    if (mode === "fantasy") {
+      const y = String(DS.season); if (DS.kind || DS.multi || !FYEARS.includes(y)) { box.append(el("p", "note", "Fantasy splits cover the last three MLB regular seasons.")); return box; }
+      fEnsure(y); const F = fData(y); if (!F) { box.append(el("p", "note", "Loading fantasy stats…")); return box; }
+      const all = fGamesOf(F, grp, p.id); if (!all || !all.length) { box.append(el("p", "note", "No MLB games to score.")); return box; }
+      const pre = fpreset(), w = pre.w[grp] || {};
+      const heads = grp === "H"
+        ? [["Split", "l f1"], ["G"], ["PA"], ["Pts"], ["Pts/G", "", "Fantasy points per game"], ["Pts/PA", "", "Fantasy points per plate appearance"], ["HR"], ["R"], ["RBI"], ["SB"]]
+        : [["Split", "l f1"], ["G"], ["GS"], ["IP"], ["Pts"], ["Pts/G", "", "Fantasy points per game"], ["Pts/GS", "", "Fantasy points per start (starts only)"], ["Pts/IP", "", "Fantasy points per inning"], ["K"], ["ER"]];
+      const { tb, fin, wrap } = brTable([["", 1], [`${y} · ${pre.name}`, heads.length - 1]], heads); wrap.querySelector("tr.over th").classList.add("f1");
+      for (const [lab, sp] of rows) {
+        let g0 = all; if (sp.role === "sp" || sp.role === "rp") g0 = g0.filter((x) => (sp.role === "sp" ? x.GS : !x.GS));
+        const g1 = fWindow(g0, grp, { lo: 0, hi: 0, last: 0, venue: sp.venue, hand: sp.hand }, sp.hand !== "all" ? fDayShares(DS, p, sp.hand) : null);
+        const tr = el("tr", sp.hand === "all" && sp.venue === "all" && sp.role === "all" ? "tot first" : null);
+        if (!g1.length) { tr.append(el("td", "l f1", lab), ...heads.slice(1).map(() => el("td", null, "–"))); tb.append(fin(tr)); continue; }
+        const o = fSum(g1, grp), tot = fPts(w, o), pg = o.G ? tot / o.G : null;
+        const cells = grp === "H"
+          ? [o.G, Math.round(o.PA), f1(tot), f2(pg), o.PA ? (tot / o.PA).toFixed(3) : "–", Math.round(o.HR), Math.round(o.R), Math.round(o.RBI), Math.round(o.SB)]
+          : [o.G, Math.round(o.GS), outsIP(o.OUTS), f1(tot), f2(pg), o.GS ? f2(g1.filter((x) => x.GS).reduce((a, x) => a + fPts(w, fDerive(Object.assign({}, x), "P")), 0) / g1.filter((x) => x.GS).length) : "–", o.OUTS ? f2(tot / (o.OUTS / 3)) : "–", Math.round(o.K), Math.round(o.ER)];
+        tr.append(el("td", "l f1", lab), ...cells.map((c) => el("td", null, String(c)))); tb.append(fin(tr));
+      }
+      box.append(wrap);
+      box.append(el("p", "note", "The full season's game logs under the scoring picked on the Fantasy tab. A hand split shares each game's line out by that day's Statcast rows, so the two hand splits add up to the season and each side is an estimate."));
+      return box;
+    }
+    const keys = grp === "H"
+      ? [["PA", null], ["wOBA", { key: "woba", dec: 3 }], ["xwOBA", { key: "xwd", dec: 3 }], ["K%", PCT("k")], ["BB%", PCT("bb")], ["Whiff%", PCT("whf")], ["Barrel%", PCT("brl")], ["Avg EV", { key: "ev", dec: 1, unit: "mph" }]]
+      : [["BF", null], ["nERA", { key: "nera", dec: 2 }], ["K%", PCT("k")], ["BB%", PCT("bb")], ["K-BB%", PCT("kbb")], ["Whiff%", PCT("whf")], ["GB%", PCT("gb")], ["Popup%", PCT("pu")]];
+    const heads = [["Split", "l f1"], ...keys.map(([h]) => [h])];
+    const { tb, fin, wrap } = brTable([["", 1], [`${DS.label || DS.season}`, heads.length - 1]], heads); wrap.querySelector("tr.over th").classList.add("f1");
+    for (const [lab, sp] of rows) {
+      const tr = el("tr", sp.hand === "all" && sp.venue === "all" && sp.role === "all" ? "tot first" : null);
+      const pv = withWindow(NOWIN, () => withSplit(sp, () => V(p)));
+      const m = (pv && pv.m) || {}, c = (pv && pv.ctx) || {};
+      tr.append(el("td", "l f1", lab));
+      for (const [h, d] of keys) {
+        if (!d) { const n = grp === "H" ? (c.PA ?? pv.pa) : (c.PAw ?? pv.bf); tr.append(el("td", null, n == null ? "–" : String(Math.round(n)))); continue; }
+        const v = m[d.key]; tr.append(el("td", null, v == null || Number.isNaN(v) ? "–" : fmt(v, d)));
+      }
+      tb.append(fin(tr));
+    }
+    box.append(wrap);
+    box.append(el("p", "note", "The site's own rates for each part of the season (xwOBA is the skills build in that split, regressed on small samples)."));
+    return box;
+  }
+  const needsRowsFor = (rows) => rows.some(([, sp]) => sp.hand !== "all" || sp.venue !== "all" || sp.role !== "all");
   function renderVsPitchTab(p, g) {
     const pv = V(p), vpt = pv.ctx && pv.ctx.vpt, box = el("div", "rollbox brbox vsptbox");
     const hd = el("div", "rollhd"); hd.append(el("span", "rollname", "vs Pitch type")); box.append(hd);
@@ -9524,8 +9584,8 @@
   }
   // Spreadsheet Stats, Rolling and (hitters) BABIP came off the strip (Sean, 30 Sep 2026); their renderers stay for now
   const BTABS = [["fantasy", "Fantasy"]];   // Season Stats is the page's own table now (8 Oct 2026)   // Compare came off the strip with the Compare page (Sean, 6 Oct 2026)
-  const BTABS_H = [["talent", "xwOBA"], ["bbq", "Batted balls"], ["vspt", "vs Pitch type"], ["yoy", "Year over year"], ["similar", "Similar"]];   /* the minimal pass (Sean, 17 Nov 2026): xBABIP, xHR/FB, xK% / xBB% and xISO fold into the xwOBA tab, Mix into Batted balls */   // Year over year (28 Oct 2026)   // xISO's build-up, in xSLG's place (Sean, 23 Oct 2026)   // Talent xwOBA's build-up (Sean, 11 Oct 2026)   // Batted Ball Quality tab (Sean, 10 Oct 2026)   // xBABIP and xHR/FB tabs (Sean, 9 Oct 2026)   // Game Logs off the strip (Sean, 4 Oct 2026)                  // a hitter's batted-ball mix
-  const BTABS_P = [["pitching", "xnERA"], ["nerab", "nERA"], ["pxkbb", "xK% / xBB%"], ["games", "Game Logs"], ["yoy", "Year over year"], ["similar", "Similar"]];   /* nERA folds into Pitching+, Workload into Game Logs (17 Nov 2026) */   // Workload (28 Oct 2026)   // Game Logs back, every outing with its nERA (Sean, 18 Oct 2026)   // the K% / BB% tab came off (Sean, 6 Oct 2026); renderDriversTab stays below   // Pitching+ back (Sean, 6 Oct 2026)   // Stuff+ back, Pitching+ gone (Sean, 6 Oct 2026)   // K% / BB% drivers tab (Sean, 5 Oct 2026)   // the xK% / xBB% tabs came off (Sean, 5 Oct 2026); their renderers stay below   // xK% tab back (Sean, 5 Oct 2026, after an hour as Whiff%)   // xK% / xBB% bars (Sean, 4 Oct 2026)   // nERA where uERA was (Sean, 4 Oct 2026)   // pERA and Game Logs off the strip (Sean, 4 Oct 2026); their renderers stay   // the Stuff tab folded into Pitching+ (Sean, 4 Oct 2026)   // pERA (next season) after Pitching+ (Sean, 3 Oct 2026)   // Pitching+ its own tab (Sean, 3 Oct 2026)   // his arsenal graded, then uERA on the strip where More was (nERA off it — Sean, 30 Sep 2026)
+  const BTABS_H = [["talent", "xwOBA"], ["bbq", "Batted balls"], ["vspt", "vs Pitch type"], ["splits", "Splits"], ["yoy", "Year over year"], ["similar", "Similar"]];   /* the minimal pass (Sean, 17 Nov 2026): xBABIP, xHR/FB, xK% / xBB% and xISO fold into the xwOBA tab, Mix into Batted balls */   // Year over year (28 Oct 2026)   // xISO's build-up, in xSLG's place (Sean, 23 Oct 2026)   // Talent xwOBA's build-up (Sean, 11 Oct 2026)   // Batted Ball Quality tab (Sean, 10 Oct 2026)   // xBABIP and xHR/FB tabs (Sean, 9 Oct 2026)   // Game Logs off the strip (Sean, 4 Oct 2026)                  // a hitter's batted-ball mix
+  const BTABS_P = [["pitching", "xnERA"], ["nerab", "nERA"], ["pxkbb", "xK% / xBB%"], ["games", "Game Logs"], ["splits", "Splits"], ["yoy", "Year over year"], ["similar", "Similar"]];   /* nERA folds into Pitching+, Workload into Game Logs (17 Nov 2026) */   // Workload (28 Oct 2026)   // Game Logs back, every outing with its nERA (Sean, 18 Oct 2026)   // the K% / BB% tab came off (Sean, 6 Oct 2026); renderDriversTab stays below   // Pitching+ back (Sean, 6 Oct 2026)   // Stuff+ back, Pitching+ gone (Sean, 6 Oct 2026)   // K% / BB% drivers tab (Sean, 5 Oct 2026)   // the xK% / xBB% tabs came off (Sean, 5 Oct 2026); their renderers stay below   // xK% tab back (Sean, 5 Oct 2026, after an hour as Whiff%)   // xK% / xBB% bars (Sean, 4 Oct 2026)   // nERA where uERA was (Sean, 4 Oct 2026)   // pERA and Game Logs off the strip (Sean, 4 Oct 2026); their renderers stay   // the Stuff tab folded into Pitching+ (Sean, 4 Oct 2026)   // pERA (next season) after Pitching+ (Sean, 3 Oct 2026)   // Pitching+ its own tab (Sean, 3 Oct 2026)   // his arsenal graded, then uERA on the strip where More was (nERA off it — Sean, 30 Sep 2026)
   // The tabs under the percentiles. A tab opens under the strip; clicking the open one closes it and leaves just the
   // strip. o: the pool the page is ranked in ({ st, g, ref })
   let tabPad = null;                                   // room kept under the strip so a shorter tab doesn't pull the page up
@@ -9548,7 +9608,7 @@
     // in it, and its members sit as a small row under the strip.
     const labOf = (k) => { const l = (tabs.find(([x]) => x === k) || [])[1]; return k === "talent" ? wsLab(l) : l; };
     const has = (k) => tabs.some(([x]) => x === k);
-    const groups = [["stats", "sheet"], ...(p.type === "P" ? [["pitching"], ["nerab"], ["pxkbb"], ["spring"], ["nera"], ["games"], ["work"], ["yoy"], ["similar"]] : []), ["fantasy"], ...(p.type === "H" ? [["mix"], ["bbq"], ["vspt"], ["xbabip"], ["xhrfb"], ["talent"], ["xiso"], ["xkbb"], ["yoy"], ["similar"]] : []),
+    const groups = [["stats", "sheet"], ...(p.type === "P" ? [["pitching"], ["nerab"], ["pxkbb"], ["spring"], ["nera"], ["games"], ["work"], ["splits"], ["yoy"], ["similar"]] : []), ["fantasy"], ...(p.type === "H" ? [["mix"], ["bbq"], ["vspt"], ["xbabip"], ["xhrfb"], ["talent"], ["xiso"], ["xkbb"], ["splits"], ["yoy"], ["similar"]] : []),
                     ["rolling", ...(p.type === "P" ? ["uera"] : ["babip"])], ["compare"]].map((G) => G.filter(has)).filter((G) => G.length);
     const GLAB = { stats: "Stats", rolling: "More", nera: "More" };
     const tabLab = (el0, lab) => { if (/^[nu]ERA$/.test(lab)) el0.append(el("span", "lc", lab[0]), lab.slice(1)); else el0.append(mobileView() && lab === "Season Stats" ? "Stats" : lab); };   // "Stats" on a phone, so the row fits   // nERA / uERA keep their small letter
@@ -9655,6 +9715,8 @@
       if (p.type === "P") body.append(fold("Workload", () => renderWorkTab(p)));
     } else if (pick === "work") {
       body.append(renderWorkTab(p));
+    } else if (pick === "splits") {
+      body.append(renderSplitsTab(p));
     } else if (pick === "yoy") {
       // Regular season / Spring at the top when a spring this card can speak to is built (Sean, 25 Nov 2026: "combine the year over year tab
       // with spring, simply just add a spring and regular season filter option at the top of the tab")
