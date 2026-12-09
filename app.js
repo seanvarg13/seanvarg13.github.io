@@ -6641,7 +6641,7 @@
         const pit = DATA.players.filter((p) => p.type === "P" && (p.ip || 0) >= 100).map((p) => [p, V(p).m]).filter(([, v]) => v.nera != null).sort((a, b) => a[1].nera - b[1].nera).slice(0, NP);
         table(b, { label: "Hitters · 300+ PA", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["PA", 42], [wsLab("wOBA"), 50], [wsLab("xwOBA"), 54, "heat"]], ends: [2, 4],
           rows: hit.map(([p, v], i) => [i + 1, nm(p), p.team || "", Math.round(p.pa || 0), fw(v.woba), { v: fw(v.xwd), pc: pcOf(refH, v.xwd) }]) });
-        table(b, { label: "Pitchers · 100+ IP", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["IP", 46], ["ERA", 46], ["nERA", 54, "heat"]], ends: [2, 4],
+        table(b, { label: "Pitchers · 100+ IP", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["IP", 54], ["ERA", 46], ["nERA", 54, "heat"]], ends: [2, 4],
           rows: pit.map(([p, v], i) => [i + 1, nm(p, "nera"), p.team || "", fmtIP(p.ip || 0), f2(v.era), { v: f2(v.nera), pc: pcOf(refP, v.nera, true) }]) });
       });
     }
@@ -6656,7 +6656,7 @@
         const hit = HL.trend.hit.map((r) => who("H", r)).filter((r) => r.p).slice(0, NH), pit = HL.trend.pit.map((r) => who("P", r)).filter((r) => r.p).slice(0, NP);
         table(b, { label: "Hitters · last 100 PA", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["PA", 42], [wsLab("xwOBA"), 58, "heat"]], ends: [2, 3],
           rows: hit.map((r, i) => [i + 1, nm(r.p, undefined, W100), r.p.team || "", Math.round(r.n), { v: fw(r.xwd), pc: pcOf(refH, r.xwd) }]) });   /* a Trending name opens his card on that window (Sean, 19 Nov 2026) */
-        table(b, { label: "Pitchers · last 50 IP", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["IP", 46], ["nERA", 58, "heat"]], ends: [2, 3],
+        table(b, { label: "Pitchers · last 50 IP", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["IP", 54], ["nERA", 58, "heat"]], ends: [2, 3],
           rows: pit.map((r, i) => [i + 1, nm(r.p, "nera", W50), r.p.team || "", fmtIP(r.n), { v: f2(r.nera), pc: pcOf(refP, r.nera, true) }]) });
       }
     }
@@ -6683,14 +6683,17 @@
           rows: pshow.map((r) => [nm(r.p, "games"), r.mv, f2(r.nera), { v: f2(r.held), pc: pcOf(refP, r.held, true) }, "−" + r.gain.toFixed(2)]) });
       }
     }
-    { const b = section(grid, "Best seasons", "xwOBA · nERA · 2015 on", "Leaderboard →", (ev) => { ev.preventDefault(); const y = +DATA.meta.season; state.pos = "ALL"; state.posAlso = []; state.sort = "score"; state.dir = "desc"; state.win = { from: "", to: "", last: "" }; state.lbDs = "mlb-2015"; state.lbTo = y; state.lbEach = true; state.min[groupFor("ALL")] = 300; state.page = 1; savePrefs(); location.hash = "#leaderboard"; });
+    { const b = section(box, "Best seasons", "xwOBA · nERA · 2015 on", "Leaderboard →", (ev) => { ev.preventDefault(); const y = +DATA.meta.season; state.pos = "ALL"; state.posAlso = []; state.sort = "score"; state.dir = "desc"; state.win = { from: "", to: "", last: "" }; state.lbDs = "mlb-2015"; state.lbTo = y; state.lbEach = true; state.min[groupFor("ALL")] = 300; state.page = 1; savePrefs(); location.hash = "#leaderboard"; });
       if (!window.DRAFT_TOPXW) { if (!window.DRAFT_BUILD || window.DRAFT_BUILD["hist/topxw.js"]) ensureScript("hist/topxw.js", () => !!window.DRAFT_TOPXW); b.append(el("p", "hnote", "Loading…")); }
       else {
+        /* the pitchers' table beside the hitters' (Sean, 9 Dec 2026: "put the all time pitcher seasons next to the all time hitter seasons"): a full-width
+           section under the grid, its two tables side by side as Last game day's are (stacked on a phone) */
+        b.classList.add("hlead2"); b.parentNode.classList.add("hbest");
         const L = (XWN ? window.DRAFT_TOPXW.n : window.DRAFT_TOPXW.pk).slice(0, PH ? 10 : 15), cur = +DATA.meta.season;
-        table(b, { label: "All-time", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Yr", 40, "c"], ["Tm", TM, "c"], ["PA", 42], [wsLab("xwOBA"), 54, "heat"]], ends: [3],
+        table(b, { label: "All-time hitters · xwOBA", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Yr", 40, "c"], ["Tm", TM, "c"], ["PA", 42], [wsLab("xwOBA"), 54, "heat"]], ends: [3],
           rows: L.map(([id, name, y, tm, pa, xw], i) => [i + 1, { p: { id, type: "H", name }, ds: y === cur ? CUR.key : "mlb-" + y }, y, tm, pa, { v: wrcOn() ? Math.round(wsV(xw, "xwd")) : fmtX(xw), pc: 100 }]) });
         /* the same table for pitchers (Sean, 9 Dec 2026): the lowest nERA seasons since 2015, an inning per team game (60 in 2020) */
-        if (window.DRAFT_TOPXW.ne) table(b, { label: "All-time pitchers · nERA", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Yr", 40, "c"], ["Tm", TM, "c"], ["IP", 46], ["nERA", 54, "heat"]], ends: [3],
+        if (window.DRAFT_TOPXW.ne) table(b, { label: "All-time pitchers · nERA", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Yr", 40, "c"], ["Tm", TM, "c"], ["IP", 54], ["nERA", 54, "heat"]], ends: [3],
           rows: window.DRAFT_TOPXW.ne.slice(0, PH ? 10 : 15).map(([id, name, y, tm, ip, ne], i) => [i + 1, { p: { id, type: "P", name }, ds: y === cur ? CUR.key : "mlb-" + y }, y, tm, fmtIP(ip), { v: ne.toFixed(2), pc: 100 }]) });
       }
     }
