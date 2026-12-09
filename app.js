@@ -14671,7 +14671,8 @@
   const mkAway = () => { if (mkCtx) { try { mkCtx.close(); } catch {} mkCtx = null; mkOut = null; } if (mk && mkRoom && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkSave(); try { mkDraw(); } catch {} } };
   document.addEventListener("visibilitychange", () => { if (document.hidden) mkAway(); });
   window.addEventListener("pagehide", mkAway);
-  const mkAudio = () => {
+  const mkAudio = () => null;   /* no sounds at all (Sean, 9 Dec 2026): any Web Audio context pauses his music / video on an iPhone */
+  const mkAudioOld = () => {
     try {
       if (mkCtx && mkCtx.state !== "running" && mkCtx.state !== "suspended") { try { mkCtx.close(); } catch {} mkCtx = null; mkOut = null; }   /* "interrupted" after a phone call or the Home Screen: build a fresh one */
       if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
@@ -14690,6 +14691,7 @@
     o.connect(g); g.connect(mkOut || c.destination); o.start(t); o.stop(t + dur + 0.02);
   }
   function mkSnd(kind) {
+    return;   /* sounds removed */
     if (mkSet.sound === false || mkSimming || !mkAudio()) return;
     // a triangle an octave under each main tone gives it body on a phone speaker, which drops most of a bare sine
     const two = (f, at, dur, vol) => { mkTone(f, at, dur, vol, "square"); mkTone(f / 2, at, dur, vol * 0.8, "triangle"); };
@@ -15074,8 +15076,7 @@
       const bl = el("div", "mkrcell mkbiasrow"); bl.append(el("span", null, "Team and player bias"), mkBiasEdit(() => { mk.set.bias = JSON.parse(JSON.stringify(mkSet.bias)); mkSaveSet(); mkSave(); })); tp.append(bl);
       const sc = el("label", "mkrcell"); const ss = el("select", "mksel"); for (const p of fpresets()) { const o = el("option", null, p.name); o.value = p.id; o.selected = p.id === mkScoring().id; ss.append(o); }
       ss.addEventListener("change", () => { mk.set.scoring = ss.value; mkSet.scoring = ss.value; mkSaveSet(); mkSave(); mkDraw(); }); sc.append(el("span", null, "Scoring"), ss); tp.append(sc);
-      const sl = el("label", "mkrcell"); const sb = el("button", "btn btn-quiet mksnd", mkSet.sound === false ? "Off" : "On"); sb.type = "button";
-      sb.addEventListener("click", () => { mkSet.sound = mkSet.sound === false; mkSaveSet(); if (mkSet.sound) { mkAudio(); mkSnd("tick"); } mkDraw(); }); sl.append(el("span", null, "Sound effects"), sb); tp.append(sl);
+      
       const ad = el("label", "mkrcell"), ab = el("button", "btn btn-quiet mksnd", mk.autoQ === false ? "Off" : "On"); ab.type = "button";
       ab.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); ad.append(el("span", null, "Auto-draft from my queue"), ab); tp.append(ad);
       const acts = el("div", "mksetacts");
@@ -15306,8 +15307,7 @@
       const bl = el("div", "mkrcell mkbiasrow"); bl.append(el("span", null, "Team and player bias"), mkBiasEdit(() => { mk.set.bias = JSON.parse(JSON.stringify(mkSet.bias)); mkSaveSet(); mkSave(); })); tp.append(bl);
       const sc = el("label", "mkrcell"); const ss = el("select", "mksel"); for (const p of fpresets()) { const o = el("option", null, p.name); o.value = p.id; o.selected = p.id === mkScoring().id; ss.append(o); }
       ss.addEventListener("change", () => { mk.set.scoring = ss.value; mkSet.scoring = ss.value; mkSaveSet(); mkSave(); mkDraw(); }); sc.append(el("span", null, "Scoring"), ss); tp.append(sc);
-      const sl = el("label", "mkrcell"); const sb = el("button", "btn btn-quiet mksnd", mkSet.sound === false ? "Off" : "On"); sb.type = "button";
-      sb.addEventListener("click", () => { mkSet.sound = mkSet.sound === false; mkSaveSet(); if (mkSet.sound) { mkAudio(); mkSnd("tick"); } mkDraw(); }); sl.append(el("span", null, "Sound effects"), sb); tp.append(sl);
+      
       const ad = el("label", "mkrcell"), ab = el("button", "btn btn-quiet mksnd", mk.autoQ === false ? "Off" : "On"); ab.type = "button";
       ab.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); ad.append(el("span", null, "Auto-draft from my queue"), ab); tp.append(ad);
       const acts = el("div", "mksetacts mkleaveacts");
