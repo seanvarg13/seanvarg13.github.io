@@ -6610,12 +6610,15 @@
           rows: pshow.map((r) => [nm(r.p, "games"), r.mv, f2(r.nera), { v: f2(r.held), pc: pcOf(refP, r.held, true) }, "−" + r.gain.toFixed(2)]) });
       }
     }
-    { const b = section(grid, "Best seasons", "xwOBA · 2015 on · 300+ PA", "Leaderboard →", (ev) => { ev.preventDefault(); const y = +DATA.meta.season; state.pos = "ALL"; state.posAlso = []; state.sort = "score"; state.dir = "desc"; state.win = { from: "", to: "", last: "" }; state.lbDs = "mlb-2015"; state.lbTo = y; state.lbEach = true; state.min[groupFor("ALL")] = 300; state.page = 1; savePrefs(); location.hash = "#leaderboard"; });
+    { const b = section(grid, "Best seasons", "xwOBA · nERA · 2015 on", "Leaderboard →", (ev) => { ev.preventDefault(); const y = +DATA.meta.season; state.pos = "ALL"; state.posAlso = []; state.sort = "score"; state.dir = "desc"; state.win = { from: "", to: "", last: "" }; state.lbDs = "mlb-2015"; state.lbTo = y; state.lbEach = true; state.min[groupFor("ALL")] = 300; state.page = 1; savePrefs(); location.hash = "#leaderboard"; });
       if (!window.DRAFT_TOPXW) { if (!window.DRAFT_BUILD || window.DRAFT_BUILD["hist/topxw.js"]) ensureScript("hist/topxw.js", () => !!window.DRAFT_TOPXW); b.append(el("p", "hnote", "Loading…")); }
       else {
         const L = (XWN ? window.DRAFT_TOPXW.n : window.DRAFT_TOPXW.pk).slice(0, PH ? 10 : 15), cur = +DATA.meta.season;
         table(b, { label: "All-time", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Yr", 40, "c"], ["Tm", TM, "c"], ["PA", 42], [wsLab("xwOBA"), 54, "heat"]], ends: [3],
           rows: L.map(([id, name, y, tm, pa, xw], i) => [i + 1, { p: { id, type: "H", name }, ds: y === cur ? CUR.key : "mlb-" + y }, y, tm, pa, { v: wrcOn() ? Math.round(wsV(xw, "xwd")) : fmtX(xw), pc: 100 }]) });
+        /* the same table for pitchers (Sean, 9 Dec 2026): the lowest nERA seasons since 2015, an inning per team game (60 in 2020) */
+        if (window.DRAFT_TOPXW.ne) table(b, { label: "All-time pitchers · nERA", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Yr", 40, "c"], ["Tm", TM, "c"], ["IP", 46], ["nERA", 54, "heat"]], ends: [3],
+          rows: window.DRAFT_TOPXW.ne.slice(0, PH ? 10 : 15).map(([id, name, y, tm, ip, ne], i) => [i + 1, { p: { id, type: "P", name }, ds: y === cur ? CUR.key : "mlb-" + y }, y, tm, fmtIP(ip), { v: ne.toFixed(2), pc: 100 }]) });
       }
     }
     // no "Every page" tiles (Sean, 29 Sep 2026, the minimal pass): the header's menus already list them
@@ -15050,6 +15053,7 @@
     const wideP = mobileView() && mkWide() && mkUI.tab === "players", left = box;   /* a wide screen: the clock, the bid box and the board take the left three fifths, the teams the right two */
     /* a wide room is two boxes like the phone's (Sean, 9 Dec 2026: "two separate boxes one having the timer and one being the nomination below that", "the team stuff up above is also not necessary"): the clock box with its Pause, then the nomination / on-the-clock box; no navy bar, no team ticker */
     const wd = mob && mkWide();
+    box.classList.toggle("mkwd", !!wd);
     { const top = mkTop(), ttl = top.querySelector(".mktitle"), tbar = el("div", "mktop mkesp mktbar"); if (ttl && !wd) tbar.append(ttl); if (mk.set.type !== "auction" && !wd) box.append(mkTicker()); if (wd) left.append(top); else left.append(tbar, top);
       if (wd && mk.set.type !== "auction") { const wh = top.querySelector(".mkwhat"), nb = el("div", "mkauc mknomwait" + (top.classList.contains("mine") ? " mkmyturn" : "")), l1 = el("div", "mkaucn mkaucl1", wh ? wh.textContent : ""); nb.append(l1); if (mk.status === "pre") { const go = el("button", "btn mkpause", "Start now"); go.type = "button"; go.addEventListener("click", () => { mkAudio(); mkGo(); }); nb.append(go); } nb.classList.add("mknomsn"); left.append(nb); } }
     if (mk.auc && mk.status === "live") left.append(mkAuctionPanel());   /* on every tab (Sean, 6 Dec 2026) */
