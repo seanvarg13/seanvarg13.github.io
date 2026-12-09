@@ -14256,6 +14256,8 @@
     fEnsure(String(DATA.meta.season));
     ensureScript("hist/proj-2027.js", () => !!window.DRAFT_PROJ27);
     ensureScript("hist/adp-2027.js", () => !!window.DRAFT_ADP27);
+    /* the platoon flag on hitters' rows (Sean, 9 Dec 2026) reads last season's lineup file; the room redraws once it lands */
+    luEnsure(); if (!luReady()) { const t = setInterval(() => { if (luReady()) { clearInterval(t); if (mk && mkRoom) { try { mkDraw(); } catch {} } } }, 700); setTimeout(() => clearInterval(t), 20000); }
   }
   // the pool, built once per scoring: every 2026 MLB player with a projection, his eligibility, role and projected points
   let mkPoolCache = null;
@@ -15318,6 +15320,7 @@
       const who = el("td", "l nm"); const nb = el("button", "linkbtn pbname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x));
       const sub = el("span", "mksub", (x.team || "") + " \u2022 ");   /* every 2027 position he's eligible at, whatever the filter (Sean, 9 Dec 2026) */
       for (const ps of (x.elig && x.elig.length ? x.elig : ["–"])) { const tag = el("span", "mkptag", ps); tag.style.background = POSCLR[ps] || "#5d6d7e"; sub.append(tag, " "); }
+      if (x.type === "H") { const Lp = luReady() ? luOf(x) : null; if (Lp && Lp.platoon) { const fl = el("span", "mkplat", "PLAT"); fl.title = `Platooned in ${CUR.season}: started ${Math.round(Lp.lsp)}% of games against lefties and ${Math.round(Lp.rsp)}% against righties`; sub.append(fl); } }   /* the playing-time box's platoon flag (Sean, 9 Dec 2026) */
       who.append(nb, sub);
       const pj = mkUI.col === "season" ? String(Math.round(x.mine)) : mkUI.col === "adp" ? String(x.adp) : mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
       const dcell = () => el("td", null, mkVal(x.k) ? `$${mkVal(x.k)}` : "–");
