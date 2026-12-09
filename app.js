@@ -14657,7 +14657,7 @@
   let mkCtx = null;
   // much louder since Sean's ask (2 Oct 2026: "make the auction or pick sounds much louder"): every tone goes through a compressor
   // and a 2.5x master gain, at three to four times the old levels, and on an iPhone the page asks for the media channel
-  // (audioSession "playback") — Web Audio otherwise rides the ringer volume and goes silent on the mute switch
+  // (audioSession "ambient": mixes with music / video instead of pausing it, but the ringer switch mutes it) — Web Audio otherwise rides the ringer volume and goes silent on the mute switch
   let mkOut = null;
   /* the clock's sounds after a trip to the Home Screen (Sean, 6 Dec 2026): iOS suspends or "interrupts" the audio context while the app is away
      and only lets it run again from a touch, so the first touch back in the room wakes it (rebuilt when it won't) */
@@ -14674,7 +14674,7 @@
   const mkAudio = () => {
     try {
       if (mkCtx && mkCtx.state !== "running" && mkCtx.state !== "suspended") { try { mkCtx.close(); } catch {} mkCtx = null; mkOut = null; }   /* "interrupted" after a phone call or the Home Screen: build a fresh one */
-      if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
+      if (navigator.audioSession && navigator.audioSession.type !== "ambient") navigator.audioSession.type = "ambient";
       if (!mkCtx) {
         mkCtx = new (window.AudioContext || window.webkitAudioContext)();
         const comp = mkCtx.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 6; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.12;
