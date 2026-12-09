@@ -19,4 +19,11 @@ for (const [id, ys] of Object.entries(c.pp || {})) for (const [y, r] of Object.e
   sp.push([+id, w.n, +y, w.t[y] || "", ip, +(r[iS] - 0.056 * (r[iU] - 100)).toFixed(2)]);
 }
 const ss = sp.sort((a, b) => a[5] - b[5]).slice(0, 25);
-fs.writeFileSync(R + "/hist/topxw.js", "window.DRAFT_TOPXW = " + JSON.stringify({ pk: top("pk"), n: top("n"), ss }) + ";\n");
+// lowest nERA seasons (Sean, 9 Dec 2026: "for best seasons can we add the same table but for pitchers too")
+const iNE = PK.indexOf("nera"), ne = [];
+for (const [id, ys] of Object.entries(c.pp || {})) for (const [y, r] of Object.entries(ys)) {
+  const w = pw[id], ip = w && w.ip[y]; if (!(ip >= (+y === 2020 ? 60 : 162)) || r[iNE] == null) continue;
+  ne.push([+id, w.n, +y, w.t[y] || "", ip, +(+r[iNE]).toFixed(2)]);
+}
+ne.sort((a, b) => a[5] - b[5]); ne.length = Math.min(ne.length, 25);
+fs.writeFileSync(R + "/hist/topxw.js", "window.DRAFT_TOPXW = " + JSON.stringify({ pk: top("pk"), n: top("n"), ss, ne }) + ";\n");
