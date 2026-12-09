@@ -4480,7 +4480,7 @@
   // well and scoring settings / and then get rid of the rest"): rebuilt here since index.html's list (Draft board, Eligibility, Fantasy trending)
   // doesn't round-trip. The Draft board is Rankings' Draft mode now; Eligibility, the Weekly Planner, Claude rankings and What if are off the menus
   // and routes (their renderers stay, unreachable)
-  { const mm = $("modemenu"); if (mm) { mm.innerHTML = ""; for (const [h, l] of [["#rankings", "Rankings"], ["#fantasy/leaders", "Fantasy leaderboard"], ["#bullpens", "Bullpens"], ["#mock", "Mock draft"], ["#fantasy/settings", "Scoring settings"]]) { const li = el("li"), a = el("a", null, l); a.href = h; li.append(a); mm.append(li); } } }
+  { const mm = $("modemenu"); if (mm) { mm.innerHTML = ""; for (const [h, l] of [["#rankings", "Rankings"], ["#fantasy/leaders", "Fantasy leaderboard"], ["#bullpens", "Bullpens"], ["#depth", "Depth charts"], ["#mock", "Mock draft"], ["#fantasy/settings", "Scoring settings"]]) { const li = el("li"), a = el("a", null, l); a.href = h; li.append(a); mm.append(li); } } }
   // Draft Mode is gone (Sean, 28 Sep 2026: the home page does its job); the Mac's index.html template may still list it
   { const dm = document.querySelector('#modemenu a[href="#draftmode"]'); if (dm) dm.closest("li").remove(); }
   // Trending lives inside the Leaderboard and the Fantasy leaderboard now (Season / Recent, 1 Oct 2026): off both menus
@@ -6319,8 +6319,81 @@
     if (!N.length) wall.append(el("p", "muted", "No notes yet."));
     page.append(wall);
   }
+  /* Depth charts (Sean, 9 Dec 2026: "a new page to fantasy for projected rotations and projected lineups"): Fantasy ▸ Depth charts (#depth, drawn by the Bullpens'
+     mode and chrome). Every club's projected rotation (its five best starters by projected 2027 starts, then the depth) and lineup (the nine best bats by projected PA placed
+     at their positions, then the bench, ordered by where each hit last season), from the Mock draft's 2027 pool — the Steamer / Marcel projections with the winter's moves
+     applied (a free agent has no club) — so it shifts as signings land. */
+  const depthSet = Object.assign({ view: "rot", team: "ALL" }, load("draft2027.depth", {}));
+  function depthTeams() {
+    const pool = mkPool(), out = {};
+    for (const x of pool) {
+      const mv = x.p && x.p.moved; if (!x.team || !TEAM_NAMES[x.team] || (mv && /free agent|released/.test(mv.kind) && !mv.tm)) continue;
+      (out[x.team] = out[x.team] || { sp: [], h: [] })[x.type === "H" ? "h" : "sp"].push(x);
+    }
+    for (const t of Object.keys(out)) {
+      const R = out[t]; R.sp = R.sp.filter((x) => x.role === "SP").sort((a, b) => (b.gp || 0) - (a.gp || 0) || b.time - a.time);
+      R.h.sort((a, b) => b.time - a.time);
+      const slots = ["C", "SS", "2B", "3B", "1B", "OF", "OF", "OF"], fill = {}, used = new Set();
+      for (const x of R.h.slice(0, 16)) { if (used.size >= 9) break; const sl = slots.findIndex((s, i) => !fill[i] && x.elig.includes(s)); if (sl >= 0) { fill[sl] = x; used.add(x.k); } }
+      const dh = R.h.find((x) => !used.has(x.k)); if (dh) { fill.dh = dh; used.add(dh.k); }
+      R.pos = { C: fill[0], SS: fill[1], "2B": fill[2], "3B": fill[3], "1B": fill[4], OF: [fill[5], fill[6], fill[7]].filter(Boolean), DH: fill.dh };
+      R.nine = [fill[0], fill[1], fill[2], fill[3], fill[4], fill[5], fill[6], fill[7], fill.dh].filter(Boolean);
+      R.nine.forEach((x) => { x.dpos = x === fill.dh ? "DH" : x === fill[0] ? "C" : x === fill[1] ? "SS" : x === fill[2] ? "2B" : x === fill[3] ? "3B" : x === fill[4] ? "1B" : "OF"; });
+      R.bench = R.h.filter((x) => !used.has(x.k)).slice(0, 4);
+    }
+    return out;
+  }
+  function renderDepth() {
+    const box = pitchBoardEl(); box.innerHTML = "";
+    const page = el("div", "flawpage bppage depthpage"), PH = mobileView(); box.append(page);
+    const save = () => { try { localStorage.setItem("draft2027.depth", JSON.stringify(depthSet)); } catch {} render(); };
+    const codes = Object.keys(TEAM_NAMES).sort(), team = codes.includes(depthSet.team) ? depthSet.team : "ALL", view = depthSet.view === "lin" ? "lin" : "rot";
+    const picks = [barPick({ name: "View", key: "dview", opts: [["rot", "Rotations"], ["lin", "Lineups"]], cur: view, now: view === "rot" ? "Rotations" : "Lineups", pick: (v) => { depthSet.view = v; save(); }, set: false }),
+                   barPick({ name: "Team", key: "dteam", opts: [["ALL", "All teams"], ...codes.map((c) => [c, c + " · " + TEAM_NAMES[c]])], cur: team, now: team === "ALL" ? "All teams" : team, pick: (v) => { depthSet.team = v; save(); }, set: team !== "ALL" })];
+    const C = leadersChrome("depth", picks, FANTASY_PAGES); page.append(C.row, C.line);
+    C.by.textContent = (team === "ALL" ? "all 30 clubs" : TEAM_NAMES[team]) + " · projected for 2027" + (window.DRAFT_MOVES ? " · with the winter's moves" : "");
+    C.count.textContent = view === "rot" ? "Projected rotations" : "Projected lineups";
+    mkEnsure(); luEnsure();
+    if (!mkReady()) { page.append(el("p", "note", "Loading the 2027 projections…")); setTimeout(() => { if (state.mode === "bullpens" && /^#depth/.test(location.hash)) render(); }, 900); return; }
+    const D = depthTeams(), f1 = (x) => (x == null ? "–" : x.toFixed(1));
+    const who = (x, sub) => { const w = el("div", "dcell"), b = el("button", "linkbtn pbname", x.name); b.type = "button"; b.addEventListener("click", () => openPlayer(x.p, {}));
+      const il = ilBadge(x.p); w.append(b); if (il) w.append(" ", il);
+      if (x.p && x.p.moved && x.p.moved.tm && x.p.moved.tm === x.team) { const mv = el("span", "dnew", "NEW"); mv.title = moveWords(x.p.moved); w.append(" ", mv); }
+      if (sub) w.append(el("small", "dsub", sub)); return w; };
+    const platOf = (x) => { const L = luReady() ? luOf(x.p) : null; return L && L.platoon ? L : null; };
+    const platChip = (x) => { const L = platOf(x); if (!L) return null; const c = el("span", "mkplat", "PLAT"); c.title = `Platooned in ${CUR.season}: started ${Math.round(L.lsp)}% of games against lefties and ${Math.round(L.rsp)}% against righties`; return c; };
+    if (team === "ALL") {
+      const heads = view === "rot" ? [["Team", "l f1"], ["1"], ["2"], ["3"], ["4"], ["5"]] : [["Team", "l f1"], ["C"], ["1B"], ["2B"], ["3B"], ["SS"], ["OF"], ["OF"], ["OF"], ["DH"]];
+      const { tb, fin, wrap } = brTable([["", 1], [view === "rot" ? "Rotation · projected starts / IP" : "Lineup by position · projected PA", heads.length - 1]], heads); wrap.querySelector("tr.over th").classList.add("f1");
+      for (const t of codes) {
+        const R = D[t]; if (!R) continue; const tr = el("tr"), tc = el("td", "l f1"), tb0 = el("button", "linkbtn", t); tb0.type = "button"; tb0.title = TEAM_NAMES[t]; tb0.addEventListener("click", () => { depthSet.team = t; save(); }); tc.append(tb0); tr.append(tc);
+        if (view === "rot") for (let i = 0; i < 5; i++) { const x = R.sp[i], td = el("td", "dtd"); if (x) td.append(who(x, `${Math.round(x.gp || 0)} GS · ${x.time} IP`)); else td.textContent = "–"; tr.append(td); }
+        else for (const c of [R.pos.C, R.pos["1B"], R.pos["2B"], R.pos["3B"], R.pos.SS, R.pos.OF[0], R.pos.OF[1], R.pos.OF[2], R.pos.DH]) { const td = el("td", "dtd"); if (c) { td.append(who(c, `${c.time} PA`)); const pc = platChip(c); if (pc) td.firstChild.append(" ", pc); } else td.textContent = "–"; tr.append(td); }
+        tb.append(fin(tr));
+      }
+      page.append(wrap); return;
+    }
+    const R = D[team]; if (!R) { page.append(el("p", "note", "No projected players for that club yet.")); return; }
+    if (view === "rot") {
+      const heads = [["#", "f1"], ["Pitcher", "l"], ["Hand"], ["Proj GS"], ["Proj IP"], ["Pts/GS", "", "Projected fantasy points per start under your scoring"], [`${CUR.season} nERA`]];
+      const { tb, fin, wrap } = brTable(null, heads);
+      R.sp.slice(0, 9).forEach((x, i) => { const tr = el("tr", i === 5 ? "tot first" : null); tr.append(el("td", "f1", i < 5 ? String(i + 1) : "–"), (() => { const c = el("td", "l"); c.append(who(x)); return c; })(), el("td", null, (x.p.throws || x.p.hand || "") ? String(x.p.throws || x.p.hand) : "–"), el("td", null, String(Math.round(x.gp || 0))), el("td", null, String(x.time)), el("td", null, x.gp ? (x.mine / x.gp).toFixed(1) : "–"), el("td", null, x.p.m && x.p.m.nera != null ? x.p.m.nera.toFixed(2) : "–")); tb.append(fin(tr)); });
+      page.append(wrap); page.append(el("p", "note", "The five best starters by projected starts are the rotation; the rows after the rule are the depth. Steamer 2027 with Marcel filling the gaps, the winter's signings and trades applied."));
+    } else {
+      const ord = R.nine.map((x) => { const L = luReady() ? luOf(x.p) : null; return { x, slot: L && L.slot != null ? L.slot : null, L }; });
+      const rk = [...ord].sort((a, b) => (b.x.line ? (b.x.mine) : 0) - (a.x.line ? a.x.mine : 0));
+      ord.forEach((o) => { o.k = o.slot != null ? o.slot : 5 + 0.01 * rk.indexOf(o); }); ord.sort((a, b) => a.k - b.k);
+      const heads = [["#", "f1"], ["Player", "l"], ["Pos"], ["Proj PA"], [`${CUR.season} slot`, "", "His mean lineup slot when he started last season"], ["xwOBA"], ["Flag"]];
+      const { tb, fin, wrap } = brTable(null, heads);
+      const add = (x, i, slot, bench) => { const tr = el("tr"), c = el("td", "l"); c.append(who(x)); const L = luReady() ? luOf(x.p) : null, pc = platChip(x), fl = el("td"); if (pc) fl.append(pc);
+        tr.append(el("td", "f1", bench ? "bench" : String(i + 1)), c, el("td", null, bench ? x.elig[0] || "" : x.dpos), el("td", null, String(x.time)), el("td", null, L && L.slot != null ? L.slot.toFixed(1) : "–"), el("td", null, (() => { const m = withWindow(NOWIN, () => withSplit(NONE, () => V(x.p).m)); return m && m.xwd != null ? fmtX(m.xwd) : "–"; })()), fl); tb.append(fin(tr)); };
+      ord.forEach((o, i) => add(o.x, i, o.slot, false)); R.bench.forEach((x, i) => add(x, i, null, true));
+      page.append(wrap); page.append(el("p", "note", "The nine best bats by projected plate appearances, placed at their 2027 positions and ordered by where each hit last season (a new bat by his projection). PLAT = platooned last season. Steamer 2027 with Marcel filling the gaps, the winter's moves applied."));
+    }
+  }
   function renderBullpens() {
     if (/^#notes/.test(location.hash)) return renderNotes();
+    if (/^#depth/.test(location.hash)) return renderDepth();
     const box = pitchBoardEl(); box.innerHTML = "";
     const page = el("div", "flawpage bppage"), PH = mobileView(); box.append(page);
     const save = () => { try { localStorage.setItem("draft2027.bullpens", JSON.stringify(bpSet)); } catch {} render(); };
@@ -12882,7 +12955,7 @@
   // and the Fantasy pages share one too (Sean, the same day: "with the fantasy page do kind of the same thing. Add one bar up top to that which
   // allows you to switch between the different fantasy pages and options"): Rankings (Draft mode is its mode), the Fantasy leaderboard (Recent
   // is its view), Bullpens, the Mock draft and Scoring settings
-  const FANTASY_PAGES = [["rankings", "Rankings", "#rankings"], ["fantasy", "Fantasy leaderboard", "#fantasy/leaders"], ["bullpens", "Bullpens", "#bullpens"], ["mock", "Mock draft", "#mock"], ["league", "League", "#league"], ["fsettings", "Scoring settings", "#fantasy/settings"]];   /* League is a Fantasy page (Sean, 14 Nov 2026) */
+  const FANTASY_PAGES = [["rankings", "Rankings", "#rankings"], ["fantasy", "Fantasy leaderboard", "#fantasy/leaders"], ["bullpens", "Bullpens", "#bullpens"], ["depth", "Depth charts", "#depth"], ["mock", "Mock draft", "#mock"], ["league", "League", "#league"], ["fsettings", "Scoring settings", "#fantasy/settings"]];   /* League is a Fantasy page (Sean, 14 Nov 2026) */
   const CHEV = '<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function pagePick(cur, pages = LEADERS_PAGES) {
     const pg = pages.find(([k]) => k === cur) || pages[0];
@@ -16103,7 +16176,7 @@
     if (h === "settings" || h.startsWith("settings/") || h === "appearance") {   // #appearance is the old More menu's link and the Mac template's hidden one
       state.mode = "settings"; const v = h === "appearance" ? "appearance" : h.split("/")[1];
       if (SET_TABS.some(([k]) => k === v)) state.setTab = v; return; }
-    state.mode = ["home", "draft", "rankings", "trending", "leaderboard", "mock", "flaws", "bullpens"].includes(h) ? h : h === "pitches" ? "leaderboard" : h === "movers" ? "flaws" : h === "explore" ? "player" : "home";   // #movers is the Movers page (18 Oct 2026); #flaws its old name   // #eligibility / #planner / #claude land on home (16 Oct 2026)
+    state.mode = h === "depth" ? "bullpens" : ["home", "draft", "rankings", "trending", "leaderboard", "mock", "flaws", "bullpens"].includes(h) ? h : h === "pitches" ? "leaderboard" : h === "movers" ? "flaws" : h === "explore" ? "player" : "home";   // #movers is the Movers page (18 Oct 2026); #flaws its old name   // #eligibility / #planner / #claude land on home (16 Oct 2026)
   }
   // the ranking source in effect: the working rankings (Rankings page, or Draft with "My rankings"), a saved set, or none
   function orderSource() {
@@ -16304,7 +16377,7 @@
   // fantasy on the bottom bar"): the Leaderboard, Pitching+ or Movers; Rankings, the Fantasy leaderboard (full season or recent), Bullpens, the Mock
   // draft or Scoring settings — remembered per device (draft2027.lastpage) each time one of them is drawn, the Leaderboard and Rankings until then.
   const LAST_LS = "draft2027.lastpage", LAST_DEF = { leaderboard: "#leaderboard", draftmode: "#rankings" };
-  const LAST_OK = { leaderboard: /^#(leaderboard|trending|pitches|movers|flaws)$/, draftmode: /^#(rankings|draft|mock|bullpens|league(\/\w+)?|fantasy(\/\w+)?)$/ };
+  const LAST_OK = { leaderboard: /^#(leaderboard|trending|pitches|movers|flaws)$/, draftmode: /^#(rankings|draft|mock|bullpens|depth|league(\/\w+)?|fantasy(\/\w+)?)$/ };
   const LAST_PAGE = (() => { const o = { ...LAST_DEF }; try { const j = JSON.parse(localStorage.getItem(LAST_LS) || "{}"); for (const g in LAST_DEF) if (typeof j[g] === "string" && LAST_OK[g].test(j[g])) o[g] = j[g]; } catch { /* private window */ } return o; })();
   const barGroup = (m) => (["leaderboard", "trending", "pitches", "flaws"].includes(m) ? "leaderboard" : ["rankings", "draft", "fantasy", "mock", "bullpens", "league"].includes(m) ? "draftmode" : null);
   function noteLastPage() {
