@@ -14657,7 +14657,7 @@
   let mkCtx = null;
   // much louder since Sean's ask (2 Oct 2026: "make the auction or pick sounds much louder"): every tone goes through a compressor
   // and a 2.5x master gain, at three to four times the old levels, and on an iPhone the page asks for the media channel
-  // (audioSession "ambient": mixes with music / video instead of pausing it, but the ringer switch mutes it) — Web Audio otherwise rides the ringer volume and goes silent on the mute switch
+  // (audioSession "playback"; only set while Sound effects are ON, so with them off music / video is never interrupted: Sean, 9 Dec 2026, "ambient" made the effects inaudible over other audio) — Web Audio otherwise rides the ringer volume and goes silent on the mute switch
   let mkOut = null;
   /* the clock's sounds after a trip to the Home Screen (Sean, 6 Dec 2026): iOS suspends or "interrupts" the audio context while the app is away
      and only lets it run again from a touch, so the first touch back in the room wakes it (rebuilt when it won't) */
@@ -14674,7 +14674,7 @@
   const mkAudio = () => {
     try {
       if (mkCtx && mkCtx.state !== "running" && mkCtx.state !== "suspended") { try { mkCtx.close(); } catch {} mkCtx = null; mkOut = null; }   /* "interrupted" after a phone call or the Home Screen: build a fresh one */
-      if (navigator.audioSession && navigator.audioSession.type !== "ambient") navigator.audioSession.type = "ambient";
+      if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
       if (!mkCtx) {
         mkCtx = new (window.AudioContext || window.webkitAudioContext)();
         const comp = mkCtx.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 6; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.12;
@@ -15153,7 +15153,10 @@
     const cb = el("button", "btn", "Bid"); cb.type = "button";
     cb.addEventListener("click", () => { const v = Math.round(+i.value); if (can(v) && v > A.bid) { i.value = ""; mkUI.cust = ""; mkBid(mk.me, v); } });
     i.addEventListener("keydown", (e) => { if (e.key === "Enter") cb.click(); });
-    const ff = el("button", "btn btn-quiet mkskip", "⏩ Skip"); ff.type = "button"; ff.title = "Not interested: the other teams bid him out now"; ff.addEventListener("click", () => { mkAudio(); mkSkip(); });
+    const ff = el("button", "btn btn-quiet mkskip", "⏩ Skip"); ff.type = "button"; ff.title = "Not interested: the other teams bid him out now"; /* fires on the press itself (Sean, 9 Dec 2026: Skip sometimes did nothing right after a nomination — the panel is redrawn as the lot opens, and a press that starts on the old button and ends on the new one never becomes a click); the click is the keyboard fallback, ignored right after a press */
+    let ffAt = 0; const ffGo = () => { if (ff.disabled) return; mkAudio(); mkSkip(); };
+    ff.addEventListener("pointerdown", (e) => { if (e.button) return; ffAt = Date.now(); ffGo(); });
+    ff.addEventListener("click", () => { if (Date.now() - ffAt < 1000) return; ffGo(); });
     /* ESPN's bidding row: just Offer +1 (Sean, 4 Dec 2026) */
     const hist = el("div", "mkhist");
     w._refresh = () => {
