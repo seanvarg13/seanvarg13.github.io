@@ -15254,8 +15254,9 @@
         tb.append(tr); return;
       }
       const who = el("td", "l nm"); const nb = el("button", "linkbtn pbname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x));
-      const tag = el("span", "mkptag", x.elig[0] === "DH" ? "DH" : x.elig[0]); tag.style.background = POSCLR[x.elig[0]] || "#5d6d7e";
-      const sub = el("span", "mksub", (x.team || "") + " \u2022 "); sub.append(tag); who.append(nb, sub);
+      const sub = el("span", "mksub", (x.team || "") + " \u2022 ");   /* every 2027 position he's eligible at, whatever the filter (Sean, 9 Dec 2026) */
+      for (const ps of (x.elig && x.elig.length ? x.elig : ["–"])) { const tag = el("span", "mkptag", ps); tag.style.background = POSCLR[ps] || "#5d6d7e"; sub.append(tag, " "); }
+      who.append(nb, sub);
       const pj = mkUI.col === "season" ? String(Math.round(x.mine)) : mkUI.col === "adp" ? String(x.adp) : mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
       const dcell = () => el("td", null, mkVal(x.k) ? `$${mkVal(x.k)}` : "–");
       if (qv) { const rk = el("td", "rk"); rk.append(auc ? (mkVal(x.k) ? `$${mkVal(x.k)}` : "–") : String(x.adp)); tr.append(rk, who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell); }   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
