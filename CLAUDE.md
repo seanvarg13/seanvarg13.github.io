@@ -6806,3 +6806,5 @@ line can bring them back.
     price, each beside his room. It no longer crashes after its profile: it loads `hist/auction-2027.js` once, since `require` caches it.
   - **History**: the 10 Dec entry above's "Nominations" bullets (slips to 3×, the reliever geometric mean, starters 15% sooner, × 2 after the first
     round, the room pace's 1.5th power) describe the room before this.
+
+* **Classic is the default look again (Sean, 10 Dec 2026: "the big soft changes to everything recently, I want to revert back")**: `DRAFT_LOOK` in `themes.js` defaults to Classic (class `oldlook`, the site as it was before 17 Nov 2026); the Manrope look is Appearance ▸ Look ▸ New, stored as `draft2027.look = "new"` (a device that had picked Classic keeps Classic). Nothing else changed.
