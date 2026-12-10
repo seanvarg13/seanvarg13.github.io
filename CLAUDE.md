@@ -6836,3 +6836,5 @@ line can bring them back.
 * **Draft room tabs back to the icon tabs; one side margin; top box bottom border (Sean, 10 Dec 2026)**: the three names-only / 32px / 76px `.mknavb` override blocks of today are out of `styles.css`, so the tab bar is the icon-over-word bar again. The room's top box has a 2px navy bottom border, and its direct children (ticker, top box, main) share a 10px left / right margin so their edges align (headless: all 10 to 380 at 390 wide). The gap under the top box and the budget line stay.
 
 * **Draft room phone: shorter tabs, even filter row (Sean, 10 Dec 2026)**: the room's bottom tab buttons are 38px (icons 20px, was 48 / 26); the filters box has 4px of padding above and below, and the Draft board | Queue switch, the Position menu and the search button are all 44px tall. Block at the end of `styles.css`.
+
+* **Draft room tabs, icons back to 26px (Sean, 10 Dec 2026)**: buttons 42px, content top-aligned so the space under the labels is gone; icons 26px again.
