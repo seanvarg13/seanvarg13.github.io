@@ -6818,3 +6818,9 @@ line can bring them back.
 * **Square page top corners (Sean, 10 Dec 2026)**: the page card (`main.wrap` and its boards) has no rounded top corners where it meets the header, on every page.
 
 * **Mock draft, round 3 (Sean, 10 Dec 2026: squares, shadows, no outer box, popup in the site's format, header overlap)**: the setup page and History (`body.mkhubon main.wrap`) and everything in the room (`#mkroom *`) have no rounded corners; the room's boxes (top box, list frame, ticker picks, side panes, windows, tab bar) have the soft table shadow; the box round the Draft board / Queue switch and the filter / search row (`.mkbar`) is gone. The setup page's header had been showing (its hide rule lost on specificity) and the page scrolled under it; it is hidden with a stronger rule and the × row has a ground. The browser's confirm for "End this mock draft?" is `siteConfirm(msg, okLabel, onOk)` in `app.js`, a square in-site window (× / Cancel / Escape / backdrop close it); the Delete-preset and Stop-syncing confirms still use the browser's.
+
+* **Zero soft-edged buttons (Sean, 10 Dec 2026)**: a last rule at the end of `styles.css` squares every button, input, select, pill, segment and `[class*="btn"|"pill"]` element site-wide (radio / checkbox / range excepted).
+
+* **No inner fold in the draft room's top box (Sean, 10 Dec 2026)**: the round-3 shadow rule had reached a row inside the timer box and drew a line between the clock and the money; everything inside `.mktop` but the Pause button has no shadow now.
+
+* **Draft room in one face (Sean, 10 Dec 2026)**: every element of the room, the Mock draft setup / History pages and the in-site confirm window uses `--display` (Barlow Condensed), the face of "Paused".
