@@ -6830,3 +6830,5 @@ line can bring them back.
 * **Filters row boxed again (Sean, 10 Dec 2026)**: the Draft board / Queue + position + search row in the room has its 2px navy box and shadow back (reverses the round-3 removal).
 
 * **Draft room top box and tabs (Sean, 10 Dec 2026)**: the cream "Draft · teams · type" strip under the timer box is hidden (it was the odd fold); the timer box is 77px before and after the draft starts, with Start now in Pause's spot (Pause is hidden until the draft starts, `mkpre` class); the bottom tabs are 76px tall, names only. Checked headless on a phone screenshot.
+
+* **Draft room tabs, gap, budget (Sean, 10 Dec 2026)**: the room's bottom tabs are 76px again (the earlier 76px rule had lost to the 32px names-only rule on specificity; the new block has 70 roots and 60 ids), the top box has 12px under it before the lot box, and `.mkbudget` ("$X left · max $Y", auction) is pinned inside the 77px top box at its foot, so it shows while paused. Tab height checked headless; the auction budget placement was not screenshotted (the headless draft was a snake).
