@@ -573,6 +573,8 @@ Statcast's.
 | `tools/build_ids.py` | the League tab's player-ID crosswalk (ESPN / Fantrax ids → MLB ids) → `hist/ids.js`, from Smart Fantasy Baseball's Player ID map; repo only, run by `cloud_daily.py` with the MLB build (weekly) |
 | `tools/league_fixture.cjs` | a made-up ESPN fantasy league for testing the League tab; repo only, used by `check_site.cjs` |
 | `tools/mock_check.cjs` | the Mock draft against Sean's real 2026 auction: plays N whole 14 × $200 auctions on the room's own logic in headless Chrome and sets them beside his draft (§8, "The Mock draft against Sean's 2026 auction"); repo only, run by hand after a change to the room's pricing or a big ranking refresh |
+| `tools/mock_paid.cjs` | re-fits `MK_PAID`, the Mock draft's $ column as the room's average price, from drafts `mock_check.cjs` saves (`node tools/mock_check.cjs 60 sims.json`, then `node tools/mock_paid.cjs sims.json`); repo only, run by hand after a change to the room's pricing |
+| `tools/mock_board2026.json` | the 2026 preseason ADP of every player Sean's room sold (FantasyPros' 2026 page, ESPN's column), which `mock_check.cjs` measures his room's nomination order against; static |
 
 Not mirrored, on purpose: `github_site.json` / `netlify_site.json` (account config), `~/.github_token`,
 `.cache/`, `logs/`, `*.joblib`, `pa_all.parquet`.
@@ -6749,3 +6751,58 @@ line can bring them back.
       cheap ones out in lots 43-100 (Santillan $1 at lot 59), which is the thing the new order won't do.
     - The 7th price is ~$50 against his $46.
     - The $20-29 band holds 19 players against his 13.
+
+* **The Mock draft follows the board with his room's share of surprises; the $ column is the room's price (Sean, 10 Dec 2026: "So now is the mock
+  draft experience and behavior almost identical to the real draft results?", then "try and narrow down all the remaining gaps", "make it so it like
+  mostly goes by the general draft board order, obviously certain things can happen ... I'm also not sure if a guy going earlier than his draft board
+  slot suggests should be causing his price to be much higher than the board says. Idk if that happened in my real draft, and if it did then keep it",
+  and "keep it at the level the real draft had it at, because when I did the mock at a certain point it felt everyone was going way too early")**:
+  - **What his draft did**: **`tools/mock_board2026.json`** holds the 2026 preseason ADP of each player his room sold. It comes from FantasyPros'
+    2026 ADP page: ESPN's column, or the average where ESPN has none; 344 lots, read 10 Dec 2026. ESPN's own 2026 ADP has since been reset, and
+    NFBC no longer serves 2026.
+    - **Coming up early**: 17% of his room's top-150 players came up 15%+ before their slot. A player's slot is his ADP's rank among the players
+      sold, set against the lot he went in.
+    - **What early cost**: those players went for 29% (board 1-60) and 50% (61-150) more than players of the same slot. Players on slot went for
+      about the same, and players 15%+ late for ~10% less.
+    - **The mock he played**: it brought 39% of the top 150 up early, for only +5% / +21%. It had the early nominations without the reason behind them.
+  - **The order** (`mkNomKey`): the board, with every player moved by his draw for the draft (`mkNomZ`).
+    - **Buzz**: a draw under −0.7 (`mkBuzz`, about one player in four, 0 to 1.8) brings him up as much as 40% early, × exp(−0.3 × buzz).
+    - **Slips**: a draw over 0 lets him slip, × exp(0.4 z). This ramps in over the top 35 and saturates at 1.5× his rank.
+    - **Pitchers**: starters and relievers are keyed at their ADP like everyone else.
+    - **Each lot** takes |gauss| × 1.2 places down the order (× 1 in the first round of lots).
+  - **The price** (`mkNominate`): every team's price is multiplied by exp(tb × (0.5 × buzz − 0.05 × max(0, z))), where tb is 0.75 at ADP 1, rising
+    to 1 by ADP 29.
+    - A hot player costs up to ~2.5× in the rare cases; one the room is cold on costs a few percent less.
+    - `MK_CAL` was re-fitted for it: ADP 4-16 a few points lower, 28-40 held at 0.7.
+    - The pace (`mkPace`) is cubed. It was the 1.5th power, and following the board spends the money faster through lots 51-100.
+  - **Against his auction** (60 drafts; real / now):
+
+    | Measure | Real | Now |
+    |---|---|---|
+    | Top 150 coming up 15%+ early | 17% | 16% |
+    | Top 150 within 15% of their slot | 29% | 58% |
+    | Early premium, board 1-60 | +29% | +23% |
+    | Early premium, board 61-150 | +50% | +54% |
+    | Top-20 average | $50.5 | $51.4 |
+    | Ohtani | $108 | ~$114 |
+    | Spent by lot 100 | 76.9% | 79.5% |
+    | Lots 101-150 average | $7.1 | $5.8 |
+    | $1 players | 157 | 151 |
+
+    No deep players are thrown out early (by lot 150, ADP past 2 × the lot + 30): 0 a draft. Earliest lots: Burke 105, Hernández 130, Meidroth 186.
+  - **Still apart, and why**:
+    - **Lots 51-150**: his room threw cheap players out in lots 51-100 (22% of them went for $4 or less, against the mock's 6%). That put good
+      players later and left money for lots 101-150. Sean declined the sleeper version of that the same day ("don't add the deep sleeper things
+      anymore"), and following the board keeps it out. So the mock's money goes ~3 points faster by lot 100, and lots 101-150 sell $1.3 cheaper.
+    - **The 7th price** runs ~$52 against his $46: his 6th was $58, then a cliff.
+    - **Pitchers**: his room drafted 103 starters to the mock's 98, and 36 relievers to its 40.
+  - **The $ column is the room's price** (`MK_PAID` / `mkPaidMul`, `mkDollars(set, room)`): the curve × the room's average price over it, by ADP and
+    kind (hitters / starters / relievers), fitted on those 60 drafts and interpolated in log ADP.
+    - **Accuracy**: within ~$1 of the average paid all along the board. Ohtani reads $117 (paid ~$114), Crow-Armstrong $82, Witt $79, Skubal $72.
+      Before, it read $98 for Ohtani and $58 for Soto, where the room paid ~$114 and ~$41.
+    - **What still uses the curve**: computer teams still bid off the curve, and Draft mode's auction values (`aucBase`) keep the plain curve.
+    - **Re-fitting**: after a pricing change, run `node tools/mock_check.cjs 60 sims.json`, then `node tools/mock_paid.cjs sims.json`.
+  - **`tools/mock_check.cjs`** now also prints the $ column against what was paid, how closely nominations follow the board, and the early / late
+    price, each beside his room. It no longer crashes after its profile: it loads `hist/auction-2027.js` once, since `require` caches it.
+  - **History**: the 10 Dec entry above's "Nominations" bullets (slips to 3×, the reliever geometric mean, starters 15% sooner, × 2 after the first
+    round, the room pace's 1.5th power) describe the room before this.
