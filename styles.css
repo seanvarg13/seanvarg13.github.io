@@ -7459,3 +7459,8 @@ html, body, button, a, input, select, label, #mkroom, #mkroom * { touch-action: 
 
 /* Best seasons sits under the grid with the air the other sections have (9 Dec 2026) */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:not(#hb0):not(#hb1):not(#hb2):not(#hb3):not(#hb4):not(#hb5):not(#hb6):not(#hb7):not(#hb8):not(#hb9) .hub.home .hsec.hbest { margin-top: 30px !important; }
+
+/* Mock draft buttons square (Sean, 10 Dec 2026: "Make the mock draft buttons all square formatted too"): every button, pill, tab,
+   select, input and window on the Mock draft page and in the room — the 5 Dec soft blocks had re-rounded them. */
+:root:root:root:root:root:root:root:root body:not(#sq1):not(#sq2):not(#sq3) :is(#mkroom, .mkset, .mkcard, .mkbar2, .mkswitch, .mkhome, .mkwin, .mkoff, .mknav) :is(button, input, select, textarea, a, .btn, .pill, .tbtn, .segbtn, .seg, .sbview, .sbviews, .mkx, .mkresume, .mkq, .mkrw, [class*="mk"]):not(.mkdot):not(.dot):not(.mkbadge) { border-radius: 0 !important; }
+:root:root:root:root:root:root:root:root body:not(#sq1):not(#sq2):not(#sq3) :is(#mkroom, .mkset, .mkcard, .mkbar2, .mkwin) { border-radius: 0 !important; }
