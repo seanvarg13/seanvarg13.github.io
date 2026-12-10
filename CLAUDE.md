@@ -6828,3 +6828,5 @@ line can bring them back.
 * **Draft room tabs, names only (Sean, 10 Dec 2026)**: the room's bottom tab bar has no icons and no separate boxes — a flat row of names, 32px tall, so the board gets the room.
 
 * **Filters row boxed again (Sean, 10 Dec 2026)**: the Draft board / Queue + position + search row in the room has its 2px navy box and shadow back (reverses the round-3 removal).
+
+* **Draft room top box and tabs (Sean, 10 Dec 2026)**: the cream "Draft · teams · type" strip under the timer box is hidden (it was the odd fold); the timer box is 77px before and after the draft starts, with Start now in Pause's spot (Pause is hidden until the draft starts, `mkpre` class); the bottom tabs are 76px tall, names only. Checked headless on a phone screenshot.

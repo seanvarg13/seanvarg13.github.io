@@ -15377,7 +15377,7 @@
     const al = el("label", "mkauto"), sw = el("button", "mksw"); sw.type = "button"; sw.setAttribute("aria-pressed", String(mk.autoQ !== false)); sw.setAttribute("aria-label", "Auto-draft from my queue");
     sw.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); ttl.append(tt);
     /* a Pause / Resume of its own in the big box (Sean, 6 Dec 2026: "a pause button ... so I can just pause the draft timer at my leisure") */
-    const pzb = el("button", "mkpzb", mk.paused ? "Resume" : "Pause"); pzb.type = "button"; pzb.hidden = mk.status === "done";
+    const pzb = el("button", "mkpzb", mk.paused ? "Resume" : "Pause"); pzb.type = "button"; pzb.hidden = mk.status === "done" || mk.status === "pre"; top.classList.toggle("mkpre", mk.status === "pre");
     pzb.addEventListener("click", () => { mkAudio(); if (mk.paused) { if (mkUI.setHold || mkUI.leaveHold || mkUI.rwHold) return; mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } else { mk.paused = true; mkSave(); } mkDraw(); });
     top.append(pzb);
     top.classList.add("mkesp"); top.append(ttl, row, btns); if (auc || (mobileView() && mkWide())) top.classList.add("mkc");   /* the clock and what's happening on one line (27 Nov 2026) */
