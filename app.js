@@ -14267,14 +14267,55 @@
     const room = mkRoom, was = mk.set.sim; mkRoom = false; mk.set.sim = true; mk.paused = false;
     try {
       if (mk.status === "pre") mkGo();
+      /* your own seat's nomination can sell on the spot (mkAutoSell: nobody can top a $1 bid once every team is down to its last dollars), so a
+         nomination that put one more sale on the log is progress, not a stall (9 Dec 2026: it had ended simulated drafts around lot 170 with half
+         the rosters empty); and when that sale was the last one the draft is done with the phase still "bid", so it must not fall through to
+         mkSkip, which sold the same player a second time (26 players and -$1 on your team) */
       for (let n = 0; n < 4000 && mk.status !== "done"; n++) {
         if (mk.set.type === "snake") { const ti = mkOnClock(), x = mkAiChoice(ti); if (!x) break; mkRecord(ti, x.k, 0); mk.pick++; if (mk.pick >= mkTotal()) mkFinish(); }
-        else { const A = mk.auc; if (A.phase !== "bid") { mkAiNominate(A.nom); if (A.phase !== "bid") break; } mkSkip(); }
+        else { const A = mk.auc; if (A.phase !== "bid") { const was0 = mk.log.length; mkAiNominate(A.nom); if (mk.log.length > was0) continue; if (A.phase !== "bid") break; } mkSkip(); }
       }
     } catch (e) { console.warn("simulate rest", e); }
     mk.set.sim = was; if (mk.status !== "done") mkFinish();
     mkUI.leave = mkUI.leaveHold = false; mkRoom = room; mkSave(); render();
   }
+  /* a test hook (Sean, 9 Dec 2026: "review the current mock draft logic and ensure that it matches the draft behavior that i sent you from the prior
+     season"): one whole draft played by the computer for every seat on the room's own logic (mkAiNominate / mkNominate / mkSkip, what Simulate the
+     rest runs), nothing kept (the saved draft and History are put back); resolves to its log. tools/mock_check.cjs plays a batch of 14 x $200
+     auctions and sets them beside Sean's real 2026 auction (hist/auction-2027.js) */
+  window.__mkSim = (o = {}) => new Promise((res, rej) => {
+    mkEnsure();
+    const go = () => {
+      if (!mkReady()) { setTimeout(go, 300); return; }
+      const keep = mk, room = mkRoom, ls = {};
+      for (const k of ["draft2027.mockdraft", "draft2027.mockhist", "draft2027.mocklast"]) { try { ls[k] = localStorage.getItem(k); } catch {} }
+      try {
+        const set = Object.assign(JSON.parse(JSON.stringify(mkSet)), { type: "auction", teams: 14, budget: 200, offline: false, sim: true }, o.set || {});
+        const T = set.teams;
+        mk = { set, me: 0, status: "live", pre: 0, paused: false, log: [], queue: [], pick: 0, clock: 0, wait: 0,
+               teams: Array.from({ length: T }, (_, i) => ({ name: `Team ${i + 1}`, me: i === 0, picks: [], budget: set.budget, style: MK_STYLES[Math.floor(Math.random() * MK_STYLES.length)] })),
+               auc: set.type === "auction" ? { phase: "nom", nom: 0, k: null, bid: 0, high: -1, vals: null, hist: [] } : null, started: Date.now() };
+        mkRoom = false; mkSimming = true;
+        for (let n = 0; n < 4000 && mk.status !== "done"; n++) {
+          if (mk.set.type === "snake") { const ti = mkOnClock(), x = mkAiChoice(ti); if (!x) break; mkRecord(ti, x.k, 0); mk.pick++; if (mk.pick >= mkTotal()) { mk.status = "done"; } }
+          else { const A = mk.auc; if (A.phase !== "bid") { const was0 = mk.log.length; mkAiNominate(A.nom); if (mk.log.length > was0) continue; if (A.phase !== "bid") break; } mkSkip(); }
+        }
+        const kind = (x) => (!x ? "?" : x.type === "H" ? "H" : x.role === "RP" ? "RP" : "SP");
+        const stop = { status: mk.status, lots: mk.log.length };
+        res({ stop, set: { teams: T, budget: set.budget, spots: mkSpots(), type: set.type }, styles: mk.teams.map((t) => t.style), left: mk.teams.map((t) => t.budget),
+              log: mk.log.map((l) => { const x = mkP(l.k); return { n: l.n, t: l.t, k: l.k, cost: l.cost, nm: x ? x.name : l.k, adp: x ? x.adp : null, val: x ? mkVal(l.k) : 0, pos: kind(x), elig: x ? x.elig[0] : "" }; }) });
+      } catch (e) { rej(e); }
+      finally {
+        mk = keep; mkRoom = room; mkSimming = false;
+        for (const k in ls) { try { if (ls[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, ls[k]); } catch {} }
+      }
+    };
+    go();
+  });
+  /* the board the room drafts from, for the same check: every player with his ADP, $ value and kind */
+  window.__mkBoard = () => new Promise((res) => { mkEnsure(); const go = () => { if (!mkReady()) { setTimeout(go, 300); return; } const keep = mk;
+    mk = { set: Object.assign(JSON.parse(JSON.stringify(mkSet)), { type: "auction", teams: 14, budget: 200 }), teams: [], log: [] };
+    try { res(mkPool().map((x) => ({ k: x.k, nm: x.name, adp: x.adp, val: mkVal(x.k), pos: x.type === "H" ? "H" : x.role === "RP" ? "RP" : "SP", elig: x.elig[0], votes: x.votes }))); } finally { mk = keep; } }; go(); });
   function mkLeaveWin() {
     const bg = el("div", "mksetbg"); bg.addEventListener("click", mkStay);
     const w = el("div", "mktimer mksetwin mkleave"); w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Leave the draft room");
@@ -14392,6 +14433,10 @@
       // the median, not the mean: one list's odd placement shouldn't drag a player the rest agree on
       x.votes = votes.length; x.cons = votes.length ? wmedian(votes) : null;
     }
+    // a two-way player in a room that counts his pitching (Sean, 9 Dec 2026: "the rankings have been adjusted a bit so i want to ensure it goes as my
+    // draft did" — Ohtani went first for $108): the hitters-only lists (RotoGraphs', Pitcher List's) and the category lists rank his bat alone, which had
+    // dropped him to second behind Crow-Armstrong, so his place is the better of the lists' and the projection's, which sees both halves
+    for (const x of pool) if (x.two && x.cons != null) x.cons = Math.min(x.cons, prank.get(x.k));
     const listed = pool.filter((x) => x.cons != null).map((x) => x.cons).sort((p, q) => p - q), deep = listed.length ? listed[listed.length - 1] : 0;
     for (const x of pool) if (x.cons == null) { const r = prank.get(x.k); x.cons = Math.max(r, Math.min(deep, 60 + r)) + 0.5; }
     pool.sort((a, b) => a.cons - b.cons || b.mine - a.mine);
@@ -14583,8 +14628,13 @@
     mkSave(); mkDraw();
   }
   // auction
-  // share of a team's money his league had spent after n lots (MK_PRICE's running total over its sum); a team's pace multiplier against it
-  const mkCum = (n) => { const P = MK_PRICE, M = Math.min(P.length, MK_MKT.teams * MK_MKT.spots); let a = 0, b = 0; const k = Math.max(0, Math.min(M, Math.round(n * M / (mk.set.teams * mkSpots())))); for (let i = 0; i < M; i++) { b += P[i]; if (i < k) a += P[i]; } return a / b; };
+  // share of a team's money his league had spent after n lots; a team's pace multiplier against it. Sean's 2026 auction in the order it went
+  // (MK_LOTS: hist/auction-2027.js plus the six players the site can't match, Pepiot $13 at lot 93 and five $1s), scaled to the room's lots.
+  // Until 9 Dec 2026 this read his prices sorted high to low, as if the dearest players all went first: that ran 4-6 points ahead of how his
+  // room really spent between lots 25 and 100 (63% gone by lot 50 against his 58%), so the room spent too fast and sold the last 200 at $1
+  const MK_LOTS = [108,92,74,70,60,45,42,58,46,43,43,31,36,41,34,43,29,39,38,31,29,29,34,30,20,31,21,34,25,16,19,19,28,30,10,10,24,23,18,5,16,17,14,19,8,22,17,12,17,14,31,15,17,15,18,3,17,17,1,18,24,4,21,9,10,23,4,7,9,1,10,14,2,10,9,6,8,10,10,8,7,16,9,4,11,7,2,7,13,13,10,8,13,10,4,4,13,4,7,10,11,13,4,17,7,16,14,10,4,16,10,6,13,7,10,6,4,8,8,5,7,2,3,17,2,10,3,2,6,4,3,2,9,9,7,11,1,10,7,2,7,6,1,1,7,9,3,4,5,5,1,5,3,2,3,3,2,2,3,2,4,3,9,3,3,3,1,1,1,2,4,1,3,2,1,2,2,2,2,1,1,1,3,1,1,1,3,2,1,1,1,1,2,4,1,3,3,2,1,2,1,3,2,1,1,1,1,2,1,2,1,1,1,1,1,1,1,1,2,1,2,1,1,1,1,1,7,1,1,1,1,1,1,1,1,1,1,1,8,1,1,1,1,1,2,1,1,1,1,1,1,2,1,2,1,1,1,2,1,1,1,1,1,1,2,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
+  const MK_LOTS_CUM = MK_LOTS.reduce((a, x) => (a.push(a[a.length - 1] + x), a), [0]);
+  const mkCum = (n) => { const M = MK_LOTS.length, k = Math.max(0, Math.min(M, Math.round(n * M / (mk.set.teams * mkSpots())))); return MK_LOTS_CUM[k] / MK_LOTS_CUM[M]; };
   function mkPace(t) {
     const T = mk.teams.length, avg = mk.teams.reduce((q, u) => q + (mk.set.budget - u.budget), 0) / T, target = mk.set.budget * mkCum(mk.log.length + 1);
     const room = Math.max(0.6, Math.min(1, Math.pow((target + 6) / (avg + 6), 0.9))), own = Math.max(0.75, Math.min(1.1, Math.pow((avg + 6) / ((mk.set.budget - t.budget) + 6), 0.3)));
@@ -14607,8 +14657,10 @@
     const slip = early && x.adp > 6 && rr < 0.08 ? 0.7 + 0.15 * Math.random() : 1, war = late && rr < 0.12;
     const warTeams = war ? new Set(mk.teams.map((t, i) => i).filter((i) => !mk.teams[i].me).sort(() => Math.random() - 0.5).slice(0, 2 + (Math.random() < 0.4 ? 1 : 0))) : null;
     // calibrated against Sean's 2026 league (28 Nov 2026, 3 simulated auctions beside the real recap): the second-tier stars sold 15-25% over his
-    // prices and the $10-15 middle (ranks ~60-110) was thin, so too many players went for $1-2 (240 against 191)
-    const calib = x.adp <= 5 ? 0.97 : x.adp <= 40 ? 0.77 : x.adp <= 60 ? 0.8 : x.adp <= 90 ? 0.72 : x.adp <= 120 ? 0.95 : x.adp <= 150 ? 1.6 : x.adp <= 210 ? 2.7 : x.adp <= 260 ? 1.4 : 1;
+    // prices and the $10-15 middle (ranks ~60-110) was thin, so too many players went for $1-2 (240 against 191). Re-fitted 9 Dec 2026 on the
+    // re-ranked 2027 board (tools/mock_check.cjs, 12 drafts a try, every seat bid by the computer): ADP 5-10 had gone $5-10 over his 5th-10th
+    // prices and ADP 91-150 20-40% over what his room paid at those ranks; with these the n-th dearest player sells within about $1 of his from rank 30 down
+    const calib = x.adp <= 4 ? 0.97 : x.adp <= 5 ? 0.85 : x.adp <= 16 ? 0.71 : x.adp <= 40 ? 0.79 : x.adp <= 60 ? 0.84 : x.adp <= 90 ? 0.77 : x.adp <= 120 ? 0.8 : x.adp <= 150 ? 0.9 : x.adp <= 210 ? 2.7 : x.adp <= 260 ? 1.4 : 1;
     const base = mkMarket(x) * calib * mood * mkBiasMul(x) * slip, infl = mkInflation();   /* a recapped player's price is his own whenever he comes up (Sean, 1 Dec 2026): early or late, no inflation swing */
     const per = mk.teams.reduce((s, t) => s + t.budget, 0) / Math.max(1, mk.teams.reduce((s, t) => s + mkOpen(t), 0));
     A.vals = mk.teams.map((t, i) => {
@@ -14622,7 +14674,10 @@
       if (x.adp > 40) v *= mkPace(t);   /* the stars sell at his prices; the brake is for everyone after them */
       if (!mkFillsStarter(t, x, mk.set.roster)) v *= 0.5;
       if (warTeams && warTeams.has(i)) v *= 1.3 + 0.5 * Math.random();
-      return Math.max(1, Math.min(mkMaxBid(t), Math.round(v)));
+      // a few dollars held back for the end (9 Dec 2026): his room's teams kept about $1 for every four open spots past the first, so 198 of his 350
+      // went for $2 or more and the last $2-3 bids came as late as lot 286; a team that spends down to $1 a spot as soon as it can sold the last
+      // 180 players at $1 (152 in his room) and the $2s dried up (11 against 34). The reserve runs out as the roster fills
+      return Math.max(1, Math.min(mkMaxBid(t) - Math.floor(Math.max(0, mkOpen(t) - 1) / 4), Math.round(v)));
     });
     mk.clock = mk.set.bidSecs * 1000; mkSave(); mkDraw(); mkAutoSell(ti);
   }
@@ -14659,8 +14714,15 @@
     // extreme"): the top available player most often, a few spots down now and then — |gauss| × 2.5, so ~70% of nominations are in the top 3
     // and almost none past the top 10; the deep $1 fliers are gone
     else {
-      const g = Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(2 * Math.PI * Math.random());
-      pick = avail[Math.min(avail.length - 1, Math.floor(Math.abs(g) * 2.5))];
+      const g = Math.sqrt(-2 * Math.log(Math.random() || 1e-9)) * Math.cos(2 * Math.PI * Math.random()), lot = mk.log.length, T = mk.set.teams;
+      // his 2026 room (Sean, 9 Dec 2026: "ensure it goes as my draft did"): the first round of lots went strictly down the top (Ohtani, Judge, Soto,
+      // Skenes, Witt), so the spread is tighter there; from lot 3T on about one lot in seven is a cheap player somebody wants (60-200 spots down the
+      // board, one his lineup needs) — 11 of his lots 51-100 and 17 of 101-150 sold for $4 or less while Freeman, Perez and Riley still went for
+      // $16-17 past lot 100. Strictly down the board, the room spent its money in the middle and sold the last 180 players at $1
+      if (lot >= 3 * T && Math.random() < 0.15) {
+        const deep = avail.slice(60, 200), want = deep.filter((x) => mkFillsStarter(t, x, mk.set.roster));
+        const from = want.length ? want : deep; pick = from[Math.floor(Math.random() * from.length)] || avail[0];
+      } else pick = avail[Math.min(avail.length - 1, Math.floor(Math.abs(g) * (lot < T ? 1.5 : 2.5)))];
     }
     const open = !poor && Math.random() < 0.15 ? Math.max(1, Math.min(mkMaxBid(t), Math.round(0.4 * mkMarket(pick)))) : 1;
     mkNominate(ti, pick.k, open);
@@ -14758,7 +14820,7 @@
   // teams bid it out on the spot, the same way they would on the clock, and he's sold — you're out of it (a bid of yours that's
   // still high stands until someone tops it)
   function mkSkip() {
-    const A = mk.auc; if (!A || A.phase !== "bid") return;
+    const A = mk.auc; if (!A || A.phase !== "bid" || mk.status === "done") return;
     for (let n = 0; n < 5000; n++) { const cand = mkBidders(); if (!cand.length) break; const [i, amt] = mkAiRaise(cand); if (amt <= A.bid) break; A.bid = amt; A.high = i; A.hist.push([i, amt]); }
     mkSold();
   }

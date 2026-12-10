@@ -216,7 +216,10 @@ function minorsId() {
         await pg.evaluate(() => document.querySelector("#mkroom .mkleave .mkpause").click());
         await until(() => document.querySelector("#mkroom").hidden && /Return to draft/.test(document.querySelector("#pitchboard .mkpagebtns .mkgo")?.textContent || "") && /paused/.test(document.querySelector("#pitchboard .mkcard")?.textContent || ""));
         if (name.startsWith("phone") && await pg.evaluate(() => getComputedStyle(document.querySelector("nav.pbar")).visibility === "hidden")) throw new Error("the site's bottom bar stayed hidden after leaving the room");
-        await pg.evaluate(() => document.querySelector("#pitchboard .mkpagebtns .mkgo").click()); await until(() => !document.querySelector("#mkroom").hidden && /Resume/.test(document.querySelector("#mkroom .mkpzb")?.textContent || "") && /Paused/.test(document.querySelector("#mkclock").textContent));
+        // Return to draft picks the draft back up with the clock running (since 4 Dec 2026, #1049 — it used to come back paused); the top box's own
+        // Pause / Resume (6 Dec 2026) stops the clock and starts it again
+        await pg.evaluate(() => document.querySelector("#pitchboard .mkpagebtns .mkgo").click()); await until(() => !document.querySelector("#mkroom").hidden && /^Pause$/.test(document.querySelector("#mkroom .mkpzb")?.textContent || "") && !/Paused/.test(document.querySelector("#mkclock").textContent));
+        await pg.evaluate(() => document.querySelector("#mkroom .mkpzb").click()); await until(() => /Paused/.test(document.querySelector("#mkclock").textContent) && /Resume/.test(document.querySelector("#mkroom .mkpzb").textContent));
         await pg.evaluate(() => document.querySelector("#mkroom .mkpzb").click()); await until(() => !/Paused/.test(document.querySelector("#mkclock").textContent));
         // rewind (27 Nov 2026): a pick made, the Picks tab's Rewind on it asks, Rewind takes it off the board and leaves the draft paused with Resume
         await pg.evaluate(() => { const s = [...document.querySelectorAll("#mkroom .mkbtns .btn")].find((x) => /Start now/.test(x.textContent)); if (s) s.click(); });
