@@ -6824,3 +6824,7 @@ line can bring them back.
 * **No inner fold in the draft room's top box (Sean, 10 Dec 2026)**: the round-3 shadow rule had reached a row inside the timer box and drew a line between the clock and the money; everything inside `.mktop` but the Pause button has no shadow now.
 
 * **Draft room in one face (Sean, 10 Dec 2026)**: every element of the room, the Mock draft setup / History pages and the in-site confirm window uses `--display` (Barlow Condensed), the face of "Paused".
+
+* **Draft room tabs, names only (Sean, 10 Dec 2026)**: the room's bottom tab bar has no icons and no separate boxes — a flat row of names, 32px tall, so the board gets the room.
+
+* **Filters row boxed again (Sean, 10 Dec 2026)**: the Draft board / Queue + position + search row in the room has its 2px navy box and shadow back (reverses the round-3 removal).
