@@ -6812,3 +6812,7 @@ line can bring them back.
 * **Soft passes and shadows taken out (Sean, 10 Dec 2026: "Make the tables like that too, like revert everything", "Shadows too")**: out of `styles.css` — the 5 Dec trial blocks that restyled the Leaderboard, home's and the player page's tables (rounded frames, history-style headers, soft pills), the soft Leaders bar / draft-prep links / desktop header buttons, and the 17 Nov "no soft shadows" block, so tables and boxes carry their shadows again. The Mock draft room's own soft styling and all functionality are untouched.
 
 * **Mock draft buttons square (Sean, 10 Dec 2026: "Make the mock draft buttons all square formatted too")**: a final block at the end of `styles.css` sets `border-radius: 0 !important` on every button, pill, tab, select, input and window in the Mock draft page and room (`#mkroom`, `.mkset`, `.mkcard`, `.mkbar2` …), over the 5 Dec soft blocks. This includes the Queue and Rewind pills.
+
+* **Banded Rank and Player cells (Sean, 10 Dec 2026)**: on the Leaders page the frozen Rk / Player cells of an even row take the row band (`#eceff4`) like every other column.
+
+* **Square page top corners (Sean, 10 Dec 2026)**: the page card (`main.wrap` and its boards) has no rounded top corners where it meets the header, on every page.
