@@ -572,6 +572,7 @@ Statcast's.
 | `tools/pack_hist.py` | gzips a finished season's `hist/days-*.js` / `hist/ars-*.js` into `.js.gz` and removes the plain copy; run by `cloud_daily.restamp()` and the Mac's `publish.py` |
 | `tools/build_ids.py` | the League tab's player-ID crosswalk (ESPN / Fantrax ids → MLB ids) → `hist/ids.js`, from Smart Fantasy Baseball's Player ID map; repo only, run by `cloud_daily.py` with the MLB build (weekly) |
 | `tools/league_fixture.cjs` | a made-up ESPN fantasy league for testing the League tab; repo only, used by `check_site.cjs` |
+| `tools/mock_check.cjs` | the Mock draft against Sean's real 2026 auction: plays N whole 14 × $200 auctions on the room's own logic in headless Chrome and sets them beside his draft (§8, "The Mock draft against Sean's 2026 auction"); repo only, run by hand after a change to the room's pricing or a big ranking refresh |
 
 Not mirrored, on purpose: `github_site.json` / `netlify_site.json` (account config), `~/.github_token`,
 `.cache/`, `logs/`, `*.joblib`, `pa_all.parquet`.
@@ -6663,3 +6664,47 @@ line can bring them back.
 * **Mock draft fixes (Sean, 3 Dec 2026)**: (1) History save hardened — a draft kept in History drops its bid history / values (the bulk of its size) and the "latest mock" copy is no longer written, and `mkHistSave` never drops the newest draft when storage is full (it removes the oldest unpinned first). (2) The Queue tab is the draft board's table (ADP · Player · Tm · Pos · Proj · $ · ☆ / Draft); an **Edit** button turns it into name · next-year position(s) · ↑ ↓ × only, **Done** goes back (`mkUI.qedit`). (3) Simulating the rest (the full-roster auto-sim and Simulate the rest) is silent (`mkSimming` mutes `mkSnd`) and shows a "Simulating the draft… please wait" window, painted before the work starts.
 
 * **The mock room before the ESPN-style redesign is saved (Sean, 4 Dec 2026: "save the current output from this screenshot ... so that we can immediately go back to this")**: **`docs/mock-room-classic-revert.patch`** is the diff of `app.js`, `styles.css` and `tools/check_site.cjs` from main at 7f9b3ad (PR #1006, the room as it was) to main on 4 Dec 2026 after PR #1018. To go back: `git apply -R docs/mock-room-classic-revert.patch` (checked clean on that main), then restamp and publish. That room: the clock, "$ left · max bid" and Settings on one line, no team strip, the framed lot box with Skip, search / sort / position pills over the table, ADP · Player · Proj · $ columns, six bottom tabs. A branch or tag could not be created through the proxy, which is why it is a patch; a later change to those files may stop it applying cleanly, so apply it soon after any edit or re-diff against 7f9b3ad.
+
+* **The Mock draft against Sean's 2026 auction (Sean, 9 Dec 2026: "go through and review the current mock draft logic and ensure that it matches the draft
+  behavior that i sent you from the prior season. i want this review because the rankings have been adjusted a bit so i want to ensure it goes as my draft
+  did")**: **`tools/mock_check.cjs`** (repo only, `node tools/mock_check.cjs [N=20]`, ~11 s a draft) plays N whole 14 × $200 auctions on the room's own logic
+  in headless Chrome and sets them beside his real draft. Each draft goes through `window.__mkSim` in `app.js`, with every seat bid by the computer and
+  nothing saved; `window.__mkBoard` lists the pool. His draft is `hist/auction-2027.js` in nomination order, plus the six players it can't match (Pepiot
+  $13 at lot 93 and five $1s). The tool compares:
+  - the n-th dearest price
+  - price bands
+  - money spent by lot
+  - average price by stage of the draft
+  - the hitter / starter / reliever split
+
+  Each line shows where the real draft falls among the simulated ones; the 0th or 100th percentile marks a behaviour the room doesn't reproduce. What the
+  re-ranked board had broken, and what changed:
+  - **Ohtani was the second player.** The hitters-only lists (RotoGraphs', Pitcher List's) and the category lists rank his bat alone, so he had dropped
+    to ADP 2 behind Crow-Armstrong, who became the room's ~$110 player. A two-way player's ADP is now the better of the lists' rank and the projection's
+    (`mkPool`), since the projection counts his pitching. Ohtani: ADP 1, $98 in the $ column, $100-137 in the room (median $114), nominated in the first two lots in 18 of
+    20 drafts (first in 12). His room paid $108.
+  - **Prices by rank** (`calib` in `mkNominate`). ADP 5-10 had sold $5-10 over his 5th-10th prices, and ADP 91-150 had sold 20-40% over what his room
+    paid at those ranks. Re-fitted: ADP 5 .85, 6-16 .71, 17-40 .79, 41-60 .84, 61-90 .77, 91-120 .80, 121-150 .90 (1-4, 151-260 unchanged). The n-th dearest
+    player now sells within about $1 of his n-th price from rank 30 down (within $3 from rank 15); at the top: rank 3 $79 vs his $74, rank 8 $51 vs $45, rank 10 $47 vs $43.
+  - **The cheap end.** The computer teams spent down to $1 a spot as soon as they could. So the room sold the last ~182 players at $1 (his 157), with only
+    11 at $2 (his 34). Each team now holds back $1 for every four open spots past the first (the cap on its price in `mkNominate`). The reserve runs out
+    as the roster fills, and its leftovers are the few dollars a real room leaves on the table: ~$15 a draft, his $20. Now: $1 155, $2 34.
+  - **Nominations** (`mkAiNominate`). His first 14 lots went strictly down the top (Ohtani, Judge, Soto, Skenes, Witt), so the first T lots take
+    |gauss| × 1.5 (2.5 after). From lot ~50 on he mixed in cheap targets: 22% of his lots 51-100 and 34% of 101-150 sold for $4 or less. So from lot 3T,
+    ~15% of nominations are a cheap player 60-200 spots down the board, one the nominating team would start. Sean had asked on 27 Nov 2026 for
+    "nothing extreme", and these sell for $1-4.
+  - **Pace** (`mkCum`). It now reads his draft in lot order (`MK_LOTS`). It used to read his prices sorted high to low, which put the target 4-6 points
+    ahead of his room between lots 25 and 100.
+  - **Simulate the rest, two bugs.**
+    - It stopped around lot 170 with half the rosters empty whenever your own seat's $1 nomination sold on the spot (`mkAutoSell`: late in a draft
+      nobody can top $1).
+    - When that sale was the last lot, it fell through to `mkSkip` and sold the same player twice (26 players, −$1).
+
+    Fixed: the loop counts an instant sale as progress and continues, and `mkSkip` won't sell once the draft is done.
+  - **The page check's Mock draft step** had failed since 4 Dec 2026 (#1049): it expected Return to draft to bring the room back paused, but it comes
+    back with the clock running. It now expects that, and it tests the top box's own Pause / Resume.
+  - **Still apart from his room** (20 drafts):
+    - The 7th-8th prices run ~$6 high (his 46 / 45).
+    - His room kept good players for late lots (Freeman, Perez, Riley at $16-17 past lot 100), so his lots 101-150 averaged $7.1 against the room's $5.9.
+    - The room drafts ~3 more relievers and ~5 fewer starters than his room, and starters take 30.5% of the money against his 32.1%. This comes from the
+      2027 board, which ranks fewer starters near the top; left as the rankings' call.
