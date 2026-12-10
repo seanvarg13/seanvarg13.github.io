@@ -14215,6 +14215,19 @@
   // draft area it gives me the option to return to that paused draft"): a window with Pause draft and End draft; the clock holds while it's up and
   // Keep drafting (or its ×, the backdrop, Escape) lets it run again. A finished draft just closes
   function mkResumeHold(flag) { if (!mkUI[flag]) return; mkUI[flag] = false; if (mk && mk.paused) { mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } }
+  function siteConfirm(msg, okLabel, onOk, danger) {
+    const old = document.querySelector(".siteconf"); if (old) old.remove();
+    const bg = el("div", "siteconf"), w = el("div", "siteconfwin"); w.setAttribute("role", "alertdialog"); w.setAttribute("aria-label", msg);
+    const close = () => { bg.remove(); document.removeEventListener("keydown", key, true); };
+    const key = (e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); close(); } };
+    const hd = el("div", "siteconfhd"), x = el("button", "pop-close", "×"); x.type = "button"; x.setAttribute("aria-label", "Cancel"); x.addEventListener("click", close);
+    hd.append(el("b", null, msg), x);
+    const acts = el("div", "siteconfacts"), no = el("button", "btn btn-quiet", "Cancel"), ok = el("button", "btn" + (danger === false ? "" : " siteconfok"), okLabel || "OK");
+    no.type = ok.type = "button"; no.addEventListener("click", close); ok.addEventListener("click", () => { close(); onOk(); });
+    acts.append(no, ok); w.append(hd, acts); bg.append(w);
+    bg.addEventListener("click", (e) => { if (e.target === bg) close(); });
+    document.addEventListener("keydown", key, true); document.body.append(bg); ok.focus();
+  }
   function mkAskLeave() {
     if (!mkRoom) return;
     if (!mk || mk.status === "done") { mkLeave(); return; }
@@ -14999,7 +15012,7 @@
       w.append(el("p", "note", `A mock draft is paused: ${mk.set.type === "snake" ? "snake" : "auction"} · ${T} teams · ${where}. It picks up right where you left it.`));
       const back = el("button", "btn mkgo", "Return to draft"); back.type = "button"; back.addEventListener("click", mkEnter);
       const sm = el("button", "btn btn-quiet", "Simulate the rest and save"); sm.type = "button"; sm.addEventListener("click", mkSimRest);
-      const end = el("button", "btn btn-quiet", "End this draft"); end.type = "button"; end.addEventListener("click", () => { if (confirm("End this mock draft? It can't be resumed.")) { mkKeepEnded(); mk = null; mkRoom = false; mkSave(); render(); } });
+      const end = el("button", "btn btn-quiet", "End this draft"); end.type = "button"; end.addEventListener("click", () => siteConfirm("End this mock draft? It can't be resumed.", "End draft", () => { mkKeepEnded(); mk = null; mkRoom = false; mkSave(); render(); }));
       row.append(back, sm, end);
     } else {
       w.append(el("p", "note", "Practice against computer teams drafting from a 2027 consensus. Start a new draft or look back at your past mocks."));
@@ -15048,7 +15061,7 @@
     w.append(el("p", "note", `${mk.set.type === "snake" ? "Snake" : "Auction"} · ${T} teams · ${mkSlotList(mk.set.roster).length} roster spots a team · ${where}.${done ? "" : " It picks up right where you left it: Resume in the room starts the clock."}`));
     const row = el("div", "mkpagebtns"), enter = el("button", "btn mkgo", done ? "See the results" : "Return to draft"); enter.type = "button"; enter.addEventListener("click", mkEnter);
     const end = el("button", "btn btn-quiet", done ? "New mock draft" : "End this draft"); end.type = "button";
-    end.addEventListener("click", () => { if (done || confirm("End this mock draft? It can't be resumed.")) { mkKeepEnded(); mk = null; mkRoom = false; mkSave(); render(); } });
+    end.addEventListener("click", () => { const go = () => { mkKeepEnded(); mk = null; mkRoom = false; mkSave(); render(); }; if (done) go(); else siteConfirm("End this mock draft? It can't be resumed.", "End draft", go); });
     if (!done) { const sm = el("button", "btn btn-quiet", "Simulate the rest and save"); sm.type = "button"; sm.addEventListener("click", mkSimRest); row.append(enter, sm, end); } else row.append(enter, end); w.append(row); box.append(w);
   }
   /* ---------- Mock draft history (Sean, 30 Nov 2026: "a separate page or area that houses each mock draft with an auto name for when it started ...
@@ -15348,7 +15361,7 @@
       const acts = el("div", "mksetacts");
       const pz = el("button", "btn mkpause", mk.paused ? "Resume" : "Pause"); pz.type = "button";
       pz.addEventListener("click", () => { mkUI.setHold = false; mk.paused = !mk.paused; mkLast = Date.now(); mkSave(); mkTick(true); mkDraw(); });
-      const quit = el("button", "btn btn-quiet", "End draft"); quit.type = "button"; quit.addEventListener("click", () => { if (confirm("End this mock draft? It can't be resumed.")) { mkUI.timer = false; mkUI.setHold = false; mkKeepEnded(); mk = null; mkSave(); render(); } });
+      const quit = el("button", "btn btn-quiet", "End draft"); quit.type = "button"; quit.addEventListener("click", () => siteConfirm("End this mock draft? It can't be resumed.", "End draft", () => { mkUI.timer = false; mkUI.setHold = false; mkKeepEnded(); mk = null; mkSave(); render(); }));
       acts.append(pz, quit); tp.append(acts);
       top.append(bg, tp);
     }
@@ -15583,7 +15596,7 @@
       pz.addEventListener("click", () => { mkUI.setHold = false; mk.paused = !mk.paused; mkLast = Date.now(); mkSave(); mkTick(true); mkDraw(); });
       const lv = el("button", "btn", "Pause and leave"); lv.type = "button"; lv.addEventListener("click", () => { mkUI.setHold = false; mkLeave(); });
       const sm = el("button", "btn", "Simulate the rest"); sm.type = "button"; sm.addEventListener("click", () => { mkUI.setHold = false; mkSimRest(); });
-      const quit = el("button", "btn", "End draft"); quit.type = "button"; quit.addEventListener("click", () => { if (confirm("End this mock draft? It can't be resumed.")) { mkUI.timer = false; mkUI.setHold = false; mkKeepEnded(); mk = null; mkRoom = false; mkSave(); render(); } });
+      const quit = el("button", "btn", "End draft"); quit.type = "button"; quit.addEventListener("click", () => siteConfirm("End this mock draft? It can't be resumed.", "End draft", () => { mkUI.timer = false; mkUI.setHold = false; mkKeepEnded(); mk = null; mkRoom = false; mkSave(); render(); }));
       acts.append(lv, sm, quit); tp.append(acts);
     return tp;
   }
