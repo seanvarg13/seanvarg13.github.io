@@ -5,7 +5,8 @@
    Simulate the rest runs, nothing saved), then sets them beside his real draft (hist/auction-2027.js in nomination order, plus the six players
    the site can't match): the n-th dearest price, price bands, money spent by lot, average price by stage of the draft, and the split between
    hitters, starters and relievers, each with where the real draft falls among the simulated ones (a real value at the 0th or 100th percentile
-   is a behaviour the room doesn't reproduce).
+   is a behaviour the room doesn't reproduce), and how many deep players the computer teams threw out early (Sean, 10 Dec 2026: "Heriberto
+   Hernandez and Chase Meidroth and Sean Burke shouldn't get nominated early").
    Usage: node tools/mock_check.cjs [N=20] [out.json]       repo only; ~11 s a draft */
 const path = require("path"), fs = require("fs"), H = require("./headless.cjs");
 const ROOT = path.resolve(__dirname, "..");
@@ -59,6 +60,10 @@ function profile(log) {
   for (const c in real.cum) line(`spent by lot ${c}`, real.cum[c], (p) => p.cum[c], 3);
   for (const s in real.stage) { line(`lots ${s} avg $`, real.stage[s].avg, (p) => p.stage[s].avg, 1); line(`lots ${s} %$1-2`, real.stage[s].cheap, (p) => p.stage[s].cheap); }
   for (const g of ["H", "SP", "RP"]) { line(`${g} $ share %`, real.pos[g].share, (p) => p.pos[g].share, 1); line(`${g} players`, real.pos[g].n, (p) => p.pos[g].n); line(`${g} top price`, real.pos[g].top[0], (p) => p.pos[g].top[0]); }
+  // nominations: lots <= 150 whose nominee's ADP is past 2 x the lot + 30 (Burke, ADP 158, at lot 45 is one), per draft, and the worst few
+  const odd = []; for (const s of sims) for (const l of s.log) if (l.n <= 150 && l.adp > 2 * l.n + 30) odd.push(l);
+  odd.sort((a, b) => (b.adp - 2 * b.n) - (a.adp - 2 * a.n));
+  console.log(`\ndeep players thrown out early (lot <= 150, ADP past 2 x lot + 30): ${(odd.length / N).toFixed(1)} a draft${odd.length ? " — " + odd.slice(0, 4).map((l) => `${l.nm} (ADP ${l.adp}) at lot ${l.n}`).join("; ") : ""}`);
   // who the room pays most for: the board's top 12 by ADP and their average price
   const pr = {}; for (const s of sims) for (const l of s.log) (pr[l.k] = pr[l.k] || { nm: l.nm, adp: l.adp, val: l.val, c: [] }).c.push(l.cost);
   console.log("\nthe board's top 12: ADP, $ column, average price in the sims (10th-90th)");

@@ -30,7 +30,7 @@ Actions read/write on this repo only, lives there, not here); `auto=1` makes a m
 question as a scheduled one. **It fires at 08:15 UTC** (4:15 New York in summer, 3:15 in winter, not the 4:45 it was meant to), and the
 gate's "too early before 4:40" turned every one of its runs away until 20 Oct 2026; an `auto=1` run now counts from 3:00 New York
 (every night game is final and on Savant by then) while the scheduled runs keep 4:40, which is what lets only the right one of the
-8:45 / 9:45 UTC pair through across daylight saving. A Claude routine ("Site daily update kick", 4:50) checks and kicks it too; GitHub's schedule stays as the last backup. **The stale-checkout guard** (8 Oct 2026): a run's checkout is main as it was when the run began, so a `tools/` script merged mid-run used to be ignored and its old output published (4 Oct's data.js, 7-8 Oct's career.js); `cloud_daily.py` now adopts main's copy of every build script before each step (`adopt_main_tools`, compile-checked) and, before each publish, re-runs every step of the run whose script or an import (`DEPS`: build_history → build_data, build_milb → both) changed on main after it ran — from the first stale step on, twice at most. `tools/cloud.json` is the switch: `{"daily": true}` =
+8:45 / 9:45 UTC pair through across daylight saving. A Claude routine ("Site daily update kick", 4:50) checks and kicks it too, in season only (15 Feb - 14 Nov; it fires February through November and does nothing the rest of that time, since 10 Dec 2026); GitHub's schedule stays as the last backup. **The stale-checkout guard** (8 Oct 2026): a run's checkout is main as it was when the run began, so a `tools/` script merged mid-run used to be ignored and its old output published (4 Oct's data.js, 7-8 Oct's career.js); `cloud_daily.py` now adopts main's copy of every build script before each step (`adopt_main_tools`, compile-checked) and, before each publish, re-runs every step of the run whose script or an import (`DEPS`: build_history → build_data, build_milb → both) changed on main after it ran — from the first stale step on, twice at most. `tools/cloud.json` is the switch: `{"daily": true}` =
 the cloud publishes and the Mac's job and publisher stand down (they read the file from `main`); `false` = the Mac
 publishes and the schedule does nothing (a manual run still works: Actions → Daily update → Run workflow, with
 optional `steps`, `rescore` years and `dry`; `steps` defaults to `auto`, which builds only what has new games — name the steps,
@@ -6692,7 +6692,7 @@ line can bring them back.
   - **Nominations** (`mkAiNominate`). His first 14 lots went strictly down the top (Ohtani, Judge, Soto, Skenes, Witt), so the first T lots take
     |gauss| × 1.5 (2.5 after). From lot ~50 on he mixed in cheap targets: 22% of his lots 51-100 and 34% of 101-150 sold for $4 or less. So from lot 3T,
     ~15% of nominations are a cheap player 60-200 spots down the board, one the nominating team would start. Sean had asked on 27 Nov 2026 for
-    "nothing extreme", and these sell for $1-4.
+    "nothing extreme", and these sell for $1-4. (History since 10 Dec 2026: it threw deep players out mid-draft, see the next entry.)
   - **Pace** (`mkCum`). It now reads his draft in lot order (`MK_LOTS`). It used to read his prices sorted high to low, which put the target 4-6 points
     ahead of his room between lots 25 and 100.
   - **Simulate the rest, two bugs.**
@@ -6708,3 +6708,44 @@ line can bring them back.
     - His room kept good players for late lots (Freeman, Perez, Riley at $16-17 past lot 100), so his lots 101-150 averaged $7.1 against the room's $5.9.
     - The room drafts ~3 more relievers and ~5 fewer starters than his room, and starters take 30.5% of the money against his 32.1%. This comes from the
       2027 board, which ranks fewer starters near the top; left as the rankings' call.
+
+* **No mock board refresh in the off-season; the Mock draft's nominations and prices re-fitted (Sean, 10 Dec 2026: "get rid of the agent we have now
+  set up to daily update the mock draft board ... keep it so the daily data updates are only during season ... get the mock draft behavior to line up
+  with the 2026 draft, get it as close as possible to reality", then "get rid of the random crazy out of order nominations. Like it doesn't have to be
+  exactly in order of the board or even close to that. But Heriberto Hernandez and Chase Meidroth and Sean Burke shouldn't get nominated early like
+  they did in my mock")**:
+  - **The scheduled task** "Site daily update kick" lost its off-season branch: from 15 Nov to 14 Feb it no longer re-reads the public 2027 rankings
+    and ADP into `hist/adp-2027.js` every morning or searches for new lists. It fires February through November (`50 4 * 2-11 *`, New York) and
+    still kicks the daily update in season. The twice-monthly "Off-season data check" (Steamer / ZiPS, NFBC and ESPN ADP, awards, moves) and
+    `moves.yml` (the winter's signings each morning) are unchanged. The ranking scrapers stay in `tools/build_offseason.py`, run by hand only.
+  - **Nominations** (`mkAiNominate`, `mkNomKey`, `mkNomZ`). The 9 Dec rule above is gone. It drew one nomination in seven, from lot 42 on, from
+    60-200 places down the board, which is how Burke (ADP 158), Hernández (204) and Meidroth (239) came up at lots 45-70: about 11 nominations a draft
+    in the first 120 lots came from 30+ places down. Now:
+    - **His place**: each player has a place in this draft's order: his ADP, times a draw fixed for him for the whole draft. A reliever's place
+      starts from the geometric mean of his ADP and the rank his $ puts him at (his room nominated the closers mid-draft); a starter's from his
+      ADP × 0.85.
+    - **The draw**: a normal z from a hash of the draft's start time (`mk.started`) and his key, so a resumed draft keeps it.
+      - z below 0 moves him up by at most a quarter: × exp(0.15 z), with z floored at −2.
+      - z above 0 moves him back by × exp(z), saturating at 3×. The top ~35 barely move (the factor ramps in with the place).
+    - **Each lot**: a team takes |gauss| places from the top of that order (× 1 in the first round of lots, × 2 after). A team down to its last
+      dollars still nominates a starter it needs, as before.
+    - **What it gives**: a good player can slip a long way, as Freeman, Riley and Seager did in his room (lots 104-124, $16-17), but a deep one never
+      jumps the queue. In 60 test drafts no nomination by lot 150 had an ADP past 2 × the lot + 30 (it was 7.8 a draft).
+      - Burke's earliest lot was 90 (median ~155), Hernández's 140 (~210), Meidroth's 156 (~240).
+      - About one ADP 150-172 player a draft comes up in lots 87-98, at $2-6, like the $2-4 players his room took there (Ponce, Adell, Happ, Uribe).
+  - **Prices**, fitted with `tools/mock_check.cjs` (16 drafts a try, ~40 tries; it now also counts deep players thrown out early):
+    - **Calibration**: smooth in log ADP (`MK_CAL` / `mkCalib`). The old steps (0.9 up to ADP 150, 2.7 after) priced ADP 151-160 above ADP 140-150,
+      which showed once nominations stopped following the board: Bryson Stott, ADP 155, sold for $17 at lot 108.
+    - **Room mood**: wider for ADP 43-224 (σ 0.37, held to −45% / +50%). His room paid $3 for Arozarena and $17 for Freeman.
+    - **Pace** (`mkPace`): the money still in the room against what his room had left after the same number of lots, raised to the 1.5th power
+      and held to 0.6-1.5. It now works both ways. It applies to everyone after the first 3T lots; a star who slips meets it too.
+    - **Starters past ADP 10**: × 1.05.
+  - **Against his auction** (60 drafts; real / now / before):
+    - Top-20 average: 50.5 / 51.4 / 53.2. Ohtani: 108 / 109-120 (the three batches' medians) / 114.
+    - Price bands: $5-9 38 / 39 / 54; $3-4 33 / 33 / 27; $10-19 50 / 47 / 43; $1 157 / 149 / 155.
+    - Starters: 32.1% / 31.6% / 30.5% of the money, 103 / 100 / 98 players. Relievers: 36 / 38 / 39.
+  - **Still apart**:
+    - Lots 101-150 average $5.4 against his $7.1, and lots 151-200 $3.0 against $2.2. His room left more good players to lots 100-150 by throwing
+      cheap ones out in lots 43-100 (Santillan $1 at lot 59), which is the thing the new order won't do.
+    - The 7th price is ~$50 against his $46.
+    - The $20-29 band holds 19 players against his 13.
