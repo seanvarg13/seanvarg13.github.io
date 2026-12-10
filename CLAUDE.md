@@ -6806,3 +6806,7 @@ line can bring them back.
     price, each beside his room. It no longer crashes after its profile: it loads `hist/auction-2027.js` once, since `require` caches it.
   - **History**: the 10 Dec entry above's "Nominations" bullets (slips to 3×, the reliever geometric mean, starters 15% sooner, × 2 after the first
     round, the room pace's 1.5th power) describe the room before this.
+
+* **Classic is the default look again (Sean, 10 Dec 2026: "the big soft changes to everything recently, I want to revert back")**: `DRAFT_LOOK` in `themes.js` defaults to Classic (class `oldlook`, the site as it was before 17 Nov 2026); the Manrope look is Appearance ▸ Look ▸ New, stored as `draft2027.look = "new"` (a device that had picked Classic keeps Classic). Nothing else changed.
+
+* **Soft passes and shadows taken out (Sean, 10 Dec 2026: "Make the tables like that too, like revert everything", "Shadows too")**: out of `styles.css` — the 5 Dec trial blocks that restyled the Leaderboard, home's and the player page's tables (rounded frames, history-style headers, soft pills), the soft Leaders bar / draft-prep links / desktop header buttons, and the 17 Nov "no soft shadows" block, so tables and boxes carry their shadows again. The Mock draft room's own soft styling and all functionality are untouched.
