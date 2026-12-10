@@ -14522,9 +14522,24 @@
   }
   /* relievers go for less than their rank's price (Sean, 6 Dec 2026, from his league's 2026 auction: 22 relievers averaged $4.05 where the curve had $8.66, the top ones $16 / $7 / $8 against $43 / $34 / $18): about 0.42 of it */
   const mkRpMul = (x) => (x && x.role === "RP" ? 0.42 : 1);
-  function mkDollars(set) {
+  // what the room pays (Sean, 10 Dec 2026, after the $ column read Ohtani $98 and Soto $58 where the computer teams paid about $114 and $45): the
+  // room's average price for a player of this ADP over the curve's price for it, by kind, from 60 simulated drafts on the room's own logic,
+  // smoothed in log ADP. With it the column sits within about $1 of the average price at every stretch of the board, where the curve read $13
+  // under for ADP 1-4 and $11 over for 5-12. The $ column shows it; the computer teams bid off the curve (mkMarket) as before, and Draft mode's
+  // auction values keep the plain curve. Re-fit it when the room's pricing changes (tools/mock_paid.cjs, from drafts tools/mock_check.cjs saves)
+  const MK_PAID = { k: [1, 2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25, 30, 40, 50, 60, 75, 90, 105, 120, 140, 160, 180, 200, 225, 250, 280, 320, 350],
+    H: [1.19, 1.14, 1.19, 1.06, 0.97, 0.9, 0.77, 0.75, 0.77, 0.8, 0.89, 0.94, 0.95, 1, 1.06, 1.1, 1.16, 1.21, 1.24, 1.26, 1.25, 1.22, 1.19, 1.18, 1.17, 1.15, 1.12, 1.1, 1.09],
+    SP: [1.19, 1.14, 1.19, 1.14, 1, 0.89, 0.72, 0.74, 0.84, 0.91, 0.93, 0.98, 1.03, 1.09, 1.13, 1.18, 1.23, 1.26, 1.29, 1.31, 1.29, 1.23, 1.19, 1.17, 1.16, 1.14, 1.11, 1.1, 1.09],
+    RP: [1.19, 1.14, 1.19, 1.11, 1, 0.89, 0.75, 0.75, 0.78, 0.85, 0.93, 0.96, 0.98, 1.03, 1.08, 1.14, 1.23, 1.32, 1.36, 1.38, 1.38, 1.36, 1.31, 1.25, 1.18, 1.12, 1.09, 1.07, 1.07] };
+  function mkPaidMul(x) {
+    const K = MK_PAID.k, V = MK_PAID[x.type === "H" ? "H" : x.role === "RP" ? "RP" : "SP"], a = x.adp;
+    if (a <= K[0]) return V[0]; if (a >= K[K.length - 1]) return V[V.length - 1];
+    for (let i = 1; i < K.length; i++) if (a <= K[i]) { const f = Math.log(a / K[i - 1]) / Math.log(K[i] / K[i - 1]); return V[i - 1] + (V[i] - V[i - 1]) * f; }
+    return 1;
+  }
+  function mkDollars(set, room) {
     const N = set.teams * mkSlotList(set.roster).length, curve = mkCurve(N, set.teams, set.budget), out = new Map();
-    mkPool().forEach((x) => out.set(x.k, x.adp <= N ? Math.max(1, Math.round(curve[x.adp - 1] * mkRpMul(x))) : 0));
+    mkPool().forEach((x) => out.set(x.k, x.adp <= N ? Math.max(1, Math.round(curve[x.adp - 1] * mkRpMul(x) * (room ? mkPaidMul(x) : 1))) : 0));
     return out;
   }
   // computer teams draft with a style each (stars and scrubs, balanced, bargain hunters, early spenders, pitching- or hitting-heavy),
@@ -14549,7 +14564,7 @@
     return Math.max(0.6, Math.min(1.6, left > 0 ? money / left : 1));
   }
   let mkDollarCache = null;
-  const mkVal = (k) => { if (!mk) return 0; const sig = JSON.stringify([mk.set.teams, mk.set.roster, mk.set.budget, mkPoolCache && mkPoolCache.sig]); if (!mkDollarCache || mkDollarCache.sig !== sig) mkDollarCache = { sig, m: mkDollars(mk.set) }; return mkDollarCache.m.get(k) || 0; };
+  const mkVal = (k) => { if (!mk) return 0; const sig = JSON.stringify([mk.set.teams, mk.set.roster, mk.set.budget, mkPoolCache && mkPoolCache.sig]); if (!mkDollarCache || mkDollarCache.sig !== sig) mkDollarCache = { sig, m: mkDollars(mk.set, true) }; return mkDollarCache.m.get(k) || 0; };
   const mkTaken = () => new Set(mk ? mk.log.map((l) => l.k) : []);
   const mkSpots = () => mkSlotList(mk.set.roster).length;
   const mkOpen = (t) => mkSpots() - t.picks.length;
@@ -14638,11 +14653,12 @@
   // the room's pace (10 Dec 2026): the money still in the room against what his room had left after the same number of lots (it left $20 of its
   // $2,800 on the table, hence 0.993), both ways — a room with more to spend than his had pays more for what's left, one with less pays less.
   // Until then this compared money spent and only ever braked, which let a slow room sit on its money to the end and sell the last 150 players
-  // at $2-4 (his went for $1-2)
+  // at $2-4 (his went for $1-2). Cubed since the nominations follow the board (10 Dec 2026, later): the board's order spends the money faster
+  // through lots 51-100 than his room did (it threw cheap players out there), and the 1.5th power let the room run 3 points ahead of him by lot 100
   function mkPace(t) {
     const T = mk.teams.length, avg = mk.teams.reduce((q, u) => q + (mk.set.budget - u.budget), 0) / T;
     const have = mk.teams.reduce((q, u) => q + u.budget, 0), want = T * mk.set.budget * (1 - 0.993 * mkCum(mk.log.length));
-    const room = want > 0 ? Math.max(0.6, Math.min(1.5, Math.pow(have / want, 1.5))) : 1;
+    const room = want > 0 ? Math.max(0.6, Math.min(1.5, Math.pow(have / want, 3))) : 1;
     const own = Math.max(0.75, Math.min(1.1, Math.pow((avg + 6) / ((mk.set.budget - t.budget) + 6), 0.3)));
     return room * own;
   }
@@ -14670,8 +14686,14 @@
     // prices and ADP 91-150 20-40% over what his room paid at those ranks; with these the n-th dearest player sells within about $1 of his from rank 30 down.
     // Smooth along the board since 10 Dec 2026 (mkCalib): the steps (0.9 up to ADP 150, 2.7 after) had priced ADP 151-160 above ADP 140-150, which
     // showed once the nominations stopped following the board (Bryson Stott, ADP 155, sold for $17 at lot 108)
-    const calib = mkCalib(x.adp);
-    const base = mkMarket(x) * calib * mood * mkBiasMul(x) * slip, infl = mkInflation();   /* a recapped player's price is his own whenever he comes up (Sean, 1 Dec 2026): early or late, no inflation swing */
+    // buzz (Sean, 10 Dec 2026: "I'm also not sure if a guy going earlier than his draft board slot suggests should be causing his price to be much
+    // higher than the board says. Idk if that happened in my real draft, and if it did then keep it"): it did. Against ESPN's 2026 ADP the players
+    // his room brought up 15%+ early went for 29% (board 1-60) and 50% (61-150) more than players of the same slot; on slot, about the same; late,
+    // ~10% less. So a player this room is hot on comes up early (mkNomKey) and every team prices him up, as much as 2.5x (three quarters of that at
+    // the very top, where a room agrees most), and one it's cold on goes a few percent under. The mock Sean played had the early players but not the
+    // reason: 39% of the top 150 came up early and went for +5% / +21%. Now 16% come up early and go for +23% / +54% (60 drafts)
+    const calib = mkCalib(x.adp), zb = mkNomZ(x.k), buzz = Math.exp((0.75 + 0.25 * Math.min(1, (x.adp - 1) / (2 * mk.set.teams))) * (0.5 * mkBuzz(zb) - 0.05 * Math.max(0, zb)));
+    const base = mkMarket(x) * calib * mood * buzz * mkBiasMul(x) * slip, infl = mkInflation();   /* a recapped player's price is his own whenever he comes up (Sean, 1 Dec 2026): early or late, no inflation swing */
     const per = mk.teams.reduce((s, t) => s + t.budget, 0) / Math.max(1, mk.teams.reduce((s, t) => s + mkOpen(t), 0));
     A.vals = mk.teams.map((t, i) => {
       if (t.me && !mk.set.sim) return 0;   /* set.sim: a test flag that lets the user's seat bid like a computer team (28 Nov 2026) */
@@ -14713,21 +14735,12 @@
     mk.clock = mk.set.nomSecs * 1000; mk.wait = mkAiDelay(); mkSave(); mkDraw();
     if (mk.teams[n].me) setTimeout(() => mkSnd("turn"), 450);
   }
-  // nominations the way a real room makes them: the stars go first (Ohtani, Judge, Soto, Skenes, Witt opened Sean's 2026 draft), then a
-  // mix of big names thrown out to drain budgets and players a team wants cheap; a team down to its last dollars nominates $1 targets
-  // the order the computer teams nominate in (Sean, 10 Dec 2026: "get rid of the random crazy out of order nominations. Like it doesn't have to be
-  // exactly in order of the board or even close to that. But Heriberto Hernandez and Chase Meidroth and Sean Burke shouldn't get nominated early"):
-  // every player has a place in this draft's order, his rank on the board moved by a draw fixed for him for the whole draft. A player can slip a
-  // long way back (his room left Freeman, Riley, Seager and Eury Perez to lots 104-124 and still paid $16-17), up to about 3x his rank, but comes
-  // up at most a quarter early: Sean Burke (ADP 158) no sooner than ~lot 115, Hernández (204) ~150, Meidroth (239) ~175, where the rule this replaced
-  // (one lot in seven a cheap player 60-200 places down, from lot 42) threw them out at lots 45-70 — about 11 such nominations a draft. The stars
-  // barely move (his room opened strictly down the top). A reliever's place is halfway (the geometric mean) between his board rank and where his $
-  // puts him: Sean's room nominated the closers mid-draft (Mason Miller lot 41, Cade Smith 68, Duran 80) and paid $4-16 for them; a starter's is
-  // 15% sooner (his room bought 103 starters; on the board's order it bought 98)
-  // the room's price for a player of this ADP against the $ column, smooth along the board (interpolated in log ADP). Fitted 10 Dec 2026 with
-  // tools/mock_check.cjs (16 drafts a try) on the nominations below: the second tier (ADP 5-16) under its $, the middle near it, and a lift for
-  // ADP ~165-255, where the room's teams have only bench spots left and would otherwise sell everyone at $1 (his room sold 34 at $2, 33 at $3-4)
-  const MK_CAL = [[1, 0.97], [4, 0.97], [6, 0.72], [10, 0.62], [16, 0.68], [28, 0.75], [50, 0.84], [75, 0.9], [105, 1], [135, 1.05], [165, 1], [195, 1.2], [225, 1.15], [255, 1.05], [290, 1]];
+  // the room's price for a player of this ADP against the curve (mkMarket), smooth along the board (interpolated in log ADP). Fitted 10 Dec 2026
+  // with tools/mock_check.cjs (14-16 drafts a try) on the nominations below: the second tier (ADP 5-55) under the curve, the middle near it, and a
+  // lift for ADP ~165-255, where the room's teams have only bench spots left and would otherwise sell everyone at $1 (his room sold 34 at $2, 33
+  // at $3-4). Re-fitted the same evening once the nominations followed the board: ADP 5-7 stepped down and 28-40 held at 0.7, since the buzz
+  // below lifts the players a room is hot on and the rest have to sell for that much less
+  const MK_CAL = [[1, 0.95], [4, 0.95], [5, 0.85], [6, 0.77], [7, 0.62], [10, 0.58], [16, 0.63], [28, 0.7], [40, 0.7], [55, 0.76], [75, 0.92], [95, 1.02], [105, 1.03], [135, 1.05], [165, 1], [195, 1.2], [225, 1.15], [255, 1.05], [290, 1]];
   function mkCalib(a) {
     const c = MK_CAL; if (a <= c[0][0]) return c[0][1]; if (a >= c[c.length - 1][0]) return c[c.length - 1][1];
     for (let i = 1; i < c.length; i++) if (a <= c[i][0]) { const [a0, m0] = c[i - 1], [a1, m1] = c[i], f = Math.log(a / a0) / Math.log(a1 / a0); return m0 + (m1 - m0) * f; }
@@ -14738,14 +14751,23 @@
     const r = (a) => { a = (a + 0x6D2B79F5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     return Math.sqrt(-2 * Math.log(r(h) || 1e-9)) * Math.cos(2 * Math.PI * r(h ^ 0x9E3779B9));
   }
+  // buzz: a draw under -0.7 (about one player in four) is a player this room is hot on, up to 1.8 at -2.5
+  const mkBuzz = (z) => Math.max(0, -Math.max(z, -2.5) - 0.7);
+  // nominations the way a real room makes them: the stars go first (Ohtani, Judge, Soto, Skenes, Witt opened Sean's 2026 draft), then a
+  // mix of big names thrown out to drain budgets and players a team wants cheap; a team down to its last dollars nominates $1 targets
+  // the order the computer teams nominate in (Sean, 10 Dec 2026: "make it so it like mostly goes by the general draft board order, obviously
+  // certain things can happen and it doesn't have to go exactly in order but mostly"): the board, every player moved by his draw for the draft. Buzz
+  // brings him up as much as 40% early (and he goes for more, mkNominate); a high draw lets him slip, at most half his rank late, the stars
+  // least. Earlier that day a player could slip to 3x his rank, a starter came up 15% early and a reliever halfway to the rank of his $, and 39% of
+  // the board's top 150 came up 15%+ early, where his room brought up 17% (against ESPN's 2026 ADP, tools/mock_board2026.json) — Sean: "keep it at
+  // the level the real draft had it at, because when I did the mock at a certain point it felt everyone was going way too early". Now about 15%,
+  // and 59% come up within 15% of their slot (his room 29%: it threw cheap players out mid-draft, which put the good ones later). The deep ones stay
+  // deep: Burke (ADP 158) no sooner than lot ~105, Hernández (204) ~130, Meidroth (239) ~185 in 60 drafts, and none past 2 x the lot + 30 by lot 150
   function mkNomKey(x) {
-    let a = x.adp;
-    if (x.role === "RP") { const m = mkMarket(x), c = mkMktCache.curve; let lo = 0, hi = c.length - 1; while (lo < hi) { const mid = (lo + hi) >> 1; if (c[mid] <= m) hi = mid; else lo = mid + 1; } a = Math.sqrt(a * Math.max(a, lo + 1)); }
-    else if (x.type === "P") a *= 0.85;
-    const z = mkNomZ(x.k), late = Math.min(1, a / (2.5 * mk.set.teams));   /* the stars slip least */
-    let f = z < 0 ? Math.exp(0.15 * Math.max(z, -2)) : Math.exp(late * z);
-    if (f > 1) f = 1 + 2 * (1 - Math.exp(-(f - 1) / 2));   /* a slip saturates at 3x */
-    return a * f + x.adp / 1e4;
+    const a = x.adp, z = mkNomZ(x.k), late = Math.min(1, a / (2.5 * mk.set.teams));   /* the stars slip least */
+    let f = z < 0 ? Math.exp(-0.3 * mkBuzz(z)) : Math.exp(0.4 * late * z);
+    if (f > 1) f = 1 + 0.5 * (1 - Math.exp(-(f - 1) / 0.5));   /* a slip saturates at half his rank late */
+    return a * f + a / 1e4;
   }
   function mkAiNominate(ti) {
     const taken = mkTaken(), t = mk.teams[ti], avail = mkPool().filter((x) => !taken.has(x.k) && mkCanAdd(t, x, mk.set.roster));
@@ -14754,10 +14776,10 @@
     let pick;
     if (poor) pick = avail.filter((x) => mkFillsStarter(t, x, mk.set.roster))[Math.floor(Math.random() * 6)] || avail[0];
     // this draft's order with a little volatility on each lot: |gauss| places from the top in the first round of lots (his room opened strictly
-    // down the top), × 2 after, so most nominations are the next player or two in the order
+    // down the top), × 1.2 after, so most nominations are the next player in the order
     else {
       const key = new Map(avail.map((x) => [x.k, mkNomKey(x)])), ord = avail.slice().sort((p, q) => key.get(p.k) - key.get(q.k));
-      pick = ord[Math.min(ord.length - 1, Math.floor(Math.abs(gauss()) * (mk.log.length < mk.set.teams ? 1 : 2)))];
+      pick = ord[Math.min(ord.length - 1, Math.floor(Math.abs(gauss()) * (mk.log.length < mk.set.teams ? 1 : 1.2)))];
     }
     const open = !poor && Math.random() < 0.15 ? Math.max(1, Math.min(mkMaxBid(t), Math.round(0.4 * mkMarket(pick)))) : 1;
     mkNominate(ti, pick.k, open);
