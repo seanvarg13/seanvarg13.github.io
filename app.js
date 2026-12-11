@@ -15262,13 +15262,13 @@
   function mkDraw() {
     if (state.mode !== "mock" || !mk || !mkRoom || mkUI.qdrag) return;   // the room, a popup since 29 Oct 2026; a queue row mid-drag isn't redrawn under the finger
     const box = mkRoomEl(); mkRoomSync();
-    const inner0 = box.querySelector(".mkside .mkscroll, .mkside .mkboardw");
+    const inner0 = box.querySelector(".mkside .mkscroll, .mkside .mkboardw, .mklist .mkboardw");
     const keep = { list: box.querySelector(".mklist")?.scrollTop || 0, side: box.querySelector(".mkside")?.scrollTop || 0, inner: inner0 ? [inner0.scrollTop, inner0.scrollLeft] : null, tab: box._tab, focus: document.activeElement && document.activeElement.id === "mkq", cust: document.activeElement && document.activeElement.id === "mkcust" };
     box.replaceChildren();
     if (mk.status === "done") { const x = el("button", "mkx", "×"); x.type = "button"; x.setAttribute("aria-label", "Leave the draft room"); x.title = "Leave the room: pause the draft or end it"; x.addEventListener("click", () => { if (mk && mk.status === "done" && mk.askName) mkNameFin(""); else mkAskLeave(); }); box.append(x); }
     if (mk.status === "done") { mkDrawDone(box); if (mk.askName) box.append(...mkNameWin()); else if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind)); return; }
     if (mkUI.tab === "team") { mkUI.tab = "teams"; mkUI.teamView = "roster"; } if (mkUI.tab === "log") { mkUI.tab = "board"; mkUI.boardView = "pick"; } if (mkUI.side === "log") { mkUI.side = "board"; mkUI.boardView = "pick"; }
-    const mob = mobileView(), tabNow = (mob ? mkUI.tab : mkUI.side) + (mob && mkUI.tab === "teams" ? ":" + (mkUI.teamView === "picks" ? "p" : "r") + (mkUI.boardTeam ?? mk.me) : "") + (mob && mkUI.tab === "players" ? ":" + (mkUI.plView || "board") : "");
+    const mob = mobileView(), tabNow = (mob ? mkUI.tab : mkUI.side) + (mob && mkUI.tab === "teams" ? ":" + (mkUI.teamView === "picks" ? "p" : "r") + (mkUI.boardTeam ?? mk.me) : "") + (mob && mkUI.tab === "players" ? ":" + (mkUI.plView || "board") : "") + (mob && mkUI.tab === "board" ? ":" + (mkUI.boardView || "team") : "");
     const wideP = mobileView() && mkWide() && mkUI.tab === "players", left = box;   /* a wide screen: the clock, the bid box and the board take the left three fifths, the teams the right two */
     /* a wide room is two boxes like the phone's (Sean, 9 Dec 2026: "two separate boxes one having the timer and one being the nomination below that", "the team stuff up above is also not necessary"): the clock box with its Pause, then the nomination / on-the-clock box; no navy bar, no team ticker */
     const wd = mob && mkWide();
@@ -15282,7 +15282,7 @@
       // players my team board picks bar there")
       const wide = mkWide(), main = el("div", "mkmain one" + (wide && mkUI.tab === "players" ? " split" : ""));
       if (wide && mkUI.tab === "players") { const rt = el("div", "mkside mkfix mkrightcol"); rt.append(mkTeamsMob()); main.append(mkListPane(), rt); }   /* the Teams tab's whole job is the right two fifths (Sean, 5 Dec 2026) */
-      else if (mkUI.tab === "players" || mkUI.tab === "queue") { if (mobileView() && mkUI.tab === "queue") { mkUI.tab = "players"; mkUI.plView = "queue"; } main.append(mkListPane()); } else if (mkUI.tab === "teams") main.append(mkTeamPane()); else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "") + (mkUI.tab === "budget" ? " mkbudgetw" : "")); s.append(mkUI.tab === "budget" ? mkSidePane("teams") : mkSidePane(mkUI.tab)); main.append(s); }
+      else if (mkUI.tab === "players" || mkUI.tab === "queue") { if (mobileView() && mkUI.tab === "queue") { mkUI.tab = "players"; mkUI.plView = "queue"; } main.append(mkListPane()); } else if (mkUI.tab === "teams") main.append(mkTeamPane()); else if (mkUI.tab === "board") main.append(mkBoardPane()); else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "") + (mkUI.tab === "budget" ? " mkbudgetw" : "")); s.append(mkUI.tab === "budget" ? mkSidePane("teams") : mkSidePane(mkUI.tab)); main.append(s); }
       box.append(main, mkNav());
     } else {
       const main = el("div", "mkmain"), side = el("div", "mkside" + (MK_FIX.has(mkUI.side) ? " mkfix" : ""));
@@ -15296,7 +15296,7 @@
     if (mkUI.nom) box.append(...mkNomWin(mkUI.nom));
     const l = box.querySelector(".mklist"); if (l) l.scrollTop = keep.tab === tabNow ? keep.list : 0; mkUI._ls = keep.list;
     const s = box.querySelector(".mkside"); if (s) s.scrollTop = keep.side;
-    if (keep.inner && keep.tab === tabNow) { const n = box.querySelector(".mkside .mkscroll, .mkside .mkboardw"); if (n) { n.scrollTop = keep.inner[0]; n.scrollLeft = keep.inner[1]; } }
+    if (keep.inner && keep.tab === tabNow) { const n = box.querySelector(".mkside .mkscroll, .mkside .mkboardw, .mklist .mkboardw"); if (n) { n.scrollTop = keep.inner[0]; n.scrollLeft = keep.inner[1]; } }
     box._tab = tabNow;
     if (keep.focus) { const q = $("mkq"); if (q) { q.focus(); q.setSelectionRange(q.value.length, q.value.length); } }
     if (keep.cust) { const c = $("mkcust"); if (c) c.focus({ preventScroll: true }); }
@@ -15639,6 +15639,18 @@
       if (!mine.length) { const tr = el("tr"), td = el("td", "l mkslotempty", auc ? "No players bought yet." : "No picks yet."); td.colSpan = auc ? 6 : 5; tr.append(td); body.append(tr); }
     }
     const th = el("thead"); th.append(hd); tb.append(th, body); list.append(tb); pane.append(bar, list); return pane;
+  }
+  /* the phone's Board tab in the Queue's shape (Sean, 11 Dec 2026: "make it be structured like the queue so if ... a team had only made say 2 picks the
+     table is not the full screen length"): the Draft board | Picks switch is the filters box, then one framed box — the board fills the screen, the picks
+     list is as long as its picks */
+  function mkBoardPane() {
+    const view = (mkUI.boardView || "team") === "pick" ? "pick" : "team", pane = el("div", "mklistw mkboardpw"), bar = el("div", "mkbar"), row = el("div", "mkfrow"), sw = el("div", "mkqsw");
+    for (const [v, l] of [["team", "Draft board"], ["pick", "Picks"]]) { const on = view === v, b = el("button", "mkqswb" + (on ? " on" : ""), l); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { if (view !== v) { mkUI.boardView = v; mkDraw(); } }); sw.append(b); }
+    row.append(sw, el("span", "mkfsp")); bar.append(row);
+    const list = el("div", "mklist " + (view === "pick" ? "mkpicklist" : "mkboardlist"));
+    if (view === "pick") list.append(mkSidePane("log"));
+    else { const w = mkSidePane("board"), g = w.querySelector(".mkboardw"); if (g) list.append(g); }
+    pane.append(bar, list); return pane;
   }
   function mkSidePane(which) {
     const w = el("div", "mkpane");
