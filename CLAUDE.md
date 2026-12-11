@@ -6844,3 +6844,5 @@ line can bring them back.
 * **Draft room filters box, 11 Dec 2026**: the box is 49px tall, border-box, no padding above or below the 37px controls, so it matches the nomination box.
 
 * **Draft room filters box shows again (Sean, 11 Dec 2026)**: the 49px box had `min-height: 0` in a flex column, so it shrank to a sliver; it is `flex: 0 0 49px` with a 49px minimum.
+
+* **Air round the draft room's filters box (Sean, 11 Dec 2026)**: the 49px filters box has 10px of margin above and below it.
