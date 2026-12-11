@@ -909,6 +909,12 @@
   // the cached one as the offline fallback. The live site only (a local server has no need of it, and a worker there would hide an edit until
   // it refetched); ?sw=1 on the address tries it anywhere. The build.json reload above is what keeps it fresh: a new build's page carries new
   // stamps, and those are new URLs to the worker
+  // a phone stays upright (Sean, 11 Dec 2026): where the browser lets a page lock the screen (Android's installed app) it locks to portrait;
+  // iOS refuses any lock, so there only the phone's own Portrait Orientation Lock holds it
+  function lockPortrait() {
+    const go = () => { try { const o = screen.orientation; if (o && o.lock && mobileView()) o.lock("portrait").catch(() => {}); } catch (e) { /* no lock here */ } };
+    go(); document.addEventListener("click", go, { once: true, capture: true });
+  }
   function registerSW() {
     if (!("serviceWorker" in navigator) || !/^https?:$/.test(location.protocol)) return;
     if (!/\.github\.io$/.test(location.hostname) && !/[?&]sw=1(?:&|$)/.test(location.search)) return;
@@ -16825,5 +16831,5 @@
     return { LIST, get, set, sync, preview };
   })();
   // no credit line under the pages any more: it's at the end of the Stat glossary (minimal pass 5)
-  readTokens(); readMode(); ensureSortValid(); migrateTiersToMembers(); migrateTierOrder(); render(); setTb(); watchBuild(); registerSW(); seasonFx.sync(); HDR.sync(); setInterval(() => { seasonFx.sync(); HDR.sync(); }, 30 * 60e3);
+  readTokens(); readMode(); ensureSortValid(); migrateTiersToMembers(); migrateTierOrder(); render(); setTb(); watchBuild(); registerSW(); lockPortrait(); seasonFx.sync(); HDR.sync(); setInterval(() => { seasonFx.sync(); HDR.sync(); }, 30 * 60e3);
 })();
