@@ -14371,7 +14371,7 @@
   }
   function mkNav() {
     const n = el("nav", "mknav"); n.setAttribute("aria-label", "Draft room");
-    for (const [k, l] of (mkWide() ? [["players", "Draft"], ["board", "Board"], ["settings", "Settings"]] : [["players", "Players"], ["teams", "Teams"], ["board", "Board"], ["settings", "Settings"]])) {   /* the six tabs again (Sean, 4 Dec 2026) */
+    for (const [k, l] of (mkWide() ? [["players", "Draft"], ["board", "Board"], ["settings", "Settings"]] : [["players", "Players"], ["queue", "Queue"], ["teams", "Teams"], ["board", "Board"], ["settings", "Settings"]])) {   /* the six tabs again (Sean, 4 Dec 2026) */
       const b = el("button", "mknavb"); b.type = "button"; b.innerHTML = MK_ICON[k] + `<span>${l}</span>`; if (mkUI.tab === k) b.setAttribute("aria-current", "page");
       b.addEventListener("click", () => mkSetTab(k)); n.append(b); }
     return n;
@@ -15256,7 +15256,7 @@
     box.replaceChildren();
     if (mk.status === "done") { const x = el("button", "mkx", "×"); x.type = "button"; x.setAttribute("aria-label", "Leave the draft room"); x.title = "Leave the room: pause the draft or end it"; x.addEventListener("click", () => { if (mk && mk.status === "done" && mk.askName) mkNameFin(""); else mkAskLeave(); }); box.append(x); }
     if (mk.status === "done") { mkDrawDone(box); if (mk.askName) box.append(...mkNameWin()); else if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind)); return; }
-    if (mkUI.tab === "queue") { mkUI.tab = "players"; mkUI.plView = "queue"; } if (mkUI.tab === "team") { mkUI.tab = "teams"; mkUI.teamView = "roster"; } if (mkUI.tab === "log") { mkUI.tab = "board"; mkUI.boardView = "pick"; } if (mkUI.side === "log") { mkUI.side = "board"; mkUI.boardView = "pick"; }
+    if (mkUI.tab === "team") { mkUI.tab = "teams"; mkUI.teamView = "roster"; } if (mkUI.tab === "log") { mkUI.tab = "board"; mkUI.boardView = "pick"; } if (mkUI.side === "log") { mkUI.side = "board"; mkUI.boardView = "pick"; }
     const mob = mobileView(), tabNow = mob ? mkUI.tab : mkUI.side;
     const wideP = mobileView() && mkWide() && mkUI.tab === "players", left = box;   /* a wide screen: the clock, the bid box and the board take the left three fifths, the teams the right two */
     /* a wide room is two boxes like the phone's (Sean, 9 Dec 2026: "two separate boxes one having the timer and one being the nomination below that", "the team stuff up above is also not necessary"): the clock box with its Pause, then the nomination / on-the-clock box; no navy bar, no team ticker */
@@ -15271,7 +15271,7 @@
       // players my team board picks bar there")
       const wide = mkWide(), main = el("div", "mkmain one" + (wide && mkUI.tab === "players" ? " split" : ""));
       if (wide && mkUI.tab === "players") { const rt = el("div", "mkside mkfix mkrightcol"); rt.append(mkTeamsMob()); main.append(mkListPane(), rt); }   /* the Teams tab's whole job is the right two fifths (Sean, 5 Dec 2026) */
-      else if (mkUI.tab === "players") main.append(mkListPane()); else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "")); s.append(mkUI.tab === "teams" ? mkTeamsMob() : mkSidePane(mkUI.tab)); main.append(s); }
+      else if (mkUI.tab === "players" || mkUI.tab === "queue") main.append(mkListPane()); else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "")); s.append(mkUI.tab === "teams" ? mkTeamsMob() : mkSidePane(mkUI.tab)); main.append(s); }
       box.append(main, mkNav());
     } else {
       const main = el("div", "mkmain"), side = el("div", "mkside" + (MK_FIX.has(mkUI.side) ? " mkfix" : ""));
@@ -15479,10 +15479,10 @@
     const rs = el("button", "mkfreset", "Reset"); rs.type = "button"; rs.addEventListener("click", () => { mkUI.pos = "ALL"; mkUI.col = "per"; mkUI.q = ""; mkUI.sort = "adp"; mkUI.hide = false; mkUI.qOpen = false; mkDraw(); });
     const sb2 = el("button", "mkfsearch"); sb2.type = "button"; sb2.setAttribute("aria-label", "Search players"); sb2.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"></circle><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>';
     sb2.addEventListener("click", () => { mkUI.qOpen = !mkUI.qOpen; mkDraw(); if (mkUI.qOpen) { const i = document.getElementById("mkq"); if (i) i.focus(); } });
-    if (mobileView()) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "seg mkplsw"); for (const [v, l] of [["board", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String((mkUI.plView || "board") === v)); b.addEventListener("click", () => { mkUI.plView = v; mkDraw(); }); sw.append(b); } row.append(sw); }
+    if (false) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "seg mkplsw"); for (const [v, l] of [["board", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String((mkUI.plView || "board") === v)); b.addEventListener("click", () => { mkUI.plView = v; mkDraw(); }); sw.append(b); } row.append(sw); }
     row.append(el("span", "mkfsp"), pb, sb2);
     bar.append(row); if (mkUI.qOpen || mkUI.q) bar.append(q);
-    const list = el("div", "mklist"); list.append(mkTable(mobileView() && mkUI.plView === "queue"));
+    const list = el("div", "mklist"); list.append(mkTable(mobileView() && mkUI.tab === "queue"));
     pane.append(bar, list); return pane;
   }
   /* drag a queued player to a new spot, ESPN's way: grab the handle, the row follows, drop to keep (pointer events, so a finger works too) */
@@ -15509,7 +15509,7 @@
       document.addEventListener("pointermove", move, { passive: false }); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
     });
   }
-  function mkDrawList() { const l = document.querySelector(".mklist"); if (l) l.replaceChildren(mkTable(mobileView() && mkUI.plView === "queue")); }
+  function mkDrawList() { const l = document.querySelector(".mklist"); if (l) l.replaceChildren(mkTable(mobileView() && mkUI.tab === "queue")); }
   function mkTable(qv) {   /* qv: the queue view — the same table over his queued players in his order, ↑ / × in the action cell (Sean, 2 Dec 2026) */
     const taken = mkTaken(), me = mk.teams[mk.me], auc = mk.set.type === "auction", A = mk.auc;
     const off = mk.set.offline, myTurn = off ? mk.status === "live" : !mk.paused && mk.status === "live" && (auc ? A.phase === "nom" && mk.teams[A.nom].me : mk.teams[mkOnClock()].me);
