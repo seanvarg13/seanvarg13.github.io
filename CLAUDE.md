@@ -6854,3 +6854,5 @@ line can bring them back.
 * **The draft room's filters bar is gone (Sean, 11 Dec 2026)**: the timer box is one row, Pause / Resume / Start now at the left, the clock in the middle, the Position menu and search button (44px, Pause's height) at the right (`mkListPane` puts them in `.mkfctl` inside the top box, `mkUI._fctl` keeps them across live redraws; an open search box takes a row under them). The auction's "$ left · max $" is a line under the timer again (`.mkbline`; the earlier one sat in the title strip, which is hidden). The draft board is that much taller. Not checked on a phone.
 
 * **The timer box back; the filters box under the nomination box (Sean, 11 Dec 2026)**: the previous entry is undone except the money line under the clock (`.mkbline`, pinned at the box's foot). The Position / search box is back between the nomination box and the board, 49px like the nomination box; the timer box, nomination box, filters box and board are all 10px apart.
+
+* **Start now in Pause's spot before the draft (Sean, 11 Dec 2026)**: during the pre-draft minute the room's Pause button reads Start now and starts the draft (`mkGo`).

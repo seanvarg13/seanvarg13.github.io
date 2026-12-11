@@ -15377,8 +15377,8 @@
     const al = el("label", "mkauto"), sw = el("button", "mksw"); sw.type = "button"; sw.setAttribute("aria-pressed", String(mk.autoQ !== false)); sw.setAttribute("aria-label", "Auto-draft from my queue");
     sw.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); ttl.append(tt);
     /* a Pause / Resume of its own in the big box (Sean, 6 Dec 2026: "a pause button ... so I can just pause the draft timer at my leisure") */
-    const pzb = el("button", "mkpzb", mk.paused ? "Resume" : "Pause"); pzb.type = "button"; pzb.hidden = mk.status === "done" || mk.status === "pre"; top.classList.toggle("mkpre", mk.status === "pre");
-    pzb.addEventListener("click", () => { mkAudio(); if (mk.paused) { if (mkUI.setHold || mkUI.leaveHold || mkUI.rwHold) return; mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } else { mk.paused = true; mkSave(); } mkDraw(); });
+    const pzb = el("button", "mkpzb", mk.status === "pre" ? "Start now" : mk.paused ? "Resume" : "Pause"); pzb.type = "button"; pzb.hidden = mk.status === "done"; if (mk.status === "pre") pzb.dataset.go = "1"; top.classList.toggle("mkpre", mk.status === "pre");
+    pzb.addEventListener("click", () => { mkAudio(); if (mk.status === "pre") { mkGo(); return; } if (mk.paused) { if (mkUI.setHold || mkUI.leaveHold || mkUI.rwHold) return; mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } else { mk.paused = true; mkSave(); } mkDraw(); });
     top.append(pzb);
     if (auc) { const me2 = mk.teams[mk.me], bl = el("div", "mkbline"); bl.append(el("b", null, `$${me2.budget} left \u00b7 max $${Math.max(0, mkMaxBid(me2))}`)); top.append(bl); }   /* the money under the timer (Sean, 11 Dec 2026) */
     top.classList.add("mkesp"); top.append(ttl, row, btns); if (auc || (mobileView() && mkWide())) top.classList.add("mkc");   /* the clock and what's happening on one line (27 Nov 2026) */
