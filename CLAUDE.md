@@ -6862,3 +6862,5 @@ line can bring them back.
 * **The money line not bold (Sean, 11 Dec 2026)**: the room's "$ left · max $" under the clock is regular weight.
 
 * **Your nomination keeps its outline (Sean, 11 Dec 2026)**: the light-blue "Your nomination" box (`.mkauc.mkmyturn`) has the room's 2px navy border and shadow like the other boxes.
+
+* **Every draft board box one size (Sean, 11 Dec 2026)**: the room's board cells (`.mkbc`) are all 52px tall (`grid-auto-rows`, the team-name row its own height), the price, name and team each one line cut short with "…" if long.
