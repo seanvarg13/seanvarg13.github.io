@@ -6870,3 +6870,6 @@ line can bring them back.
 * **Teams and Budget are two tabs (Sean, 11 Dec 2026)**: a phone's draft room tabs are Players · Queue · Teams (each team's roster, the old Roster view) · Budget (every team's money, the old Budget view) · Board · Settings; the Roster / Budget switch is gone (`mkTeamsMob` unused).
 
 * **The Draft board | Queue switch white (Sean, 11 Dec 2026)**: its strip is white and the unpicked side navy text; the picked side stays navy with white type.
+
+* **Queue off the bottom tabs (Sean, 11 Dec 2026)**: a phone's draft room tabs are Players · Teams · Budget · Board · Settings; the Draft board | Queue switch in the filters bar flips the list in place and the Players tab stays lit (`mkUI.plView`; an old `mkUI.tab` of queue becomes Players with the queue shown).
+* **All Pos and search as tall as the switch (Sean, 11 Dec 2026)**: in the room's filters bar the position menu and the search button are 40px, the Draft board | Queue switch's height.

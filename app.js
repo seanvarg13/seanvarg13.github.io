@@ -14372,7 +14372,7 @@
   }
   function mkNav() {
     const n = el("nav", "mknav"); n.setAttribute("aria-label", "Draft room");
-    for (const [k, l] of (mkWide() ? [["players", "Draft"], ["board", "Board"], ["settings", "Settings"]] : [["players", "Players"], ["queue", "Queue"], ["teams", "Teams"], ["budget", "Budget"], ["board", "Board"], ["settings", "Settings"]])) {   /* the six tabs again (Sean, 4 Dec 2026) */
+    for (const [k, l] of (mkWide() ? [["players", "Draft"], ["board", "Board"], ["settings", "Settings"]] : [["players", "Players"], ["teams", "Teams"], ["budget", "Budget"], ["board", "Board"], ["settings", "Settings"]])) {   /* five tabs: Queue is the filters bar's switch on Players (Sean, 11 Dec 2026) */
       const b = el("button", "mknavb"); b.type = "button"; b.innerHTML = MK_ICON[k] + `<span>${l}</span>`; if (mkUI.tab === k) b.setAttribute("aria-current", "page");
       b.addEventListener("click", () => mkSetTab(k)); n.append(b); }
     return n;
@@ -15272,7 +15272,7 @@
       // players my team board picks bar there")
       const wide = mkWide(), main = el("div", "mkmain one" + (wide && mkUI.tab === "players" ? " split" : ""));
       if (wide && mkUI.tab === "players") { const rt = el("div", "mkside mkfix mkrightcol"); rt.append(mkTeamsMob()); main.append(mkListPane(), rt); }   /* the Teams tab's whole job is the right two fifths (Sean, 5 Dec 2026) */
-      else if (mkUI.tab === "players" || mkUI.tab === "queue") main.append(mkListPane()); else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "")); s.append(mkUI.tab === "teams" ? mkSidePane("team") : mkUI.tab === "budget" ? mkSidePane("teams") : mkSidePane(mkUI.tab)); main.append(s); }
+      else if (mkUI.tab === "players" || mkUI.tab === "queue") { if (mobileView() && mkUI.tab === "queue") { mkUI.tab = "players"; mkUI.plView = "queue"; } main.append(mkListPane()); } else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "")); s.append(mkUI.tab === "teams" ? mkSidePane("team") : mkUI.tab === "budget" ? mkSidePane("teams") : mkSidePane(mkUI.tab)); main.append(s); }
       box.append(main, mkNav());
     } else {
       const main = el("div", "mkmain"), side = el("div", "mkside" + (MK_FIX.has(mkUI.side) ? " mkfix" : ""));
@@ -15483,11 +15483,11 @@
     if (false) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "seg mkplsw"); for (const [v, l] of [["board", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String((mkUI.plView || "board") === v)); b.addEventListener("click", () => { mkUI.plView = v; mkDraw(); }); sw.append(b); } row.append(sw); }
     /* the Draft board | Queue switch back in the filters bar, in the season table's Regular Season / Playoffs dress (Sean, 11 Dec 2026) */
     if (mobileView()) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "mkqsw");
-      for (const [v, l] of [["players", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const b = el("button", "mkqswb" + (mkUI.tab === v ? " on" : ""), l); b.type = "button"; b.setAttribute("aria-pressed", String(mkUI.tab === v)); b.addEventListener("click", () => { if (mkUI.tab !== v) { mkUI.tab = v; mkDraw(); } }); sw.append(b); }
+      for (const [v, l] of [["board", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const on = (mkUI.plView || "board") === v, b = el("button", "mkqswb" + (on ? " on" : ""), l); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { if ((mkUI.plView || "board") !== v) { mkUI.plView = v; mkUI.tab = "players"; mkDraw(); } }); sw.append(b); }
       row.append(sw); }
     row.append(el("span", "mkfsp"), pb, sb2);
     bar.append(row); if (mkUI.qOpen || mkUI.q) bar.append(q);
-    const list = el("div", "mklist"); list.append(mkTable(mobileView() && mkUI.tab === "queue"));
+    const list = el("div", "mklist"); list.append(mkTable(mobileView() && mkUI.plView === "queue"));
     pane.append(bar, list); return pane;
   }
   /* drag a queued player to a new spot, ESPN's way: grab the handle, the row follows, drop to keep (pointer events, so a finger works too) */
@@ -15514,7 +15514,7 @@
       document.addEventListener("pointermove", move, { passive: false }); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
     });
   }
-  function mkDrawList() { const l = document.querySelector(".mklist"); if (l) l.replaceChildren(mkTable(mobileView() && mkUI.tab === "queue")); }
+  function mkDrawList() { const l = document.querySelector(".mklist"); if (l) l.replaceChildren(mkTable(mobileView() && mkUI.plView === "queue")); }
   function mkTable(qv) {   /* qv: the queue view — the same table over his queued players in his order, ↑ / × in the action cell (Sean, 2 Dec 2026) */
     const taken = mkTaken(), me = mk.teams[mk.me], auc = mk.set.type === "auction", A = mk.auc;
     const off = mk.set.offline, myTurn = off ? mk.status === "live" : !mk.paused && mk.status === "live" && (auc ? A.phase === "nom" && mk.teams[A.nom].me : mk.teams[mkOnClock()].me);
