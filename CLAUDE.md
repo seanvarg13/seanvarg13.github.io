@@ -6864,3 +6864,5 @@ line can bring them back.
 * **Your nomination keeps its outline (Sean, 11 Dec 2026)**: the light-blue "Your nomination" box (`.mkauc.mkmyturn`) has the room's 2px navy border and shadow like the other boxes.
 
 * **Every draft board box one size (Sean, 11 Dec 2026)**: the room's board cells (`.mkbc`) are all 52px tall (`grid-auto-rows`, the team-name row its own height), the price, name and team each one line cut short with "…" if long.
+
+* **Draft board | Queue switch back in the filters bar (Sean, 11 Dec 2026)**: on a phone the room's Position / search box leads with a Draft board | Queue switch (`.mkqsw`, `mkListPane`) in the player card's Regular Season / Playoffs dress — the band's blue strip with 5px round the buttons, the picked one navy with white type, the other plain white words — with no outline. It sets the same `mkUI.tab` as the Players / Queue tabs.

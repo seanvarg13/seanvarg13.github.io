@@ -15480,6 +15480,10 @@
     const sb2 = el("button", "mkfsearch"); sb2.type = "button"; sb2.setAttribute("aria-label", "Search players"); sb2.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"></circle><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>';
     sb2.addEventListener("click", () => { mkUI.qOpen = !mkUI.qOpen; mkDraw(); if (mkUI.qOpen) { const i = document.getElementById("mkq"); if (i) i.focus(); } });
     if (false) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "seg mkplsw"); for (const [v, l] of [["board", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String((mkUI.plView || "board") === v)); b.addEventListener("click", () => { mkUI.plView = v; mkDraw(); }); sw.append(b); } row.append(sw); }
+    /* the Draft board | Queue switch back in the filters bar, in the season table's Regular Season / Playoffs dress (Sean, 11 Dec 2026) */
+    if (mobileView()) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "mkqsw");
+      for (const [v, l] of [["players", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const b = el("button", "mkqswb" + (mkUI.tab === v ? " on" : ""), l); b.type = "button"; b.setAttribute("aria-pressed", String(mkUI.tab === v)); b.addEventListener("click", () => { if (mkUI.tab !== v) { mkUI.tab = v; mkDraw(); } }); sw.append(b); }
+      row.append(sw); }
     row.append(el("span", "mkfsp"), pb, sb2);
     bar.append(row); if (mkUI.qOpen || mkUI.q) bar.append(q);
     const list = el("div", "mklist"); list.append(mkTable(mobileView() && mkUI.tab === "queue"));
