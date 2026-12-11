@@ -14351,6 +14351,7 @@
     board: '<svg viewBox="0 0 24 24" aria-hidden="true">' + [3, 9.5, 16].map((y) => [3, 9.5, 16].map((x) => `<rect x="${x}" y="${y}" width="5" height="5" rx="1.2"></rect>`).join("")).join("") + "</svg>",
     queue: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 17l-5.8 3.3 1.4-6.4-4.9-4.4 6.5-.7z"></path></svg>',
     settings: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M10.3 2.5h3.4l.5 2.4c.6.2 1.1.5 1.6.9l2.3-.8 1.7 2.9-1.8 1.6c.1.6.1 1.1 0 1.7l1.8 1.6-1.7 2.9-2.3-.8c-.5.4-1 .7-1.6.9l-.5 2.4h-3.4l-.5-2.4c-.6-.2-1.1-.5-1.6-.9l-2.3.8-1.7-2.9 1.8-1.6a5 5 0 0 1 0-1.7L4.2 8.9l1.7-2.9 2.3.8c.5-.4 1-.7 1.6-.9zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"></path></svg>',
+    budget: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.5v2.1c2.3.3 3.9 1.6 4.2 3.7h-2.6c-.3-1-1.2-1.6-2.8-1.6-1.7 0-2.6.7-2.6 1.6 0 .9.7 1.4 3 1.9 3.3.7 5.3 1.8 5.3 4.4 0 2.2-1.7 3.7-4.5 4v2.1h-2.4v-2.1c-2.6-.3-4.4-1.8-4.6-4.1h2.6c.2 1.2 1.3 1.9 3.1 1.9 1.8 0 2.8-.7 2.8-1.7 0-1-.8-1.5-3.2-2-3.2-.6-5-1.7-5-4.2 0-2 1.6-3.5 4.3-3.8V2.5z"></path></svg>',
     log: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19zM11 6.5v6.1l4.4 2.6.95-1.6-3.35-2V6.5z"></path></svg>',
   };
   function mkSetTab(k) {
@@ -14371,7 +14372,7 @@
   }
   function mkNav() {
     const n = el("nav", "mknav"); n.setAttribute("aria-label", "Draft room");
-    for (const [k, l] of (mkWide() ? [["players", "Draft"], ["board", "Board"], ["settings", "Settings"]] : [["players", "Players"], ["queue", "Queue"], ["teams", "Teams"], ["board", "Board"], ["settings", "Settings"]])) {   /* the six tabs again (Sean, 4 Dec 2026) */
+    for (const [k, l] of (mkWide() ? [["players", "Draft"], ["board", "Board"], ["settings", "Settings"]] : [["players", "Players"], ["queue", "Queue"], ["teams", "Teams"], ["budget", "Budget"], ["board", "Board"], ["settings", "Settings"]])) {   /* the six tabs again (Sean, 4 Dec 2026) */
       const b = el("button", "mknavb"); b.type = "button"; b.innerHTML = MK_ICON[k] + `<span>${l}</span>`; if (mkUI.tab === k) b.setAttribute("aria-current", "page");
       b.addEventListener("click", () => mkSetTab(k)); n.append(b); }
     return n;
@@ -14379,7 +14380,7 @@
   // the panes whose header holds still with only the rows scrolling (Sean, 27 Nov 2026: "make this table like not scroll past the my team thing above
   // keep that and the header stable as one table ... I don't see the roster above the header as I scroll down"): the pane's own scroll box sits under
   // its fixed head with no padding over the rows, so the sticky column names sit flush at its top and nothing passes above them
-  const MK_FIX = new Set(["team", "teams", "board"]);
+  const MK_FIX = new Set(["team", "teams", "budget", "board"]);
   const mkSaveSet = () => { try { localStorage.setItem("draft2027.mock", JSON.stringify(mkSet)); } catch {} };
   const mkSave = () => { try { if (mk) localStorage.setItem("draft2027.mockdraft", JSON.stringify(mk)); else localStorage.removeItem("draft2027.mockdraft"); } catch {} };
   // the scoring the room's Proj column and team totals use: one of the saved Fantasy presets, picked at setup (Sean, 2 Oct 2026)
@@ -15271,7 +15272,7 @@
       // players my team board picks bar there")
       const wide = mkWide(), main = el("div", "mkmain one" + (wide && mkUI.tab === "players" ? " split" : ""));
       if (wide && mkUI.tab === "players") { const rt = el("div", "mkside mkfix mkrightcol"); rt.append(mkTeamsMob()); main.append(mkListPane(), rt); }   /* the Teams tab's whole job is the right two fifths (Sean, 5 Dec 2026) */
-      else if (mkUI.tab === "players" || mkUI.tab === "queue") main.append(mkListPane()); else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "")); s.append(mkUI.tab === "teams" ? mkTeamsMob() : mkSidePane(mkUI.tab)); main.append(s); }
+      else if (mkUI.tab === "players" || mkUI.tab === "queue") main.append(mkListPane()); else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "")); s.append(mkUI.tab === "teams" ? mkSidePane("team") : mkUI.tab === "budget" ? mkSidePane("teams") : mkSidePane(mkUI.tab)); main.append(s); }
       box.append(main, mkNav());
     } else {
       const main = el("div", "mkmain"), side = el("div", "mkside" + (MK_FIX.has(mkUI.side) ? " mkfix" : ""));
