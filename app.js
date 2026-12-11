@@ -15264,7 +15264,7 @@
     if (mk.status === "done") { const x = el("button", "mkx", "×"); x.type = "button"; x.setAttribute("aria-label", "Leave the draft room"); x.title = "Leave the room: pause the draft or end it"; x.addEventListener("click", () => { if (mk && mk.status === "done" && mk.askName) mkNameFin(""); else mkAskLeave(); }); box.append(x); }
     if (mk.status === "done") { mkDrawDone(box); if (mk.askName) box.append(...mkNameWin()); else if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind)); return; }
     if (mkUI.tab === "team") { mkUI.tab = "teams"; mkUI.teamView = "roster"; } if (mkUI.tab === "log") { mkUI.tab = "board"; mkUI.boardView = "pick"; } if (mkUI.side === "log") { mkUI.side = "board"; mkUI.boardView = "pick"; }
-    const mob = mobileView(), tabNow = mob ? mkUI.tab : mkUI.side;
+    const mob = mobileView(), tabNow = (mob ? mkUI.tab : mkUI.side) + (mob && mkUI.tab === "teams" ? ":" + (mkUI.teamView === "picks" ? "p" : "r") + (mkUI.boardTeam ?? mk.me) : "") + (mob && mkUI.tab === "players" ? ":" + (mkUI.plView || "board") : "");
     const wideP = mobileView() && mkWide() && mkUI.tab === "players", left = box;   /* a wide screen: the clock, the bid box and the board take the left three fifths, the teams the right two */
     /* a wide room is two boxes like the phone's (Sean, 9 Dec 2026: "two separate boxes one having the timer and one being the nomination below that", "the team stuff up above is also not necessary"): the clock box with its Pause, then the nomination / on-the-clock box; no navy bar, no team ticker */
     const wd = mob && mkWide();
@@ -15278,7 +15278,7 @@
       // players my team board picks bar there")
       const wide = mkWide(), main = el("div", "mkmain one" + (wide && mkUI.tab === "players" ? " split" : ""));
       if (wide && mkUI.tab === "players") { const rt = el("div", "mkside mkfix mkrightcol"); rt.append(mkTeamsMob()); main.append(mkListPane(), rt); }   /* the Teams tab's whole job is the right two fifths (Sean, 5 Dec 2026) */
-      else if (mkUI.tab === "players" || mkUI.tab === "queue") { if (mobileView() && mkUI.tab === "queue") { mkUI.tab = "players"; mkUI.plView = "queue"; } main.append(mkListPane()); } else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "")); s.append(mkUI.tab === "teams" ? mkSidePane("team") : mkUI.tab === "budget" ? mkSidePane("teams") : mkSidePane(mkUI.tab)); main.append(s); }
+      else if (mkUI.tab === "players" || mkUI.tab === "queue") { if (mobileView() && mkUI.tab === "queue") { mkUI.tab = "players"; mkUI.plView = "queue"; } main.append(mkListPane()); } else if (mkUI.tab === "teams") main.append(mkTeamPane()); else { const s = el("div", "mkside" + (MK_FIX.has(mkUI.tab) ? " mkfix" : "") + (mkUI.tab === "budget" ? " mkbudgetw" : "")); s.append(mkUI.tab === "budget" ? mkSidePane("teams") : mkSidePane(mkUI.tab)); main.append(s); }
       box.append(main, mkNav());
     } else {
       const main = el("div", "mkmain"), side = el("div", "mkside" + (MK_FIX.has(mkUI.side) ? " mkfix" : ""));
@@ -15290,7 +15290,7 @@
     if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind));
     if (mkUI.off) box.append(...mkOffWin(mkUI.off));
     if (mkUI.nom) box.append(...mkNomWin(mkUI.nom));
-    const l = box.querySelector(".mklist"); if (l) l.scrollTop = keep.list; mkUI._ls = keep.list;
+    const l = box.querySelector(".mklist"); if (l) l.scrollTop = keep.tab === tabNow ? keep.list : 0; mkUI._ls = keep.list;
     const s = box.querySelector(".mkside"); if (s) s.scrollTop = keep.side;
     if (keep.inner && keep.tab === tabNow) { const n = box.querySelector(".mkside .mkscroll, .mkside .mkboardw"); if (n) { n.scrollTop = keep.inner[0]; n.scrollLeft = keep.inner[1]; } }
     box._tab = tabNow;
@@ -15610,6 +15610,31 @@
       const quit = el("button", "btn", "End draft"); quit.type = "button"; quit.addEventListener("click", () => siteConfirm("End this mock draft? It can't be resumed.", "End draft", () => { mkUI.timer = false; mkUI.setHold = false; mkKeepEnded(); mk = null; mkRoom = false; mkSave(); render(); }));
       acts.append(lv, sm, quit); tp.append(acts);
     return tp;
+  }
+  /* the phone's Teams tab in the Players tab's shape (Sean, 11 Dec 2026: "where the filters box is, I want that to be the box where you have the teams
+     drop down ... select either roster view or pick view ... no outer box"): a filters box with Roster | Picks and the team menu, then the framed table */
+  function mkTeamPane() {
+    const teamI = mkUI.boardTeam ?? mk.me, t = mk.teams[teamI], auc = mk.set.type === "auction", view = mkUI.teamView === "picks" ? "picks" : "roster";
+    const pane = el("div", "mklistw mkteamw"), bar = el("div", "mkbar"), row = el("div", "mkfrow"), sw = el("div", "mkqsw");
+    for (const [v, l] of [["roster", "Roster"], ["picks", "Picks"]]) { const on = view === v, b = el("button", "mkqswb" + (on ? " on" : ""), l); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { if (view !== v) { mkUI.teamView = v; mkDraw(); } }); sw.append(b); }
+    const opts = mk.teams.map((x, i) => [String(i), x.me ? "Your team" : x.name]);
+    const tb0 = el("button", "mkfbtn mkteambtn", t.me ? "Your team" : t.name); tb0.type = "button"; tb0.setAttribute("aria-haspopup", "listbox");
+    tb0.addEventListener("click", (e) => { e.stopPropagation(); ddOpenOn(tb0, opts, String(teamI), (v) => { mkUI.boardTeam = +v; mkDraw(); }); });
+    row.append(sw, el("span", "mkfsp"), tb0); bar.append(row);
+    const list = el("div", "mklist mkteamlist"), tb = el("table", "sbt brt mkteam"), body = el("tbody"), hd = el("tr");
+    const projTd = (x) => { const pc = el("td", "kd"); if (x) { const pj = mkPer(x), pu = pj.indexOf("/"); if (pu > 0) pc.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pc.append(pj); } return pc; };
+    const nameTd = (x) => { const c = el("td", "l nm"); if (x) { const b = el("button", "linkbtn pbname", x.name); b.type = "button"; b.addEventListener("click", () => mkOpenCard(x)); c.append(b); } else c.append(el("span", "mkslotempty", "—")); return c; };
+    if (view === "roster") {
+      for (const h of ["Slot", "Player", "Tm", "Proj", ...(auc ? ["$"] : [])]) hd.append(el("th", h === "Player" || h === "Slot" ? "l" : null, h));
+      const ps = t.picks.map((q) => mkP(q.k)), a = mkAssign(ps, mk.set.roster);
+      a.slots.forEach((s, i) => { const o = a.own[i], x = o >= 0 ? ps[o] : null, tr = el("tr"); tr.append(el("td", "mkslot", MK_SLOTS.find(([k]) => k === s)[1]), nameTd(x), el("td", "c", x ? x.team || "" : ""), projTd(x)); if (auc) tr.append(el("td", null, x ? `$${t.picks[o].cost}` : "")); body.append(tr); });
+    } else {
+      const T = mk.set.teams, mine = mk.log.filter((l) => l.t === teamI);
+      for (const h of [auc ? "#" : "Pick", "Player", "Tm", "Pos", "Proj", ...(auc ? ["$"] : [])]) hd.append(el("th", h === "Player" ? "l" : null, h));
+      mine.forEach((l, j) => { const x = mkP(l.k), tr = el("tr"); tr.append(el("td", "mkslot", auc ? String(j + 1) : `${Math.floor((l.n - 1) / T) + 1}.${((l.n - 1) % T) + 1}`), nameTd(x), el("td", "c", x ? x.team || "" : ""), el("td", "c", x ? x.elig[0] || "" : ""), projTd(x)); if (auc) tr.append(el("td", null, `$${l.cost}`)); body.append(tr); });
+      if (!mine.length) { const tr = el("tr"), td = el("td", "l mkslotempty", auc ? "No players bought yet." : "No picks yet."); td.colSpan = auc ? 6 : 5; tr.append(td); body.append(tr); }
+    }
+    const th = el("thead"); th.append(hd); tb.append(th, body); list.append(tb); pane.append(bar, list); return pane;
   }
   function mkSidePane(which) {
     const w = el("div", "mkpane");
