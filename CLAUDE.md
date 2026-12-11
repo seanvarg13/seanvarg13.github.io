@@ -6840,3 +6840,5 @@ line can bring them back.
 * **Draft room tabs, icons back to 26px (Sean, 10 Dec 2026)**: buttons 42px, content top-aligned so the space under the labels is gone; icons 26px again.
 
 * **Draft room, 11 Dec 2026**: filters row controls 40px (box ~49px, the nomination box's height); tab buttons 48px with 8px of space above the icon and label.
+
+* **Draft room filters box, 11 Dec 2026**: the box is 49px tall, border-box, no padding above or below the 37px controls, so it matches the nomination box.
