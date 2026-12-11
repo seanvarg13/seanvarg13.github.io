@@ -15262,7 +15262,6 @@
     /* a wide room is two boxes like the phone's (Sean, 9 Dec 2026: "two separate boxes one having the timer and one being the nomination below that", "the team stuff up above is also not necessary"): the clock box with its Pause, then the nomination / on-the-clock box; no navy bar, no team ticker */
     const wd = mob && mkWide();
     box.classList.toggle("mkwd", !!wd);
-    mkUI._fctl = null;
     { const top = mkTop(), ttl = top.querySelector(".mktitle"), tbar = el("div", "mktop mkesp mktbar"); if (ttl && !wd) tbar.append(ttl); if (mk.set.type !== "auction" && !wd) box.append(mkTicker()); if (wd) left.append(top); else left.append(tbar, top);
       if (wd && mk.set.type !== "auction") { const wh = top.querySelector(".mkwhat"), nb = el("div", "mkauc mknomwait" + (top.classList.contains("mine") ? " mkmyturn" : "")), l1 = el("div", "mkaucn mkaucl1", wh ? wh.textContent : ""); nb.append(l1); if (mk.status === "pre") { const go = el("button", "btn mkpause", "Start now"); go.type = "button"; go.addEventListener("click", () => { mkAudio(); mkGo(); }); nb.append(go); } nb.classList.add("mknomsn"); left.append(nb); } }
     if (mk.auc && mk.status === "live") left.append(mkAuctionPanel());   /* on every tab (Sean, 6 Dec 2026) */
@@ -15382,8 +15381,7 @@
     pzb.addEventListener("click", () => { mkAudio(); if (mk.paused) { if (mkUI.setHold || mkUI.leaveHold || mkUI.rwHold) return; mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } else { mk.paused = true; mkSave(); } mkDraw(); });
     top.append(pzb);
     if (auc) { const me2 = mk.teams[mk.me], bl = el("div", "mkbline"); bl.append(el("b", null, `$${me2.budget} left \u00b7 max $${Math.max(0, mkMaxBid(me2))}`)); top.append(bl); }   /* the money under the timer (Sean, 11 Dec 2026) */
-    top.classList.add("mkesp"); top.append(ttl, row, btns);
-    if (mkUI._fctl && (mkUI.tab === "players" || mkUI.tab === "queue" || !mobileView())) top.append(mkUI._fctl); if (auc || (mobileView() && mkWide())) top.classList.add("mkc");   /* the clock and what's happening on one line (27 Nov 2026) */
+    top.classList.add("mkesp"); top.append(ttl, row, btns); if (auc || (mobileView() && mkWide())) top.classList.add("mkc");   /* the clock and what's happening on one line (27 Nov 2026) */
     return top;
   }
   function mkAuctionPanel() {
@@ -15483,10 +15481,10 @@
     const sb2 = el("button", "mkfsearch"); sb2.type = "button"; sb2.setAttribute("aria-label", "Search players"); sb2.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"></circle><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>';
     sb2.addEventListener("click", () => { mkUI.qOpen = !mkUI.qOpen; mkDraw(); if (mkUI.qOpen) { const i = document.getElementById("mkq"); if (i) i.focus(); } });
     if (false) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "seg mkplsw"); for (const [v, l] of [["board", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String((mkUI.plView || "board") === v)); b.addEventListener("click", () => { mkUI.plView = v; mkDraw(); }); sw.append(b); } row.append(sw); }
-    /* the filters bar is gone (Sean, 11 Dec 2026): Position and search sit in the timer box where Pause was; an open search box takes a row under them */
-    { const fc = el("div", "mkfctl"); fc.append(pb, sb2); if (mkUI.qOpen || mkUI.q) { q.classList.add("mkfq"); fc.append(q); } mkUI._fctl = fc; const tp = mkRoomEl().querySelector(".mktop:not(.mktbar)"); if (tp) tp.append(fc); }
+    row.append(el("span", "mkfsp"), pb, sb2);
+    bar.append(row); if (mkUI.qOpen || mkUI.q) bar.append(q);
     const list = el("div", "mklist"); list.append(mkTable(mobileView() && mkUI.tab === "queue"));
-    pane.append(list); return pane;
+    pane.append(bar, list); return pane;
   }
   /* drag a queued player to a new spot, ESPN's way: grab the handle, the row follows, drop to keep (pointer events, so a finger works too) */
   function mkQDrag(handle, tr, tb) {
