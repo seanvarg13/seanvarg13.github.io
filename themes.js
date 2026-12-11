@@ -403,7 +403,9 @@ window.DRAFT_THEMES = (function () {
     const view = pref === "auto" ? (small ? "mobile" : "desktop") : pref;
     root.dataset.view = view;
     const vp = document.querySelector('meta[name="viewport"]');
-    if (vp) vp.content = view === "desktop" && small ? "width=1100, viewport-fit=cover" : "width=device-width, initial-scale=1, viewport-fit=cover";
+    /* no zoom on a phone (Sean, 11 Dec 2026): this line used to drop maximum-scale / user-scalable, so every resize let a pinch zoom the page again */
+    const want = view === "desktop" && small ? "width=1100, viewport-fit=cover" : "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
+    if (vp && vp.content !== want) vp.content = want;
     return view;
   }
   function setView(v) { put(LS.view, v); applyView(); }

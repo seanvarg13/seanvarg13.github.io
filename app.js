@@ -14949,7 +14949,11 @@
   /* leaving the app pauses the draft (Sean, 6 Dec 2026); it comes back paused, and its Resume tap is the touch that wakes the sounds */
   /* no zoom (Sean, 6 Dec 2026): tapping a bid button fast made the page zoom in and push the top strip off its edge — the viewport can't scale, taps are never double-tap zooms, and a pinch is ignored */
   { const vp = document.querySelector('meta[name="viewport"]'); if (vp) vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover");
-    for (const ev of ["gesturestart", "gesturechange"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false }); }
+    for (const ev of ["gesturestart", "gesturechange", "gestureend"]) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+    /* (11 Dec 2026) a two-finger move never zooms, and a page that got zoomed anyway snaps back to 1 */
+    document.addEventListener("touchmove", (e) => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    const unzoom = () => { const v = window.visualViewport, m = document.querySelector('meta[name="viewport"]'); if (!v || !m || v.scale <= 1.01 || !/user-scalable=no/.test(m.content)) return; const c = m.content; m.content = c.replace("maximum-scale=1", "maximum-scale=1.0"); setTimeout(() => { m.content = c; }, 30); };
+    if (window.visualViewport) window.visualViewport.addEventListener("resize", unzoom); setTimeout(unzoom, 600); }
   const mkAway = () => { if (mkCtx) { try { mkCtx.close(); } catch {} mkCtx = null; mkOut = null; } if (mk && mkRoom && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkSave(); try { mkDraw(); } catch {} } };
   document.addEventListener("visibilitychange", () => { if (document.hidden) mkAway(); });
   window.addEventListener("pagehide", mkAway);
