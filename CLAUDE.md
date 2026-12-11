@@ -6838,3 +6838,5 @@ line can bring them back.
 * **Draft room phone: shorter tabs, even filter row (Sean, 10 Dec 2026)**: the room's bottom tab buttons are 38px (icons 20px, was 48 / 26); the filters box has 4px of padding above and below, and the Draft board | Queue switch, the Position menu and the search button are all 44px tall. Block at the end of `styles.css`.
 
 * **Draft room tabs, icons back to 26px (Sean, 10 Dec 2026)**: buttons 42px, content top-aligned so the space under the labels is gone; icons 26px again.
+
+* **Draft room, 11 Dec 2026**: filters row controls 40px (box ~49px, the nomination box's height); tab buttons 48px with 8px of space above the icon and label.
