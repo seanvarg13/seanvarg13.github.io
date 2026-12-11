@@ -8601,6 +8601,7 @@
       }
       box.append(wrap);
       box.append(el("p", "note", "The full season's game logs under the scoring picked on the Fantasy tab. A hand split shares each game's line out by that day's Statcast rows, so the two hand splits add up to the season and each side is an estimate."));
+      if (grp === "H") box.append(splitMonths(p, all, w, y));
       return box;
     }
     const keys = grp === "H"
@@ -8622,6 +8623,39 @@
     box.append(wrap);
     box.append(el("p", "note", "The site's own rates for each part of the season (xwOBA is the skills build in that split, regressed on small samples)."));
     return box;
+  }
+  /* By month (Sean, 11 Dec 2026: "add in the splits tab for fantasy a by month split and have it show xwoba wOBA ops and fantasy points per game and per PA
+     for each month"): his season's games by calendar month (March folded into April and October into September, as most sites print them), each month's
+     official line from the game logs (G, PA, OPS) and its fantasy points under the card's preset, and the site's wOBA and xwOBA for the same days
+     (V() under that window — the xwOBA regressed on a month's sample like any date window). xwOBA is filled by its place among the season's 300+ PA
+     hitters, as on the season table. */
+  function splitMonths(p, all, w, y) {
+    const sec = el("div", "splitmonths"), MN = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const hd = el("div", "rollhd"); hd.append(el("span", "rollname", "By month")); sec.append(hd);
+    const iso = (d) => { const t = String(d); return `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}`; };
+    const grpOf = (d) => { const m = Math.floor(d / 100) % 100; return m <= 4 ? 4 : m >= 9 ? 9 : m; };
+    const by = new Map(); for (const g of all) { const k = grpOf(g.date); if (!by.has(k)) by.set(k, []); by.get(k).push(g); }
+    const heads = [["Month", "l f1"], ["G"], ["PA"], ["wOBA"], ["xwOBA"], ["OPS"], ["Pts/G", "", "Fantasy points per game"], ["Pts/PA", "", "Fantasy points per plate appearance"]];
+    const { tb, fin, wrap } = brTable([["", 1], [`${y} · ${fpreset().name}`, heads.length - 1]], heads); wrap.querySelector("tr.over th").classList.add("f1");
+    const full = (fn) => withWindow(NOWIN, () => withSplit(NONE, fn)), xs = (full(() => pool("H")).sorted || {}).xwd;
+    const ops = (o) => { const d1 = o.AB + o.BB + (o.HBP || 0) + (o.SF || 0); return o.AB && d1 ? fmtX((o.H + o.BB + (o.HBP || 0)) / d1 + o.TB / o.AB) : "–"; };
+    const row = (lab, games, win, cls) => {
+      const o = fSum(games, "H"), tot = fPts(w, o), tr = el("tr", cls || null);
+      const pv = win ? withWindow(win, () => withSplit(NONE, () => V(p))) : full(() => V(p)), m = (pv && pv.m) || {};
+      const x3 = (v) => (v == null || Number.isNaN(v) ? "–" : fmtX(v));
+      const xc = el("td", null, x3(m.xwd)); if (m.xwd != null && xs && xs.length) heatTd(xc, insertPct(xs, m.xwd));
+      tr.append(el("td", "l f1", lab), el("td", null, String(o.G)), el("td", null, String(Math.round(o.PA))), el("td", null, fmtX(m.woba)), xc, el("td", null, ops(o)),
+                el("td", null, o.G ? f2(tot / o.G) : "–"), el("td", null, o.PA ? (tot / o.PA).toFixed(3) : "–"));
+      return fin(tr);
+    };
+    for (const k of [...by.keys()].sort((a, b) => a - b)) {
+      const g = by.get(k), lab = k === 4 ? "Mar/Apr" : k === 9 ? "Sep/Oct" : MN[k];
+      tb.append(row(lab, g, { from: iso(g[0].date), to: iso(g[g.length - 1].date), last: "" }));
+    }
+    tb.append(row("Full season", all, null, "tot first"));
+    sec.append(wrap);
+    sec.append(el("p", "note", "Each month's G, PA, OPS and points are his official game logs under the scoring picked on the Fantasy tab; wOBA and xwOBA are the site's for those days, with xwOBA pulled toward the league on a month's sample. xwOBA's colour is its place among the season's 300+ PA hitters."));
+    return sec;
   }
   const needsRowsFor = (rows) => rows.some(([, sp]) => sp.hand !== "all" || sp.venue !== "all" || sp.role !== "all");
   function renderVsPitchTab(p, g) {
