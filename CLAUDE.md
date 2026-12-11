@@ -6846,3 +6846,5 @@ line can bring them back.
 * **Draft room filters box shows again (Sean, 11 Dec 2026)**: the 49px box had `min-height: 0` in a flex column, so it shrank to a sliver; it is `flex: 0 0 49px` with a 49px minimum.
 
 * **Air round the draft room's filters box (Sean, 11 Dec 2026)**: the 49px filters box has 10px of margin above and below it.
+
+* **Queue is its own tab in the phone draft room (Sean, 11 Dec 2026)**: the room's bottom tabs are Players · Queue · Teams · Board · Settings; the Draft board | Queue switch is gone from the list pane (`mkUI.tab === "queue"` draws the queue table in `mkListPane`).
