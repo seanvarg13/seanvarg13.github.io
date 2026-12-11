@@ -6860,3 +6860,5 @@ line can bring them back.
 * **The room's boxes 10px apart on every tab; the money readable; one Start now (Sean, 11 Dec 2026, phone screenshots)**: the timer box no longer keeps a 12px bottom margin (it had stacked on the next box's 10px), the Queue / Teams / Board / Settings pane sits 10px under the nomination box, the "$ left · max $" line is navy under the clock (it had been white, behind the clock) with the box grown to fit, and the pre-draft Start now is only Pause's button (a second one in `.mkbtns` had sat behind it, and the `mkpre` class's grid rules had shrunk the clock). Checked by headless phone screenshots before, during and on Settings.
 
 * **The money line not bold (Sean, 11 Dec 2026)**: the room's "$ left · max $" under the clock is regular weight.
+
+* **Your nomination keeps its outline (Sean, 11 Dec 2026)**: the light-blue "Your nomination" box (`.mkauc.mkmyturn`) has the room's 2px navy border and shadow like the other boxes.
