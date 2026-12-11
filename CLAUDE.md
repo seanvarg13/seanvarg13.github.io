@@ -6850,3 +6850,5 @@ line can bring them back.
 * **Queue is its own tab in the phone draft room (Sean, 11 Dec 2026)**: the room's bottom tabs are Players · Queue · Teams · Board · Settings; the Draft board | Queue switch is gone from the list pane (`mkUI.tab === "queue"` draws the queue table in `mkListPane`).
 
 * **Draft room gaps and tabs (Sean, 11 Dec 2026)**: every stacked box in the room (timer box, lot box, filters box, table frame) has the same 10px gap above it and none below; the bottom tabs are one non-wrapping row of equal cells with nowrap labels at 11px. Not checked on a phone by screenshot.
+
+* **The draft room's filters bar is gone (Sean, 11 Dec 2026)**: the timer box is one row, Pause / Resume / Start now at the left, the clock in the middle, the Position menu and search button (44px, Pause's height) at the right (`mkListPane` puts them in `.mkfctl` inside the top box, `mkUI._fctl` keeps them across live redraws; an open search box takes a row under them). The auction's "$ left · max $" is a line under the timer again (`.mkbline`; the earlier one sat in the title strip, which is hidden). The draft board is that much taller. Not checked on a phone.
