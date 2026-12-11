@@ -6873,3 +6873,6 @@ line can bring them back.
 
 * **Queue off the bottom tabs (Sean, 11 Dec 2026)**: a phone's draft room tabs are Players · Teams · Budget · Board · Settings; the Draft board | Queue switch in the filters bar flips the list in place and the Players tab stays lit (`mkUI.plView`; an old `mkUI.tab` of queue becomes Players with the queue shown).
 * **All Pos and search as tall as the switch (Sean, 11 Dec 2026)**: in the room's filters bar the position menu and the search button are 40px, the Draft board | Queue switch's height.
+
+* **The season table's totals rows like the season rows; portrait on phones (Sean, 11 Dec 2026)**: in the season table the N Yrs and 162 Game Avg rows keep the white gap columns open (no band colour, no lines in them) and draw black cell lines (`--xl`) like the season rows, the last row closed with a black line under it (block at the end of `styles.css`). `manifest.json` asks for `"orientation": "portrait"` and `lockPortrait()` in `app.js` locks a phone's screen where the browser allows it (Android's installed app); iOS lets no web page lock rotation, so on an iPhone only Control Center's Portrait Orientation Lock keeps it upright.
+* **Fantasy boxes square (Sean, 11 Dec 2026)**: the fantasy tiles on the Fantasy tab and in the draft room popup's band (`.fanttile`, `.fanttiles`, `.fantbox`, `.pbfant`) have no rounded corners.
