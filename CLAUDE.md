@@ -6866,3 +6866,7 @@ line can bring them back.
 * **Every draft board box one size (Sean, 11 Dec 2026)**: the room's board cells (`.mkbc`) are all 52px tall (`grid-auto-rows`, the team-name row its own height), the price, name and team each one line cut short with "…" if long.
 
 * **Draft board | Queue switch back in the filters bar (Sean, 11 Dec 2026)**: on a phone the room's Position / search box leads with a Draft board | Queue switch (`.mkqsw`, `mkListPane`) in the player card's Regular Season / Playoffs dress — the band's blue strip with 5px round the buttons, the picked one navy with white type, the other plain white words — with no outline. It sets the same `mkUI.tab` as the Players / Queue tabs.
+
+* **Teams and Budget are two tabs (Sean, 11 Dec 2026)**: a phone's draft room tabs are Players · Queue · Teams (each team's roster, the old Roster view) · Budget (every team's money, the old Budget view) · Board · Settings; the Roster / Budget switch is gone (`mkTeamsMob` unused).
+
+* **The Draft board | Queue switch white (Sean, 11 Dec 2026)**: its strip is white and the unpicked side navy text; the picked side stays navy with white type.
