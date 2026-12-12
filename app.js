@@ -14406,7 +14406,7 @@
     mkDraw();
   }
   function mkTeamsMob() {
-    const roster = (mkUI.teamView || "budget") === "roster", p = mkSidePane(roster ? "team" : "teams");
+    const roster = (mkUI.teamView || "budget") === "roster", p = roster ? mkTeamPane(true) : mkSidePane("teams");
     const sw = el("div", "seg mkboardsw"); for (const [v, l] of [["roster", "Roster view"], ["budget", "Budget view"]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String((mkUI.teamView || "budget") === v)); b.addEventListener("click", () => { mkUI.teamView = v; mkDraw(); }); sw.append(b); }
     p.prepend(sw); return p;
   }
@@ -15651,10 +15651,10 @@
   }
   /* the phone's Teams tab in the Players tab's shape (Sean, 11 Dec 2026: "where the filters box is, I want that to be the box where you have the teams
      drop down ... select either roster view or pick view ... no outer box"): a filters box with Roster | Picks and the team menu, then the framed table */
-  function mkTeamPane() {
-    const teamI = mkUI.boardTeam ?? mk.me, t = mk.teams[teamI], auc = mk.set.type === "auction", view = mkUI.teamView === "picks" ? "picks" : "roster";
+  function mkTeamPane(wide) {
+    const vk = wide ? "teamSub" : "teamView", teamI = mkUI.boardTeam ?? mk.me, t = mk.teams[teamI], auc = mk.set.type === "auction", view = mkUI[vk] === "picks" ? "picks" : "roster";
     const pane = el("div", "mklistw mkteamw"), bar = el("div", "mkbar"), row = el("div", "mkfrow"), sw = el("div", "mkqsw");
-    for (const [v, l] of [["roster", "Roster"], ["picks", "Picks"]]) { const on = view === v, b = el("button", "mkqswb" + (on ? " on" : ""), l); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { if (view !== v) { mkUI.teamView = v; mkDraw(); } }); sw.append(b); }
+    for (const [v, l] of [["roster", wide ? "Team view" : "Roster"], ["picks", wide ? "Pick view" : "Picks"]]) { const on = view === v, b = el("button", "mkqswb" + (on ? " on" : ""), l); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { if (view !== v) { mkUI[vk] = v; mkDraw(); } }); sw.append(b); }
     const opts = mk.teams.map((x, i) => [String(i), x.me ? "Your team" : x.name]);
     const tb0 = el("button", "mkfbtn mkteambtn", t.me ? "Your team" : t.name); tb0.type = "button"; tb0.setAttribute("aria-haspopup", "listbox");
     tb0.addEventListener("click", (e) => { e.stopPropagation(); ddOpenOn(tb0, opts, String(teamI), (v) => { mkUI.boardTeam = +v; mkDraw(); }); });
