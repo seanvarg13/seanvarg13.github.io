@@ -1322,7 +1322,7 @@
     }
     if (p.type === "P" && v.m && v.m.aopt === undefined) { const R = needsDays() ? null : arsenalRows(p), o = R && arsenalOpt(R); v.m = Object.assign({}, v.m, { aopt: o ? Math.round(10 * o.opt) / 10 : null }); }   // a season trait: full season only
     if (p.type === "H" && v.m && v.m.xk === undefined) {
-      const xk = xKFrom(v.m), m = v.m, pa = v.pa, bbe = v.ctx && v.ctx.BBE, wbb = (K() && K().wbb) || 0.7;
+      const xk = DS.multi && DS.each && p.src ? withDataset(p.src, () => xKFrom(v.m)) : xKFrom(v.m), m = v.m, pa = v.pa, bbe = v.ctx && v.ctx.BBE, wbb = (K() && K().wbb) || 0.7;
       // xwOBAcon: his xwOBA less the walks' share, over his batted balls
       const con = m.xwd != null && m.bb != null && pa && bbe ? (m.xwd * pa - wbb * m.bb / 100 * pa) / bbe : null;
       // Pull FB%: his pulled fly balls over all his balls in play (Sean, 10 Oct 2026: "the % of total batted balls that were pulled fly balls", not the
@@ -1609,25 +1609,41 @@
                { c: -0.069, w: { strk: -0.938, zone: 0.179, swing: 0.013, whf: 0.148 } },
                { c: -0.069, w: { strk: -0.769 } }];
   const lgPCache = new Map();
-  // Hitters' xK% (Sean, 28 Sep 2026: "an expected k% using ... whiff%, z swing, o swing, zcontact, o contact"): the league's
-  // K% moved by his Whiff% (+0.99 a point), Z-Swing% (−0.21), O-Swing% (−0.27) and the strike rate of the pitches he sees
-  // (+0.52), each against the dataset's league rate — a straight-line fit over every 100+ PA hitter-season 2015-2026.
-  // 1.72 K% points from a 300+ PA hitter's real K%; Z- / O-Contact added nothing once Whiff% is in (it is their blend),
-  // and swings-and-misses per pitch did worse. His own K% is the steadier guide to next season's (2.60 points off vs
-  // 2.76); half and half is best (2.55) — so the gap is what his swing decisions and contact say, not a forecast.
-  const XKH = [{ c: -0.08, w: { whf: 0.989, zsw: -0.212, osw: -0.272, strk: 0.523 } }];
+  // Single-season hitter discipline. Forward ridge fits on 2015–26 MLB pairs.
+  // Rates are percentage points per non-IBB PA. Keep in sync with tools/build_career.py.
+  const XKH = {"whf": 0.25729205800716, "osw": -0.07299304894497258, "zsw": -0.19926706950916434, "zcon": -0.2170492108041043, "ocon": -0.18475695745584833, "fcon": 0.3196559910659085, "ev90": 0.12067290763274714, "strk": 0.22008567323296177, "zsn": -0.024829562324078538};
+  const TW_XBB = {"whf": -0.023920834431201816, "osw": -0.15112766068462383, "zsw": -0.02842006901092312, "zcon": -0.05026268417402061, "ocon": 0.0009476087264230961, "fcon": 0.10252680497120936, "ev90": 0.0942818227961001, "strk": -0.3268196651840491, "zsn": -0.02959159604798885};
   const lgHCache = new Map();
-  function lgRatesH() {                                // hitters with 20+ PA, weighted by PA
-    const key = DS.key; if (lgHCache.has(key)) return lgHCache.get(key);
-    const s = {}, n = {};
-    for (const q of DS.players) {
-      if (q.type !== "H" || !(q.pa >= 20)) continue;
-      for (const k of ["k", "whf", "zsw", "osw", "strk"]) { const v = q.m[k]; if (v == null) continue; s[k] = (s[k] || 0) + v * q.pa; n[k] = (n[k] || 0) + q.pa; }
+  function disciplineLeague(players) {
+    const hitters = players.filter(p => p.type === "H" && p.m && p.pa > 0);
+    const ref = hitters.filter(p => p.pa >= 150), L = {}, sums = {}, counts = {};
+    // A small or early-season league may not have anyone at 150 PA yet.
+    for (const {m} of ref.length ? ref : hitters) {
+      const ibb = m.ibbr || 0;
+      if (ibb >= 100) continue;
+      for (const k of ["k", "bb", ...Object.keys(XKH)]) {
+        if (m[k] == null) continue;
+        const rate = k === "k" || k === "bb";
+        const value = rate ? 100 * (m[k] - (k === "bb" ? ibb : 0) - (m["pk" + k] || 0)) / (100 - ibb) : m[k];
+        sums[k] = (sums[k] || 0) + value;
+        counts[k] = (counts[k] || 0) + 1;
+      }
     }
-    const out = {}; for (const k in s) out[k] = s[k] / n[k];
-    lgHCache.set(key, out); return out;
+    for (const k in sums) L[k] = sums[k] / counts[k];
+    return L;
   }
-  const xKFrom = (m) => rateFit(m, "k", XKH, lgRatesH());
+  function lgRatesH() {
+    if (!lgHCache.has(DS.key)) lgHCache.set(DS.key, disciplineLeague(DS.players));
+    return lgHCache.get(DS.key);
+  }
+  function hitterRate(m, L, key, weights) {
+    if (L[key] == null || m.whf == null || m.osw == null || m.zsw == null) return null;
+    let rate = L[key];
+    // Missing optional tracking fields contribute their league mean.
+    for (const k in weights) if (m[k] != null && L[k] != null) rate += weights[k] * (m[k] - L[k]);
+    return Math.max(0, Math.min(100, rate));
+  }
+  const xKFrom = (m) => hitterRate(m, lgRatesH(), "k", XKH);
   function lgRatesP() {                                // the dataset's league rates: every pitcher with 20+ BF, weighted by BF
     const key = DS.key; if (lgPCache.has(key)) return lgPCache.get(key);
     const s = {}, n = {};
@@ -5938,8 +5954,7 @@
   // the words are the build-up's own piece names (Sean, 16 Oct 2026: "for the skills he is elite at ... literally repeat those so for garrett
   // mitchell show xbabip and hr/fb")
   // the skills themselves (Sean, 16 Oct 2026: "only use the skills in the xwoba build up, so instead of k% use xk% etc"): the strikeout and walk
-  // pieces are the fits (xK%, xBB% — the fifth entry, the key on V(p).tal), not the half-and-half the build blends; a move in the fit is carried
-  // into his build's piece point for point
+  // pieces come directly from the discipline fits.
   const FX_PCS = [["xK%", "xk", (x) => x.toFixed(1) + "%", "xK%", "xkFit"], ["xBB%", "xbb", (x) => x.toFixed(1) + "%", "xBB%", "xbbFit"], ["xHR/FB", "xhf", (x) => x.toFixed(1) + "%", "xHR/FB"],
                   ["Fly ball%", "fbs", (x) => Math.round(100 * x) + "%", "Fly ball%"], ["xBABIP", "xbab", fmtX, "xBABIP"], ["Extra power", "tph", (x) => x.toFixed(2), "Extra power"]];
   // the page's windows (Sean, 16 Oct 2026: "the past months or x days ... different players across different timelines"): last N days from the
@@ -5982,8 +5997,8 @@
     if (L) {
       // the build-up's own baseline and arithmetic (12 Nov 2026): the league's pieces (twLeague), the value with intentional walks out and the
       // ground-ball term (twVal); a fit's gap from the league's own mean fit (L.xkFitM, L.xbbFitM) is carried into the piece
-      const wob = (c) => twVal(c, L), lg = twLeague(L), base = wob(lg);
-      const lgv = { xkFit: L.xkFitM != null ? L.xkFitM : (lgRatesH().k || 0) - 0.08, xbbFit: L.xbbFitM != null ? L.xbbFitM : L.bb };
+      const wob = (c) => twVal(c, L), lg = expectedLeague(L), base = wob(lg);
+      const lgv = { xkFit: L.xkFitM != null ? L.xkFitM : L.discipline.k, xbbFit: L.xbbFitM != null ? L.xbbFitM : L.discipline.bb };
       const pieces = (t) => FX_PCS.map(([lab, k, f, word, vk]) => { const v = vk ? t[vk] : t[k], his = vk ? lg[k] + (v - lgv[vk]) : v; return { lab, k, vk: vk || k, f, word, v, eff: 1000 * (wob(Object.assign({}, lg, { [k]: his })) - base) }; });
       for (const [p, t] of season) {
         // "one or two things holding them back": his two worst pieces at the flaw line both count (Mitchell: K% and fly balls)
@@ -6089,7 +6104,7 @@
   // left, among the window's qualifiers (the page's minimum) on the right
   const FX_IN = {
     xk: [["xk", "xK%", false], ["k", "K%", false], ["whf", "Whiff%", false], ["zsw", "Z-Swing%", true], ["osw", "Chase%", false], ["strk", "Strike% seen", false]],
-    xbb: [["@xbbFit", "xBB%", true], ["bb", "BB%", true], ["osw", "Chase%", false], ["zsw", "Z-Swing%", false], ["ocon", "O-Contact%", true], ["zcon", "Z-Contact%", false], ["zsn", "Zone% seen", false], ["ev90", "90th% EV", true], ["ibbr", "IBB / 100 PA", true], ["fcon", "Fouls / contact", true]],
+    xbb: [["@xbbFit", "xBB%", true], ["bb", "BB%", true], ["osw", "Chase%", false], ["zsw", "Z-Swing%", false], ["ocon", "O-Contact%", true], ["zcon", "Z-Contact%", false], ["zsn", "Zone% seen", false], ["ev90", "90th% EV", true], ["strk", "Strike% seen", false], ["whf", "Whiff%", false], ["fcon", "Fouls / contact", true]],
     xhf: [["@xhf", "xHR/FB", true], ["evfb", "FB EV", true], ["ev90", "EV90", true], ["@pfb", "Pull FB%", true]],
     fbs: [["@fbs100", "Fly ball%", true], ["fb", "FB%", true], ["pu", "Popup%", false], ["ld", "LD%", true], ["gb", "GB%", false]],
     xbab: [["xbabip", "xBABIP", true], ["ld", "LD%", true], ["pu", "Popup%", false], ["evgb", "GB EV", true], ["@gbp", "GB Pull%", false], ["evld", "LD EV", true], ["@ldp", "LD Pull%", true], ["spd", "Sprint", true], ["oppo", "Oppo%", true], ["fb", "FB%", false]],
@@ -6475,7 +6490,7 @@
   // hist/home.js, so a fresh home reads ~10 KB instead of downloading and parsing the 31 MB day file (12 s on a phone). The page computes the lists
   // itself whenever the day rows are in anyway (a window or split elsewhere loaded them), and when the file can't be used: older than data.js, or
   // the park-neutral switch or Regress small samples on (the file holds the defaults)
-  const HOME_V = 4;   // 3: the pitchers' movers as the stat that moved and the nERA if it held (29 Oct 2026); 2: by nERA (23 Oct); a file of an older shape is left for the day rows
+  const HOME_V = 5;   // 5: expected-only hitter discipline.   // 3: the pitchers' movers as the stat that moved and the nERA if it held (29 Oct 2026); 2: by nERA (23 Oct); a file of an older shape is left for the day rows
   let homeMemo = null;
   function homeLive() {
     const key = DATA.meta.built + ":" + XWN + ":" + !!state.tbl.shrink + ":" + DS.key; if (homeMemo && homeMemo.key === key) return homeMemo.val;
@@ -6713,7 +6728,7 @@
     slg: "Slugging — total bases per at-bat.",
     iso: "Isolated power — slugging minus batting average: the extra bases per at-bat beyond a single (a double 1, a triple 2, a home run 3).",
     xiso: "Expected isolated power: xSLG less an xBA built from the same skills pieces — his K% and BB% (half his actual rate, half the expected one), fly balls × xHR/FB for the home runs, the drivers' xBABIP for the other hits and the extra-bases piece — so the extra bases per at-bat his skills say, with his parks unless Leaderboard ▸ Filters ▸ Stats says park-neutral. First-half xISO calls second-half ISO at r .59 (his ISO .53, xHR/FB .52) and next season's at .67 (.63), and it settles in about half the plate appearances ISO needs. Its xBA isn't the site's xBA (the batted-ball model's), so it can sit a few points off xSLG − xBA. In a date window it's pulled toward the league's ISO by 125 / (PA + 125).",
-    xwoba: "Expected wOBA: his wOBA rebuilt from expected rates only, never his actual hits — xK% (his whiffs, swing decisions and the strikes he sees) and xBB% (his chase rate, zone swings, contact, how often pitchers come into the zone on him, how many of his batted balls go foul and his intentional walks), each half his actual rate; his HBP rate; xHR/FB from his fly-ball contact (FB EV, EV90 and the share of his fly balls pulled — no barrels, whose launch-angle window adds nothing that carries to next year) on his fly balls and popups; the nine-driver xBABIP (line drives, popups, grounder and liner EV, grounder and liner pull, speed, oppo, fly balls — no Noise, no Luck) on the rest; Extra power, the batted-ball model's bases per hit that isn't a home run once xHR/FB's home runs are out of it, centred on the season's real number; and a small ground-ball term (+0.45 points a point of GB% against the league's: the most ground-ball-heavy hitters beat the pieces every season, and the next season too). Intentional walks are out of the walks and the plate appearances, as wOBA has them. Scaled so the season's 300+ PA hitters average their real wOBA. With his parks: the skills are measured park-neutral (the K% and BB% halves less his parks' effect on them, the contact pieces read off his contact and not where it landed, the HR fits fitted on park-neutral home runs — every ball 2015-26 at the park it was hit in against a neutral park, hist/parks.js), and then his parks are put back on every piece (the build-up's Park factor row), since where he plays shapes what he produces and will again if he stays. Leaderboard ▸ Filters ▸ Stats switches the whole site to the park-neutral number (also its own column, Park-neutral xwOBA). First-half xwOBA calls second-half wOBA at r .42 (the batted-ball model alone .37, wOBA .31) and next season's at .56. In a date window it's pulled toward the league's wOBA by 200 / (PA + 200) — two-thirds of the way for a 100-PA window — which is how much of a window's xwOBA has carried into the next two months; a full season isn't. A span of seasons or an untracked level shows the batted-ball model's number. The xwOBA tab shows the build-up.",
+    xwoba: "Expected wOBA combines expected strikeouts and unintentional walks from swing decisions, contact, EV90 and pitch mix (strike and zone rates), HBP rate, expected home runs, extra bases and xBABIP. The hitter’s actual K%, BB% and intentional walk rate are excluded from the discipline fits. Park effects are added last when enabled. A single day or missing skills data can show the directional model instead.",
     dxba: "Expected batting average — the same directional model, scored as hits per at-bat.",
     dxslg: "Expected slugging, built from his skills the way xwOBA is (since 23 Oct 2026): total bases per at-bat from his K% and BB% (half his actual rate, half the expected one), his fly balls × xHR/FB for the home runs, the drivers' xBABIP for the other hits, and extra bases per hit that isn't a home run, half from a skills fit (GB%, sprint speed, LD EV, Pull%) and half from the batted-ball model — with his parks unless Leaderboard ▸ Filters ▸ Stats says park-neutral. First-half xSLG calls second-half SLG at r .45 (the batted-ball model alone .42, his SLG .37) and next season's at .53 (.50 / .47). In a date window it's pulled toward the league's slugging by 200 / (PA + 200). On one game day, a span of seasons or an untracked level it's the batted-ball model's number.",
     ev: "Average exit velocity off the bat, bunts excluded.",
@@ -6853,7 +6868,8 @@
     txw: "Talent xwOBA: the name xwOBA had before 11 Oct 2026 — see xwOBA.",
     xwpk: "xwOBA in his parks: his xwOBA with the parks he hit in put back — home runs per fly ball, hits on non-HR balls in play and bases per hit by what his parks did to his own balls, ball by ball (each at the park it was hit in against a neutral park), strikeouts and walks by the parks' residual per PA where he hit. It's the site's xwOBA unless the park-neutral switch is on (Leaderboard ▸ Filters ▸ Stats); this column is always the in-his-parks number (a Rockie a few points higher, a Giant a few lower).",
     xwn: "Park-neutral xwOBA: his xwOBA at a neutral park — the build-up's number before the Park factor row: the skills alone, every park's effect taken out. The site's xwOBA when the park-neutral switch is on (Leaderboard ▸ Filters ▸ Stats); this column is always the park-neutral number.",
-    xk: "Expected K%: the strikeout rate his Whiff%, Z-Swing%, O-Swing% and the share of strikes he sees have historically come with (fitted over every 100+ PA hitter-season since 2015). It lands within about 1.7 points of a regular's real K%; a K% well above it says he's striking out more than his swings and misses explain (two-strike trouble, taking strike three), well below it that he's beating them. His own K% is still the steadier guide to next year's — the two averaged are best.",
+    xk: "Expected strikeouts per 100 non-intentional plate appearances from whiffs, swings, contact, fouls, EV90 and the strike and zone rates seen this season.",
+    xbbh: "Expected unintentional walks per 100 non-intentional plate appearances. Uses the same underlying metrics as hitter xK%, with separate weights.",
     xwdiff: "xwOBA − wOBA: what his contact, walks and strikeouts deserved (the site's xwOBA) minus what he actually got. Above zero he's been unlucky — his results should rise toward his xwOBA; below zero he's been lucky. +.030 is a lot. Every point is a thousandth of wOBA. Both leave intentional walks out. In a date window the xwOBA is regressed toward the league by its plate appearances, so the gap is what to expect from here against what he's done.",
     babip: "BABIP: batting average on balls in play — hits that aren't home runs, over balls in play that aren't home runs (sac flies count) — park-neutral since 15 Oct 2026: every ball in play scored at a neutral park (what his parks added, ball by ball, is the by-season table's Park column; a Rockie's reads lower than his raw one, a Mariner's higher). It swings a lot by chance: a hitter's BABIP from one season to the next holds only loosely.",
     xbabip: "xBABIP: the BABIP his batted-ball profile should produce — the season's expected BABIP moved by nine things he controls, each against the league's qualified hitters: line-drive rate, popup rate, exit velocity on grounders and on liners, how often he pulls his grounders (weighted by his batting side) and his liners, sprint speed on his grounders, Oppo% and fly-ball rate (the xBABIP tab's build-up). Park-neutral, like the BABIP it's compared with: it reads his contact, not where it landed; what his parks added to his actual BABIP, ball by ball, is the by-season table's Park column. The exact angle and spot of each ball is left out on purpose: the hitting model's read of those sat 14 points off this in a typical season and that part repeated at r .18 year to year, the same as luck, while this number repeats at .56 and forecasts next season's BABIP as well. In a date window it's pulled toward the league's BABIP by 250 / (PA + 250); the drivers themselves are the window's own.",
@@ -8713,41 +8729,10 @@
   // softer fly balls) added nothing on the changes and runs negative for slap hitters, so it's out. c stays for a file without the rates
   const XHRFB = { e: { evfb: 1.364, ev90: 0.822, pfb: 0.097 }, d: { evfb: 0.345, brfb: 0.394, brld: 0.219, pfb: 0.094 }, c: { evfb: 0.373, brfb: 0.391, brld: 0.217 }, a: { evfb: 0.779, brl: 0.738 }, b: { brl: 1.037, ev90: 0.499 } };
   const pfbOf = (o) => (o && o.pullfb != null && o.fb ? Math.round(1000 * o.pullfb / o.fb) / 10 : null);   // share of his fly balls pulled (pullfb is a share of every ball in play)
-  // Talent xwOBA (Sean, 11 Oct 2026: "an xwoba based purely on their talent and completely removes noise ... their batted ball mix, k rate, bb rate,
-  // xbabip minus luck and noise, and xHR/fb rate"): wOBA rebuilt from expected rates only, never his actual hits, walks or strikeouts —
-  //   K: half his K%, half xK% (XKH, the hitter fit) · BB: half his BB%, half xBB% (TW_XBB below) — TW.act · HBP: his own rate (no process behind it)
-  //   HR: xHR/FB on the barrel fit (XHRFB, the xHR/FB tab's; TW_HF, exit velocity alone, was it 11-16 Oct 2026), against the dataset's own HR over fly balls + popups, on his fly balls + popups per ball in play (the Mix buckets)
-  //   hits on the other balls in play: the nine-driver xBABIP (XBAB — the xBABIP tab's build-up stopped before Noise and Luck)
-  //   extra bases per hit: the directional model's xSLG / xBA less those home runs
-  // each piece at FanGraphs-style linear weights, and the season scaled so its 300+ PA hitters average their real wOBA. xBB% = the league's BB%
-  // moved by Chase% (−0.45 a point), Z-Swing% (−0.03), O-Contact% (+0.03), Z-Contact% (−0.11), the share of pitches he sees in the zone (−0.54:
-  // pitchers attack a hitter without power) and EV90 (+0.06), every 300+ PA hitter-season 2015-26 against its season, held out by season r .86 /
-  // 1.5 points. Tested 2015-26 (scratch twcore.js, 1,819 back-to-back 300+ PA pairs): next season's wOBA r .536 (xwOBA .437, wOBA .479), year to year
-  // .663 (xwOBA .539); its pieces repeat better than the actual rates they replace (xK% .85 vs K% .83, xBB% .78 / .71, xBABIP drivers .60 / BABIP
-  // .41, xHR/FB .74 / HR/FB .62). Talent proj. = league wOBA + (talent − league) × PA / (PA + 300): one season's inputs still carry sampling
-  // noise, and 300 PA of league average is the regression that forecasts next season's wOBA best (xwOBA needs 525). build_career.py's
-  // talent_of is the same arithmetic for the season table (hist/career-bb.js txw) — keep the two in step
-  // + intentional walks and fouls per contact (Sean, 12 Oct 2026: "Ok add those two into it", after "certain hitters like cal Raleigh and peak
-  // ohtani and even yordan walk more than their chase rates suggest ... more feared"): the swing model can't see an intentional walk, and BB%
-  // counts them (ibbr = IBB per 100 PA, +1.11 a point — Judge 2025 5.3, Yordan 2026 4.8); a hitter who fouls pitches off (fcon = fouls over his
-  // contact, +0.18 a point) keeps the plate appearance going and gives ball four more chances. Refit on the same 3,036 hitter-seasons, held out by
-  // season: r .863 → .903, error 1.49 → 1.26 BB% points (2026: .871 → .914, 1.41 → 1.17), next season's BB% r .719 → .736, and talent xwOBA's
-  // next-season wOBA r .5489 → .5499. Where's the "waste pitch" effect? Feared hitters do see more pitches far off the plate (r .31 with xwOBA),
-  // but Zone% seen and Chase% already carry it. 3-ball chase, 2-strike fouls and edge calls explained more of a season and forecast nothing
-  // (scratch fear/). TW_XBB0 is the fit without the two, for a file or level that doesn't carry them (the minors)
-  const TW_XBB = { osw: -0.413, zsw: -0.067, ocon: 0.017, zcon: -0.047, zsn: -0.446, ev90: 0.011, ibbr: 1.109, fcon: 0.177 };
-  const TW_XBB0 = { osw: -0.448, zsw: -0.030, ocon: 0.034, zcon: -0.113, zsn: -0.539, ev90: 0.056 };
-  // act (Sean, 11 Oct 2026, "yeah sure" to the blend): K% and BB% are half his actual rate, half the expected one. Both settle faster than anything
-  // else a hitter does, so a season's K% / BB% is mostly skill and the expected rate misses part of it — 300+ PA pairs 2015-26: next season's K%
-  // r .831 actual / .806 xK% / .834 half and half, BB% .712 / .711 / .735; talent xwOBA's next-season wOBA r .536 → .542. A richer xK% with fouls
-  // per contact (r .823 on its own) and xBB% with fouls / whiffs / Barrel% (.726) were tested the same day and made talent xwOBA worse (.528 /
-  // .533): a hitter who fouls a lot strikes out more but his extra strikeouts cost him nothing in next season's wOBA. Pieces of BABIP noise / luck
-  // put back added .004 more and were left out (they aren't talent)
-  // k / p0: the projection's regression — 250 PA at 30 points under the league (Sean, 12 Oct 2026: "this ends up being a more accurate projection
-  // when you test correct"). 300 PA at the league itself had every regular's xwOBA proj. ~12 points high (every 100+ PA hitter 2015-25 → next
-  // season, 3,699: bias +11.8 → −0.7, error 38.3 → 36.1 wOBA points, r .488 → .497; held out by season, −.030 in 10 of 11 folds, 250 in all 11)
-  // — the league average is the 300+ PA regulars', and a hitter regresses toward everyone who plays, not toward them
-  const TW = { bb: 0.69, hbp: 0.72, s: 0.88, d: 1.25, hr: 2.03, act: 0.5 };
+  // Hitter xwOBA uses fitted K and unintentional walk rates, observed HBP,
+  // xHR/FB, the nine xBABIP drivers and directional bases per non-HR hit.
+  // Keep in sync with talent_of in tools/build_career.py for historical tables.
+  const TW = { bb: 0.69, hbp: 0.72, s: 0.88, d: 1.25, hr: 2.03 };
   // the HR piece on exit velocity alone (Sean, 11 Oct 2026: "represent the skills a player has that lead to production ... hitting fly balls and
   // ignoring the intricate launch angles within those fly balls", then "ship #1"): HR / (fly balls + popups) = the season's own rate + 1.365 a mph
   // of FB EV + 0.828 a mph of EV90 + 0.096 a point of Pull FB%, each against the season's 300+ PA hitters (PA-weighted) — no barrels, which are a
@@ -8817,7 +8802,7 @@
     if (TWL.has(DS.key)) return TWL.get(DS.key);
     const ref = DS.players.filter((q) => q.type === "H" && (q.pa || 0) >= (DS.refPA || 300) && q.m), I = ref.map((q) => twInputs(q.m, q.ctx, q.pa, q.ab, q.ctx && q.ctx.HBP, q.bats));
     const wavg = (rows, f, wt) => { let s = 0, w = 0; for (const r of rows) { const v = f(r), x = wt(r); if (v == null || !isFinite(v) || !x) continue; s += v * x; w += x; } return w ? s / w : null; };
-    const L = {};
+    const L = { discipline: lgRatesH() };
     for (const k of ["k", "babip", "bb", "osw", "zsw", "ocon", "zcon", "zsn", "ev90", "ibbr", "fcon", "woba", "xbabip", "ld", "pu", "evgb", "evld", "spd", "oppo", "fb", "gb", "pullp", "slg"]) L[k] = wavg(I, (i) => i.m[k], (i) => i.pa);
     /* the drivers' xBABIP starts from the league's ACTUAL BABIP (Sean's recommendation 2, 12 Nov 2026): the model's league mean sat 8-18 points off it in past seasons
        (2015 +18, 2025 -7), which put a league-wide offset into every Luck row; the model's own mean stays as L.xbabipM */
@@ -8853,18 +8838,12 @@
   function talentCore(I, L) {
     const m = I.m, dxs = m.dxslgm != null ? m.dxslgm : m.dxslg;   /* the batted-ball model's xSLG (V() keeps it as dxslgm once xSLG is the skills one) */
     if (!I.mx || !I.pa || !I.ab || m.dxba == null || dxs == null || L.xbabip == null || L.hr.hrfb == null || L.scale == null || I.fbs == null) return null;
-    const xkFit = xKFrom(m); if (xkFit == null) return null;
-    const XB = m.ibbr != null && m.fcon != null && L.ibbr != null && L.fcon != null ? TW_XBB : TW_XBB0;
-    let xbbFit = L.bb; for (const k in XB) if (m[k] != null && L[k] != null) xbbFit += XB[k] * (m[k] - L[k]);
-    // the actual halves park-neutral (Sean, 15 Oct 2026: "stadium neutral ... so it can measure just pure true skill"): his K% and BB% less his
-    // parks' effect on them (m.pkk / pkbb, points — the build's exposure-weighted park residuals, or the window's). The other pieces are read off
-    // his contact and don't carry the park; what the park did to his actual HR/FB, BABIP and extra bases is the xwOBA tab's Stadium row
+    const xk = hitterRate(m, L.discipline, "k", XKH), xbb = hitterRate(m, L.discipline, "bb", TW_XBB);
+    if (xk == null || xbb == null) return null;
+    const xkFit = xk, xbbFit = xbb;  // Movers reads these aliases.
     const pkk = m.pkk || 0, pkbb = m.pkbb || 0, hasPk = PK_KEYS.some((k) => m[k] != null);
-    /* the 12 Nov window shrink of the actual halves, the HBP rate and the xBABIP drivers is gone (12 Nov 2026): a date window's final number is
-       regressed instead (TW_WIN, in V()), and the pieces stay the window's own */
-    const act = TW.act;
-    const xk = m.k == null ? xkFit : act * (m.k - pkk) + (1 - act) * xkFit, xbb = m.bb == null ? xbbFit : act * (m.bb - pkbb) + (1 - act) * xbbFit;
-    const hbp = (I.hbp || 0) / I.pa, ibb = m.ibbr != null && L.ibbr != null ? m.ibbr : null;
+    // Both rates already exclude intentional PAs. Only actual wOBA subtracts IBB in twRaw.
+    const hbp = (I.hbp || 0) / I.pa, ibb = null;
     const bx = { evfb: m.evfb, brfb: m.brfb, brld: m.brld, pfb: I.pfb, brl: m.brl, ev90: m.ev90 };
     // exit velocity alone, as the xHR/FB tab's (Sean, 14 Nov 2026: "remove barrel rate from the xwoba build up ... and the xHR to fb ratio as well"):
     // the 16 Oct barrel fit (XHRFB.d) is the fallback for a file without FB EV / EV90 / pull share
@@ -8928,9 +8907,10 @@
   // the scaled value of a set of pieces — the scale, then the ground-ball term (c.gba, already in wOBA)
   const twVal = (c, L) => twRaw(c) * L.scale + (c.gba || 0);
   // the league's own pieces, the one baseline every build-up starts from (the review's item 4): its 300+ PA hitters' actual K%, BB%, IBB rate,
-  // HBP rate, fly-ball share, HR/FB, bases per non-HR hit and BABIP — the expected pieces are centred on the same numbers, so the xwOBA and the
-  // wOBA build-ups both open on one League row (they had opened 3 points apart: the xwOBA one's K% was the 20+ PA league's, 22.1 against 21.1)
+  // HBP rate, fly-ball share, HR/FB, bases per non-HR hit and BABIP — the expected pieces are centred on the same numbers, so the actual
+  // wOBA build-up starts here. The expected build uses expectedLeague below (they had opened 3 points apart: the xwOBA one's K% was the 20+ PA league's, 22.1 against 21.1)
   const twLeague = (L) => ({ xk: L.k, xbb: L.bb, ibb: L.ibbr, hbp: L.hbp, fbs: L.fbs, xhf: L.hr.hrfb, tph: L.tphA, xbab: L.xbabip, gba: 0 });
+  const expectedLeague = L => ({ ...twLeague(L), xk: L.discipline.k, xbb: L.discipline.bb, ibb: null });
   // the ground-ball term on a hitter's GB% (TW_GB), in wOBA; a missing rate counts as the league's
   const gbAdj = (m, L) => (TW_GB && L ? gbParts(m, L).reduce((s, q) => s + q[1], 0) : 0);
   const gbParts = (m, L) => [["gb", m.gb, L.gb], ["ev90", m.ev90, L.ev90], ["ld", m.ld, L.ld]].filter((q) => TW_GB[q[0]] != null && q[1] != null && q[2] != null).map((q) => [q[0], TW_GB[q[0]] * (q[1] - q[2]) / 1000, q[1], q[2]]);
@@ -9325,35 +9305,31 @@
     const t = v.tal, m = v.m; if (!t) return null;
     const L = t.L, val = (c) => twVal(c, L);
     const f3 = (x) => fmtX(x), pct1 = (x) => x.toFixed(1) + "%", pts = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.round(Math.abs(x) * 1000), sg1 = (z) => (z > 0 ? "+" : z < 0 ? "−" : "") + Math.abs(z).toFixed(1);
-    // one baseline and order-free shares (the review's item 4, 12 Nov 2026): the League row is the league's own pieces (twLeague — the wOBA
-    // build-up below opens on the same row), and each piece's ± is its Shapley value: the change it makes averaged over every order of swapping
-    // the pieces in, so no piece gets more or less for where it sits in the table. A piece the view doesn't carry (the IBB rate on a level
-    // without it) stays the league's on both sides
-    const lg = twLeague(L), ib = t.ibb != null && L.ibbr != null; if (!ib) lg.ibb = null;
-    const his = { xk: t.xk, xbb: t.xbb, ibb: ib ? t.ibb : null, hbp: t.hbp, fbs: t.fbs, xhf: t.xhf, tph: t.tph, xbab: t.xbab, gba: 0 };
-    const keys = ["xk", "xbb", ...(ib ? ["ibb"] : []), "hbp", "fbs", "xhf", "tph", "xbab"], S = shapley(keys, lg, his, val);
+    // Shapley values average over all orders of replacing the league components.
+    const lg = expectedLeague(L);
+    const his = { xk: t.xk, xbb: t.xbb, ibb: null, hbp: t.hbp, fbs: t.fbs, xhf: t.xhf, tph: t.tph, xbab: t.xbab, gba: 0 };
+    const keys = ["xk", "xbb", "hbp", "fbs", "xhf", "tph", "xbab"], S = shapley(keys, lg, his, val);
     const vl = viewLabel("H");
     const W = wrcOn(), fwv = (x) => fw(x), ptsW = W ? (x) => wsD(x) : pts;   /* under the wRC+ switch the running column and the ± print on that scale (16 Oct 2026) */
     const b = buildUp(wsLab(title || `xwOBA build-up · ${DS.season}${DS.level && DS.level !== "MLB" ? " " + (DS.levelName || DS.level) : ""}`), `${vl && vl !== "full season" ? vl + " · " : ""}${v.pa} PA · ± in ${W ? "wRC+" : "wOBA"} points, against the season's 300+ PA hitters`, W ? "wRC+" : "wOBA", fwv, ptsW, 0.020);
     const R3 = (x) => Math.round(x * 1000) / 1000; let run = S.__from, prev = R3(run);
     const step = (to) => { const c = R3(to), d = c - prev; prev = c; return d; };
-    b.row("League", null, run, fwv, null, "→", run, `the season's 300+ PA hitters' own pieces — their K%, BB%, intentional walks, HBP, fly balls, HR/FB, bases per hit and BABIP — put together the same way, scaled to their real wOBA (${L.woba != null ? f3(L.woba) : "–"}): where the build-up starts, the same row the wOBA build-up opens on`);
+    b.row("League", null, run, fwv, null, "→", run, `the season’s expected strikeout and unintentional walk baselines, HBP, fly balls, HR/FB, bases per hit and BABIP — put together the same way, scaled to their real wOBA (${L.woba != null ? f3(L.woba) : "–"}): where the build-up starts`);
     const pc = (k, h, dir) => { const vals = []; for (const q of pool("H").ref) { const x = V(q).tal; if (x && x[k] != null) vals.push(x[k]); } return pctAmong(vals, h, dir); };
     const order = "Each piece's ± is its share of the trip from the league, averaged over every order the pieces could be swapped in, so the column doesn't depend on the order of the rows";
     const steps = [
-      ["K%", "xk", lg.xk, pct1, -1, `half his actual K% (${m.k != null ? pct1(m.k) : "–"}${t.pk && t.pk.k ? `, less his parks' ${sg1(t.pk.k)} on it` : ""}), half his xK% (${pct1(t.xkFit)}: the strikeout rate his whiffs, swing decisions and the strikes he sees come with) — a season's K% is mostly skill, and the half-and-half forecast next season's K% better than either alone`],
-      ["BB%", "xbb", lg.xbb, pct1, 1, `half his actual BB% (${m.bb != null ? pct1(m.bb) : "–"}${t.pk && t.pk.bb ? `, less his parks' ${sg1(t.pk.bb)} on it` : ""}), half his xBB% (${pct1(t.xbbFit)}: the walk rate his chase rate, zone swings, contact, the share of pitches he sees in the zone, his fouls per contact and his intentional walks come with) — the half-and-half forecast next season's BB% better than either alone. Intentional walks included: the IBB row takes his back off`],
-      ["IBB", "ibb", lg.ibb, pct1, -1, "intentional walks per 100 plate appearances, his and the league's. wOBA leaves them out of both the walks and the plate appearances, and since 12 Nov 2026 so does xwOBA: the BB% row counted every walk, this row takes his intentional ones back off with the plate appearances they took. Before, xwOBA counted them as walks and wOBA didn't, so a feared hitter's xwOBA sat over his wOBA for bookkeeping alone (Yordan 2026: .435 against .429)"],
+      ["xK%", "xk", lg.xk, pct1, -1, "Expected strikeouts from this season’s plate discipline and contact per 100 PA excluding intentional walks."],
+      ["xBB%", "xbb", lg.xbb, pct1, 1, "Expected unintentional walks per 100 PA excluding intentional walks. The model uses no actual walk rate."],
       ["HBP", "hbp", lg.hbp, (x) => pct1(100 * x), 1, "his own hit-by-pitch rate per plate appearance — there's no process to model, so it stands as it is"],
       ["Fly balls", "fbs", lg.fbs, (x) => pct1(100 * x), 1, "fly balls + popups per ball in play: how often xHR/FB gets its chance"],
-      ["xHR/FB", "xhf", lg.xhf, pct1, 1, `home runs per fly ball + popup his contact deserves — the xHR/FB tab's fit: FB EV, Barrel% on fly balls and on line drives, pulled fly balls — against the season's own HR / (fly balls + popups), so it can sit a few tenths off the tab's, which is over fly balls alone`],
+      ["xHR/FB", "xhf", lg.xhf, pct1, 1, `home runs per fly ball + popup his contact deserves — the xHR/FB tab's fit: FB EV, EV90 and pulled fly balls — against the season's own HR / (fly balls + popups), so it can sit a few tenths off the tab's, which is over fly balls alone`],
       ["Extra power", "tph", lg.tph, (x) => x.toFixed(2), 1, `bases per hit that isn't a home run, from the batted-ball model's xSLG and xBA once the home runs xHR/FB credits are taken out — so it is mostly the model seeing more (or less) home-run power than xHR/FB does: it tracks his actual bases per non-HR hit at only r .18, and the gap between the two HR reads at −.52. Re-centred on the season's real bases per non-HR hit (12 Nov 2026), which the model's own level drifted off (1.09 against a real 1.27 in 2015); it was called Extra bases until then${m.slg != null && m.ba != null && t.I && t.I.hr != null && v.ab && m.ba * v.ab - t.I.hr > 0 ? ` (his actual: ${((m.slg * v.ab - 4 * t.I.hr) / (m.ba * v.ab - t.I.hr)).toFixed(2)})` : ""}`],
       ["xBABIP", "xbab", lg.xbab, f3, 1, `the xBABIP tab's nine drivers (line drives, popups, grounder and liner EV, grounder and liner pull, speed on grounders, oppo, fly balls) with no Noise or Luck row (his actual BABIP: ${m.babip != null ? f3(m.babip) : "–"})`]];
     /* one row per stat again (Sean, 19 Nov 2026: "go back to just showing the stats that build up to it instead of words"): the 17 Nov word rows
        (Strikeouts, Walks, Home runs …) and their fold-outs are gone; each row is the stat itself, his against the league's, its Shapley share;
        the ground-ball lean is its own GB% row after xBABIP (the math is unchanged — Sean kept it, 19 Nov 2026) */
-    for (const k of ["xk", "xbb", "ibb", "hbp", "fbs", "xhf", "tph", "xbab"]) {
-      if (!keys.includes(k)) continue; const [nm, , lgv, f, dir, tip] = steps.find((z) => z[1] === k);
+    for (const k of ["xk", "xbb", "hbp", "fbs", "xhf", "tph", "xbab"]) {
+      const [nm, , lgv, f, dir, tip] = steps.find((z) => z[1] === k);
       run += S[k]; b.row(nm, his[k], lgv, f, pc(k, his[k], dir), step(run), run, tip);
     }
     if (t.gba) { run += t.gba; b.row("GB%", m.gb, L.gb, pct1, null, step(run), run, `his ground-ball rate against the league's, ${TW_GB.gb.toFixed(2)} wOBA points a point: the most ground-ball-heavy hitters beat the pieces every season`); }
@@ -9389,7 +9365,7 @@
     // players, its skills half and its model half (tx = XSLG.a · model + (1 − XSLG.a) · skills); HBP and sacrifices move together
     const A = XSLG.a, ex = (c) => Math.min(1.8, Math.max(1, A * c.tm + (1 - A) * c.sk));
     const pieces = (c) => ({ xk: c.xk, xbb: c.xbb, hbp: c.ho ? t.hbp : L.hbp, o: c.ho ? X.o : L.o || 0, xhf: c.xhf, fbs: c.fbs, xbab: c.xbab, tph: ex(c) });
-    const lg = { xk: L.k, xbb: L.bb, ho: 0, fbs: L.fbs, xhf: L.hr.hrfb, xbab: L.xbabip, sk: L.tphA, tm: L.tphA };
+    const lg = { xk: L.discipline.k, xbb: L.discipline.bb, ho: 0, fbs: L.fbs, xhf: L.hr.hrfb, xbab: L.xbabip, sk: L.tphA, tm: L.tphA };
     const his = { xk: t.xk, xbb: t.xbb, ho: 1, fbs: t.fbs, xhf: t.xhf, xbab: t.xbab, sk: X.sk, tm: X.tm };
     const S = shapley(Object.keys(lg), lg, his, (c) => iso(pieces(c)));
     const vl = viewLabel("H"), lv = DS.level && DS.level !== "MLB" ? " " + (DS.levelName || DS.level) : "";
@@ -9400,8 +9376,8 @@
     const ref = pool("H").ref, pc = (get, h, dir) => { const vals = []; for (const q of ref) { const x = V(q).tal, z = x && get(x); if (z != null) vals.push(z); } return pctAmong(vals, h, dir); };
     const order = "Each piece's ± is its share of the trip from the league, averaged over every order the pieces could be swapped in";
     const R = (lab, k, h, lgv, f, dir, tip, get) => { run += S[k]; b.row(lab, h, lgv, f, pc(get || ((x) => x[k]), h, dir), step(run), run, tip + ". " + order); };
-    R("K%", "xk", t.xk, L.k, pct1, -1, `half his actual K% (${m.k != null ? pct1(m.k) : "–"}${t.pk && t.pk.k ? `, less his parks' ${sg1(t.pk.k)} on it` : ""}), half his xK% (${pct1(t.xkFit)}) — the xwOBA build's own. A strikeout is an at-bat with no chance at an extra base, so it costs ISO directly`);
-    R("BB%", "xbb", t.xbb, L.bb, pct1, -1, `half his actual BB% (${m.bb != null ? pct1(m.bb) : "–"}), half his xBB% (${pct1(t.xbbFit)}) — the xwOBA build's. A walk isn't an at-bat, so it moves ISO only a little and only one way: the fewer at-bats end in a ball in play, the bigger the share of them his strikeouts take`);
+    R("xK%", "xk", t.xk, lg.xk, pct1, -1, "Expected strikeouts from the xwOBA discipline model");
+    R("xBB%", "xbb", t.xbb, lg.xbb, pct1, -1, "Expected unintentional walks from the xwOBA discipline model");
     R("HBP, sacrifices", "ho", t.hbp + X.o, L.hbp + (L.o || 0), (x) => pct1(100 * x), -1, `his hit-by-pitches and the sacrifice flies and bunts (${pct1(100 * X.o)}), per plate appearance — like a walk, none of them is an at-bat`, (x) => (x.xs ? x.hbp + x.xs.o : null));
     R("Fly balls", "fbs", t.fbs, L.fbs, (x) => pct1(100 * x), 1, "fly balls + popups per ball in play: how often xHR/FB gets its chance");
     R("xHR/FB", "xhf", t.xhf, L.hr.hrfb, pct1, 1, "home runs per fly ball + popup his contact deserves — the xHR/FB tab's fit (FB EV, Barrel% on fly balls and on line drives, pulled fly balls), the xwOBA build's. A home run is three extra bases, ISO's biggest piece");
@@ -9582,13 +9558,11 @@
   // xK% / xBB% tab (hitters; Sean, 12 Oct 2026: "a tab that shows the build up of xBB% as well as xK% and also how they compare to league avg and
   // how that component contributes to the build up. Essentially the identical table that the other tabs have"): each fit laid out a step at a
   // time — the league's rate, then each input's weight × (his − the league's), landing on the fit (marked yellow), then the luck to his actual
-  // rate. xK% is XKH against the 20+ PA hitters (lgRatesH, the league the card's xK% uses); xBB% is talent xwOBA's walk fit (TW_XBB, TW_XBB0
-  // without the IBB / foul inputs) against the 300+ PA hitters (talentLeague). His cells are coloured so red = good for him: fewer strikeouts,
-  // more walks; the K% ± is turned over the same way
-  const XKB_LAB = { whf: ["Whiff%", "swings and misses per swing — the big one: +0.99 K% a point"], zsw: ["Z-Swing%", "swings at strikes: a hitter who goes after strikes takes fewer called third strikes"],
+  // Compare expected and actual rates on the same non-IBB denominator.
+  const XKB_LAB = { whf: ["Whiff%", "swings and misses per swing"], zsw: ["Z-Swing%", "swings at strikes: a hitter who goes after strikes takes fewer called third strikes"],
     osw: ["Chase%", "swings at pitches out of the zone (O-Swing%)"], strk: ["Strike% seen", "the share of the pitches he sees that are strikes (called, swinging, foul or in play) — pitchers who get ahead get more two-strike counts"],
     ocon: ["O-Contact%", "contact on swings out of the zone"], zcon: ["Z-Contact%", "contact on swings at strikes"], zsn: ["Zone% seen", "the share of pitches he sees in the zone — pitchers who attack a hitter without power give him fewer balls"],
-    ev90: ["EV90", "his 90th-percentile exit velocity: a little respect from pitchers beyond what the IBB rate carries"], ibbr: ["IBB / 100 PA", "intentional walks per 100 plate appearances — BB% counts them and no swing rate can see them"],
+    ev90: ["EV90", "90th-percentile exit velocity in mph"],
     fcon: ["Fouls / contact", "the share of his contact that goes foul — a foul keeps the plate appearance alive and gives ball four more chances"] };
   function renderXkBbTab(p, g) {
     const w = el("div", "xbtab"), v = V(p), m = v.m, ref = pool(g).ref;
@@ -9608,25 +9582,23 @@
         const wt = (W[k] > 0 ? "+" : "−") + Math.abs(W[k]).toFixed(3);
         b.row(lab, his, lg, f, pctAmong(vals(k), his, good * Math.sign(W[k])), d == null ? null : step(run), d == null ? null : run, `${tip} (${wt} ${unit} a point${k === "ev90" ? " — a mph" : ""} against the league's)`);
       }
+      if (fit != null && R1(fit) !== prev) b.row("Rate limits", null, null, pct1, null, step(fit), fit, "Rates are bounded between 0% and 100%.");
       b.mark("Expected " + unit);
       if (act == null) { b.band(unit, null, null, "no actual rate in this view"); return b.done(); }
-      b.row("Luck", null, null, pct1, null, step(act), act, `${unit} above or below what his process says — ${fitTip}`);
+      b.row("Actual gap", null, null, pct1, null, step(act), act, `${unit} above or below what his process says — ${fitTip}`);
       b.band(unit, R1(act) - R1(lg0 + c), act, `the whole trip: every step above added up, from the ${pct1(lg0 + c)} start to his ${pct1(act)}`);
       b.tag("kfinal");
       return b.done();
     };
-    const LH = lgRatesH(), fk = XKH[0];
-    if (m.xk != null && LH.k != null) w.append(build(`xK% build-up · ${DS.season}`, "K%", LH.k, fk.c, fk.w, LH, m.xk, m.k, -1,
-      { lg: `the league's K% (hitters with 20+ PA, weighted by PA)${fk.c ? `, ${pts(fk.c)} for the fit's constant` : ""} — where the build-up starts` },
-      "the fit's error is ~1.7 K% points on a 300+ PA hitter, and his own K% is a slightly better guide to next season's than xK% (half and half is best, which is what his xwOBA uses)"));
+    const ibb = m.ibbr || 0;
+    const actual = (k) => m[k] == null || ibb >= 100 ? null : Math.max(0, 100 * (m[k] - (k === "bb" ? ibb : 0)) / (100 - ibb));
+    const tips = { lg: "Season mean among hitters with 150+ PA, or all hitters if none qualify. Rates exclude intentional walks and remove park effects." };
+    const note = "actual rates are shown for comparison only";
+    const t = v.tal, league = t?.L?.discipline || lgRatesH();
+    if (m.xk != null && league.k != null) w.append(build(`xK% build-up · ${DS.season}`, "K%", league.k, 0, XKH, league, m.xk, actual("k"), -1, tips, note));
     else w.append(el("p", "note", "No xK% for this view — it needs swing and whiff data."));
-    const t = v.tal, L = t && t.L;
-    if (t && L && L.bb != null) {
-      const XB = m.ibbr != null && m.fcon != null && L.ibbr != null && L.fcon != null ? TW_XBB : TW_XBB0;
-      w.append(build(`xBB% build-up · ${DS.season}`, "BB%", L.bb, 0, XB, L, t.xbbFit, m.bb, 1,
-        { lg: "the season's 300+ PA hitters' BB%, weighted by PA — where the build-up starts" },
-        "the fit's error is ~1.3 BB% points; half his BB% and half xBB% forecast next season's best, which is what his xwOBA uses"));
-    } else w.append(el("p", "note", DS.multi ? "No xBB% build-up for a span of seasons — pick one season." : "No xBB% for this view — it needs tracked contact and a qualified pool."));
+    if (t && league.bb != null && t.xbbFit != null) w.append(build(`xBB% build-up · ${DS.season}`, "BB%", league.bb, 0, TW_XBB, league, t.xbbFit, actual("bb"), 1, tips, note));
+    else w.append(el("p", "note", "No xBB% for this view — choose a season with tracked contact."));
     return w;
   }
   function renderXhrfbTab(p) {
@@ -11019,7 +10991,7 @@
     const own = (t) => { const o = { xk: t.xk, xbb: t.xbb, ibb: t.ibb, hbp: t.hbp, xhf: t.xhf, fbs: t.fbs, xbab: t.xbab, tph: t.tph, gba: t.gba || 0 }; if (t.parkIn && t.pk) { o.xk += t.pk.k; o.xbb += t.pk.bb; o.xhf += t.pk.hr; o.xbab += t.pk.bab / 1000; o.tph += t.pk.xb; } return o; };
     const oC = own(tC), oP = own(tP), wob = (c) => twVal(c, tC.L);
     if (oC.ibb == null || oP.ibb == null) oC.ibb = oP.ibb = null;
-    const PCS = [["K%", "xk", (x) => x.toFixed(1) + "%", "the build's K% piece: half his K%, half his xK%"], ["BB%", "xbb", (x) => x.toFixed(1) + "%", "half his BB%, half his xBB%"], ["IBB", "ibb", (x) => x.toFixed(1) + "%", "intentional walks per 100 PA — out of wOBA's walks and plate appearances, so out of xwOBA's"], ["HBP", "hbp", (x) => (100 * x).toFixed(1) + "%", "hit by pitch per plate appearance"],
+    const PCS = [["xK%", "xk", (x) => x.toFixed(1) + "%", "Expected strikeout rate"], ["xBB%", "xbb", (x) => x.toFixed(1) + "%", "Expected unintentional walk rate"], ["HBP", "hbp", (x) => (100 * x).toFixed(1) + "%", "hit by pitch per plate appearance"],
                  ["Fly balls", "fbs", (x) => (100 * x).toFixed(1) + "%", "fly balls and popups per ball in play"], ["xHR/FB", "xhf", (x) => x.toFixed(1) + "%", "home runs per fly ball his contact says"], ["Extra power", "tph", (x) => x.toFixed(2), "the batted-ball model's bases per non-HR hit once xHR/FB's home runs are out — mostly the model's read of his power beyond xHR/FB"], ["xBABIP", "xbab", fmtX, "the nine-driver xBABIP"],
                  ["Contact adjustments", "gba", (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(Math.round(1000 * x)), "what his ground-ball rate, EV90 and line-drive rate add beyond the pieces, in wOBA points"]];
     const keys = PCS.map((r) => r[1]).filter((k) => oP[k] != null && oC[k] != null && !(k === "gba" && !oP.gba && !oC.gba)), S = shapley(keys, oP, oC, wob);

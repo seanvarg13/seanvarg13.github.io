@@ -354,10 +354,37 @@ SBX_KEYS = ["ev", "ev90", "maxev", "hh", "brl", "ss", "bs", "evfb", "evld", "evg
 # the directional model's extra bases per hit — each season scaled so its 300+ PA hitters average their real wOBA. app.js's talentOf /
 # talentLeague are the same arithmetic on the card's view; keep the two in step. Fitted / tested 2015-26 (scratch twcore.js): next season's
 # wOBA r .536 (xwOBA .437, wOBA .479), year to year .663 (xwOBA .539)
-TW_XK = (-0.08, {"whf": 0.989, "zsw": -0.212, "osw": -0.272, "strk": 0.523})
-# xBB% with intentional walks per 100 PA and fouls per contact (12 Oct 2026, app.js TW_XBB); TW_XBB0 without them for a file that lacks the two
-TW_XBB = {"osw": -0.413, "zsw": -0.067, "ocon": 0.017, "zcon": -0.047, "zsn": -0.446, "ev90": 0.011, "ibbr": 1.109, "fcon": 0.177}
-TW_XBB0 = {"osw": -0.448, "zsw": -0.030, "ocon": 0.034, "zcon": -0.113, "zsn": -0.539, "ev90": 0.056}
+# Percentage-point weights from the forward single-season fits in app.js.
+TW_XK = {"whf": 0.25729205800716, "osw": -0.07299304894497258, "zsw": -0.19926706950916434, "zcon": -0.2170492108041043, "ocon": -0.18475695745584833, "fcon": 0.3196559910659085, "ev90": 0.12067290763274714, "strk": 0.22008567323296177, "zsn": -0.024829562324078538}
+TW_XBB = {"whf": -0.023920834431201816, "osw": -0.15112766068462383, "zsw": -0.02842006901092312, "zcon": -0.05026268417402061, "ocon": 0.0009476087264230961, "fcon": 0.10252680497120936, "ev90": 0.0942818227961001, "strk": -0.3268196651840491, "zsn": -0.02959159604798885}
+
+
+def discipline_league(hitters):
+    rows = [p for p in hitters if p.get("pa") and p.get("m")]
+    ref = [p for p in rows if p["pa"] >= 150] or rows
+    values = {key: [] for key in ("k", "bb", *TW_XK)}
+    for p in ref:
+        m = p["m"]
+        ibb = m.get("ibbr") or 0
+        if ibb >= 100: continue
+        for key, sample in values.items():
+            x = m.get(key)
+            if x is None: continue
+            if key in ("k", "bb"):
+                x = 100 * (x - (ibb if key == "bb" else 0) - (m.get("pk" + key) or 0)) / (100 - ibb)
+            sample.append(x)
+    return {k: sum(v)/len(v) if v else None for k, v in values.items()}
+
+
+def hitter_rate(m, league, key, weights):
+    if league.get(key) is None or any(m.get(k) is None for k in ("whf", "osw", "zsw")):
+        return None
+    rate = league[key]
+    for k, weight in weights.items():
+        if m.get(k) is not None and league.get(k) is not None:
+            rate += weight * (m[k] - league[k])
+    return max(0., min(100., rate))
+
 # GB Pull% joined (11 Oct 2026): the share of his grounders pulled, × his grounders' share of his non-HR balls in play like Sprint (app.js XBAB)
 # and by batter side (11 Oct 2026; app.js XBAB_GBP): "gbp" is only the sign, TW_XBAB_GBP the weight for his side, a switch hitter 70% lefty
 TW_XBAB = {"ld": 3.73, "pu": -3.16, "evgb": 2.05, "gbp": -1, "evld": 1.24, "ldp": 0.29, "spd": 14 * 0.83, "oppo": 0.41, "fb": -0.72}
@@ -365,7 +392,6 @@ TW_XBAB_GBP = {"R": -0.61, "L": -1.48, "S": 0.3 * -0.61 + 0.7 * -1.48}
 TW_XHRFB = [{"evfb": 0.345, "brfb": 0.394, "brld": 0.219, "pfb": 0.094}, {"evfb": 0.373, "brfb": 0.391, "brld": 0.217},
             {"evfb": 0.779, "brl": 0.738}, {"brl": 1.037, "ev90": 0.499}]
 TW_W = {"bb": 0.69, "hbp": 0.72, "s": 0.88, "d": 1.25, "hr": 2.03}
-TW_ACT = 0.5   # share of his actual K% / BB% in the talent pieces (app.js TW.act)
 TW_USE_EV = True   # since 14 Nov 2026 exit velocity alone is the HR piece again, as in app.js (barrels left the build); False puts the 16 Oct barrel fit (TW_XHRFB) back
 TW_HF = (0.096, {"evfb": 1.364, "ev90": 0.822, "pfb": 0.097})   # the HR piece on exit velocity alone (app.js TW_HF), fitted on park-neutral home runs since 15 Oct 2026; XHRFB the fallback
 # the xwOBA review's fixes (Sean, 12 Nov 2026: "ok do them all"; app.js TW_GB / twRaw / talentLeague — keep the two in step): intentional walks out
@@ -403,10 +429,7 @@ def talent_league(players, ref_pa):
             if v is None or not wt: continue
             s += v * wt; w += wt
         return s / w if w else None
-    L = {"k": {}}
-    k20 = [q for q in H if (q.get("pa") or 0) >= 20]
-    for k in ("k", "whf", "zsw", "osw", "strk"):
-        L["k"][k] = wavg(k20, lambda q: (q.get("m") or {}).get(k), lambda q: q["pa"])
+    L = {"discipline": discipline_league(H)}
     ref = [q for q in H if (q.get("pa") or 0) >= ref_pa]
     I = [_tw_inputs(q) for q in ref]
     for k in ("bb", "osw", "zsw", "ocon", "zcon", "zsn", "ev90", "ibbr", "fcon", "woba", "xbabip", "babip", "ld", "pu", "evgb", "evld", "spd", "oppo", "fb", "gb", "pullp"):
@@ -483,15 +506,9 @@ def talent_of(i, L, park=False, out=None):
     if not i["mx"] or not i["pa"] or not i["ab"] or m.get("dxba") is None or m.get("dxslg") is None or L.get("xbabip") is None \
             or L["hr"]["hrfb"] is None or L.get("scale") is None or i["fbs"] is None:
         return None
-    c, w = TW_XK
-    if any(m.get(k) is None or L["k"].get(k) is None for k in w) or L["k"].get("k") is None: return None
-    xk = L["k"]["k"] + c + sum(w[k] * (m[k] - L["k"][k]) for k in w)
-    xb = TW_XBB if all(m.get(k) is not None and L.get(k) is not None for k in ("ibbr", "fcon")) else TW_XBB0
-    xbb = L["bb"] + sum(v * (m[k] - L[k]) for k, v in xb.items() if m.get(k) is not None and L.get(k) is not None)
-    # half his actual K% / BB%, half the expected rate (app.js TW.act): the blend forecast next season's K%, BB% and wOBA better than either alone
-    # — the actual halves park-neutral (15 Oct 2026, app.js talentCore): less his parks' effect on them (m.pkk / pkbb, build_data.py from hist/parks.js)
-    if m.get("k") is not None: xk = TW_ACT * (m["k"] - (m.get("pkk") or 0)) + (1 - TW_ACT) * xk
-    if m.get("bb") is not None: xbb = TW_ACT * (m["bb"] - (m.get("pkbb") or 0)) + (1 - TW_ACT) * xbb
+    xk = hitter_rate(m, L["discipline"], "k", TW_XK)
+    xbb = hitter_rate(m, L["discipline"], "bb", TW_XBB)
+    if xk is None or xbb is None: return None
     hbp = (i["hbp"] or 0) / i["pa"]
     bx = {"evfb": m.get("evfb"), "brfb": m.get("brfb"), "brld": m.get("brld"), "pfb": i["pfb"], "brl": m.get("brl"), "ev90": m.get("ev90")}
     twh = L.get("twh") or {}
@@ -507,7 +524,7 @@ def talent_of(i, L, park=False, out=None):
     bip = max(0.0, 1 - xk / 100 - xbb / 100 - hbp); xhr = hrb * bip * i["pa"]
     tphU = (m["dxslg"] * i["ab"] - 4 * xhr) / max(1.0, m["dxba"] * i["ab"] - xhr)
     tph = min(1.8, max(1.0, L["tphA"] + (tphU - L["tphU"]))) if L.get("tphU") is not None and L.get("tphA") is not None else min(1.7, max(1.0, tphU))
-    ibb = m["ibbr"] if m.get("ibbr") is not None and L.get("ibbr") is not None else None
+    ibb = None  # Both fits already use non-IBB PA.
     gba = sum(w * (m[k] - L[k]) / 1000 for k, w in TW_GB.items() if m.get(k) is not None and L.get(k) is not None)
     raw = tw_raw(xk, xbb, ibb, hbp, xhf, i["fbs"], xbab, tph)
     if out is not None: out.update(xk=xk, xbb=xbb, ibb=ibb, hbp=hbp, xhf=xhf, xbab=xbab, tph=tph, tphU=tphU, raw=raw, gba=gba)
