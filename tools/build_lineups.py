@@ -140,8 +140,9 @@ def build(season, through, past=False):
     def rec(pid):
         r = P.get(pid)
         if r is None:
-            r = P[pid] = {"ar": 0, "gs": 0, "pa": 0, "pas": 0, "gp": 0, "sl": [0] * 9, "vl": [0, 0], "vr": [0, 0], "tm": None, "days": {}}
+            r = P[pid] = {"ar": 0, "gs": 0, "pa": 0, "pas": 0, "gp": 0, "sl": [0] * 9, "vl": [0, 0], "vr": [0, 0], "tm": None, "days": {}, "gm": []}
         return r
+    dts = sorted({g[0] for g in games}); di = {d: i for i, d in enumerate(dts)}
     for (date, pk, away, home), b in zip(games, boxes):
         if not b:
             continue
@@ -163,13 +164,20 @@ def build(season, through, past=False):
                 if slot or pid in subs:
                     r["gp"] += 1
                 r["days"][pk] = slot
+                # one row a game (3 Dec 2026: the playing-time box follows the card's dates / last N PA / splits): day index, slot (1-9 started,
+                # 0 came off the bench, -1 on the roster without playing), PA, and hand (0 unknown, 1 LHP, 2 RHP) + 3 if at home
+                r["gm"].extend([di[date], slot if (slot or pid in subs) else -1, s["pa"].get(pid, 0), (1 if hand == "L" else 2 if hand == "R" else 0) + (3 if side == "h" else 0)])
     out = {}
     for pid, r in P.items():
         if not r["ar"]:
             continue
         last = [r["days"].get(pk, -1) for _, pk in order.get(r["tm"], [])[-LAST:]]
         out[pid] = {"ar": r["ar"], "gs": r["gs"], "pa": r["pa"], "sl": r["sl"], "vl": r["vl"], "vr": r["vr"], "last": last, "tm": int(r["tm"]), "pas": r["pas"], "gp": r["gp"]}
+        if not past:
+            out[pid]["gm"] = r["gm"]
     data = {"season": season, "through": through, "g": TG, "p": out}
+    if not past:
+        data["dt"] = dts
     if past:   # a finished season (1 Nov 2026: "the batting lineup stuff on the header for prior years as well"): its own file, keyed by year
         path = os.path.join(ROOT, "hist", f"lineups-{season}.js")
         body = "(window.DRAFT_LINEUPS_Y = window.DRAFT_LINEUPS_Y || {})[\"%d\"] = " % season + json.dumps(data, separators=(",", ":")) + ";\n"
