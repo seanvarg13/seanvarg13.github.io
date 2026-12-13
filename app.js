@@ -11896,7 +11896,27 @@
   const luReady = (y) => !!luData(y);
   const luEnsure = (y) => { const f = luFile(y); if (!luReady(y) && (!window.DRAFT_BUILD || window.DRAFT_BUILD[f])) ensureScript(f, () => luReady(y)); };
   function luOf(p, y) {   // his numbers, or null: mean slot when he starts, starts as a share of roster games, PA per game played, the two platoon sides
-    const want = y == null ? CUR.season : y, D = luData(y), r = D && D.p && D.p[p.id]; if (!r || !r.ar || +D.season !== +want) return null;
+    const want = y == null ? CUR.season : y, D = luData(y); let r = D && D.p && D.p[p.id]; if (!r || !r.ar || +D.season !== +want) return null;
+    // the card's view (3 Dec 2026: "the playing time box also gets adjusted by the filters like time period or PA"): with a date range, last N days /
+    // PA, a pitcher-hand or a home / away split on, the numbers are re-summed from his per-game rows (hist/lineups.js `gm`); the last-15 strip stays his
+    // club's last 15 games. Past seasons carry no rows, so they stay whole
+    let view = null;
+    if (r.gm && D.dt && (winIdx() || SPLIT.hand !== "all" || SPLIT.venue !== "all")) {
+      const w = winIdx(), n = w && w.last ? Number(w.last) : 0, rows = [];
+      for (let i = 0; i < r.gm.length; i += 4) rows.push(r.gm.slice(i, i + 4));
+      let g = rows.filter((x) => { const d = D.dt[x[0]], c = x[3];
+        return (!w || ((!w.from || n || d >= w.from) && (!w.to || d <= w.to)))
+          && (SPLIT.venue === "all" || (SPLIT.venue === "home") === (c >= 3)) && (SPLIT.hand === "all" || (c % 3) === (SPLIT.hand === "L" ? 1 : 2)); });
+      if (n) { const pick = []; let acc = 0; for (let i = g.length - 1; i >= 0 && acc < n; i--) { pick.push(g[i]); acc += g[i][2]; } g = pick.reverse(); }
+      const q = { ar: g.length, gs: 0, pa: 0, pas: 0, gp: 0, sl: [0, 0, 0, 0, 0, 0, 0, 0, 0], vl: [0, 0], vr: [0, 0] };
+      for (const [, slot, pa, c] of g) {
+        q.pa += pa; const h = c % 3, k = h === 1 ? "vl" : h === 2 ? "vr" : null;
+        if (k) q[k][1]++;
+        if (slot > 0) { q.gs++; q.sl[slot - 1]++; q.pas += pa; if (k) q[k][0]++; }
+        if (slot >= 0) q.gp++;
+      }
+      view = Object.assign({}, r, q, { gm: null }); r = view; if (!r.ar) return { empty: true, tm: r.tm, last: r.last || [] };
+    }
     const sl = r.sl || [], n = sl.reduce((a, x) => a + x, 0), slot = n ? sl.reduce((a, x, i) => a + x * (i + 1), 0) / n : null;
     const side = (a) => (a && a[1] >= 5 ? 100 * a[0] / a[1] : null);
     const lsp = side(r.vl), rsp = side(r.vr), pair = lsp != null && rsp != null && r.vl[1] >= 8 && r.vr[1] >= 8;
@@ -11909,6 +11929,7 @@
   function lineupLine(p) {
     if (DS.level !== "MLB" || DS.kind || DS.multi) return null;   /* any regular MLB season, this one or a past one (1 Nov 2026) */
     const y = +DS.season; luEnsure(y); const L = luOf(p, y); if (!L) return null;
+    if (L.empty) { const b = el("section", "pbinfo pbplay"); b.append(el("div", "pbinfohd", `Playing time · ${DS.season}`), el("div", "pbplbd", "No games on the active roster in this view.")); return b; }
     // a second Summary under the first (Sean, 29 Oct 2026: the line "feels very jumbled and just thrown on there, can we make it so that it is
     // organized and easy to digest"): a labelled row in the band's dress — Bats · Starts · PA/G · vs LHP · vs RHP · Last 15 — each cell the
     // headline number over a small line of detail, the tooltips as before; a phone gives the last-15 strip a row of its own. The run of
@@ -11933,7 +11954,7 @@
     // then also still include the platoon flag"): one row of five on every layout, each cell the number over a short line (62/91, 73 G,
     // 21/26), the long words and the other lineup spots in the tooltips, the last-15 strip a full-width row under them
     const box = el("section", "pbinfo pbplay");
-    box.append(el("div", "pbinfohd", `Playing time · ${DS.season}`));
+    box.append(el("div", "pbinfohd", `Playing time · ${DS.season}${winIdx() || SPLIT.hand !== "all" || SPLIT.venue !== "all" ? " · " + (winIdx() ? winLabel("H") + (SPLIT.hand !== "all" || SPLIT.venue !== "all" ? " + split" : "") : SPLIT.hand !== "all" ? `vs ${SPLIT.hand}HP` : SPLIT.venue) : ""}`));
     const body = el("div", "pbplbd"), grid = el("div", "plgrid"); body.append(grid); box.append(body);
     grid.style.setProperty("--n", cells.length);
     for (const [lab, val, sub, title, cls] of cells) {
