@@ -14838,7 +14838,7 @@
   // lift for ADP ~165-255, where the room's teams have only bench spots left and would otherwise sell everyone at $1 (his room sold 34 at $2, 33
   // at $3-4). Re-fitted the same evening once the nominations followed the board: ADP 5-7 stepped down and 28-40 held at 0.7, since the buzz
   // below lifts the players a room is hot on and the rest have to sell for that much less
-  const MK_CAL = [[1, 0.95], [4, 0.95], [5, 0.85], [6, 0.77], [7, 0.62], [10, 0.58], [16, 0.63], [28, 0.7], [40, 0.7], [55, 0.76], [75, 0.92], [95, 1.02], [105, 1.03], [135, 1.05], [165, 1], [195, 1.2], [225, 1.15], [255, 1.05], [290, 1]];
+  const MK_CAL = [[1, 1.1], [4, 1.1], [5, 1.0], [6, 0.96], [7, 0.9], [10, 0.85], [16, 0.88], [28, 0.8], [40, 0.72], [55, 0.74], [75, 0.8], [95, 0.9], [105, 0.97], [135, 1.05], [165, 1], [195, 1.2], [225, 1.15], [255, 1.05], [290, 1]];
   function mkCalib(a) {
     const c = MK_CAL; if (a <= c[0][0]) return c[0][1]; if (a >= c[c.length - 1][0]) return c[c.length - 1][1];
     for (let i = 1; i < c.length; i++) if (a <= c[i][0]) { const [a0, m0] = c[i - 1], [a1, m1] = c[i], f = Math.log(a / a0) / Math.log(a1 / a0); return m0 + (m1 - m0) * f; }
