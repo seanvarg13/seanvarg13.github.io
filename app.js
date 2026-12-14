@@ -14786,7 +14786,8 @@
     // Offset the observed gap between the winning bid and the price curve.
     // Apply only to new two-recap mocks, including after reload.
     const pooled=mk.set.auctionHistory?.recaps===2;
-    const adjust=pooled ? (x.adp<=4 ? 0.81 : x.adp<=10 ? 0.98 : x.adp<=40 ? 1.05 : x.adp<=100 ? 0.96 : x.adp<=180 ? 1.06 : 1) * (x.role==="RP" ? 1.17 : x.type==="P" ? 1.045 : 1) : 1;
+    // Keep the 2026 relief discount from mkRpMul without a pooled RP premium.
+    const adjust=pooled ? (x.adp<=4 ? 0.81 : x.adp<=10 ? 0.98 : x.adp<=40 ? 1.05 : x.adp<=100 ? 0.96 : x.adp<=180 ? 1.06 : 1) * (x.role==="RP" ? 1 : x.type==="P" ? 1.045 : 1) : 1;
     const calib = adjust * mkCalib(x.adp), zb = mkNomZ(x.k), buzz = Math.exp((0.75 + 0.25 * Math.min(1, (x.adp - 1) / (2 * mk.set.teams))) * (0.5 * mkBuzz(zb) - 0.05 * Math.max(0, zb)));
     const base = mkMarket(x) * calib * mood * buzz * mkBiasMul(x) * slip, infl = mkInflation();   /* a recapped player's price is his own whenever he comes up (Sean, 1 Dec 2026): early or late, no inflation swing */
     const per = mk.teams.reduce((s, t) => s + t.budget, 0) / Math.max(1, mk.teams.reduce((s, t) => s + mkOpen(t), 0));
