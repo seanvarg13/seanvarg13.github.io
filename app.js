@@ -14391,7 +14391,7 @@
   window.__mkBoard = () => new Promise((res) => { mkEnsure(); const go = () => { if (!mkReady()) { setTimeout(go, 300); return; } const keep = mk;
     mk = { set: Object.assign(JSON.parse(JSON.stringify(mkSet)), { type: "auction", teams: 14, budget: 200 }), teams: [], log: [] };
     mkSetHistory(mk.set);
-    try { res(mkPool().map((x) => ({ k: x.k, nm: x.name, adp: x.adp, val: mkVal(x.k), pos: x.type === "H" ? "H" : x.role === "RP" ? "RP" : "SP", elig: x.elig[0], votes: x.votes }))); } finally { mk = keep; } }; go(); });
+    try { res(mkPool().map((x) => ({ k: x.k, nm: x.name, adp: x.adp, val: mkVal(x.k), pos: x.type === "H" ? "H" : x.role === "RP" ? "RP" : "SP", elig: x.elig[0], votes: x.votes, cons: x.cons }))); } finally { mk = keep; } }; go(); });
   function mkLeaveWin() {
     const bg = el("div", "mksetbg"); bg.addEventListener("click", mkStay);
     const w = el("div", "mktimer mksetwin mkleave"); w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Leave the draft room");
@@ -14515,7 +14515,7 @@
     // draft did" — Ohtani went first for $108): the hitters-only lists (RotoGraphs', Pitcher List's) and the category lists rank his bat alone, which had
     // dropped him to second behind Crow-Armstrong, so his place is the better of the lists' and the projection's, which sees both halves
     for (const x of pool) if (x.two && x.cons != null) x.cons = Math.min(x.cons, prank.get(x.k));
-    for (const x of pool) if (x.two) x.cons = 0;   /* Ohtani is locked at #1: he is a hitter and a pitcher (Sean, 14 Dec 2026) */
+    for (const x of pool) if (x.two && String(x.id) === "660271") x.cons = 0;   /* Ohtani is locked at #1: he is a hitter and a pitcher (Sean, 14 Dec 2026) */
     const listed = pool.filter((x) => x.cons != null).map((x) => x.cons).sort((p, q) => p - q), deep = listed.length ? listed[listed.length - 1] : 0;
     for (const x of pool) if (x.cons == null) { const r = prank.get(x.k); x.cons = Math.max(r, Math.min(deep, 60 + r)) + 0.5; }
     pool.sort((a, b) => a.cons - b.cons || b.mine - a.mine);
