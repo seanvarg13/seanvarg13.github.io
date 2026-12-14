@@ -14390,6 +14390,7 @@
   /* the board the room drafts from, for the same check: every player with his ADP, $ value and kind */
   window.__mkBoard = () => new Promise((res) => { mkEnsure(); const go = () => { if (!mkReady()) { setTimeout(go, 300); return; } const keep = mk;
     mk = { set: Object.assign(JSON.parse(JSON.stringify(mkSet)), { type: "auction", teams: 14, budget: 200 }), teams: [], log: [] };
+    mkSetHistory(mk.set);
     try { res(mkPool().map((x) => ({ k: x.k, nm: x.name, adp: x.adp, val: mkVal(x.k), pos: x.type === "H" ? "H" : x.role === "RP" ? "RP" : "SP", elig: x.elig[0], votes: x.votes }))); } finally { mk = keep; } }; go(); });
   function mkLeaveWin() {
     const bg = el("div", "mksetbg"); bg.addEventListener("click", mkStay);
@@ -14583,44 +14584,14 @@
   // the curve for a room of T teams, $B each, N spots: the stars are the same few players in any room, so the top ranks map rank for
   // rank; deeper down a rank sits at the same fraction of the pool as in Sean's room. Then the money over $1 a spot is shared to
   // the room's T x B in those proportions (a $400 cap doubles every price over the floor, a $100 one halves it)
-  // Pool every competitive sale on the same discretionary budget per roster spot.
-  function mkHistoryProfile(sales, caps) {
-    const M=MK_LOTS.length, cash=MK_MKT.teams*MK_MKT.budget-M;
-    const pool=[], pace=Array(M+1).fill(0);
-    let spent=0;
-    sales.forEach((lots,y)=>{
-      const n=lots.length, paid=lots.reduce((a,b)=>a+b,0);
-      const cap=Math.max(paid,caps[y]||0);
-      const scale=(cash/M)*n/(cap-n);
-      const cum=[0];
-      for (const p of lots) {
-        const extra=(p-1)*scale;
-        pool.push(extra);
-        cum.push(cum[cum.length-1]+extra);
-      }
-      spent+=cum[n];
-      for(let k=0;k<=M;k++){
-        const pos=k*n/M, i=Math.floor(pos);
-        pace[k]+=cum[i]+(pos-i)*(cum[Math.min(i+1,n)]-cum[i]);
-      }
-    });
-    // Average the pooled order statistics in equal-mass bins, splitting boundary sales.
-    pool.sort((a,b)=>b-a);
-    const count=pool.length, prefix=[0];
-    for(const x of pool) prefix.push(prefix[prefix.length-1]+x);
-    function integral(pos){
-      const i=Math.floor(pos);
-      return prefix[i]+(pos-i)*(pool[i]||0);
-    }
-    const prices=Array.from({length:M},(_,i)=>1+cash*(integral((i+1)*count/M)-integral(i*count/M))/spent);
-    return {prices,count,pace:pace.map(x=>x/spent),utilization:Math.min(1,spent/(cash*count/M))};
-  }
+  // Aggregate only. 350 sales per recap, $500 in 2025 and $200 in 2026.
+  // Reserve $1 per slot, scale remaining dollars per slot to $175/25,
+  // average adjacent pooled price ranks and sum spend by nomination number.
+  const MK_POOLED = {"recaps":2,"prices":[100.6313912,76.2929413,65.40817209,57.4895687,47.5317263,45.78380716,43.26786293,42.89709221,42.39390336,40.24872987,37.2295968,35.66706302,34.92552157,34.47529997,34.21046373,31.77397038,31.19133067,31.19133067,30.42330559,30.05253486,29.36396065,29.17857529,28.80780456,28.11923035,27.51010702,26.21240947,25.31196627,25.10009729,24.62339207,23.88185061,23.43162901,23.24624365,23.14030916,22.31931683,21.57777538,21.12755378,20.83623392,20.65084856,20.20062696,19.9093071,19.53853637,19.14128202,19.1147984,18.79699492,18.42622419,18.10842071,18.08193709,18.05545346,17.68468274,17.49929737,17.20797752,17.10204302,17.10204302,17.10204302,17.02259215,16.94314128,16.57237055,16.14863258,16.09566533,16.09566533,15.27467301,15.08928764,14.71851692,14.53313155,14.34774619,14.08290996,14.08290996,13.97697546,13.7915901,13.23543401,13.15598314,13.07653227,13.07653227,12.97059777,12.49389255,12.49389255,12.49389255,12.30850719,12.0966382,11.7523511,11.38158037,11.06377689,11.03729327,10.82542428,10.64003891,10.64003891,10.26926819,10.0573992,10.0573992,10.0573992,10.0573992,10.0573992,10.0573992,10.0573992,9.97794833,9.52772673,9.156956,9.10398876,9.05102151,9.05102151,9.05102151,8.91860339,8.78618528,8.78618528,8.78618528,8.60079991,8.41541455,8.23002919,8.04464382,8.04464382,8.04464382,8.04464382,8.04464382,8.04464382,7.85925846,7.17068425,7.03826613,7.03826613,7.03826613,7.03826613,7.03826613,7.03826613,6.93233164,6.56156091,6.37617555,6.19079018,6.19079018,6.03188844,6.03188844,5.92595395,5.82001946,5.82001946,5.26386337,5.078478,5.02551076,5.02551076,4.86660902,4.70770727,4.70770727,4.33693655,4.33693655,4.33693655,4.01913307,4.01913307,4.01913307,4.01913307,4.01913307,4.01913307,4.01913307,3.96616582,3.78078046,3.59539509,3.59539509,3.22462436,3.22462436,3.22462436,3.22462436,3.22462436,3.11868987,3.01275538,3.01275538,3.01275538,3.01275538,3.01275538,3.01275538,3.01275538,3.01275538,3.01275538,2.85385364,2.85385364,2.85385364,2.85385364,2.66846827,2.48308291,2.48308291,2.48308291,2.11231218,2.11231218,2.05934494,2.00637769,2.00637769,2.00637769,2.00637769,2.00637769,2.00637769,2.00637769,2.00637769,2.00637769,2.00637769,2.00637769,2.00637769,2.00637769,2.00637769,2.00637769,2.00637769,1.87395957,1.74154145,1.74154145,1.74154145,1.74154145,1.74154145,1.74154145,1.74154145,1.74154145,1.37077073,1.37077073,1.37077073,1.37077073,1.37077073,1.37077073,1.37077073,1.37077073,1.37077073,1.18538536,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"count":700,"pace":[0,0.03771484,0.06102043,0.08569884,0.10683169,0.12212734,0.1404713,0.15577775,0.17883472,0.18989298,0.20389147,0.21879797,0.23101286,0.24084964,0.25753973,0.26999243,0.28209923,0.29413036,0.30745865,0.31831153,0.32871041,0.34157388,0.34830829,0.360534,0.37239217,0.38212085,0.39395741,0.40003243,0.41021511,0.42361907,0.43199654,0.44273052,0.44915144,0.45628581,0.46458761,0.47097611,0.47547292,0.48511512,0.4937196,0.50220517,0.5034807,0.51095017,0.51665766,0.52265701,0.53096962,0.53240731,0.53830937,0.54310885,0.55225381,0.56007999,0.56509567,0.57617555,0.58359096,0.5901308,0.59588153,0.60270241,0.60689655,0.61419306,0.62111123,0.62111123,0.62755378,0.63485029,0.63773646,0.6458545,0.64749757,0.65184304,0.66052319,0.66431737,0.66910604,0.67453248,0.67839153,0.68364501,0.68775268,0.6890174,0.69396822,0.69667063,0.70155659,0.70639931,0.70862609,0.71236623,0.7187223,0.72358664,0.73014809,0.73413685,0.73528267,0.73945519,0.74197384,0.74482759,0.74961626,0.75457788,0.76075019,0.76653335,0.76812237,0.77255432,0.77765647,0.78326667,0.78547184,0.78823911,0.79165496,0.79636796,0.80094044,0.80344828,0.80871257,0.81137174,0.81609556,0.81982488,0.82305697,0.82686196,0.83151011,0.83401794,0.84110907,0.84530321,0.8468598,0.85030807,0.85350773,0.85535618,0.85744244,0.85911793,0.86100962,0.86418766,0.86516052,0.86805751,0.87038158,0.8723057,0.87702951,0.87889958,0.88112636,0.88305048,0.88476921,0.88799049,0.88928764,0.89113609,0.89255216,0.89533023,0.89772998,0.89911361,0.90351313,0.90510215,0.90967463,0.9112096,0.91194465,0.91521998,0.9167009,0.91707923,0.91904659,0.92247325,0.92472165,0.92687277,0.92786726,0.93035348,0.93276403,0.9337477,0.93456924,0.93596368,0.93813642,0.9399092,0.94190898,0.9424927,0.94413577,0.94689223,0.94785429,0.94884877,0.94925954,0.95165928,0.95252405,0.95369149,0.9547076,0.95538861,0.95652362,0.95886931,0.95960437,0.96105286,0.96226354,0.96297698,0.96333369,0.96348503,0.96437142,0.96540914,0.96652254,0.96740893,0.9677116,0.96808994,0.96869528,0.97016539,0.9717544,0.97198141,0.97220841,0.97277051,0.97305156,0.9732029,0.9736569,0.9736569,0.97411091,0.9749973,0.97576478,0.97584045,0.97632688,0.97719165,0.97747271,0.97754837,0.98002378,0.98032645,0.98119122,0.98207761,0.98207761,0.98207761,0.9835153,0.98366663,0.98402335,0.98417468,0.98438007,0.98445573,0.9845314,0.98460707,0.98483407,0.98483407,0.98506107,0.98506107,0.98513674,0.98549346,0.98549346,0.98569884,0.98728786,0.98728786,0.98728786,0.98728786,0.98872554,0.99003351,0.99010918,0.99010918,0.99018484,0.99048751,0.99048751,0.99063885,0.99063885,0.99162253,0.99207653,0.99207653,0.99253054,0.99404389,0.99404389,0.99404389,0.99419522,0.99419522,0.99472489,0.99493028,0.99530862,0.99530862,0.99568695,0.99568695,0.99576262,0.99591396,0.99611934,0.99611934,0.99632472,0.99632472,0.99632472,0.99647606,0.99668144,0.99675711,0.99683277,0.99683277,0.99683277,0.99683277,0.99683277,0.99711383,0.99711383,0.99794617,0.99794617,0.99794617,0.99815155,0.99890823,0.99898389,0.99898389,0.99898389,0.99898389,0.99898389,0.99898389,0.99898389,0.99898389,0.99898389,0.99898389,0.99898389,0.99918928,0.99941628,0.99941628,0.99962166,0.99969733,0.99969733,0.99969733,0.99969733,0.99969733,0.99969733,0.99969733,0.99969733,0.99969733,0.99969733,0.99969733,0.99969733,0.99969733,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],"utilization":0.9936627282491955};
   function mkSetHistory(set) {
     delete set.auctionHistory;
     delete set.historyMode;
-    if (set.type!=="auction" || set.offline) return;
-    const info=mkHistoryInfo();
-    if(info.ready) set.auctionHistory=mkHistoryProfile(info.sales,info.caps);
+    if(set.type==="auction" && !set.offline) set.auctionHistory=MK_POOLED;
   }
   function mkCurve(N, T, B, history) {
     const P = history?.prices || MK_PRICE, M = MK_MKT.teams * MK_MKT.spots, tot = history ? P.reduce((s,p)=>s+p,0) : MK_MKT.teams * MK_MKT.budget, sc = M / N, at = (i) => (i < P.length ? P[i] : 0);
@@ -14812,7 +14783,11 @@
     // ~10% less. So a player this room is hot on comes up early (mkNomKey) and every team prices him up, as much as 2.5x (three quarters of that at
     // the very top, where a room agrees most), and one it's cold on goes a few percent under. The mock Sean played had the early players but not the
     // reason: 39% of the top 150 came up early and went for +5% / +21%. Now 16% come up early and go for +23% / +54% (60 drafts)
-    const calib = mkCalib(x.adp), zb = mkNomZ(x.k), buzz = Math.exp((0.75 + 0.25 * Math.min(1, (x.adp - 1) / (2 * mk.set.teams))) * (0.5 * mkBuzz(zb) - 0.05 * Math.max(0, zb)));
+    // Offset the observed gap between the winning bid and the price curve.
+    // Apply only to new two-recap mocks, including after reload.
+    const pooled=mk.set.auctionHistory?.recaps===2;
+    const adjust=pooled ? (x.adp<=4 ? 0.81 : x.adp<=10 ? 0.98 : x.adp<=40 ? 1.05 : x.adp<=100 ? 0.96 : x.adp<=180 ? 1.06 : 1) * (x.role==="RP" ? 1.17 : x.type==="P" ? 1.045 : 1) : 1;
+    const calib = adjust * mkCalib(x.adp), zb = mkNomZ(x.k), buzz = Math.exp((0.75 + 0.25 * Math.min(1, (x.adp - 1) / (2 * mk.set.teams))) * (0.5 * mkBuzz(zb) - 0.05 * Math.max(0, zb)));
     const base = mkMarket(x) * calib * mood * buzz * mkBiasMul(x) * slip, infl = mkInflation();   /* a recapped player's price is his own whenever he comes up (Sean, 1 Dec 2026): early or late, no inflation swing */
     const per = mk.teams.reduce((s, t) => s + t.budget, 0) / Math.max(1, mk.teams.reduce((s, t) => s + mkOpen(t), 0));
     A.vals = mk.teams.map((t, i) => {
@@ -14890,11 +14865,24 @@
     return a * f + a / 1e4;
   }
   function mkAiNominate(ti) {
-    const taken = mkTaken(), t = mk.teams[ti], avail = mkPool().filter((x) => !taken.has(x.k) && mkCanAdd(t, x, mk.set.roster));
+    // Within one nomination, feasibility depends only on the eligible slots.
+    const taken=mkTaken(), t=mk.teams[ti], valid=new Map();
+    const avail=mkPool().filter(x=>{
+      if(taken.has(x.k)) return false;
+      const key=x.type+"|"+x.elig.join(",");
+      if(!valid.has(key)) valid.set(key,mkCanAdd(t,x,mk.set.roster));
+      return valid.get(key);
+    });
     if (!avail.length) return;
     const poor = t.budget <= mkOpen(t) + 2;
     let pick;
-    if (poor) pick = avail.filter((x) => mkFillsStarter(t, x, mk.set.roster))[Math.floor(Math.random() * 6)] || avail[0];
+    if (poor) {
+      const starters=[];
+      for(const x of avail) if(mkFillsStarter(t,x,mk.set.roster)){
+        starters.push(x); if(starters.length===6) break;
+      }
+      pick=starters[Math.floor(Math.random()*6)]||avail[0];
+    }
     // this draft's order with a little volatility on each lot: |gauss| places from the top in the first round of lots (his room opened strictly
     // down the top), × 1.2 after, so most nominations are the next player in the order
     else {
@@ -15334,10 +15322,7 @@
     else {
       row("Salary cap", num(mkSet.budget, 50, 1000, (v) => { mkSet.budget = v; }), "Per team. Every roster spot costs at least $1.");
       if (!mkSet.offline) {
-        const info = mkHistoryInfo();
-        const label = info.ready ? "2025 + 2026" : "Built-in 2026";
-        const ctrl = el("span","note",info.ready ? info.sales.flat().length+" pooled sales" : "2026 baseline");
-        row("CPU bidding · "+label, ctrl, info.summary+" · "+(info.ready ? "Each sale counts equally after budget adjustment. Prices and spending pace are set at the start." : "Connect each season in League Sync to enable both years."));
+        row("CPU bidding · 2025 + 2026",el("span","note","700 pooled sales"),"Built in · 350 sales at $500 per team and 350 at $200. Prices and spending pace adjust to your budget.");
       }
       row("Seconds to nominate", num(mkSet.nomSecs, 10, 300, (v) => { mkSet.nomSecs = v; }));
       row("Seconds per bid", num(mkSet.bidSecs, 3, 60, (v) => { mkSet.bidSecs = v; }), "The clock goes back to this after every bid.");
@@ -16050,8 +16035,7 @@
     const years = LG_YEARS.map(y=>lgYear(c,y)?.L);
     const sales = years.map(mkSales);
     const summary = years.map((L,i)=>LG_YEARS[i]+" · "+(sales[i] ? sales[i].length+" sales"+(L.draft.budget?" ($"+L.draft.budget+" per team)":" (budget estimated from spend)") : L ? "no complete auction" : "not saved")).join("   /   ");
-    const caps=years.map(L=>L ? L.teams.length*Number(L.draft.budget)-L.draft.picks.reduce((s,p)=>s+(p.keeper?p.price:0),0) : 0);
-    return {sales,caps,summary,ready:sales.every(Boolean)};
+    return {summary};
   }
   function lgHistoryPanel(box,c,d,view) {
     const info = mkHistoryInfo(c), panel = el("div","lgbtns");
@@ -16066,9 +16050,7 @@
       btn.onclick=()=>{ lgArchiveView=year===current?null:{id:c.id,year}; lgUI.dTeam="all"; render(); };
       panel.append(btn);
     }
-    box.append(panel,el("p","note",info.summary+" · "+(info.ready
-      ? "Both drafts available for new mock auctions."
-      : "To save a season, open this league on ESPN, select that year in League Sync, connect and pick your team. Repeat for the other year.")));
+    box.append(panel,el("p","note",info.summary+" · Saved for league history. Mock auctions already include the 2025 and 2026 drafts."));
     if (lgHistoryWarning) box.append(el("p","note lgwarn",lgHistoryWarning));
     if (saved) box.append(el("p","note","Viewing "+selected+" saved "+new Date(saved.at).toLocaleDateString()+". Player stats and projections use the current site data. Sync League refreshes the extension’s selected year."));
     return saved;
