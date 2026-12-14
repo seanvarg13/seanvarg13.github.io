@@ -14502,6 +14502,7 @@
     for (const x of pool) {
       const a = A[x.k], votes = [];   // keyed by type + id: Ohtani the hitter and the pitcher share an id
       if (a) for (const src in a) {
+        if (AD.only && !AD.only.includes(src)) continue;   /* Sean, 14 Dec 2026: the board is NFBC and FanRanked alone */
         if (Array.isArray(a[src])) {   // a position list: where that position's n-th player falls in the projection
           const best = Math.min(...a[src].map(([pos, n]) => { const list = posOrder[pos] || []; const at = list[Math.min(n, list.length) - 1]; return at ? prank.get(at) : 999; }));
           if (best < 999) votes.push([best, SW[src] || 1]);
@@ -14514,6 +14515,7 @@
     // draft did" — Ohtani went first for $108): the hitters-only lists (RotoGraphs', Pitcher List's) and the category lists rank his bat alone, which had
     // dropped him to second behind Crow-Armstrong, so his place is the better of the lists' and the projection's, which sees both halves
     for (const x of pool) if (x.two && x.cons != null) x.cons = Math.min(x.cons, prank.get(x.k));
+    for (const x of pool) if (x.two) x.cons = 0;   /* Ohtani is locked at #1: he is a hitter and a pitcher (Sean, 14 Dec 2026) */
     const listed = pool.filter((x) => x.cons != null).map((x) => x.cons).sort((p, q) => p - q), deep = listed.length ? listed[listed.length - 1] : 0;
     for (const x of pool) if (x.cons == null) { const r = prank.get(x.k); x.cons = Math.max(r, Math.min(deep, 60 + r)) + 0.5; }
     pool.sort((a, b) => a.cons - b.cons || b.mine - a.mine);
