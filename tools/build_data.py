@@ -2225,9 +2225,6 @@ def main():
     days = {day: i for i, day in enumerate(days_list)}
     days_h, days_p = daily(d, days)
     hitters = build_hitters(hit, sav, people, days_h, xw, bsp)
-    if GAME_TYPES == {"R"}:
-        import hitter_skills
-        hitter_skills.refresh(d, hitters, SEASON)
     consts = league_constants(pit[pit.BF >= CONST_MIN_BF], people)
     log(f"  league ERA {consts['lgERA']}, FIP constant {consts['fipC']}, SIERA shift {consts['sieraShift']}")
     pitchers = build_pitchers(pit, people, days_p, consts)
