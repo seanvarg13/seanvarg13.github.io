@@ -15824,7 +15824,19 @@
   const lgStore = Object.assign({ list: [], cur: 0 }, load(LG_LS, {}));
   if (!Array.isArray(lgStore.list)) lgStore.list = [];
   const lgUI = Object.assign({ view: "team", faPos: "H", faSort: "proj", dTeam: "all", feed: false, faN: 50 }, load(LGU_LS, {}));
-  const lgSave = () => save(LG_LS, lgStore), lgUISave = () => save(LGU_LS, lgUI);
+  const privateKey = "draft2027.localESPN";
+  const localLeague = load(privateKey, null);
+  if (localLeague?.privateRead) {
+    lgStore.list.push(localLeague);
+    if (localLeague.selected) lgStore.cur = lgStore.list.length-1;
+  }
+  const lgSave = () => {
+    const selected = lgStore.list[lgStore.cur];
+    const list = lgStore.list.filter(x => !x.privateRead);
+    const priv = lgStore.list.find(x => x.privateRead);
+    save(privateKey, priv ? {...priv, selected:priv===selected} : null);
+    if (list.length || load(LG_LS,null)) save(LG_LS, {list,cur:Math.max(0,list.indexOf(selected))});
+  }, lgUISave = () => save(LGU_LS, lgUI);
   const LG_TABS = [["team", "My team"], ["league", "League"], ["fa", "Free agents"], ["trade", "Trade"], ["draft", "Draft"]];
   const lgConn = () => lgStore.list[lgStore.cur] || lgStore.list[0] || null;
   // ESPN's numbers for its lineup slots, positions and clubs (the espn-api project's maps, checked against live leagues)
@@ -15839,12 +15851,56 @@
                            32: "G", 33: "GS", 34: "IP", 35: "BF", 36: "Pitches", 37: "H", 38: "OBA", 39: "BB", 40: "IBB", 41: "WHIP", 42: "HBP", 44: "R", 45: "ER", 46: "HR", 47: "ERA", 48: "K", 49: "K/9", 50: "WP", 51: "BK", 52: "PK", 53: "W", 54: "L", 55: "W%", 56: "SVO", 57: "SV",
                            58: "BS", 59: "SV%", 60: "HD", 62: "CG", 63: "QS", 65: "NH", 66: "PG", 67: "TC", 68: "PO", 69: "A", 70: "OFA", 71: "FPCT", 72: "E", 73: "DP", 81: "G", 82: "K/BB", 83: "SV+HD" };
   const ESPN_RATE3 = new Set([2, 9, 17, 18, 38, 55, 59, 71]), ESPN_RATE2 = new Set([41, 47, 49, 82]);
+  // The extension only accepts a fixed read of the league approved in its popup.
+  const LG_EXT = "imjlamkfnnokpkdngfjpjikogngjdcdn";
+  function privateRead(id) {
+    return new Promise((resolve, reject) => {
+      const fail = code => reject({status:0, privateError:code});
+      if (!window.chrome?.runtime?.sendMessage) return fail("missing");
+      const timer = setTimeout(() => fail("network"), 20000);
+      try {
+        window.chrome.runtime.sendMessage(LG_EXT, {type:"league.read", id:id || ""}, response => {
+          clearTimeout(timer);
+          if (window.chrome.runtime.lastError || !response) return fail("missing");
+          if (!response.data) return fail(response.error || "format");
+          resolve(response.data);
+        });
+      } catch { clearTimeout(timer); fail("missing"); }
+    });
+  }
+  function privateError(code) {
+    if (code === "missing") return "Install or enable League Sync in this Chrome profile, then reload this tab.";
+    if (code === "permission") return "Open your ESPN baseball league and click the League Sync extension to authorize this league.";
+    if (code === "401" || code === "403") return "ESPN denied access. Sign in and open the league in this Chrome profile, then reconnect from the extension. Your league can stay private.";
+    if (code === "404") return "ESPN couldn’t find this season. Reconnect from the extension and check the season.";
+    if (code === "format") return "ESPN returned an incomplete league. Check the season and that your teams are listed on ESPN.";
+    if (code === "network") return "ESPN didn’t return league data. Check your connection and ESPN sign-in, then retry.";
+    return "ESPN responded with " + code + ". Please try again later.";
+  }
+  async function privateConnect() {
+    if (lgForm.busy) return;
+    lgAdding = true;
+    lgFormReset();
+    const form = lgForm;
+    form.busy = true;
+    render();
+    try {
+      const L = espnNorm(await privateRead());
+      L.privateRead = true;
+      form.found = {L};
+    } catch (e) {
+      form.err = true;
+      form.msg = privateError(e.privateError || "format");
+    }
+    form.busy = false;
+    if (lgForm === form) render();
+  }
   const ESPN_API = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/flb/seasons/";
   const LG_Q = ["mSettings", "mTeam", "mRoster", "mMatchupScore", "mStandings", "mDraftDetail", "mStatus"].map((v) => "view=" + v).join("&");
   // one request; a 401 is asked once more with the browser's ESPN cookies (a page on another site may send them where the browser allows it)
   async function espnGet(id, y, q, cred) {
     let r;
-    try { r = await fetch(`${ESPN_API}${y}/segments/0/leagues/${encodeURIComponent(id)}?${q}`, { cache: "no-cache", credentials: cred ? "include" : "omit" }); }
+    try { r = await fetch(`${ESPN_API}${y}/segments/0/leagues/${encodeURIComponent(id)}?${q}`, { cache: "no-cache", credentials: cred ? "include" : "omit", ...(window.AbortSignal?.timeout ? {signal: AbortSignal.timeout(15000)} : {}) }); }
     catch (e) { return { ok: false, status: cred ? 401 : 0 }; }   // a refused credentialed retry is still "private"
     if (r.status === 401 && !cred) return espnGet(id, y, q, true);
     if (!r.ok) return { ok: false, status: r.status };
@@ -15860,7 +15916,7 @@
     }
     throw { status: 404, tried };
   }
-  const lgErrText = (e, id) => (e.status === 401 ? `ESPN league ${id} is private, so ESPN won't show it to this site. Its League Manager can open it up: LM Tools ▸ Basic Settings ▸ Make League Viewable to Public ▸ Yes. (A computer signed in to ESPN may get in anyway; an iPhone won't.)`
+  const lgErrText = (e, id) => e.privateError ? privateError(e.privateError) : (e.status === 401 ? `ESPN restricted access to league ${id}. For a private league, open the league in Chrome and connect through League Sync.`
     : e.status === 404 ? `ESPN has no baseball league ${id} for ${(e.tried || []).join(" or ")}. Check the ID in your league's address: fantasy.espn.com/baseball/league?leagueId=…`
     : e.status ? `ESPN answered ${e.status} for league ${id}. Try again in a minute.` : "Couldn't reach ESPN. Check the connection and try again.");
   // the league as the page uses it, whatever the platform
@@ -15894,13 +15950,13 @@
   const lgTypeWord = (L) => ({ H2H_POINTS: "H2H points", H2H_CATEGORY: "H2H categories", H2H_MOST_CATEGORIES: "H2H most categories", ROTO: "Rotisserie", TOTAL_POINTS: "Season points" }[L.type] || L.type.toLowerCase().replace(/_/g, " "));
   // the league in view: {key, L, at, err, busy}; a refresh keeps the last copy on screen
   let lgData = null, lgTimer = null;
-  const lgKeyOf = (c) => (c ? `${c.pf}:${c.id}` : "");
+  const lgKeyOf = (c) => (c ? `${c.privateRead ? "local" : c.pf}:${c.id}` : "");
   function lgFetch(c, force) {
     if (!c) return null;
     const k = lgKeyOf(c), old = lgData && lgData.key === k ? lgData : null;
     if (old && (old.busy || (!force && old.L && Date.now() - old.at < 120000) || (!force && old.err && !old.L))) return old;
     const d = lgData = { key: k, L: old ? old.L : null, at: old ? old.at : 0, err: null, busy: true };
-    espnLeague(c.id).then((raw) => { d.L = espnNorm(raw); d.at = Date.now(); d.busy = false; lgCacheSoon(d.L, c); if (c.name !== d.L.name) { c.name = d.L.name; lgSave(); } if (lgUI.feed && !d.L.draft.done) lgFeedDraft(d.L); },
+    (c.privateRead ? privateRead(c.id) : espnLeague(c.id)).then((raw) => { if (lgData !== d) return; d.L = espnNorm(raw); d.at = Date.now(); d.busy = false; lgCacheSoon(d.L, c); if (c.name !== d.L.name) { c.name = d.L.name; lgSave(); } if (lgUI.feed && !d.L.draft.done) lgFeedDraft(d.L); }).catch(
       (e) => { d.err = e && e.status != null ? e : { status: 0 }; d.busy = false; })
       .then(() => { if (lgData === d && (state.mode === "league" || state.mode === "draft")) render(); });
     return d;
@@ -15998,13 +16054,13 @@
   function lgPollSync() {
     const c = lgConn(), d = lgData;
     if (c && lgUI.feed && state.mode === "draft" && (!d || d.key !== lgKeyOf(c))) lgFetch(c);
-    const want = !!(c && d && d.key === lgKeyOf(c) && d.L && d.L.draft.live && !document.hidden && (state.mode === "league" || (state.mode === "draft" && lgUI.feed)));
+    const want = !!(c && !c.privateRead && d && d.key === lgKeyOf(c) && d.L && d.L.draft.live && !document.hidden && (state.mode === "league" || (state.mode === "draft" && lgUI.feed)));
     if (want && !lgTimer) lgTimer = setInterval(lgPollDraft, 5000);
     if (!want && lgTimer) { clearInterval(lgTimer); lgTimer = null; }
   }
   document.addEventListener("visibilitychange", () => { lgPollSync(); if (!document.hidden && lgTimer) lgPollDraft(); });
   async function lgPollDraft() {
-    const c = lgConn(), d = lgData; if (!c || !d || !d.L || d.pbusy) return;
+    const c = lgConn(), d = lgData; if (!c || c.privateRead || !d || !d.L || d.pbusy) return;
     d.pbusy = true; const r = await espnGet(c.id, d.L.season, "view=mDraftDetail&view=mStatus"); d.pbusy = false;
     if (!r.ok) { d.perr = r.status || 0; return; }
     const dd = r.json.draftDetail || {}, before = d.L.draft.picks.length, was = d.L.draft.live;
@@ -16093,6 +16149,11 @@
     const box = $("hub"); box.innerHTML = ""; box.classList.add("home", "league");
     lgIdsEnsure(); lgProjEnsure(); ensureIndex();
     const PH = mobileView(), c = lgConn();
+    if (location.hash === "#league/private") {
+      history.replaceState(history.state, "", "#league");
+      lgAdding = true;
+      queueMicrotask(privateConnect);
+    }
     if (!c || lgAdding) { lgConnectPage(box); lgPollSync(); return; }
     const d = lgFetch(c), view = LG_TABS.some(([k]) => k === lgUI.view) ? lgUI.view : "team";
     // the bar, in the Fantasy pages' dress: the league (a pick, with Add a league), then the four views, then the view's own picks
@@ -16117,8 +16178,9 @@
       lgPollSync(); return;
     }
     by.textContent = `${L.season} · ${L.teams.length} teams · ${lgTypeWord(L)}${L.draft.type === "AUCTION" ? ` · $${L.draft.budget} auction` : ""}`;
-    const rf = el("button", "linkbtn", d.busy ? "Refreshing…" : "Refresh"); rf.type = "button"; rf.title = `Read the league again from ESPN (last read ${lgAgo(d.at)})`;
+    const rf = el("button", "linkbtn", d.busy ? "Refreshing…" : c.privateRead ? "Sync League" : "Refresh"); rf.type = "button"; rf.title = `Read the league again from ESPN (last read ${lgAgo(d.at)})`;
     rf.addEventListener("click", () => { lgFetch(c, true); render(); }); act.append(rf);
+    if (c.privateRead) box.append(el("p","note","Private league · Last successful read " + new Date(d.at).toLocaleString() + " · Use Sync League for changes, including draft picks."));
     if (d.err) box.append(el("p", "note lgwarn", "Couldn't refresh — " + lgErrText(d.err, c.id)));
     if (view === "team") lgTeamView(box, L, c, PH);
     else if (view === "league") lgLeagueView(box, L, c, PH);
@@ -16135,7 +16197,8 @@
     row.append(again, rm); b.append(row);
   }
   function lgRemove(c) {
-    ask("Remove this league?", `${c.name || "ESPN league " + c.id} comes off the League tab on every device that syncs. Nothing changes on ESPN.`, () => {
+    ask("Remove this league?", c.privateRead ? "Remove the local connection? To revoke access, also click Disconnect in the extension." : `${c.name || "ESPN league " + c.id} comes off the League tab on every device that syncs. Nothing changes on ESPN.`, () => {
+      if (c.privateRead) { lgOwn = null; save(LGO_LS, null); }
       lgStore.list = lgStore.list.filter((x) => x !== c); lgStore.cur = 0; lgSave(); lgData = null; if (!lgStore.list.length) lgUI.feed = false; lgUISave(); render(); });
   }
   // connecting: the link or ID, then which team is his
@@ -16153,7 +16216,10 @@
     f.addEventListener("submit", (e) => { e.preventDefault(); lgConnect(inp.value); });
     inp.addEventListener("input", () => { lgForm.v = inp.value; });
     if (lgForm.msg) body.append(el("p", "lgmsg" + (lgForm.err ? " err" : ""), lgForm.msg));
-    body.append(el("p", "note", "ESPN leagues for now. A league has to be viewable to the public for ESPN to show it to another site: if yours is private, its League Manager can switch that on under LM Tools ▸ Basic Settings ▸ Make League Viewable to Public. Your browser reads the league straight from ESPN; the link is kept on this device and in your synced settings."));
+    const priv = el("button","btn btn-quiet","Sync private league");
+    priv.type = "button"; priv.disabled = lgForm.busy;
+    priv.addEventListener("click", privateConnect);
+    body.append(el("p","note","Private league? In desktop Chrome, open your ESPN league and click League Sync to authorize it. Use this button to reconnect after authorization. The private league selection stays in this browser."),priv);
   }
   async function lgConnect(raw) {
     const s = String(raw || "").trim(), m = s.match(/leagueId=(\d+)/i) || s.match(/^#?(\d{3,12})$/);
@@ -16173,8 +16239,12 @@
     const none = el("button", "linkbtn", "I'm not in this league — just follow it"); none.type = "button"; none.addEventListener("click", () => onPick(null)); body.append(none);
   }
   function lgAdd(L, tid) {
-    let c = lgStore.list.find((x) => x.pf === L.pf && String(x.id) === String(L.id));
-    if (!c) { c = { pf: L.pf, id: String(L.id), team: tid, name: L.name }; lgStore.list.push(c); } else { c.team = tid; c.name = L.name; }
+    if (L.privateRead) {
+      lgStore.list = lgStore.list.filter(x => !x.privateRead);
+      lgUI.feed = false;
+    }
+    let c = lgStore.list.find((x) => !!x.privateRead === !!L.privateRead && x.pf === L.pf && String(x.id) === String(L.id));
+    if (!c) { c = { pf: L.pf, id: String(L.id), team: tid, name: L.name }; if (L.privateRead) c.privateRead = true; lgStore.list.push(c); } else { c.team = tid; c.name = L.name; }
     lgStore.cur = lgStore.list.indexOf(c); lgSave();
     lgData = { key: lgKeyOf(c), L, at: Date.now(), err: null, busy: false }; lgCacheSoon(L, c);
     lgAdding = false; lgFormReset(); lgUI.view = tid == null ? "league" : "team"; lgUISave();
@@ -16366,14 +16436,14 @@
     const rounds = D.picks.length ? Math.max(...D.picks.map((p) => p.rd)) : 0, kind = auct ? `Auction · $${D.budget}` : D.type === "OFFLINE" ? "Offline draft" : "Snake";
     const when = D.live ? "live" : D.done ? `done${D.date ? " " + lgDate(D.date) : ""}` : D.date ? `starts ${new Date(D.date).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : "not scheduled";
     const b = lgSection(box, "Draft", `${kind}${rounds ? ` · ${rounds} rounds` : ""} · ${D.picks.length} picks · ${when}`);
-    if (D.live) b.append(el("p", "lglive", lgLiveWords(d)));
+    if (D.live && !c.privateRead) b.append(el("p", "lglive", lgLiveWords(d)));
     if (!D.done) {
       // Draft mode in step with this draft (the reference board's live picks, in the site's own room)
       const row = el("div", "lgbtns"), go = el("button", "btn", lgUI.feed ? "Open Draft mode" : "Send to Draft mode"); go.type = "button";
       go.title = "Draft mode takes the league's teams" + (auct ? ", budget" : "") + " and every pick so far, and keeps filling in picks while the draft runs";
       go.addEventListener("click", () => lgToDraftMode(L, c)); row.append(go);
       if (lgUI.feed) { const x = el("button", "btn btn-quiet", "Unlink Draft mode"); x.type = "button"; x.addEventListener("click", () => { lgUI.feed = false; lgUISave(); render(); }); row.append(x); }
-      b.append(row, el("p", "note", lgUI.feed ? `Draft mode is linked: the league's picks fill in by themselves${D.live ? " every few seconds while the draft runs" : " once the draft starts"} (your own marks stay).`
+      b.append(row, el("p", "note", c.privateRead ? "Use Sync League on this page to refresh private draft picks." : lgUI.feed ? `Draft mode is linked: the league's picks fill in by themselves${D.live ? " every few seconds while the draft runs" : " once the draft starts"} (your own marks stay).`
         : `Send the room to Draft mode — the league's teams${auct ? ", budget" : ""} and picks — and it stays in step while the draft runs.`));
     }
     if (!D.picks.length) { b.append(el("p", "lgp", D.done ? "ESPN lists no picks for this draft." : "No picks yet.")); return; }
