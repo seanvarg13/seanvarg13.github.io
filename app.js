@@ -15874,7 +15874,7 @@
     save(privateKey, priv ? {...priv, selected:priv===selected} : null);
     if (list.length || load(LG_LS,null)) save(LG_LS, {list,cur:Math.max(0,list.indexOf(selected))});
   }, lgUISave = () => save(LGU_LS, lgUI);
-  const LG_TABS = [["team", "My team"], ["league", "League"], ["fa", "Free agents"], ["trade", "Trade"], ["draft", "Draft"]];
+  const LG_TABS = [["team", "My team"], ["league", "League"], ["history", "League history"], ["fa", "Free agents"], ["trade", "Trade"], ["draft", "Draft"]];
   const lgConn = () => lgStore.list[lgStore.cur] || lgStore.list[0] || null;
   // ESPN's numbers for its lineup slots, positions and clubs (the espn-api project's maps, checked against live leagues)
   const ESPN_SLOT = { 0: "C", 1: "1B", 2: "2B", 3: "3B", 4: "SS", 5: "OF", 6: "2B/SS", 7: "1B/3B", 8: "LF", 9: "CF", 10: "RF", 11: "DH", 12: "UTIL", 13: "P", 14: "SP", 15: "RP", 16: "BE", 17: "IL", 19: "IF" };
@@ -15993,6 +15993,7 @@
   const lgYearKey = (id, year) => "draft2027.espnHistory." + id + "." + year;
   let lgArchiveView = null, lgHistoryWarning = "";
   function lgForgetYears(id) {
+    try {localStorage.removeItem(lgRecordKey({id,privateRead:true}));} catch {}
     lgArchiveView = null;
     for (const y of LG_YEARS) try { localStorage.removeItem(lgYearKey(id,y)); } catch {}
   }
@@ -16003,7 +16004,115 @@
     item.L.who = new Map(item.L.teams.flatMap(t => t.roster.map(r => [r.eid,r])));
     return item;
   }
+  // Keep a small standings archive independent of the two full draft snapshots.
+  const lgRecordKey=c=>"draft2027.standings."+lgKeyOf(c);
+  let lgRecordFilter={key:"",year:0};
+  function lgChampion(L){
+    const games=L.games.filter(g=>g.tier==="WINNERS_BRACKET");
+    const last=Math.max(0,...games.map(g=>g.per));
+    const finals=games.filter(g=>g.per===last && g.h?.id && g.a?.id);
+    const lost=new Set(games.filter(g=>g.per<last).map(g=>g.win==="HOME"?g.a?.id:g.win==="AWAY"?g.h?.id:null));
+    const title=finals.filter(g=>!lost.has(g.h.id)&&!lost.has(g.a.id));
+    const ranked=L.teams.filter(t=>t.fin===1);
+    const finished=L.over || +L.season<new Date().getFullYear();
+    const completeBracket=L.regPer && L.playoffTeams>=2 && last>=L.regPer+Math.ceil(Math.log2(L.playoffTeams));
+    if(finals.some(g=>!["HOME","AWAY"].includes(g.win)) && title.length!==1) return null;
+    if(title.length===1){
+      const g=title[0], winner=g.win==="HOME"?g.h.id:g.win==="AWAY"?g.a.id:null;
+      if(!winner) return null;
+      // A truncated schedule can end on a semifinal.
+      if(completeBracket || (finished && ranked.length===1 && ranked[0].id===winner)) return winner;
+      if(!finished) return null;
+    }
+    if(!finished || ranked.length!==1 || !L.teams.some(t=>t.w+t.l+t.t)) return null;
+    return ranked[0].id;
+  }
+  function lgRecordSeason(L){
+    return {year:+L.season,champ:lgChampion(L),points:L.points,
+      teams:L.teams.map(({id,name,w,l,t,pf,pa,seed})=>({id,name,w,l,t,pf,pa,seed}))};
+  }
+  function lgKeepRecords(c,L){
+    if(!L.season || !L.teams.length || c.id!==L.id) return;
+    const key=lgRecordKey(c), records=load(key,{});
+    const next=lgRecordSeason(L), old=records[L.season];
+    if(old && (old.teams.length>next.teams.length || (old.champ && !next.champ))) return;
+    records[L.season]=next;
+    try {localStorage.setItem(key,JSON.stringify(records));} catch {lgHistoryWarning="Browser storage is full. Standings may not persist.";}
+  }
+  function lgRecords(box,c,L){
+    const key=lgRecordKey(c), records=load(key,{});
+    for(const y of LG_YEARS){
+      const saved=lgYear(c,y)?.L;
+      if(saved && !records[y]) records[y]=lgRecordSeason(saved);
+    }
+    if(L && !records[L.season]) records[L.season]=lgRecordSeason(L);
+    const years=Object.keys(records).map(Number).sort((a,b)=>a-b);
+    if(!years.length) return;
+    if(lgRecordFilter.key!==key || !records[lgRecordFilter.from] || !records[lgRecordFilter.to]) lgRecordFilter={key};
+    const all=!lgRecordFilter.from;
+    const from=lgRecordFilter.from||years[0], to=lgRecordFilter.to||years[years.length-1];
+    const selected=years.filter(y=>y>=from&&y<=to), year=all||from!==to?0:from;
+    const controls=el("div","lgbtns");
+    controls.style.flexWrap="wrap";
+    controls.setAttribute("role","group"); controls.setAttribute("aria-label","League history period");
+    function period(label,active,filter){
+      const b=el("button","btn"+(active?"":" btn-quiet"),label);
+      b.type="button"; b.setAttribute("aria-pressed",String(active));
+      b.onclick=()=>{lgRecordFilter={key,...filter};render();};controls.append(b);
+    }
+    period("All-time",all,{});
+    for(const y of years) period(String(y),year===y,{from:y,to:y});
+    if(years.length>2){
+      for(const start of [true,false]){
+        const label=el("label",null,start?"From ":"Through "), sel=el("select","btn btn-quiet");
+        for(const y of years) sel.add(new Option(y,y));
+        sel.value=String(start?from:to);
+        sel.onchange=()=>{
+          const y=Number(sel.value);
+          lgRecordFilter=start?{key,from:y,to:Math.max(y,to)}:{key,from:Math.min(y,from),to:y};
+          render();
+        };
+        label.append(sel);controls.append(label);
+      }
+    }
+    box.append(controls);
+    const teams=new Map(), unknown=[];
+    for(const y of selected){
+      const s=records[y];
+      if(!s.teams.some(t=>t.id===s.champ)) unknown.push(y);
+      for(const t of s.teams){
+        const a=teams.get(t.id)||{id:t.id,w:0,l:0,t:0,pf:0,pa:0,n:0,titles:0,aliases:new Set()};
+        a.name=t.name;a.aliases.add(t.name);a.seed=t.seed;a.n++;
+        for(const k of ["w","l","t","pf","pa"]) a[k]+=t[k];
+        if(t.id===s.champ) a.titles++;
+        teams.set(t.id,a);
+      }
+    }
+    const pct=a=>a.w+a.l+a.t?(a.w+a.t/2)/(a.w+a.l+a.t):-1;
+    const rows=[...teams.values()].sort((a,b)=>(year?((a.seed||999)-(b.seed||999)):0)||pct(b)-pct(a)||b.pf-a.pf||a.pa-b.pa||a.id-b.id);
+    const ties=rows.some(a=>a.t), pts=selected.every(y=>records[y].points);
+    const section=lgSection(box,all?"All-time standings":(year||from+"–"+to)+" standings",year?"Regular season":selected.join(" · "));
+    const heads=[["Rk","f1"],["Team","l f3"],...(!year?[["Years"]]:[]),[ties?"W–L–T":"W–L"],["Pct"],["PF","","Points for"],["PA","","Points against"],["Titles","","Championships won"]];
+    const fmt=n=>n.toLocaleString("en-US",{maximumFractionDigits:2});
+    lgTable(section,heads,rows.map((a,i)=>({cls:a.id===c.team?"lgme":null,cells:[
+      i+1,{v:a.name,cls:"l nmt",tip:[...a.aliases].join(" / ")},...(!year?[a.n]:[]),
+      [a.w,a.l,...(ties?[a.t]:[])].join("–"),pct(a)<0?"–":pct(a).toFixed(3).replace(/^0/,""),
+      pts?fmt(a.pf):"–",pts?fmt(a.pa):"–",unknown.length===selected.length?"–":a.titles
+    ]})));
+    section.append(el("p","note","PF = points for · PA = points against · Titles = championships won. "+(year?"ESPN regular-season standings.":"Regular-season records ranked by winning percentage, then points for. Teams follow ESPN team IDs across name changes.")));
+    if(unknown.length) section.append(el("p","note","Championship unconfirmed for "+unknown.join(", ")+". Only confirmed titles count."));
+    const missing=Array.from({length:Math.max(2026,...years)-Math.min(2025,...years)+1},(_,i)=>Math.min(2025,...years)+i).filter(y=>!records[y]);
+    if(c.privateRead && missing.length) section.append(el("p","note","Missing "+missing.join(" and ")+". Select that season in League Sync and connect it to include its standings."));
+    if(c.privateRead) section.append(el("p","note","All-time combines every season synced in this browser. Connect another season with League Sync to add it."));
+    const champions=lgSection(box,"Champions","By season");
+    lgTable(champions,[["Year","f1"],["Champion","l f3"],["Regular season"]],selected.slice().reverse().map(y=>{
+      const s=records[y], t=s.teams.find(a=>a.id===s.champ);
+      return {cls:t?.id===c.team?"lgme":null,cells:[y,t?t.name:"Unconfirmed",t?[t.w,t.l,...(t.t?[t.t]:[])].join("–"):"–"]};
+    }));
+    if(lgHistoryWarning) box.append(el("p","note lgwarn",lgHistoryWarning));
+  }
   function lgSaveYear(c,L) {
+    lgKeepRecords(c,L);
     if (!c.privateRead || L.id !== c.id || !LG_YEARS.includes(+L.season)) return;
     lgHistoryWarning = "";
     const old = lgYear(c,+L.season);
@@ -16276,20 +16385,22 @@
     box.append(row, line);
     requestAnimationFrame(() => { const on = bar.querySelector(".sbview.on"); if (!on || !bar.isConnected || bar.scrollWidth <= bar.clientWidth + 1) return;   // a phone's bar scrolls: bring the view in sight
       const r = on.getBoundingClientRect(), br = bar.getBoundingClientRect(); bar.scrollLeft += r.left - br.left - (br.width - r.width) / 2; });
-    const past = d?.L && c.privateRead ? lgHistoryPanel(box,c,d,view) : null;
+    const past = view!=="history" && d?.L && c.privateRead ? lgHistoryPanel(box,c,d,view) : null;
     const L = past?.L || (d && d.L);
     const viewing = past ? {...c,team:past.team,archive:true} : c;
     count.textContent = (L && L.name) || c.name || `ESPN league ${c.id}`;
     if (!L) {
+      if(view==="history") lgRecords(box,c,null);
       if (d && d.err) lgErrBox(box, d.err, c); else box.append(el("p", "note lgwait", "Reading the league from ESPN…"));
       lgPollSync(); return;
     }
-    by.textContent = `${L.season} · ${L.teams.length} teams · ${lgTypeWord(L)}${["AUCTION","SALARY_CAP"].includes(L.draft.type) ? ` · $${L.draft.budget} auction` : ""}`;
+    by.textContent = view==="history" ? "League history" : `${L.season} · ${L.teams.length} teams · ${lgTypeWord(L)}${["AUCTION","SALARY_CAP"].includes(L.draft.type) ? ` · $${L.draft.budget} auction` : ""}`;
     const rf = el("button", "linkbtn", d.busy ? "Refreshing…" : c.privateRead ? "Sync League" : "Refresh"); rf.type = "button"; rf.title = `Read the league again from ESPN (last read ${lgAgo(d.at)})`;
     rf.addEventListener("click", () => { lgArchiveView=null; lgFetch(c, true); render(); }); act.append(rf);
-    if (c.privateRead) box.append(el("p","note","Private league · 2025 and 2026 snapshots stay in this browser. Last successful read " + new Date(d.at).toLocaleString() + " · Use Sync League for changes, including draft picks."));
+    if (c.privateRead && view!=="history") box.append(el("p","note","Private league · 2025 and 2026 snapshots stay in this browser. Last successful read " + new Date(d.at).toLocaleString() + " · Use Sync League for changes, including draft picks."));
     if (d.err) box.append(el("p", "note lgwarn", "Couldn't refresh — " + lgErrText(d.err, c.id)));
-    if (view === "team") lgTeamView(box, L, viewing, PH);
+    if(view==="history") lgRecords(box,c,L);
+    else if (view === "team") lgTeamView(box, L, viewing, PH);
     else if (view === "league") lgLeagueView(box, L, viewing, PH);
     else if (view === "fa") lgFaView(box, L, viewing, PH, bar);
     else if (view === "trade") lgTradeView(box, L, viewing, PH);
@@ -16305,6 +16416,7 @@
   }
   function lgRemove(c) {
     ask("Remove this league?", c.privateRead ? "Remove the local connection and both saved league seasons? To revoke access, also click Disconnect in the extension." : `${c.name || "ESPN league " + c.id} comes off the League tab on every device that syncs. Nothing changes on ESPN.`, () => {
+      try {localStorage.removeItem(lgRecordKey(c));} catch {}
       if (c.privateRead) { lgForgetYears(c.id); lgOwn = null; save(LGO_LS, null); }
       lgStore.list = lgStore.list.filter((x) => x !== c); lgStore.cur = 0; lgSave(); lgData = null; if (!lgStore.list.length) lgUI.feed = false; lgUISave(); render(); });
   }
