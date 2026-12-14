@@ -14365,6 +14365,7 @@
       for (const k of ["draft2027.mockdraft", "draft2027.mockhist", "draft2027.mocklast"]) { try { ls[k] = localStorage.getItem(k); } catch {} }
       try {
         const set = Object.assign(JSON.parse(JSON.stringify(mkSet)), { type: "auction", teams: 14, budget: 200, offline: false, sim: true }, o.set || {});
+        mkSetHistory(set);
         const T = set.teams;
         mk = { set, me: 0, status: "live", pre: 0, paused: false, log: [], queue: [], pick: 0, clock: 0, wait: 0,
                teams: Array.from({ length: T }, (_, i) => ({ name: `Team ${i + 1}`, me: i === 0, picks: [], budget: set.budget, style: MK_STYLES[Math.floor(Math.random() * MK_STYLES.length)] })),
@@ -14582,8 +14583,38 @@
   // the curve for a room of T teams, $B each, N spots: the stars are the same few players in any room, so the top ranks map rank for
   // rank; deeper down a rank sits at the same fraction of the pool as in Sean's room. Then the money over $1 a spot is shared to
   // the room's T x B in those proportions (a $400 cap doubles every price over the floor, a $100 one halves it)
-  function mkCurve(N, T, B) {
-    const P = MK_PRICE, M = MK_MKT.teams * MK_MKT.spots, tot = MK_MKT.teams * MK_MKT.budget, sc = M / N, at = (i) => (i < P.length ? P[i] : 0);
+  // Sample each year's winning prices by market rank and spend by draft progress.
+  // Normalize the discretionary spend separately, so different caps do not weight years.
+  function mkHistoryProfile(sales) {
+    const M = MK_LOTS.length;
+    const sum = a=>a.reduce((x,y)=>x+y,0);
+    function sample(a,i) {
+      const lo=Math.floor(i), hi=Math.min(a.length-1,lo+1);
+      return a[lo]+(a[hi]-a[lo])*(i-lo);
+    }
+    function yearProfile(lots) {
+      const sorted = lots.slice().sort((a,b)=>b-a);
+      const over = Array.from({length:M},(_,i)=>sample(sorted,i*(sorted.length-1)/(M-1))-1);
+      const total = sum(over);
+      const cum = [0];
+      for (const price of lots) cum.push(cum[cum.length-1]+price);
+      return {over:over.map(x=>x/total), pace:Array.from({length:M+1},(_,i)=>sample(cum,i*lots.length/M)/cum[lots.length])};
+    }
+    const [a,b] = sales.map(yearProfile);
+    const cash = MK_MKT.teams*MK_MKT.budget-M;
+    const price = a.over.map((x,i)=>1+cash*(x+b.over[i])/2);
+    // Retain the site's smoothing of the high end without adding 2026 a second time.
+    const smooth = price.map((x,i)=>i<MK_TOP.length ? 0.5*x+0.5*price.slice(Math.max(0,i-1),i+2).reduce((s,v)=>s+v,0)/(i===0?2:3) : x);
+    return {prices:smooth,pace:a.pace.map((x,i)=>(x+b.pace[i])/2)};
+  }
+  function mkSetHistory(set) {
+    delete set.auctionHistory;
+    if (set.type!=="auction" || set.offline || set.historyMode==="classic") return;
+    const info = mkHistoryInfo();
+    if (info.ready) set.auctionHistory = mkHistoryProfile(info.sales);
+  }
+  function mkCurve(N, T, B, history) {
+    const P = history?.prices || MK_PRICE, M = MK_MKT.teams * MK_MKT.spots, tot = history ? P.reduce((s,p)=>s+p,0) : MK_MKT.teams * MK_MKT.budget, sc = M / N, at = (i) => (i < P.length ? P[i] : 0);
     const raw = Array.from({ length: N }, (_, r) => { const t = Math.min(1, r / 60), q = r * (1 + (sc - 1) * t), i = Math.floor(q), f = q - i; return (at(i) * (1 - f) + at(i + 1) * f) / tot; });
     const over = raw.map((v) => Math.max(0, v * T * B - 1)), sum = over.reduce((a, b) => a + b, 0), cash = T * B - N;
     return over.map((v) => 1 + (sum ? v * cash / sum : 0));
@@ -14592,7 +14623,8 @@
   function mkMarket(x) {
     if (!mk || !x) return 1;
     const T = mk.set.teams, B = mk.set.budget, N = T * mkSpots(), sig = `${T}/${B}/${N}`;
-    if (!mkMktCache || mkMktCache.sig !== sig) mkMktCache = { sig, curve: mkCurve(N, T, B) };
+    if (!mkMktCache || mkMktCache.sig !== sig || mkMktCache.history !== mk.set.auctionHistory)
+      mkMktCache = { sig, history:mk.set.auctionHistory, curve:mkCurve(N,T,B,mk.set.auctionHistory) };
     return x.adp <= N ? Math.max(1, mkMktCache.curve[x.adp - 1] * mkRpMul(x)) : 1;
   }
   /* relievers go for less than their rank's price (Sean, 6 Dec 2026, from his league's 2026 auction: 22 relievers averaged $4.05 where the curve had $8.66, the top ones $16 / $7 / $8 against $43 / $34 / $18): about 0.42 of it */
@@ -14613,7 +14645,7 @@
     return 1;
   }
   function mkDollars(set, room) {
-    const N = set.teams * mkSlotList(set.roster).length, curve = mkCurve(N, set.teams, set.budget), out = new Map();
+    const N = set.teams * mkSlotList(set.roster).length, curve = mkCurve(N, set.teams, set.budget, set.auctionHistory), out = new Map();
     mkPool().forEach((x) => out.set(x.k, x.adp <= N ? Math.max(1, Math.round(curve[x.adp - 1] * mkRpMul(x) * (room ? mkPaidMul(x) : 1))) : 0));
     return out;
   }
@@ -14639,7 +14671,7 @@
     return Math.max(0.6, Math.min(1.6, left > 0 ? money / left : 1));
   }
   let mkDollarCache = null;
-  const mkVal = (k) => { if (!mk) return 0; const sig = JSON.stringify([mk.set.teams, mk.set.roster, mk.set.budget, mkPoolCache && mkPoolCache.sig]); if (!mkDollarCache || mkDollarCache.sig !== sig) mkDollarCache = { sig, m: mkDollars(mk.set, true) }; return mkDollarCache.m.get(k) || 0; };
+  const mkVal = (k) => { if (!mk) return 0; const sig = JSON.stringify([mk.set.teams, mk.set.roster, mk.set.budget, mkPoolCache && mkPoolCache.sig]); if (!mkDollarCache || mkDollarCache.sig !== sig || mkDollarCache.history !== mk.set.auctionHistory) mkDollarCache = { sig, history:mk.set.auctionHistory, m: mkDollars(mk.set, true) }; return mkDollarCache.m.get(k) || 0; };
   const mkTaken = () => new Set(mk ? mk.log.map((l) => l.k) : []);
   const mkSpots = () => mkSlotList(mk.set.roster).length;
   const mkOpen = (t) => mkSpots() - t.picks.length;
@@ -14647,6 +14679,7 @@
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
   function mkStart() {
     const set = JSON.parse(JSON.stringify(mkSet)), T = set.teams;
+    mkSetHistory(set);
     const me = set.slot === "random" ? Math.floor(Math.random() * T) : Math.min(T, Math.max(1, +set.slot)) - 1;
     mkAudio();                                            // the tap that starts the draft unlocks the sound
     mk = { set, me, status: set.offline ? "live" : "pre", pre: 60000, paused: false, log: [], queue: [], pick: 0, clock: (set.type === "snake" ? set.pickSecs : set.nomSecs) * 1000, wait: 0,
@@ -14724,7 +14757,7 @@
   // room really spent between lots 25 and 100 (63% gone by lot 50 against his 58%), so the room spent too fast and sold the last 200 at $1
   const MK_LOTS = [108,92,74,70,60,45,42,58,46,43,43,31,36,41,34,43,29,39,38,31,29,29,34,30,20,31,21,34,25,16,19,19,28,30,10,10,24,23,18,5,16,17,14,19,8,22,17,12,17,14,31,15,17,15,18,3,17,17,1,18,24,4,21,9,10,23,4,7,9,1,10,14,2,10,9,6,8,10,10,8,7,16,9,4,11,7,2,7,13,13,10,8,13,10,4,4,13,4,7,10,11,13,4,17,7,16,14,10,4,16,10,6,13,7,10,6,4,8,8,5,7,2,3,17,2,10,3,2,6,4,3,2,9,9,7,11,1,10,7,2,7,6,1,1,7,9,3,4,5,5,1,5,3,2,3,3,2,2,3,2,4,3,9,3,3,3,1,1,1,2,4,1,3,2,1,2,2,2,2,1,1,1,3,1,1,1,3,2,1,1,1,1,2,4,1,3,3,2,1,2,1,3,2,1,1,1,1,2,1,2,1,1,1,1,1,1,1,1,2,1,2,1,1,1,1,1,7,1,1,1,1,1,1,1,1,1,1,1,8,1,1,1,1,1,2,1,1,1,1,1,1,2,1,2,1,1,1,2,1,1,1,1,1,1,2,1,1,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,2,1,1,2,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1];
   const MK_LOTS_CUM = MK_LOTS.reduce((a, x) => (a.push(a[a.length - 1] + x), a), [0]);
-  const mkCum = (n) => { const M = MK_LOTS.length, k = Math.max(0, Math.min(M, Math.round(n * M / (mk.set.teams * mkSpots())))); return MK_LOTS_CUM[k] / MK_LOTS_CUM[M]; };
+  const mkCum = (n) => { const M = MK_LOTS.length, k = Math.max(0, Math.min(M, Math.round(n * M / (mk.set.teams * mkSpots())))); return mk.set.auctionHistory?.pace[k] ?? MK_LOTS_CUM[k] / MK_LOTS_CUM[M]; };
   // the room's pace (10 Dec 2026): the money still in the room against what his room had left after the same number of lots (it left $20 of its
   // $2,800 on the table, hence 0.993), both ways — a room with more to spend than his had pays more for what's left, one with less pays less.
   // Until then this compared money spent and only ever braked, which let a slow room sit on its money to the end and sell the last 150 players
@@ -15288,6 +15321,12 @@
     if (mkSet.type === "snake") row("Seconds per pick", num(mkSet.pickSecs, 10, 600, (v) => { mkSet.pickSecs = v; }), "When it runs out you get the first player in your queue, else the best available.");
     else {
       row("Salary cap", num(mkSet.budget, 50, 1000, (v) => { mkSet.budget = v; }), "Per team. Every roster spot costs at least $1.");
+      if (!mkSet.offline) {
+        const info = mkHistoryInfo();
+        const label = info.ready && mkSet.historyMode !== "classic" ? "2025 + 2026 · equal weight" : "Built-in 2026";
+        const ctrl = info.ready ? seg([["auto","Both years"],["classic","2026 baseline"]], mkSet.historyMode || "auto", v=>{mkSet.historyMode=v;}) : el("span","note","2026 baseline");
+        row("CPU bidding · "+label, ctrl, info.summary+" · "+(info.ready ? "Winning prices and spending pace. Locked when the auction starts." : "Connect each season in League Sync to enable both years."));
+      }
       row("Seconds to nominate", num(mkSet.nomSecs, 10, 300, (v) => { mkSet.nomSecs = v; }));
       row("Seconds per bid", num(mkSet.bidSecs, 3, 60, (v) => { mkSet.bidSecs = v; }), "The clock goes back to this after every bid.");
     }
@@ -15951,12 +15990,82 @@
   // the league in view: {key, L, at, err, busy}; a refresh keeps the last copy on screen
   let lgData = null, lgTimer = null;
   const lgKeyOf = (c) => (c ? `${c.privateRead ? "local" : c.pf}:${c.id}` : "");
+  // Only this browser retains the two historical snapshots. They are never in SYNC_KEYS.
+  const LG_YEARS = [2025, 2026];
+  const lgYearKey = (id, year) => "draft2027.espnHistory." + id + "." + year;
+  let lgArchiveView = null, lgHistoryWarning = "";
+  function lgForgetYears(id) {
+    lgArchiveView = null;
+    for (const y of LG_YEARS) try { localStorage.removeItem(lgYearKey(id,y)); } catch {}
+  }
+  function lgYear(c, y) {
+    if (!c?.privateRead) return null;
+    const item = load(lgYearKey(c.id,y), null);
+    if (!item || item.L?.id !== c.id || +item.L.season !== y || !Array.isArray(item.L.teams) || !Array.isArray(item.L.draft?.picks)) return null;
+    item.L.who = new Map(item.L.teams.flatMap(t => t.roster.map(r => [r.eid,r])));
+    return item;
+  }
+  function lgSaveYear(c,L) {
+    if (!c.privateRead || L.id !== c.id || !LG_YEARS.includes(+L.season)) return;
+    lgHistoryWarning = "";
+    const old = lgYear(c,+L.season);
+    if (old && mkSales(old.L) && !mkSales(L)) {
+      lgHistoryWarning = "The latest response lacked a complete auction. Kept the previous " + L.season + " snapshot.";
+      return;
+    }
+    try {
+      localStorage.setItem(lgYearKey(c.id,L.season), JSON.stringify({L:{...L,who:undefined}, team:c.team, at:Date.now()}));
+    } catch { lgHistoryWarning = "Could not save league history. Check browser storage space."; }
+  }
+  // ESPN supplies final prices, not losing bids. Keep the order of the actual sales.
+  function mkSales(L) {
+    const D = L?.draft;
+    if (!D?.done || D.live || !["AUCTION","SALARY_CAP"].includes(D.type)) return null;
+    const teams = new Map(L.teams.map(t=>[t.id,0]));
+    const slots = Object.entries(L.slots).reduce((n,[k,v])=>n+(k==="IL"?0:Number(v)),0);
+    const all = D.picks.slice().sort((a,b)=>a.n-b.n);
+    if (teams.size < 2 || !slots || all.length !== teams.size*slots ||
+        new Set(all.map(p=>p.eid)).size !== all.length) return null;
+    for (const [i,p] of all.entries()) {
+      if (p.n !== i+1 || !teams.has(p.team) || !Number.isInteger(p.price) || p.price < (p.keeper?0:1)) return null;
+      teams.set(p.team, teams.get(p.team)+1);
+    }
+    if ([...teams.values()].some(n=>n!==slots)) return null;
+    const prices = all.filter(p=>!p.keeper).map(p=>p.price);
+    return prices.length>=teams.size && prices.some(p=>p>1) ? prices : null;
+  }
+  function mkHistoryInfo(c=lgConn()) {
+    const years = LG_YEARS.map(y=>lgYear(c,y)?.L);
+    const sales = years.map(mkSales);
+    const summary = years.map((L,i)=>LG_YEARS[i]+" · "+(sales[i] ? sales[i].length+" sales" : L ? "no complete auction" : "not saved")).join("   /   ");
+    return {sales,summary,ready:sales.every(Boolean)};
+  }
+  function lgHistoryPanel(box,c,d,view) {
+    const info = mkHistoryInfo(c), panel = el("div","lgbtns");
+    const current = +d.L.season;
+    const selected = lgArchiveView?.id===c.id ? lgArchiveView.year : current;
+    const saved = selected!==current ? lgYear(c,selected) : null;
+    for (const year of [...new Set([...LG_YEARS,current])]) {
+      const btn = el("button","btn btn-quiet",String(year));
+      btn.type="button"; btn.disabled = year!==current && !lgYear(c,year);
+      btn.setAttribute("aria-pressed",String(year===(saved?selected:current)));
+      if (year===(saved?selected:current)) btn.textContent+=" ✓";
+      btn.onclick=()=>{ lgArchiveView=year===current?null:{id:c.id,year}; lgUI.dTeam="all"; render(); };
+      panel.append(btn);
+    }
+    box.append(panel,el("p","note",info.summary+" · "+(info.ready
+      ? "Both drafts available for new mock auctions."
+      : "To save a season, open this league on ESPN, select that year in League Sync, connect and pick your team. Repeat for the other year.")));
+    if (lgHistoryWarning) box.append(el("p","note lgwarn",lgHistoryWarning));
+    if (saved) box.append(el("p","note","Viewing "+selected+" saved "+new Date(saved.at).toLocaleDateString()+". Player stats and projections use the current site data. Sync League refreshes the extension’s selected year."));
+    return saved;
+  }
   function lgFetch(c, force) {
     if (!c) return null;
     const k = lgKeyOf(c), old = lgData && lgData.key === k ? lgData : null;
     if (old && (old.busy || (!force && old.L && Date.now() - old.at < 120000) || (!force && old.err && !old.L))) return old;
     const d = lgData = { key: k, L: old ? old.L : null, at: old ? old.at : 0, err: null, busy: true };
-    (c.privateRead ? privateRead(c.id) : espnLeague(c.id)).then((raw) => { if (lgData !== d) return; d.L = espnNorm(raw); d.at = Date.now(); d.busy = false; lgCacheSoon(d.L, c); if (c.name !== d.L.name) { c.name = d.L.name; lgSave(); } if (lgUI.feed && !d.L.draft.done) lgFeedDraft(d.L); }).catch(
+    (c.privateRead ? privateRead(c.id) : espnLeague(c.id)).then((raw) => { if (lgData !== d) return; d.L = espnNorm(raw); lgSaveYear(c,d.L); d.at = Date.now(); d.busy = false; lgCacheSoon(d.L, c); if (c.name !== d.L.name) { c.name = d.L.name; lgSave(); } if (lgUI.feed && !d.L.draft.done) lgFeedDraft(d.L); }).catch(
       (e) => { d.err = e && e.status != null ? e : { status: 0 }; d.busy = false; })
       .then(() => { if (lgData === d && (state.mode === "league" || state.mode === "draft")) render(); });
     return d;
@@ -16171,22 +16280,24 @@
     box.append(row, line);
     requestAnimationFrame(() => { const on = bar.querySelector(".sbview.on"); if (!on || !bar.isConnected || bar.scrollWidth <= bar.clientWidth + 1) return;   // a phone's bar scrolls: bring the view in sight
       const r = on.getBoundingClientRect(), br = bar.getBoundingClientRect(); bar.scrollLeft += r.left - br.left - (br.width - r.width) / 2; });
-    const L = d && d.L;
+    const past = d?.L && c.privateRead ? lgHistoryPanel(box,c,d,view) : null;
+    const L = past?.L || (d && d.L);
+    const viewing = past ? {...c,team:past.team,archive:true} : c;
     count.textContent = (L && L.name) || c.name || `ESPN league ${c.id}`;
     if (!L) {
       if (d && d.err) lgErrBox(box, d.err, c); else box.append(el("p", "note lgwait", "Reading the league from ESPN…"));
       lgPollSync(); return;
     }
-    by.textContent = `${L.season} · ${L.teams.length} teams · ${lgTypeWord(L)}${L.draft.type === "AUCTION" ? ` · $${L.draft.budget} auction` : ""}`;
+    by.textContent = `${L.season} · ${L.teams.length} teams · ${lgTypeWord(L)}${["AUCTION","SALARY_CAP"].includes(L.draft.type) ? ` · $${L.draft.budget} auction` : ""}`;
     const rf = el("button", "linkbtn", d.busy ? "Refreshing…" : c.privateRead ? "Sync League" : "Refresh"); rf.type = "button"; rf.title = `Read the league again from ESPN (last read ${lgAgo(d.at)})`;
-    rf.addEventListener("click", () => { lgFetch(c, true); render(); }); act.append(rf);
-    if (c.privateRead) box.append(el("p","note","Private league · Last successful read " + new Date(d.at).toLocaleString() + " · Use Sync League for changes, including draft picks."));
+    rf.addEventListener("click", () => { lgArchiveView=null; lgFetch(c, true); render(); }); act.append(rf);
+    if (c.privateRead) box.append(el("p","note","Private league · 2025 and 2026 snapshots stay in this browser. Last successful read " + new Date(d.at).toLocaleString() + " · Use Sync League for changes, including draft picks."));
     if (d.err) box.append(el("p", "note lgwarn", "Couldn't refresh — " + lgErrText(d.err, c.id)));
-    if (view === "team") lgTeamView(box, L, c, PH);
-    else if (view === "league") lgLeagueView(box, L, c, PH);
-    else if (view === "fa") lgFaView(box, L, c, PH, bar);
-    else if (view === "trade") lgTradeView(box, L, c, PH);
-    else lgDraftView(box, L, c, PH, bar, d);
+    if (view === "team") lgTeamView(box, L, viewing, PH);
+    else if (view === "league") lgLeagueView(box, L, viewing, PH);
+    else if (view === "fa") lgFaView(box, L, viewing, PH, bar);
+    else if (view === "trade") lgTradeView(box, L, viewing, PH);
+    else lgDraftView(box, L, viewing, PH, bar, d);
     lgPollSync();
   }
   function lgErrBox(box, err, c) {
@@ -16197,8 +16308,8 @@
     row.append(again, rm); b.append(row);
   }
   function lgRemove(c) {
-    ask("Remove this league?", c.privateRead ? "Remove the local connection? To revoke access, also click Disconnect in the extension." : `${c.name || "ESPN league " + c.id} comes off the League tab on every device that syncs. Nothing changes on ESPN.`, () => {
-      if (c.privateRead) { lgOwn = null; save(LGO_LS, null); }
+    ask("Remove this league?", c.privateRead ? "Remove the local connection and both saved league seasons? To revoke access, also click Disconnect in the extension." : `${c.name || "ESPN league " + c.id} comes off the League tab on every device that syncs. Nothing changes on ESPN.`, () => {
+      if (c.privateRead) { lgForgetYears(c.id); lgOwn = null; save(LGO_LS, null); }
       lgStore.list = lgStore.list.filter((x) => x !== c); lgStore.cur = 0; lgSave(); lgData = null; if (!lgStore.list.length) lgUI.feed = false; lgUISave(); render(); });
   }
   // connecting: the link or ID, then which team is his
@@ -16240,12 +16351,13 @@
   }
   function lgAdd(L, tid) {
     if (L.privateRead) {
+      for (const previous of lgStore.list) if (previous.privateRead && previous.id !== L.id) lgForgetYears(previous.id);
       lgStore.list = lgStore.list.filter(x => !x.privateRead);
       lgUI.feed = false;
     }
     let c = lgStore.list.find((x) => !!x.privateRead === !!L.privateRead && x.pf === L.pf && String(x.id) === String(L.id));
     if (!c) { c = { pf: L.pf, id: String(L.id), team: tid, name: L.name }; if (L.privateRead) c.privateRead = true; lgStore.list.push(c); } else { c.team = tid; c.name = L.name; }
-    lgStore.cur = lgStore.list.indexOf(c); lgSave();
+    lgStore.cur = lgStore.list.indexOf(c); lgSave(); lgArchiveView=null; lgSaveYear(c,L);
     lgData = { key: lgKeyOf(c), L, at: Date.now(), err: null, busy: false }; lgCacheSoon(L, c);
     lgAdding = false; lgFormReset(); lgUI.view = tid == null ? "league" : "team"; lgUISave();
     if (location.hash !== "#league/" + lgUI.view) location.hash = "#league/" + lgUI.view; else render();
@@ -16253,7 +16365,8 @@
   // My team: his roster with the site's numbers, the best pickups on the wire, and the connection
   function lgTeamView(box, L, c, PH) {
     const T = lgMine(L, c);
-    if (!T) { const b = lgSection(box, "Which team is yours?", L.name); lgTeamPick(b, L, (tid) => { c.team = tid; lgSave(); render(); }); lgConnBox(box, L, c); return; }
+    if (!T && c.archive) { box.append(el("p","note","No team selected for this saved year.")); return; }
+    if (!T) { const b = lgSection(box, "Which team is yours?", L.name); lgTeamPick(b, L, (tid) => { c.team = tid; lgSave(); lgSaveYear(c,L); render(); }); lgConnBox(box, L, c); return; }
     const byStand = L.teams.slice().sort((a, b) => (a.seed || 99) - (b.seed || 99)), place = byStand.indexOf(T) + 1;
     const rec = `${T.w}–${T.l}${T.t ? "–" + T.t : ""}` + (L.points ? ` · ${lgF1(T.pf)} PF` : "") + (L.type !== "ROTO" ? ` · ${place}${ordSuf(place)} of ${L.teams.length}` : "") + (L.over && T.fin ? ` · finished ${T.fin}${ordSuf(T.fin)}` : "");
     const proj = lgProjHead(L), order = (r) => { const i = LG_SLOT_ORDER.indexOf(r.slot); return i < 0 ? 99 : i; };
@@ -16299,10 +16412,11 @@
   }
   // the connection: his team, the scoring, Draft mode, removing it
   function lgConnBox(box, L, c) {
+    if (c.archive) return;
     const b = lgSection(box, "This league", `ESPN league ${L.id}`);
     const row = el("div", "lgset"), lab = el("label", "aucf"), sel = el("select");
     for (const [v, n] of [["", "No team (just following)"], ...L.teams.map((t) => [String(t.id), t.name])]) { const o = el("option", null, n); o.value = v; sel.append(o); }
-    sel.value = c.team == null ? "" : String(c.team); sel.addEventListener("change", () => { c.team = sel.value === "" ? null : +sel.value; lgSave(); render(); });
+    sel.value = c.team == null ? "" : String(c.team); sel.addEventListener("change", () => { c.team = sel.value === "" ? null : +sel.value; lgSave(); lgSaveYear(c,L); render(); });
     lab.append(el("span", null, "Your team"), sel); row.append(lab); b.append(row);
     const btns = el("div", "lgbtns");
     if (L.points) { const sc = el("button", "btn", "Use this league's scoring"); sc.type = "button"; sc.title = "Adds the league's points as a scoring preset (Fantasy ▸ Scoring settings) and picks it, so every fantasy points column on the site reads them";
@@ -16429,7 +16543,7 @@
   }
   // Draft: the league's board — every pick with the site's numbers and, in this season's points league, what each pick scored against where he went
   function lgDraftView(box, L, c, PH, bar, d) {
-    const D = L.draft, auct = D.type === "AUCTION", TN = new Map(L.teams.map((t) => [t.id, t]));
+    const D = L.draft, auct = ["AUCTION","SALARY_CAP"].includes(D.type), TN = new Map(L.teams.map((t) => [t.id, t]));
     const tsel = lgUI.dTeam === "all" || !TN.has(+lgUI.dTeam) ? "all" : String(+lgUI.dTeam);
     bar.append(barPick({ name: "Team", key: "team", opts: [["all", "All teams"], ...L.teams.map((t) => [String(t.id), t.name])], cur: tsel, now: tsel === "all" ? "All teams" : TN.get(+tsel).name,
       pick: (v) => { lgUI.dTeam = v; lgUISave(); render(); }, set: tsel !== "all" }));
@@ -16437,7 +16551,7 @@
     const when = D.live ? "live" : D.done ? `done${D.date ? " " + lgDate(D.date) : ""}` : D.date ? `starts ${new Date(D.date).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : "not scheduled";
     const b = lgSection(box, "Draft", `${kind}${rounds ? ` · ${rounds} rounds` : ""} · ${D.picks.length} picks · ${when}`);
     if (D.live && !c.privateRead) b.append(el("p", "lglive", lgLiveWords(d)));
-    if (!D.done) {
+    if (!D.done && !c.archive) {
       // Draft mode in step with this draft (the reference board's live picks, in the site's own room)
       const row = el("div", "lgbtns"), go = el("button", "btn", lgUI.feed ? "Open Draft mode" : "Send to Draft mode"); go.type = "button";
       go.title = "Draft mode takes the league's teams" + (auct ? ", budget" : "") + " and every pick so far, and keeps filling in picks while the draft runs";
@@ -16448,8 +16562,8 @@
     }
     if (!D.picks.length) { b.append(el("p", "lgp", D.done ? "ESPN lists no picks for this draft." : "No picks yet.")); return; }
     // what each pick scored this season, ranked against the rest of the draft: Value = where he went minus where he finished (+ = beat his slot)
-    const y = String(L.season), wantPts = L.points && y === String(DATA.meta.season);
-    if (wantPts && !fData(y)) fEnsure(y);
+    const y = String(L.season), wantPts = L.points && (y === "2025" || y === String(DATA.meta.season));
+    if (wantPts && !fData(y)) ensureScript(fFile(y),()=>!!fData(y));
     const F = wantPts ? fData(y) : null, W = lgWeights(L).w;
     const rows = D.picks.map((pk) => { const r = lgWho(L, pk.eid), m = lgMatch(r), isP = r.pos ? r.pos === "SP" || r.pos === "RP" : !!(m.p && !m.h);
       let pts = null; if (F && m.mlb) { const oh = fHit(F, m.mlb), op = fPit(F, m.mlb); if (oh || op) pts = (oh ? fPts(W.H, oh) : 0) + (op ? fPts(W.P, op) : 0); }
