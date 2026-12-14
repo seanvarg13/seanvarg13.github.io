@@ -207,6 +207,30 @@ def nfbc(dry=False):
     return True
 
 
+def fanranked(dry=False):
+    """FanRanked's ADP board (www.fanranked.com/adp): the average of NFBC and Fantrax, last 30 days; rank = his place in that order."""
+    try:
+        d = json.loads(get("https://www.fanranked.com/api/adp/board", headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0 Safari/605"}))
+    except Exception as e:
+        print(f"FanRanked: couldn't reach it ({type(e).__name__})"); return False
+    rows = [(pl, (pl.get("windows") or {}).get("last30") or (pl.get("windows") or {}).get("all")) for pl in d.get("players", [])]
+    rows = sorted([(pl, w) for pl, w in rows if w and w.get("adp")], key=lambda x: x[1]["adp"])
+    print(f"FanRanked: {len(rows)} players")
+    if len(rows) < 100: return False
+    if dry: return True
+    _, by = roster(); ranks = {}; miss = 0
+    for i, (pl, w) in enumerate(rows):
+        want = "P" if pl.get("side") == "P" else "H"
+        m = match(by, pl["name"], pl.get("team") or "", want)
+        if m: ranks[m[0] + m[1]] = i + 1
+        else: miss += 1
+    to = datetime.date.today().isoformat()
+    adp_update("fanranked", {"key": "fanranked", "name": "FanRanked · 2027 ADP (NFBC + Fantrax average)", "url": "https://www.fanranked.com/adp",
+                             "date": to, "kind": "overall", "weight": 2}, ranks)
+    print(f"  wrote the fanranked source: {len(ranks)} players matched, {miss} not on this season's site")
+    return True
+
+
 def espn(dry=False):
     flt = json.dumps({"players": {"limit": 600, "sortDraftRanks": {"sortPriority": 100, "sortAsc": True, "value": "STANDARD"}}})
     try:
@@ -361,7 +385,7 @@ if __name__ == "__main__":
         proj(dry=True); nfbc(dry=True); fghitters(dry=True); plhitters(dry=True); fgsp(dry=True); plsp(dry=True); espn(dry=True); moves(dry=True)
     elif what == "proj" and len(sys.argv) > 2:          # proj steamer — only the systems named (Sean, 1 Nov 2026: Steamer alone)
         proj(want=tuple(sys.argv[2:]))
-    elif what in ("proj", "nfbc", "espn", "moves", "fghitters", "plhitters", "fgsp", "plsp"):
+    elif what in ("proj", "nfbc", "fanranked", "espn", "moves", "fghitters", "plhitters", "fgsp", "plsp"):
         globals()[what]()
     else:
         sys.exit(__doc__)
