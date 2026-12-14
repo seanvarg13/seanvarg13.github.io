@@ -93,6 +93,9 @@ def build_season(year: int, kind: str = "reg"):
 
     empty = pd.Series(dtype=float)
     hitters = bd.build_hitters(hit, sav, people, rows_h, empty, empty)
+    if kind == "reg":
+        import hitter_skills
+        hitter_skills.refresh(d, hitters, year)
     consts = bd.league_constants(pit[pit.BF >= bd.MIN_BF_PITCHER], people)
     pitchers = bd.build_pitchers(pit, people, rows_p, consts)
     # season GS on every pitcher row (rows are hand x venue splits; games are not split-able)

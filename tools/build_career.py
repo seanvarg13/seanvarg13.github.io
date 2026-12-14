@@ -590,6 +590,7 @@ SBP_KEYS = ["nera", "siera", "pu", "strk", "fstrk", "b3strk", "zcon", "osw", "st
 
 
 def season_bb():
+    skills = json.loads((HERE/"hist"/"xw-skills.js").read_text().split("=",1)[1].strip().rstrip(";"))["years"]
     out, pout, lgs = {}, {}, {}
     files = [HERE / "data.js"] + sorted((HERE / "hist").glob("mlb-*.js"))
     for f in files:
@@ -611,6 +612,9 @@ def season_bb():
             mx = cx.get("mix") or []
             fbs = sum(x or 0 for x in mx) if len(mx) >= 8 else 0      # every ball in the mix (MIX_COLS order: gb, pu, ld p/c/o, fb p/c/o, x)
             ti = _tw_inputs(p); tw = talent_of(ti, TL); xd = xbab_drivers(ti, TL); twp = talent_of(ti, TL, park=True); xs, xsp = xslg_of(ti, TL), xslg_of(ti, TL, park=True); xi, xip = xiso_of(ti, TL), xiso_of(ti, TL, park=True)
+            row = skills.get(str(y), {}).get(str(p["id"]))
+            if row and row[0] == p["pa"]:
+                tw, twp, xd = (row[j]/1e9 for j in (1,2,8))
             gd = cx.get("gbdir"); gn = sum(gd) if gd else 0
             val = lambda k: (100 * mx[5] / fbs if fbs else None) if k == "pullfb" else tw if k == "txw" else twp if k == "txwpk" else xd if k == "xbabd" else xs if k == "xslg" else xsp if k == "xslgpk" else xi if k == "xiso" else xip if k == "xisopk" else (100 * gd[0] / gn if gn else None) if k == "gbp" else p.get("pa") if k == "pa" else m.get(k)
             out.setdefault(str(p["id"]), {})[str(y)] = [cx.get("BBE")] + [(int(val(k)) if val(k) is not None else None) if k == "pa" else r(val(k), 3 if k in ("mixw", "babip", "xbabip", "txw", "xbabd", "txwpk", "xslg", "xslgpk", "xiso", "xisopk") else 1) for k in SBX_KEYS]
