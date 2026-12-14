@@ -746,14 +746,98 @@ def refresh(pitches, hitters, year):
                 k: float(np.mean([league[y][k] for y in prior]))
                 for k in league[prior[-1]]
             }
-        out = score(m, league[key], WEIGHTS)
-        fields = "neutral inclusive league_start xK xBB xH xHR xBAB xXB K_step BB_step H_step HR_step BAB_step XB_step GB_step".split()
-        pack["years"][key] = {
-            str(r.id): [int(r.pa)] + [round(getattr(r, k) * 1e9) for k in fields]
-            for r in out.itertuples()
-        }
+        out = ball_score(m, league[key], d)
+        pack["years"][key] = pack_season(out)
     path.write_text(
         "window.XW_SKILLS="
         + json.dumps(pack, separators=(",", ":"), allow_nan=False)
         + ";\n"
     )
+
+def tracked_contact(d, m):
+    mask = (d.type == "X") & (d.game_type == "R") & ~d.events.isin(
+        ["sac_bunt", "catcher_interf", "truncated_pa"])
+    b = d.loc[mask, ["batter","events","launch_speed","launch_angle","stand","hc_x","hc_y"]].copy()
+    b = b.dropna(subset=["launch_angle","launch_speed"])
+    b["right"] = (b.stand == "R").astype(int)
+    b["pull"] = (np.degrees(np.arctan2(b.hc_x-125.42, 198.27-b.hc_y)) *
+                 np.where(b.stand == "R", -1, 1)).clip(-48,48)
+    b["speed"] = b.batter.map(m.set_index("id").spd).fillna(27.)
+    return b
+
+
+def predict_contact(b, path):
+    """Portable histogram tree evaluation, including each missing-value branch."""
+    model = json.loads(path.read_text())
+    x = b[model["features"]].to_numpy(dtype=float).T
+    pred = np.full(len(b), model["base"])
+    # Process a vector of balls per node, with no runtime sklearn dependency.
+    for tree in model["trees"]:
+        stack = [(0, np.arange(len(b)))]
+        while stack:
+            idx, rows = stack.pop()
+            node = tree[idx]
+            if len(node) == 1:
+                pred[rows] += node[0]
+                continue
+            col, threshold, left, right, missing_left = node
+            vals = x[col, rows]
+            go_left = vals <= threshold
+            if missing_left:
+                go_left |= np.isnan(vals)
+            stack.extend(((left, rows[go_left]), (right, rows[~go_left])))
+    return pred.clip(0, 2.03)
+
+
+def ball_score(m, context, pitches):
+    """Single-season expected discipline times average value per tracked ball."""
+    year = int(m.year.iloc[0])
+    b = tracked_contact(pitches, m)
+    folder = HERE / "tools" / "directional"
+    vintage = max(int(p.stem) for p in folder.glob("*.json")
+                  if p.stem.isdigit() and int(p.stem) <= year)
+    for suffix in ["", "-plain"]:
+        b["contact"+suffix] = predict_contact(b, folder / f"{vintage}{suffix}.json")
+    g = b.groupby("batter")
+    n = m.id.map(g.size()).fillna(0).to_numpy()
+    def average(col):
+        return m.id.map(g[col].mean()).fillna(b[col].mean()).to_numpy()
+    contact, plain = average("contact"), average("contact-plain")
+    v = rates(m, context, WEIGHTS)
+    k, bb, hp = v[:, :3].T
+    def value(k, bb, hp, c):
+        return .69*bb + .72*hp + (1-k-bb-hp)*c
+    raw = value(k, bb, hp, contact)
+    # Neutral league anchor. Convert park changes in non-HR hits and bases
+    # to values using .88 per single and .37 per additional base.
+    off = context["woba"] - raw.mean()
+    pc = contact + 2.03*m.dhr.to_numpy() + .51*m.dhit.to_numpy() + .37*m.dbase.to_numpy()
+    park = value(k + m.pkk.to_numpy()/100, bb + m.pkbb.to_numpy()/100, hp, pc)
+    # Split the interaction between contact and opportunities evenly.
+    avg_c = (contact + contact.mean())/2
+    opp = 1 - k - bb - hp
+    avg_opp = (opp + opp.mean())/2
+    delta = contact - plain
+    q = m[["year","id","name","pa"]].reset_index(drop=True).copy()
+    q["neutral"], q["inclusive"] = raw+off, park+off
+    q["league_start"] = value(k.mean(), bb.mean(), hp.mean(), contact.mean()) + off
+    q["xK"], q["xBB"], q["xH"] = k, bb, hp
+    q["contact"], q["plain"], q["tracked"] = contact, plain, n
+    q["xBAB"] = v[:,4]  # separate xBABIP tab only
+    q["K_step"] = -center(k)*avg_c
+    q["BB_step"] = center(bb)*(.69-avg_c)
+    q["H_step"] = center(hp)*(.72-avg_c)
+    q["quality_step"] = center(plain)*avg_opp
+    q["direction_step"] = center(delta)*avg_opp
+    np.testing.assert_allclose(q.league_start + q.filter(regex="_step$").sum(axis=1),
+                               q.neutral, atol=1e-12)
+    return q
+
+
+FIELDS = ("neutral inclusive league_start xK xBB xH contact xBAB plain "
+          "K_step BB_step H_step quality_step direction_step tracked").split()
+
+
+def pack_season(out):
+    return {str(r.id): [int(r.pa)] + [round(getattr(r, k)*1e9) for k in FIELDS]
+            for r in out.itertuples()}

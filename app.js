@@ -6729,7 +6729,7 @@
     slg: "Slugging — total bases per at-bat.",
     iso: "Isolated power — slugging minus batting average: the extra bases per at-bat beyond a single (a double 1, a triple 2, a home run 3).",
     xiso: "Expected isolated power: xSLG less an xBA built from the same skills pieces — his K% and BB% (half his actual rate, half the expected one), fly balls × xHR/FB for the home runs, the drivers' xBABIP for the other hits and the extra-bases piece — so the extra bases per at-bat his skills say, with his parks unless Leaderboard ▸ Filters ▸ Stats says park-neutral. First-half xISO calls second-half ISO at r .59 (his ISO .53, xHR/FB .52) and next season's at .67 (.63), and it settles in about half the plate appearances ISO needs. Its xBA isn't the site's xBA (the batted-ball model's), so it can sit a few points off xSLG − xBA. In a date window it's pulled toward the league's ISO by 125 / (PA + 125).",
-    xwoba: "Expected wOBA combines expected strikeouts and unintentional walks from swing decisions, contact, EV90 and pitch mix (strike and zone rates), HBP rate, expected home runs, extra bases and xBABIP. The hitter’s actual K%, BB% and intentional walk rate are excluded from the discipline fits. Park effects are added last when enabled. A single day or missing skills data can show the directional model instead.",
+    xwoba: "MLB season totals at 150+ PA combine expected strikeouts, unintentional walks and hit-by-pitches with the average expected value of each tracked batted ball. Contact uses exit velocity, launch angle, spray angle, batting side and sprint speed. Park effects are optional. Short samples and filtered views retain their separate estimates.",
     dxba: "Expected batting average — the same directional model, scored as hits per at-bat.",
     dxslg: "Expected slugging, built from his skills the way xwOBA is (since 23 Oct 2026): total bases per at-bat from his K% and BB% (half his actual rate, half the expected one), his fly balls × xHR/FB for the home runs, the drivers' xBABIP for the other hits, and extra bases per hit that isn't a home run, half from a skills fit (GB%, sprint speed, LD EV, Pull%) and half from the batted-ball model — with his parks unless Leaderboard ▸ Filters ▸ Stats says park-neutral. First-half xSLG calls second-half SLG at r .45 (the batted-ball model alone .42, his SLG .37) and next season's at .53 (.50 / .47). In a date window it's pulled toward the league's slugging by 200 / (PA + 200). On one game day, a span of seasons or an untracked level it's the batted-ball model's number.",
     ev: "Average exit velocity off the bat, bunts excluded.",
@@ -9315,23 +9315,25 @@
     const t=v.tal, a=t.skills, L=window.XW_SKILLS.league[DS.season], W=wrcOn();
     const pts=x=>(x>0?"+":x<0?"−":"")+Math.round(Math.abs(x)*1000);
     const b=buildUp(wsLab(title || `xwOBA build-up · ${DS.season}`),
-      `${v.pa} PA · Single-season skills · ± in ${W?"wRC+":"wOBA"} points`,W?"wRC+":"wOBA",x=>fw(x),W?x=>wsD(x):pts,.020);
+      `${v.pa} PA · Directional contact · ${Math.round(a[15])} tracked · ± in ${W?"wRC+":"wOBA"} points`,W?"wRC+":"wOBA",x=>fw(x),W?x=>wsD(x):pts,.020);
     let run=a[3],last=Math.round(run*1000);
     const step=x=>{const n=Math.round(1000*x),d=n-last;last=n;return d/1000};
-    b.row("League",null,run,x=>fw(x),null,"→",run,"Season baseline using the same six expected components as the hitter.");
+    b.row("League",null,run,x=>fw(x),null,"→",run,"Season baseline using league rates and average contact value.");
     const pct=x=>(100*x).toFixed(1)+"%";
+    const pool = Object.values(window.XW_SKILLS.years[DS.season]);
+    const mean = i => pool.reduce((n,r)=>n+r[i],0)/pool.length/1e9;
+    const delta = x => (x>0?"+":"")+x.toFixed(3);
     const rows=[
       ["xK%",L.K,pct,"Expected strikeouts from swing decisions, whiffs, fouls and pitch context. Intentional walks are excluded."],
       ["xBB%",L.BB,pct,"Expected unintentional walks from swing decisions, contact and pitch context."],
       ["xHBP%",L.H,pct,"Estimated from swing, direction and contact tendencies. No individual HBP count is used."],
-      ["xHR/BBE",L.HR,pct,"Home runs per batted ball from exit velocity, launch angles and direction. This includes how often the hitter lifts the ball."],
-      ["xBABIP",L.BAB,fmtX,"Expected hits on non-homer balls in play from contact, direction and running speed."],
-      ["Extra power",L.XB,x=>x.toFixed(3),"Expected total bases per non-home-run hit. A 1.250 means 25 extra bases per 100 such hits."]];
+      ["Contact quality",mean(9),fmtX,"Expected wOBA per tracked ball using exit velocity, launch angle, batting side and sprint speed. Each ball is scored separately."],
+      ["Direction",mean(7)-mean(9),delta,"Change in value per tracked ball when the model includes spray angle relative to the pull side. The points column compares this change with the league average."]];
+    const values = [a[4],a[5],a[6],a[9],a[7]-a[9]];
     rows.forEach(([name,lg,f,tip],i)=>{
-      run+=a[10+i];
-      b.row(name,a[4+i],lg,f,null,step(run),run,tip+" Each contribution averages all orders of replacing the league rates. Smaller samples receive less weight.");
+      run = i===4 ? a[1] : run+a[10+i];
+      b.row(name,values[i],lg,f,null,step(run),run,tip+" Contributions share the effect of how often the hitter makes contact.");
     });
-    b.row("GB%",v.m.gb,v.m.gb-a[16]/.00045,x=>x.toFixed(1)+"%",null,step(a[1]),a[1],"Ground-ball rate adjustment of 0.45 points per percentage point above the season mean.");
     b.mark(wsLab(XWN?"xwOBA":"Park-neutral xwOBA"),XWN?null:"kneut");
     b.row("Park factor",parkTop(p,v),null,x=>x,null,step(a[2]),a[2],"The parks he played in affect strikeouts, walks, home runs, other hits and extra bases.");
     b.mark(wsLab(XWN?"xwOBA with his parks":"xwOBA"),XWN?"kneut":null);
