@@ -14583,40 +14583,49 @@
   // the curve for a room of T teams, $B each, N spots: the stars are the same few players in any room, so the top ranks map rank for
   // rank; deeper down a rank sits at the same fraction of the pool as in Sean's room. Then the money over $1 a spot is shared to
   // the room's T x B in those proportions (a $400 cap doubles every price over the floor, a $100 one halves it)
-  // Sample each year's winning prices by market rank and spend by draft progress.
-  // Normalize the discretionary spend separately, so different caps do not weight years.
-  function mkHistoryProfile(sales) {
-    const M = MK_LOTS.length;
-    const sum = a=>a.reduce((x,y)=>x+y,0);
-    function sample(a,i) {
-      const lo=Math.floor(i), hi=Math.min(a.length-1,lo+1);
-      return a[lo]+(a[hi]-a[lo])*(i-lo);
+  // Pool every competitive sale on the same discretionary budget per roster spot.
+  function mkHistoryProfile(sales, caps) {
+    const M=MK_LOTS.length, cash=MK_MKT.teams*MK_MKT.budget-M;
+    const pool=[], pace=Array(M+1).fill(0);
+    let spent=0;
+    sales.forEach((lots,y)=>{
+      const n=lots.length, paid=lots.reduce((a,b)=>a+b,0);
+      const cap=Math.max(paid,caps[y]||0);
+      const scale=(cash/M)*n/(cap-n);
+      const cum=[0];
+      for (const p of lots) {
+        const extra=(p-1)*scale;
+        pool.push(extra);
+        cum.push(cum[cum.length-1]+extra);
+      }
+      spent+=cum[n];
+      for(let k=0;k<=M;k++){
+        const pos=k*n/M, i=Math.floor(pos);
+        pace[k]+=cum[i]+(pos-i)*(cum[Math.min(i+1,n)]-cum[i]);
+      }
+    });
+    // Average the pooled order statistics in equal-mass bins, splitting boundary sales.
+    pool.sort((a,b)=>b-a);
+    const count=pool.length, prefix=[0];
+    for(const x of pool) prefix.push(prefix[prefix.length-1]+x);
+    function integral(pos){
+      const i=Math.floor(pos);
+      return prefix[i]+(pos-i)*(pool[i]||0);
     }
-    function yearProfile(lots) {
-      const sorted = lots.slice().sort((a,b)=>b-a);
-      const over = Array.from({length:M},(_,i)=>sample(sorted,i*(sorted.length-1)/(M-1))-1);
-      const total = sum(over);
-      const cum = [0];
-      for (const price of lots) cum.push(cum[cum.length-1]+price);
-      return {over:over.map(x=>x/total), pace:Array.from({length:M+1},(_,i)=>sample(cum,i*lots.length/M)/cum[lots.length])};
-    }
-    const [a,b] = sales.map(yearProfile);
-    const cash = MK_MKT.teams*MK_MKT.budget-M;
-    const price = a.over.map((x,i)=>1+cash*(x+b.over[i])/2);
-    // Retain the site's smoothing of the high end without adding 2026 a second time.
-    const smooth = price.map((x,i)=>i<MK_TOP.length ? 0.5*x+0.5*price.slice(Math.max(0,i-1),i+2).reduce((s,v)=>s+v,0)/(i===0?2:3) : x);
-    return {prices:smooth,pace:a.pace.map((x,i)=>(x+b.pace[i])/2)};
+    const prices=Array.from({length:M},(_,i)=>1+cash*(integral((i+1)*count/M)-integral(i*count/M))/spent);
+    return {prices,count,pace:pace.map(x=>x/spent),utilization:Math.min(1,spent/(cash*count/M))};
   }
   function mkSetHistory(set) {
     delete set.auctionHistory;
-    if (set.type!=="auction" || set.offline || set.historyMode==="classic") return;
-    const info = mkHistoryInfo();
-    if (info.ready) set.auctionHistory = mkHistoryProfile(info.sales);
+    delete set.historyMode;
+    if (set.type!=="auction" || set.offline) return;
+    const info=mkHistoryInfo();
+    if(info.ready) set.auctionHistory=mkHistoryProfile(info.sales,info.caps);
   }
   function mkCurve(N, T, B, history) {
     const P = history?.prices || MK_PRICE, M = MK_MKT.teams * MK_MKT.spots, tot = history ? P.reduce((s,p)=>s+p,0) : MK_MKT.teams * MK_MKT.budget, sc = M / N, at = (i) => (i < P.length ? P[i] : 0);
     const raw = Array.from({ length: N }, (_, r) => { const t = Math.min(1, r / 60), q = r * (1 + (sc - 1) * t), i = Math.floor(q), f = q - i; return (at(i) * (1 - f) + at(i + 1) * f) / tot; });
-    const over = raw.map((v) => Math.max(0, v * T * B - 1)), sum = over.reduce((a, b) => a + b, 0), cash = T * B - N;
+    const over = raw.map((v) => Math.max(0, history?.count ? v * tot - 1 : v * T * B - 1)), sum = over.reduce((a, b) => a + b, 0), cash = T * B - N;
     return over.map((v) => 1 + (sum ? v * cash / sum : 0));
   }
   let mkMktCache = null;
@@ -14765,7 +14774,10 @@
   // through lots 51-100 than his room did (it threw cheap players out there), and the 1.5th power let the room run 3 points ahead of him by lot 100
   function mkPace(t) {
     const T = mk.teams.length, avg = mk.teams.reduce((q, u) => q + (mk.set.budget - u.budget), 0) / T;
-    const have = mk.teams.reduce((q, u) => q + u.budget, 0), want = T * mk.set.budget * (1 - 0.993 * mkCum(mk.log.length));
+    const have = mk.teams.reduce((q, u) => q + u.budget, 0), cap=T*mk.set.budget;
+    const h=mk.set.auctionHistory;
+    const want=h?.count ? cap-mk.log.length-(cap-T*mkSpots())*h.utilization*mkCum(mk.log.length)
+      : cap*(1-0.993*mkCum(mk.log.length));
     const room = want > 0 ? Math.max(0.6, Math.min(1.5, Math.pow(have / want, 3))) : 1;
     const own = Math.max(0.75, Math.min(1.1, Math.pow((avg + 6) / ((mk.set.budget - t.budget) + 6), 0.3)));
     return room * own;
@@ -15323,9 +15335,9 @@
       row("Salary cap", num(mkSet.budget, 50, 1000, (v) => { mkSet.budget = v; }), "Per team. Every roster spot costs at least $1.");
       if (!mkSet.offline) {
         const info = mkHistoryInfo();
-        const label = info.ready && mkSet.historyMode !== "classic" ? "2025 + 2026 · equal weight" : "Built-in 2026";
-        const ctrl = info.ready ? seg([["auto","Both years"],["classic","2026 baseline"]], mkSet.historyMode || "auto", v=>{mkSet.historyMode=v;}) : el("span","note","2026 baseline");
-        row("CPU bidding · "+label, ctrl, info.summary+" · "+(info.ready ? "Winning prices and spending pace. Locked when the auction starts." : "Connect each season in League Sync to enable both years."));
+        const label = info.ready ? "2025 + 2026" : "Built-in 2026";
+        const ctrl = el("span","note",info.ready ? info.sales.flat().length+" pooled sales" : "2026 baseline");
+        row("CPU bidding · "+label, ctrl, info.summary+" · "+(info.ready ? "Each sale counts equally after budget adjustment. Prices and spending pace are set at the start." : "Connect each season in League Sync to enable both years."));
       }
       row("Seconds to nominate", num(mkSet.nomSecs, 10, 300, (v) => { mkSet.nomSecs = v; }));
       row("Seconds per bid", num(mkSet.bidSecs, 3, 60, (v) => { mkSet.bidSecs = v; }), "The clock goes back to this after every bid.");
@@ -16037,8 +16049,9 @@
   function mkHistoryInfo(c=lgConn()) {
     const years = LG_YEARS.map(y=>lgYear(c,y)?.L);
     const sales = years.map(mkSales);
-    const summary = years.map((L,i)=>LG_YEARS[i]+" · "+(sales[i] ? sales[i].length+" sales" : L ? "no complete auction" : "not saved")).join("   /   ");
-    return {sales,summary,ready:sales.every(Boolean)};
+    const summary = years.map((L,i)=>LG_YEARS[i]+" · "+(sales[i] ? sales[i].length+" sales"+(L.draft.budget?" ($"+L.draft.budget+" per team)":" (budget estimated from spend)") : L ? "no complete auction" : "not saved")).join("   /   ");
+    const caps=years.map(L=>L ? L.teams.length*Number(L.draft.budget)-L.draft.picks.reduce((s,p)=>s+(p.keeper?p.price:0),0) : 0);
+    return {sales,caps,summary,ready:sales.every(Boolean)};
   }
   function lgHistoryPanel(box,c,d,view) {
     const info = mkHistoryInfo(c), panel = el("div","lgbtns");
