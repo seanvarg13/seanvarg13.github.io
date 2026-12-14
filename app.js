@@ -14617,9 +14617,9 @@
   // under for ADP 1-4 and $11 over for 5-12. The $ column shows it; the computer teams bid off the curve (mkMarket) as before, and Draft mode's
   // auction values keep the plain curve. Re-fit it when the room's pricing changes (tools/mock_paid.cjs, from drafts tools/mock_check.cjs saves)
   const MK_PAID = { k: [1, 2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25, 30, 40, 50, 60, 75, 90, 105, 120, 140, 160, 180, 200, 225, 250, 280, 320, 350],
-    H: [1.19, 1.14, 1.19, 1.06, 0.97, 0.9, 0.77, 0.75, 0.77, 0.8, 0.89, 0.94, 0.95, 1, 1.06, 1.1, 1.16, 1.21, 1.24, 1.26, 1.25, 1.22, 1.19, 1.18, 1.17, 1.15, 1.12, 1.1, 1.09],
-    SP: [1.19, 1.14, 1.19, 1.14, 1, 0.89, 0.72, 0.74, 0.84, 0.91, 0.93, 0.98, 1.03, 1.09, 1.13, 1.18, 1.23, 1.26, 1.29, 1.31, 1.29, 1.23, 1.19, 1.17, 1.16, 1.14, 1.11, 1.1, 1.09],
-    RP: [1.19, 1.14, 1.19, 1.11, 1, 0.89, 0.75, 0.75, 0.78, 0.85, 0.93, 0.96, 0.98, 1.03, 1.08, 1.14, 1.23, 1.32, 1.36, 1.38, 1.38, 1.36, 1.31, 1.25, 1.18, 1.12, 1.09, 1.07, 1.07] };
+      H: [1.14, 1.25, 1.09, 1, 0.96, 0.89, 0.79, 0.78, 0.82, 0.85, 0.84, 0.86, 0.91, 0.86, 0.83, 0.91, 1.07, 1.24, 1.4, 1.51, 1.59, 1.6, 1.59, 1.53, 1.39, 1.25, 1.17, 1.13, 1.11],
+      SP: [1.14, 1.25, 1.09, 1, 0.96, 0.88, 0.88, 0.91, 0.94, 0.95, 1.01, 1.02, 1.06, 0.92, 0.87, 1, 1.19, 1.29, 1.46, 1.68, 1.82, 1.82, 1.74, 1.59, 1.38, 1.25, 1.18, 1.14, 1.13],
+      RP: [1.14, 1.25, 1.09, 1, 0.96, 0.88, 0.82, 0.8, 0.87, 0.87, 0.74, 0.84, 0.92, 0.85, 0.77, 0.86, 1.01, 1.11, 1.2, 1.33, 1.42, 1.38, 1.27, 1.18, 1.11, 1.08, 1.06, 1.06, 1.06] };
   function mkPaidMul(x) {
     const K = MK_PAID.k, V = MK_PAID[x.type === "H" ? "H" : x.role === "RP" ? "RP" : "SP"], a = x.adp;
     if (a <= K[0]) return V[0]; if (a >= K[K.length - 1]) return V[V.length - 1];
@@ -14808,7 +14808,7 @@
       // a few dollars held back for the end (9 Dec 2026): his room's teams kept about $1 for every four open spots past the first, so 198 of his 350
       // went for $2 or more and the last $2-3 bids came as late as lot 286; a team that spends down to $1 a spot as soon as it can sold the last
       // 180 players at $1 (152 in his room) and the $2s dried up (11 against 34). The reserve runs out as the roster fills
-      return Math.max(1, Math.min(mkMaxBid(t) - Math.floor(Math.max(0, mkOpen(t) - 1) / 4), Math.round(v)));
+      return Math.max(1, Math.min(mkMaxBid(t) - Math.floor(Math.max(0, mkOpen(t) - 1) / 6), Math.round(v)));
     });
     mk.clock = mk.set.bidSecs * 1000; mkSave(); mkDraw(); mkAutoSell(ti);
   }
@@ -14838,7 +14838,7 @@
   // lift for ADP ~165-255, where the room's teams have only bench spots left and would otherwise sell everyone at $1 (his room sold 34 at $2, 33
   // at $3-4). Re-fitted the same evening once the nominations followed the board: ADP 5-7 stepped down and 28-40 held at 0.7, since the buzz
   // below lifts the players a room is hot on and the rest have to sell for that much less
-  const MK_CAL = [[1, 1.1], [4, 1.1], [5, 1.0], [6, 0.96], [7, 0.9], [10, 0.85], [16, 0.88], [28, 0.8], [40, 0.72], [55, 0.74], [75, 0.8], [95, 0.9], [105, 0.97], [135, 1.05], [165, 1], [195, 1.2], [225, 1.15], [255, 1.05], [290, 1]];
+  const MK_CAL = [[1, 1.1], [4, 1.1], [5, 1.0], [6, 0.96], [7, 0.9], [10, 0.85], [16, 0.88], [28, 0.8], [40, 0.72], [55, 0.74], [75, 0.78], [95, 0.84], [105, 0.85], [135, 0.9], [165, 0.9], [195, 1.05], [225, 1.0], [255, 1.05], [290, 1]];
   function mkCalib(a) {
     const c = MK_CAL; if (a <= c[0][0]) return c[0][1]; if (a >= c[c.length - 1][0]) return c[c.length - 1][1];
     for (let i = 1; i < c.length; i++) if (a <= c[i][0]) { const [a0, m0] = c[i - 1], [a1, m1] = c[i], f = Math.log(a / a0) / Math.log(a1 / a0); return m0 + (m1 - m0) * f; }
@@ -14863,7 +14863,7 @@
   // deep: Burke (ADP 158) no sooner than lot ~105, Hernández (204) ~130, Meidroth (239) ~185 in 60 drafts, and none past 2 x the lot + 30 by lot 150
   function mkNomKey(x) {
     const a = x.adp, z = mkNomZ(x.k), late = Math.min(1, a / (2.5 * mk.set.teams));   /* the stars slip least */
-    let f = z < 0 ? Math.exp(-0.3 * mkBuzz(z)) : Math.exp(0.4 * late * z);
+    let f = z < 0 ? Math.exp(-0.15 * mkBuzz(z)) : Math.exp(0.22 * late * z);   /* mostly in line with the board (Sean, 14 Dec 2026) */
     if (f > 1) f = 1 + 0.5 * (1 - Math.exp(-(f - 1) / 0.5));   /* a slip saturates at half his rank late */
     return a * f + a / 1e4;
   }
@@ -14890,7 +14890,7 @@
     // down the top), × 1.2 after, so most nominations are the next player in the order
     else {
       const key = new Map(avail.map((x) => [x.k, mkNomKey(x)])), ord = avail.slice().sort((p, q) => key.get(p.k) - key.get(q.k));
-      pick = ord[Math.min(ord.length - 1, Math.floor(Math.abs(gauss()) * (mk.log.length < mk.set.teams ? 1 : 1.2)))];
+      pick = ord[Math.min(ord.length - 1, Math.floor(Math.abs(gauss()) * (mk.log.length < mk.set.teams ? 1 : 0.9)))];
     }
     const open = !poor && Math.random() < 0.15 ? Math.max(1, Math.min(mkMaxBid(t), Math.round(0.4 * mkMarket(pick)))) : 1;
     mkNominate(ti, pick.k, open);
