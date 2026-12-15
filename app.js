@@ -14619,7 +14619,7 @@
     if (!mkRpRk || mkRpRk.pool !== pool) { const m = new Map(); pool.filter((y) => y.role === "RP").sort((a, b) => a.adp - b.adp).forEach((y, i) => m.set(y.k, i)); mkRpRk = { pool, m }; }
     return mkRpRk.m.get(x.k);
   };
-  const mkRpMul = (x) => { if (!x || x.role !== "RP") return 1; const r = mkRpRank(x); return 0.42 * (r != null && r < MK_RPT.length ? MK_RPT[r] : 1); };
+  const mkRpMul = (x) => { if (!x || x.role !== "RP") return 1; const r = mkRpRank(x); return 0.38 * (r != null && r < MK_RPT.length ? MK_RPT[r] : 1); };
   // what the room pays (Sean, 10 Dec 2026, after the $ column read Ohtani $98 and Soto $58 where the computer teams paid about $114 and $45): the
   // room's average price for a player of this ADP over the curve's price for it, by kind, from 60 simulated drafts on the room's own logic,
   // smoothed in log ADP. With it the column sits within about $1 of the average price at every stretch of the board, where the curve read $13
@@ -14884,7 +14884,7 @@
     let f = z < 0 ? Math.exp(-0.15 * mkBuzz(z)) : Math.exp(0.22 * late * z);   /* mostly in line with the board (Sean, 14 Dec 2026) */
     if (f > 1) f = 1 + 0.5 * (1 - Math.exp(-(f - 1) / 0.5));   /* a slip saturates at half his rank late */
     /* his room took 103 starters and 36 relievers where the 2027 board's order gives ~96 and ~39 (14 Dec 2026): starters a little sooner, relievers later */
-    if (x.type === "P") f *= x.role === "RP" ? 1.6 : 0.62;
+    /* every pitcher keyed at his own ADP (Sean, 15 Dec 2026: relievers came up far later than their ADP and the starters bunched at the top) */
     return a * f + a / 1e4;
   }
   function mkAiNominate(ti) {
