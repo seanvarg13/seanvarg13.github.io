@@ -14610,7 +14610,16 @@
     return x.adp <= N ? Math.max(1, mkMktCache.curve[x.adp - 1] * mkRpMul(x)) : 1;
   }
   /* relievers go for less than their rank's price (Sean, 6 Dec 2026, from his league's 2026 auction: 22 relievers averaged $4.05 where the curve had $8.66, the top ones $16 / $7 / $8 against $43 / $34 / $18): about 0.42 of it */
-  const mkRpMul = (x) => (x && x.role === "RP" ? 0.42 : 1);
+  /* top-heavy relievers (Sean, 15 Dec 2026: Miller a tad over his $16, Cade Smith 75-80% of Miller, Duran and Varland a decent bit, the later
+     closers less, the relievers' share of the money unchanged): a multiplier by his rank among relievers by ADP */
+  const MK_RPT = [1.3, 1.25, 1.3, 1.75, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66];
+  let mkRpRk = null;
+  const mkRpRank = (x) => {
+    const pool = mkPool();
+    if (!mkRpRk || mkRpRk.pool !== pool) { const m = new Map(); pool.filter((y) => y.role === "RP").sort((a, b) => a.adp - b.adp).forEach((y, i) => m.set(y.k, i)); mkRpRk = { pool, m }; }
+    return mkRpRk.m.get(x.k);
+  };
+  const mkRpMul = (x) => { if (!x || x.role !== "RP") return 1; const r = mkRpRank(x); return 0.42 * (r != null && r < MK_RPT.length ? MK_RPT[r] : 1); };
   // what the room pays (Sean, 10 Dec 2026, after the $ column read Ohtani $98 and Soto $58 where the computer teams paid about $114 and $45): the
   // room's average price for a player of this ADP over the curve's price for it, by kind, from 60 simulated drafts on the room's own logic,
   // smoothed in log ADP. With it the column sits within about $1 of the average price at every stretch of the board, where the curve read $13
