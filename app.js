@@ -14617,9 +14617,9 @@
   // under for ADP 1-4 and $11 over for 5-12. The $ column shows it; the computer teams bid off the curve (mkMarket) as before, and Draft mode's
   // auction values keep the plain curve. Re-fit it when the room's pricing changes (tools/mock_paid.cjs, from drafts tools/mock_check.cjs saves)
   const MK_PAID = { k: [1, 2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25, 30, 40, 50, 60, 75, 90, 105, 120, 140, 160, 180, 200, 225, 250, 280, 320, 350],
-      H: [1.14, 1.25, 1.09, 1, 0.96, 0.89, 0.79, 0.78, 0.82, 0.85, 0.84, 0.86, 0.91, 0.86, 0.83, 0.91, 1.07, 1.24, 1.4, 1.51, 1.59, 1.6, 1.59, 1.53, 1.39, 1.25, 1.17, 1.13, 1.11],
-      SP: [1.14, 1.25, 1.09, 1, 0.96, 0.88, 0.88, 0.91, 0.94, 0.95, 1.01, 1.02, 1.06, 0.92, 0.87, 1, 1.19, 1.29, 1.46, 1.68, 1.82, 1.82, 1.74, 1.59, 1.38, 1.25, 1.18, 1.14, 1.13],
-      RP: [1.14, 1.25, 1.09, 1, 0.96, 0.88, 0.82, 0.8, 0.87, 0.87, 0.74, 0.84, 0.92, 0.85, 0.77, 0.86, 1.01, 1.11, 1.2, 1.33, 1.42, 1.38, 1.27, 1.18, 1.11, 1.08, 1.06, 1.06, 1.06] };
+    H: [1.03, 1.29, 1.12, 1.03, 0.95, 0.85, 0.71, 0.69, 0.73, 0.79, 0.82, 0.88, 0.93, 0.92, 0.95, 0.99, 1.01, 1.07, 1.13, 1.13, 1.09, 1.07, 1.09, 1.09, 1.07, 1.03, 1.01, 1, 1],
+    SP: [1.03, 1.29, 1.12, 1.03, 0.95, 0.84, 0.69, 0.87, 1.12, 1.14, 1.23, 1.3, 1.37, 1.39, 1.45, 1.5, 1.6, 1.68, 1.7, 1.69, 1.56, 1.36, 1.18, 1.09, 1.06, 1.07, 1.07, 1.06, 1.05],
+    RP: [1.03, 1.29, 1.12, 1.03, 0.95, 0.84, 0.7, 0.72, 0.88, 0.88, 0.92, 0.97, 1, 0.96, 1, 1.04, 1.07, 1.13, 1.18, 1.22, 1.21, 1.14, 1.06, 1.02, 1.01, 1, 1, 1, 1] };
   function mkPaidMul(x) {
     const K = MK_PAID.k, V = MK_PAID[x.type === "H" ? "H" : x.role === "RP" ? "RP" : "SP"], a = x.adp;
     if (a <= K[0]) return V[0]; if (a >= K[K.length - 1]) return V[V.length - 1];
@@ -14751,7 +14751,7 @@
     const h=mk.set.auctionHistory;
     const want=h?.count ? cap-mk.log.length-(cap-T*mkSpots())*h.utilization*mkCum(mk.log.length)
       : cap*(1-0.993*mkCum(mk.log.length));
-    const room = want > 0 ? Math.max(0.6, Math.min(1.5, Math.pow(have / want, 3))) : 1;
+    const room = 1;   /* off since 14 Dec 2026 (was the room's money left against his room's by the same lot): the nominations follow the board where his room's didn't, so that comparison pushed money back into the middle; the per-slot fit (MK_FIT) sets the prices */ void want, have;   /* a light safety since 14 Dec 2026: the per-slot fit (MK_FIT) sets the prices, and a cubed pace had overridden it */
     const own = Math.max(0.75, Math.min(1.1, Math.pow((avg + 6) / ((mk.set.budget - t.budget) + 6), 0.3)));
     return room * own;
   }
@@ -14766,12 +14766,12 @@
     const x = mkP(k), tier = 0.4 + 0.6 * Math.min(1, (x.adp - 1) / (2 * mk.set.teams));
     // wider through the middle of the board (10 Dec 2026): his room paid $3 for Arozarena and $17 for Freeman, so its $5-9 band held 38 players
     // where a narrower mood put 50-55 there and too few at $10-19 and $1
-    const mid = x.adp > 3 * mk.set.teams && x.adp <= 16 * mk.set.teams ? 0.15 : 0, mood = Math.max(1 - (0.3 + mid) * tier, Math.min(1 + (0.35 + mid) * tier, Math.exp((0.22 + mid) * tier * gauss())));
+    const mid = x.adp > 6 && x.adp <= 16 * mk.set.teams ? -0.14 : 0, mood = Math.max(1 - (0.3 + mid) * tier, Math.min(1 + (0.35 + mid) * tier, Math.exp((0.22 + mid) * tier * gauss())));   /* narrower through the middle (14 Dec 2026): his 39th-88th players all went $10-19 */
     // now and then a lot breaks the pattern (Sean, 28 Nov 2026: "at random points an earlier ish player will go for less ... and a later player may
     // go for more and even have a decent ish bidding war"): ~8% of the earlier players slip to 70-85% of their price, ~12% of the later ones draw a
     // war, two or three teams each valuing him 1.3-1.8x. Never the very top, and never more than a nudge on most lots.
     const early = x.adp <= mk.set.teams * 6, late = x.adp > mk.set.teams * 6 && x.adp <= mk.set.teams * 16, rr = Math.random();
-    const slip = early && x.adp > 6 && rr < 0.08 ? 0.7 + 0.15 * Math.random() : 1, war = late && rr < 0.12;
+    const slip = early && x.adp > 6 && rr < 0.08 ? 0.7 + 0.15 * Math.random() : 1, war = late && rr < 0.03;
     const warTeams = war ? new Set(mk.teams.map((t, i) => i).filter((i) => !mk.teams[i].me).sort(() => Math.random() - 0.5).slice(0, 2 + (Math.random() < 0.4 ? 1 : 0))) : null;
     // calibrated against Sean's 2026 league (28 Nov 2026, 3 simulated auctions beside the real recap): the second-tier stars sold 15-25% over his
     // prices and the $10-15 middle (ranks ~60-110) was thin, so too many players went for $1-2 (240 against 191). Re-fitted 9 Dec 2026 on the
@@ -14789,26 +14789,26 @@
     // Apply only to new two-recap mocks, including after reload.
     const pooled=mk.set.auctionHistory?.recaps===2;
     // Shade relief bids another 10% to match the lower per-player prices of the original mocks.
-    const adjust=pooled ? (x.adp<=4 ? 0.81 : x.adp<=10 ? 0.98 : x.adp<=40 ? 1.05 : x.adp<=100 ? 0.96 : x.adp<=180 ? 1.06 : 1) * (x.role==="RP" ? 0.90 : x.type==="P" ? 1.045 : 1) : 1;
-    const calib = adjust * mkCalib(x.adp), zb = mkNomZ(x.k), buzz = Math.exp((0.75 + 0.25 * Math.min(1, (x.adp - 1) / (2 * mk.set.teams))) * (0.5 * mkBuzz(zb) - 0.05 * Math.max(0, zb)));
+    const adjust=pooled ? (x.adp<=4 ? 0.81 : x.adp<=10 ? 0.98 : x.adp<=40 ? 1.05 : x.adp<=100 ? 0.96 : x.adp<=180 ? 1.06 : 1) * (x.role==="RP" ? 1.1 : x.type==="P" ? 1.045 : 1) : 1;
+    const calib = adjust * mkCalib(x.adp), zb = mkNomZ(x.k), buzz = Math.min(x.adp <= 60 ? 1.3 : 1.35, Math.exp((0.75 + 0.25 * Math.min(1, (x.adp - 1) / (2 * mk.set.teams))) * (0.5 * mkBuzz(zb) - 0.05 * Math.max(0, zb))));   /* capped 14 Dec 2026: at 2.5x a hot second-tier player made too many $50-60 sales (his room went from $58 straight to $46) */
     const base = mkMarket(x) * calib * mood * buzz * mkBiasMul(x) * slip, infl = mkInflation();   /* a recapped player's price is his own whenever he comes up (Sean, 1 Dec 2026): early or late, no inflation swing */
     const per = mk.teams.reduce((s, t) => s + t.budget, 0) / Math.max(1, mk.teams.reduce((s, t) => s + mkOpen(t), 0));
     A.vals = mk.teams.map((t, i) => {
       if (t.me && !mk.set.sim) return 0;   /* set.sim: a test flag that lets the user's seat bid like a computer team (28 Nov 2026) */
       // centred under the market: he goes to the second-highest of a dozen prices, which sits ~1.3 spreads up (the first run of this
       // overpaid the second tier of stars — $85 / $84 / $79 against Sean's $74 / $70 / $60)
-      let v = base * 0.8 * infl * mkStyleMul(t, x) * Math.exp(0.2 * gauss()) * Math.sqrt(Math.max(0.5, Math.min(2, (t.budget / Math.max(1, mkOpen(t))) / per)));
+      let v = base * 0.8 * infl * mkStyleMul(t, x) * Math.exp((x.adp > 6 && x.adp <= 16 * mk.set.teams ? 0.12 : 0.2) * gauss()) * Math.sqrt(Math.max(0.5, Math.min(2, (t.budget / Math.max(1, mkOpen(t))) / per)));
       // budget pacing (Sean, 29 Nov 2026: "a very very very close proxy to what my draft had"): his teams spent their $200 along the curve of
       // the prices (23% on the first ten lots, 47% by lot 40, 67% by lot 70), where the room's teams ran dry around lot 100 and sold the last
       // 200 players at $1. A team ahead of that pace shades its bids, one behind raises them (clamped), so the money lasts to the end.
       if (x.adp > 40 || mk.log.length >= 3 * mk.set.teams) v *= mkPace(t);   /* the stars sell at his prices in the opening lots; a star who slips later meets the room's pace */
       if (!mkFillsStarter(t, x, mk.set.roster)) v *= 0.5;
-      if (x.type === "P" && x.role !== "RP" && x.adp > 10) v *= 1.05;   /* his room paid a little more for starters than the 2027 board does (32% of its money against 30%), past the aces */
+      if (x.type === "P" && x.role !== "RP" && x.adp > 10) v *= 1.35;   /* his room paid a little more for starters than the 2027 board does (32% of its money against 30%), past the aces */
       if (warTeams && warTeams.has(i)) v *= 1.3 + 0.5 * Math.random();
       // a few dollars held back for the end (9 Dec 2026): his room's teams kept about $1 for every four open spots past the first, so 198 of his 350
       // went for $2 or more and the last $2-3 bids came as late as lot 286; a team that spends down to $1 a spot as soon as it can sold the last
       // 180 players at $1 (152 in his room) and the $2s dried up (11 against 34). The reserve runs out as the roster fills
-      return Math.max(1, Math.min(mkMaxBid(t) - Math.floor(Math.max(0, mkOpen(t) - 1) / 6), Math.round(v)));
+      return Math.max(1, Math.min(mkMaxBid(t) - Math.floor(Math.max(0, mkOpen(t) - 1) / 8), Math.round(v)));
     });
     mk.clock = mk.set.bidSecs * 1000; mkSave(); mkDraw(); mkAutoSell(ti);
   }
@@ -14839,7 +14839,16 @@
   // at $3-4). Re-fitted the same evening once the nominations followed the board: ADP 5-7 stepped down and 28-40 held at 0.7, since the buzz
   // below lifts the players a room is hot on and the rest have to sell for that much less
   const MK_CAL = [[1, 1.1], [4, 1.1], [5, 1.0], [6, 0.96], [7, 0.9], [10, 0.85], [16, 0.88], [28, 0.8], [40, 0.72], [55, 0.74], [75, 0.78], [95, 0.84], [105, 0.85], [135, 0.9], [165, 0.9], [195, 1.05], [225, 1.0], [255, 1.05], [290, 1]];
-  function mkCalib(a) {
+  // per-slot correction (Sean, 14 Dec 2026: "precisely aligned"): the room's mean price at each slot of the board against his n-th dearest price,
+  // fitted by tools/mock_check.cjs runs (scratch cal.cjs), multiplied onto MK_CAL
+  const MK_FIT = [[1, 0.934], [2, 1.126], [4, 1.046], [6, 0.999], [8, 0.906], [12, 1.023], [18, 1.108], [26, 1.171], [31, 1.16], [38, 1.101], [45, 1.163], [53, 1.309], [62, 1.298], [71, 1.19], [80, 1.248], [91, 1.376], [101, 1.381], [113, 1.219], [138, 0.945], [163, 0.773], [188, 0.644], [216, 0.603], [246, 0.608], [308, 0.636]];
+  function mkCalib(a) { return mkCalib0(a) * mkInterp(MK_FIT, a); }
+  function mkInterp(c, a) {
+    if (a <= c[0][0]) return c[0][1]; if (a >= c[c.length - 1][0]) return c[c.length - 1][1];
+    for (let i = 1; i < c.length; i++) if (a <= c[i][0]) { const [a0, m0] = c[i - 1], [a1, m1] = c[i], f = Math.log(a / a0) / Math.log(a1 / a0); return m0 + (m1 - m0) * f; }
+    return 1;
+  }
+  function mkCalib0(a) {
     const c = MK_CAL; if (a <= c[0][0]) return c[0][1]; if (a >= c[c.length - 1][0]) return c[c.length - 1][1];
     for (let i = 1; i < c.length; i++) if (a <= c[i][0]) { const [a0, m0] = c[i - 1], [a1, m1] = c[i], f = Math.log(a / a0) / Math.log(a1 / a0); return m0 + (m1 - m0) * f; }
     return 1;
@@ -14865,6 +14874,8 @@
     const a = x.adp, z = mkNomZ(x.k), late = Math.min(1, a / (2.5 * mk.set.teams));   /* the stars slip least */
     let f = z < 0 ? Math.exp(-0.15 * mkBuzz(z)) : Math.exp(0.22 * late * z);   /* mostly in line with the board (Sean, 14 Dec 2026) */
     if (f > 1) f = 1 + 0.5 * (1 - Math.exp(-(f - 1) / 0.5));   /* a slip saturates at half his rank late */
+    /* his room took 103 starters and 36 relievers where the 2027 board's order gives ~96 and ~39 (14 Dec 2026): starters a little sooner, relievers later */
+    if (x.type === "P") f *= x.role === "RP" ? 1.6 : 0.62;
     return a * f + a / 1e4;
   }
   function mkAiNominate(ti) {
