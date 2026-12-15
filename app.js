@@ -14612,7 +14612,7 @@
   /* relievers go for less than their rank's price (Sean, 6 Dec 2026, from his league's 2026 auction: 22 relievers averaged $4.05 where the curve had $8.66, the top ones $16 / $7 / $8 against $43 / $34 / $18): about 0.42 of it */
   /* top-heavy relievers (Sean, 15 Dec 2026: Miller a tad over his $16, Cade Smith 75-80% of Miller, Duran and Varland a decent bit, the later
      closers less, the relievers' share of the money unchanged): a multiplier by his rank among relievers by ADP */
-  const MK_RPT = [1.3, 1.25, 1.3, 1.75, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66, 0.66];
+  const MK_RPT = [1.3, 1.15, 1.3, 1.75, 1.4, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6, 0.6];
   let mkRpRk = null;
   const mkRpRank = (x) => {
     const pool = mkPool();
