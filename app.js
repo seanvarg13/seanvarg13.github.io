@@ -6594,7 +6594,7 @@
         const v = inWin(NOWIN, () => V(p)), il = ilOf(p), isH = p.type === "H", val = isH ? v.m.xwd : puOf(p);
         rows.push({ p, mine, il, isH, val, pc: pcOf(isH ? refH : refP, val, !isH) }); }
       rows.sort((a, b) => (b.mine - a.mine) || ((b.il ? 1 : 0) - (a.il ? 1 : 0)) || ((b.pc || 0) - (a.pc || 0)));
-      if (rows.length) {
+      if (false && rows.length) { /* Your players taken off home (Sean, 16 Dec 2026) */
         const wb = section(box.firstChild ? document.createElement("div") : box, "Your players", `${rows.length} watched${lgOwn ? " · " + (lgOwn.name || "your league") : ""}`);
         const host = wb.closest("section"); box.insertBefore(host, grid);
         table(wb, { label: "Watch list and my team", cols: [["Player", null, "nm"], ["Tm", 44, "c"], ["Who", 54, "c"], ["Status", 78, "c"], ["xwOBA / nERA", 92, "heat"]], ends: [3],
