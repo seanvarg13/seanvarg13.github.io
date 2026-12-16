@@ -7621,12 +7621,8 @@ html, body, button, a, input, select, label, #mkroom, #mkroom * { touch-action: 
 
 /* The 2027 projections table sits right under the season table's key, not 160-350px down (Sean, 16 Dec 2026). */
 :root:root:root:root:root:root:root:root .sblock.fgproj { margin-top: 28px !important; padding-top: 0 !important; }
-/* The player up for bid on the draft board (Sean, 16 Dec 2026, design G): pale yellow, a thick navy box that pops 8px over the rows above / below and past the sides, deep shadow, bold projection, an UP FOR BID tag. */
-:root:root:root:root:root:root #mkroom .mktable tr.mknom > td { background: #fff3b0 !important; }
-:root:root:root:root:root:root #mkroom .mktable tr.mknom { position: relative; z-index: 3; box-shadow: 0 0 0 8px #fff3b0, 0 0 0 12px #0c2340, 0 12px 26px 8px rgba(12, 35, 64, .45); }
+/* The player up for bid on the draft board (Sean, 16 Dec 2026): moved to the top of the list, yellow, his Proj bold, an UP FOR BID tag; no size change. */
+#mkroom:not(#g1):not(#g2):not(#g3):not(#g4):not(#g5):not(#g6):not(#g7):not(#g8) .mktable tr.mknom > td, #mkroom:not(#g1):not(#g2):not(#g3):not(#g4):not(#g5):not(#g6):not(#g7):not(#g8) .mktable tr.mknom:nth-child(n) > td { background: #fff3b0 !important; }
 :root:root:root:root:root:root #mkroom .mktable tr.mknom > td.kd { font-weight: 700 !important; }
 :root:root:root:root:root:root #mkroom .mktable tr.mknom .mkupbid { font-size: 10px; font-weight: 700; letter-spacing: .06em; color: #0c2340; margin-left: 6px; white-space: nowrap; }
 :root:root:root:root:root:root #mkroom .mktable tr:not(.mknom) .mkupbid { display: none; }
-/* Design G as mocked (16 Dec 2026): the cells themselves yellow (a banding rule had kept them white) and the list's table inset 12px so the box can spill past the sides inside the scrolling frame. */
-#mkroom:not(#g1):not(#g2):not(#g3):not(#g4):not(#g5):not(#g6):not(#g7):not(#g8) .mktable tr.mknom > td, #mkroom:not(#g1):not(#g2):not(#g3):not(#g4):not(#g5):not(#g6):not(#g7):not(#g8) .mktable tr.mknom:nth-child(n) > td { background: #fff3b0 !important; }
-#mkroom:not(#g1):not(#g2):not(#g3):not(#g4) .mklist:has(.mktable tr.mknom) { padding: 12px 12px 14px !important; }
