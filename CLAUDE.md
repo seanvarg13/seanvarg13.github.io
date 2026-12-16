@@ -6924,3 +6924,5 @@ line can bring them back.
 * **RT Sports in the Mock draft's ADP (Sean, 16 Dec 2026)**: `build_offseason.py rtsports` reads RT Sports' 2027 rankings page (points rules, ADP column; 222 of 229 matched) into `hist/adp-2027.js` as source `rtsports`, weight 2, — **taken back the same hour** (Sean: "revert the draft board change"): `only` is `nfbc · fanranked` again; the rtsports source stays in the file, unread, and the script stays.
 
 * **No Your players on home (Sean, 16 Dec 2026: "get rid of this your players thing")**: home's watch-list / league-team table is no longer drawn (`if (false && rows.length)` in `renderHome`).
+
+* **The player popup full screen on a desktop (Sean, 16 Dec 2026: "take up the full page and just has an x in the top corner")**: `#xboard.xpop` fills the whole window on a desktop (inset 0, no frame or shadow, over the site header), as on a phone; the draft and rankings rooms keep their inset window. Block at the end of `styles.css`.
