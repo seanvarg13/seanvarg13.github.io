@@ -1029,7 +1029,7 @@
     // only a file that carries values (day rows, a season or level, an arsenal file, fantasy lines) empties the value and pool caches —
     // the search index, career tables, Similar, trends and the draft lists don't, and each arrival used to throw the pool away and
     // recompute it (~1.2 s on a desktop, 3-4 s on a phone), which read as a list that drew, froze and drew again (Sean, 5 Oct 2026)
-    const arrived = () => { loading.delete(src); if (/\/parks\.js/.test(src)) dropProvisional(); else if (!/\/(?:index|career|career-bb|awards|similar|minors|trends|home|topxw|injuries|adp-\d+|proj-\d+|fantasy-lines|lineups(?:-\d+)?|moves|teamcolors|ids|c\/\d+|m\/\d+|lg\/\d+)\.js/.test(src)) { valCache.clear(); poolCache.clear(); rankCache.clear(); } render(); if (state.gq) renderGlobalSearch(); };   /* the park table only changes what a window computed (its exposure) */
+    const arrived = () => { loading.delete(src); if (/\/parks\.js/.test(src)) dropProvisional(); else if (!/\/(?:index|career|career-bb|awards|similar|minors|trends|home|topxw|injuries|adp-\d+|proj-\d+|fgproj-\d+|fantasy-lines|lineups(?:-\d+)?|moves|teamcolors|ids|c\/\d+|m\/\d+|lg\/\d+)\.js/.test(src)) { valCache.clear(); poolCache.clear(); rankCache.clear(); } render(); if (state.gq) renderGlobalSearch(); };   /* the park table only changes what a window computed (its exposure) */
     // a failed download (a phone on a weak signal, a publish mid-deploy) is tried twice more before it's given up on — career.js once failed
     // for the whole visit and the season table said it hadn't been built (Sean's phone, 9 Oct 2026)
     const fail = (sc) => { loading.delete(src); if (sc) sc.remove(); const n = (tries.get(src) || 0) + 1; tries.set(src, n);
@@ -13056,6 +13056,42 @@
       for (const tr of t.rows) if (tr.dataset.gp === "0" && tr.cells.length === 1 && !tr.dataset.gs) { tr.cells[0].colSpan += n; tr.dataset.gs = "1"; } };
     const toth = () => { const r = [...t.querySelectorAll("tr.tot")].pop(); if (r) t.style.setProperty("--toth", r.getBoundingClientRect().height + "px"); };
     new MutationObserver(() => { fix(); toth(); }).observe(t, { childList: true, subtree: true }); requestAnimationFrame(() => { fix(); toth(); }); }
+  // FanGraphs' projections under the season table (Sean, 16 Dec 2026: "a new table below the season stats table that is the various projections
+  // that fangraphs also includes ... the identical columns we have in our season stats table"): hist/fgproj-<year>.js from tools/build_fgproj.py,
+  // a row per system that projects him, the season table's own columns; what FanGraphs doesn't project reads "–"
+  const FGP_YEAR = 2027;
+  function projBlock(p) {
+    const H = p.type === "H", src = `hist/fgproj-${FGP_YEAR}.js`;
+    ensureScript(src, () => !!window.DRAFT_FGPROJ);
+    const F = window.DRAFT_FGPROJ, box = el("section", "sblock fgproj");
+    const hd = el("div", "sbhead"); hd.append(el("h3", "sbtitle", `${FGP_YEAR} projections`)); box.append(hd);
+    if (!F) { box.append(el("p", "note", failed.has(src) ? "FanGraphs' projections couldn't be loaded." : "Loading FanGraphs' projections…")); return box; }
+    const mine = (F[p.type] || {})[String(p.id)];
+    if (!mine) { box.append(el("p", "note", "FanGraphs has no projection for him yet.")); return box; }
+    const keys = H ? F.hk : F.pk, cols = H ? SB_H : SB_P, brk = SB_BRK[p.type], allCols = [...cols, "Pos"];
+    const gEnd = new Set(allCols.filter((k, i) => i + 1 < allCols.length && brk.has(allCols[i + 1])));
+    const table = el("table", "sbt"), thead = el("thead"), tr = el("tr"); gapWatch(table);
+    for (const h of ["Projection", "Team", ...cols, "Pos"]) {
+      const th = el("th", ["Projection", "Team", "Pos"].includes(h) ? "l" : null, h);
+      if (h === "Projection") th.classList.add("f1"); if (h === "Team") th.classList.add("f3"); if (gEnd.has(h)) th.classList.add("ge"); tr.append(th);
+    }
+    thead.append(tr); table.append(thead);
+    const tb = el("tbody"), pos = H ? (posLabel(p) || "") : ((p.primary === "RP") ? "RP" : "SP");
+    F.sys.forEach(([, lab], i) => {
+      const v = mine[i]; if (!v) return;
+      const r = el("tr"), c1 = el("td", "f1", lab), c2 = el("td", "f3", p.team || ""); r.append(c1, c2);
+      cols.forEach((k) => { const j = keys.indexOf(k); let x = j < 0 ? null : v[j];
+        if (x != null && ["G", "PA", "HR", "R", "RBI", "GS"].includes(k)) x = Math.round(x); if (x != null && k === "IP") x = ipStr(x);
+        const td = el("td", gEnd.has(k) ? "ge" : null, sbFmt(k, x)); r.append(td); });
+      r.append(el("td", "l", pos)); tb.append(r);
+    });
+    table.append(tb);
+    const sc = el("div", "sbscroll"); sc.append(table); box.append(sc);
+    const fit = () => { const h1 = table.querySelector("th.f1"); if (h1 && table.isConnected) table.style.setProperty("--sbw1", h1.offsetWidth + "px"); };
+    requestAnimationFrame(fit);
+    box.append(el("div", "sbkey", "From FanGraphs: " + F.sys.map((x) => x[1]).join(", ") + ". Columns FanGraphs doesn't project read –."));
+    return box;
+  }
   function seasonBlock(p, o) {
     const H = p.type === "H", box = el("section", "sblock");
     const view = H ? sbTable : "std";
@@ -13356,7 +13392,7 @@
     noteRecent(p);
     if (o.page) {
       const hd = pageHead(p, st, g, o);
-      box.append(...(hd._bar ? [hd._bar] : []), hd, bioBox(p, bio(p.id)), ...(p.type === "H" ? [lineupLine(p)].filter(Boolean) : []), seasonBlock(p, o)); requestAnimationFrame(() => { bleedBar(); stickSync(); });   // the filters bar over the band; the filters area came off the same day (pageFilters stays, unused)
+      box.append(...(hd._bar ? [hd._bar] : []), hd, bioBox(p, bio(p.id)), ...(p.type === "H" ? [lineupLine(p)].filter(Boolean) : []), seasonBlock(p, o), projBlock(p)); requestAnimationFrame(() => { bleedBar(); stickSync(); });   // the filters bar over the band; the filters area came off the same day (pageFilters stays, unused)
       const pg = el("div", "ppage pageflow"), B = el("div", "pcol pcolB wide");
       renderPctPanel(p, st, g, ref, B, { entry: o.entry, cur: o.key, goTo: o.pick });
       pg.append(B);
