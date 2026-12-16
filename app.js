@@ -15454,7 +15454,7 @@
     mkClock();
   }
   // just the parts a bid changes
-  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"), old = document.querySelector(".mktbar .mktt"); if (tt) { const n2 = tt.querySelector(".mktt"); if (old && n2) old.textContent = n2.textContent; tt.remove(); } } mkClock(); }
+  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; document.querySelectorAll(".mktable tr[data-k]").forEach((r) => r.classList.toggle("mknom", mk.auc.phase === "bid" && r.dataset.k === String(mk.auc.k))); const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"), old = document.querySelector(".mktbar .mktt"); if (tt) { const n2 = tt.querySelector(".mktt"); if (old && n2) old.textContent = n2.textContent; tt.remove(); } } mkClock(); }
   /* the strip under the header, ESPN's way (Sean, 4 Dec 2026: "I like this a ton"): a snake draft's picks in order, an auction's teams with money
      and spots left; the team on the clock / nominating is outlined, an auction's high bidder gold, yours tinted */
   let mkTickX = 0;
@@ -15700,7 +15700,7 @@
     th.append(hr); t.append(th); const tb = el("tbody");
     const addRow = (x) => {
       const tr = el("tr"); const gone = taken.has(x.k); if (gone) tr.className = "mkgone";
-      if (qv) tr.dataset.k = x.k;
+      tr.dataset.k = x.k; if (mk.auc && mk.auc.phase === "bid" && mk.auc.k === x.k) tr.classList.add("mknom");   /* the player up for bid stands out (Sean, 16 Dec 2026) */
       if (qedit) {   /* edit mode: name, next year's position(s), ↑ ↓ × and nothing else (Sean, 3 Dec 2026) */
         const i = rows.indexOf(x), who = el("td", "l nm"); who.append(el("span", null, x.name));
         const cell = (txt, ttl, dis, fn) => { const td = el("td", "mkqc"), b = el("button", "linkbtn", txt); b.type = "button"; b.title = ttl; b.disabled = dis; b.addEventListener("click", fn); td.append(b); return td; };

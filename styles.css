@@ -7621,3 +7621,9 @@ html, body, button, a, input, select, label, #mkroom, #mkroom * { touch-action: 
 
 /* The 2027 projections table sits right under the season table's key, not 160-350px down (Sean, 16 Dec 2026). */
 :root:root:root:root:root:root:root:root .sblock.fgproj { margin-top: 28px !important; padding-top: 0 !important; }
+/* The player up for bid on the draft board (Sean, 16 Dec 2026, design A): pale yellow, thick navy box, shadow, bold projection. */
+:root:root:root:root:root:root #mkroom .mktable tr.mknom > td { background: #fff3b0 !important; border-top: 3px solid #0c2340 !important; border-bottom: 3px solid #0c2340 !important; }
+:root:root:root:root:root:root #mkroom .mktable tr.mknom > td:first-child { border-left: 3px solid #0c2340 !important; }
+:root:root:root:root:root:root #mkroom .mktable tr.mknom > td:last-child { border-right: 3px solid #0c2340 !important; }
+:root:root:root:root:root:root #mkroom .mktable tr.mknom { box-shadow: 0 4px 12px rgba(12, 35, 64, .35); position: relative; z-index: 2; }
+:root:root:root:root:root:root #mkroom .mktable tr.mknom > td.kd { font-weight: 700 !important; }
