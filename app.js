@@ -14489,6 +14489,7 @@
     fEnsure(String(DATA.meta.season));
     ensureScript("hist/proj-2027.js", () => !!window.DRAFT_PROJ27);
     ensureScript("hist/adp-2027.js", () => !!window.DRAFT_ADP27);
+    ensureScript("hist/fgproj-2027.js", () => !!window.DRAFT_FGPROJ);
     /* the platoon flag on hitters' rows (Sean, 9 Dec 2026) reads last season's lineup file; the room redraws once it lands */
     luEnsure(); if (!luReady()) { const t = setInterval(() => { if (luReady()) { clearInterval(t); if (mk && mkRoom) { try { mkDraw(); } catch {} } } }, 700); setTimeout(() => clearInterval(t), 20000); }
   }
@@ -15615,7 +15616,17 @@
   let mkCardHold = false;
   function mkCardSync() { if (mkCardHold && !state.expanded && !xPop) { mkCardHold = false; if (mk && mk.paused) { mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } } }
   // the room's Proj column per unit (Sean, 27 Nov 2026: "projected per start for pitchers, per game for hitters, and per appearance for relievers")
-  function mkPer(x) { const g = x.gp || 0; if (!(g > 0)) return String(Math.round(x.mine)); return (x.mine / g).toFixed(1) + (x.type === "H" ? "/G" : x.role === "SP" ? "/GS" : "/App"); }
+  /* Proj = FanGraphs' 2027 projections averaged over every system out (Sean, 16 Dec 2026): a hitter's wOBA, a pitcher's K-BB%; a new system
+     in hist/fgproj-2027.js joins the average by itself. Ohtani's two-way entry reads his bat. Falls back to points when no system projects him. */
+  function mkProjRate(x) {
+    const F = window.DRAFT_FGPROJ; if (!F) return null;
+    const H = x.type === "H", rows = (H ? F.H : F.P)[x.id]; if (!rows) return null;
+    const i = H ? F.hk.indexOf("wOBA") : F.pk.indexOf("K-BB%"), v = Object.values(rows).map((r) => r[i]).filter((n) => n != null && isFinite(n));
+    if (!v.length) return null; const m = v.reduce((a, b) => a + b, 0) / v.length;
+    return H ? m.toFixed(3).replace(/^0/, "") : m.toFixed(1) + "%";
+  }
+  function mkPer(x) { const r = mkProjRate(x); if (r != null) return r; return mkPer0(x); }
+  function mkPer0(x) { const g = x.gp || 0; if (!(g > 0)) return String(Math.round(x.mine)); return (x.mine / g).toFixed(1) + (x.type === "H" ? "/G" : x.role === "SP" ? "/GS" : "/App"); }
   // his whole current page, not the old card (Sean, 27 Nov 2026: "when i click a player page or card on the draft room screen it gives me the old
   // player card/page format header. I want the current one"): the Leaderboard's popup (openPlayer, POP_MODES has mock) over the room, × back to it;
   // a player with no line this season opens on his latest season from the search index, as the League tab's names do
@@ -15685,7 +15696,7 @@
     if (qv) rows = mk.queue.filter((k) => !taken.has(k)).map((k) => mkP(k)).filter(Boolean);
     const qedit = false;   /* the queue is always the reorderable list, as ESPN's is (Sean, 3 Dec 2026) */
     const t = el("table", "sbt brt mktable" + (qv ? " mkqv" : "") + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
-    for (const [h, c] of (qv ? [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ["", "mkqh"], ["", "mkqh"]] : [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], [mkUI.col === "season" ? "Season" : mkUI.col === "adp" ? "ADP" : "Proj", null], ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "Projected 2027 points under your scoring: per game for hitters, per start for starters, per appearance for relievers"; hr.append(h0); }
+    for (const [h, c] of (qv ? [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ["", "mkqh"], ["", "mkqh"]] : [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], [mkUI.col === "season" ? "Season" : mkUI.col === "adp" ? "ADP" : "Proj", null], ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "FanGraphs 2027 projections averaged over every system out: wOBA for hitters, K-BB% for pitchers"; hr.append(h0); }
     th.append(hr); t.append(th); const tb = el("tbody");
     const addRow = (x) => {
       const tr = el("tr"); const gone = taken.has(x.k); if (gone) tr.className = "mkgone";
