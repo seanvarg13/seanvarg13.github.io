@@ -4486,7 +4486,10 @@
   // well and scoring settings / and then get rid of the rest"): rebuilt here since index.html's list (Draft board, Eligibility, Fantasy trending)
   // doesn't round-trip. The Draft board is Rankings' Draft mode now; Eligibility, the Weekly Planner, Claude rankings and What if are off the menus
   // and routes (their renderers stay, unreachable)
-  { const mm = $("modemenu"); if (mm) { mm.innerHTML = ""; for (const [h, l] of [["#rankings", "Rankings"], ["#fantasy/leaders", "Fantasy leaderboard"], ["#bullpens", "Bullpens"], ["#depth", "Depth charts"], ["#mock", "Mock draft"], ["#fantasy/settings", "Scoring settings"]]) { const li = el("li"), a = el("a", null, l); a.href = h; li.append(a); mm.append(li); } } }
+  /* Fantasy is the Mock draft alone; Bullpens, lineups and rotations are Depth charts (Sean, 16 Dec 2026) */
+  { const ms = $("modesel"); if (ms) ms.hidden = true;
+    const nav = document.querySelector(".modes"), mv = nav && nav.querySelector('a[data-mode="flaws"]');
+    if (nav) { let prev = mv; for (const [h, l, m] of [["#mock", "Mock draft", "mock"], ["#bullpens", "Depth charts", "bullpens"]]) if (!nav.querySelector(`a[data-mode="${m}"]`)) { const a = el("a", null, l); a.href = h; a.dataset.mode = m; if (prev) prev.after(a); else nav.append(a); prev = a; } } }
   // Draft Mode is gone (Sean, 28 Sep 2026: the home page does its job); the Mac's index.html template may still list it
   { const dm = document.querySelector('#modemenu a[href="#draftmode"]'); if (dm) dm.closest("li").remove(); }
   // Trending lives inside the Leaderboard and the Fantasy leaderboard now (Season / Recent, 1 Oct 2026): off both menus
@@ -6356,7 +6359,7 @@
     const codes = Object.keys(TEAM_NAMES).sort(), team = codes.includes(depthSet.team) ? depthSet.team : "ALL", view = depthSet.view === "lin" ? "lin" : "rot";
     const picks = [barPick({ name: "View", key: "dview", opts: [["rot", "Rotations"], ["lin", "Lineups"]], cur: view, now: view === "rot" ? "Rotations" : "Lineups", pick: (v) => { depthSet.view = v; save(); }, set: false }),
                    barPick({ name: "Team", key: "dteam", opts: [["ALL", "All teams"], ...codes.map((c) => [c, c + " · " + TEAM_NAMES[c]])], cur: team, now: team === "ALL" ? "All teams" : team, pick: (v) => { depthSet.team = v; save(); }, set: team !== "ALL" })];
-    const C = leadersChrome("depth", picks, FANTASY_PAGES); page.append(C.row, C.line);
+    const C = leadersChrome(view === "lin" ? "depthlin" : "depthrot", picks.slice(1), DEPTH_PAGES); page.append(C.row, C.line);
     C.by.textContent = (team === "ALL" ? "all 30 clubs" : TEAM_NAMES[team]) + " · projected for 2027" + (window.DRAFT_MOVES ? " · with the winter's moves" : "");
     C.count.textContent = view === "rot" ? "Projected rotations" : "Projected lineups";
     mkEnsure(); luEnsure();
@@ -6411,7 +6414,7 @@
     const picks = [barPick({ name: "Team", key: "team", opts: [["ALL", "All teams"], ...codes.map((c) => [c, c + " · " + TEAM_NAMES[c]])], cur: team, now: team === "ALL" ? "All teams" : team, pick: (v) => { bpSet.team = v; save(); }, set: team !== "ALL" }),
                    barPick({ name: "Window", key: "win", opts: BP_WINS, cur: win, now: wlab, pick: (v) => { bpSet.win = v; save(); }, set: win !== "30" })];
     if (team === "ALL") picks.push(barPick({ name: "Order", key: "ord", opts: [["risk", "At risk first"], ["team", "By team"]], cur: bpSet.sort === "team" ? "team" : "risk", now: bpSet.sort === "team" ? "By team" : "At risk first", pick: (v) => { bpSet.sort = v; save(); }, set: bpSet.sort === "team" }));
-    const C = leadersChrome("bullpens", picks, FANTASY_PAGES); page.append(C.row, C.line);
+    const C = leadersChrome("bullpens", picks, DEPTH_PAGES); page.append(C.row, C.line);
     const count = C.count;
     const title = (h, sub) => { C.by.textContent = sub; };   // what the list is, after the count; the page's name is the bar's first button
     const say = (txt) => page.append(el("p", "note", txt));
@@ -13019,7 +13022,8 @@
   // and the Fantasy pages share one too (Sean, the same day: "with the fantasy page do kind of the same thing. Add one bar up top to that which
   // allows you to switch between the different fantasy pages and options"): Rankings (Draft mode is its mode), the Fantasy leaderboard (Recent
   // is its view), Bullpens, the Mock draft and Scoring settings
-  const FANTASY_PAGES = [["rankings", "Rankings", "#rankings"], ["fantasy", "Fantasy leaderboard", "#fantasy/leaders"], ["bullpens", "Bullpens", "#bullpens"], ["depth", "Depth charts", "#depth"], ["mock", "Mock draft", "#mock"], ["league", "League", "#league"], ["fsettings", "Scoring settings", "#fantasy/settings"]];   /* League is a Fantasy page (Sean, 14 Nov 2026) */
+  const FANTASY_PAGES = [["mock", "Mock draft", "#mock"]];
+  const DEPTH_PAGES = [["bullpens", "Bullpens", "#bullpens"], ["depthlin", "Lineups", "#depth/lin"], ["depthrot", "Rotations", "#depth/rot"]];   /* Depth charts (16 Dec 2026) */   /* League is a Fantasy page (Sean, 14 Nov 2026) */
   const CHEV = '<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
   function pagePick(cur, pages = LEADERS_PAGES) {
     const pg = pages.find(([k]) => k === cur) || pages[0];
@@ -14271,7 +14275,7 @@
   // the ⋯ More menu of 29 Sep 2026 is gone; one header button opens the Settings page (renderSettings) with the glossary, Appearance, the colour
   // key and the how-to as its tabs. Made here because index.html doesn't round-trip.
   { const nav = document.querySelector(".modes");
-    if (nav && !nav.querySelector('a[data-mode="league"]')) { const l = el("a", null, "League"); l.href = "#league"; l.dataset.mode = "league"; l.title = "Your fantasy league: your team, the standings, the free agents and the draft"; nav.append(l); }   // the League tab (11 Nov 2026)
+    if (false && nav && !nav.querySelector('a[data-mode="league"]')) { const l = el("a", null, "League"); l.href = "#league"; l.dataset.mode = "league"; l.title = "Your fantasy league: your team, the standings, the free agents and the draft"; nav.append(l); }   // the League tab (11 Nov 2026)
     if (nav && !nav.querySelector('a[data-mode="settings"]')) { const a = el("a", null, "Settings"); a.href = "#settings"; a.dataset.mode = "settings"; a.title = "Stat glossary, appearance, the colour key and how the pages work"; nav.append(a); } }
   /* ---------- Mock Draft (Sean, 2 Oct 2026: "practice mock drafts ... snake and auction ... function very very similar to espns") ----------
      A draft room against computer teams. The order everyone drafts from is a 2027 consensus: the site's own points projection
@@ -16766,7 +16770,7 @@
     }), { cls: "lgdraft" });
   }
   const NAV_GROUPS = [
-    { key: "draftmode", sel: "modesel", txt: "modeseltxt", menu: "modemenu", label: "Fantasy", short: "Fantasy", modes: ["rankings", "draft", "fantasy", "mock", "bullpens"] },   // Eligibility, the Planner and Claude rankings left the menu (16 Oct 2026)
+    { key: "draftmode", sel: "modesel", txt: "modeseltxt", menu: "modemenu", label: "Fantasy", short: "Fantasy", modes: [] },   // Eligibility, the Planner and Claude rankings left the menu (16 Oct 2026)
     { key: "leaderboard", sel: "lbsel", txt: "lbseltxt", menu: "lbmenu", label: "Leaders", short: "Leaders", modes: ["leaderboard", "trending"] },   // Stuff+ (#pitches) is its own header tab (3 Oct 2026)
   ];   // Settings (#settings) is a plain header link, not a menu (16 Oct 2026); the ⋯ More group it replaced is gone
   const SET_TABS = [["glossary", "Stat glossary"], ["appearance", "Appearance"], ["key", "Colour key"], ["how", "How this page works"]];
@@ -16774,6 +16778,8 @@
     const h = location.hash.replace("#", "");
     const pm = h.match(/^player\/(\d+)$/);
     if (pm) { state.mode = "player"; const id = Number(pm[1]); if (state.x.id !== id) { state.x = { id, type: null, ds: null }; state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" }; } return; }
+    if (h.startsWith("fantasy") || h === "league" || h.startsWith("league/") || h === "rankings" || h === "draft") { state.mode = "mock"; return; }   /* off the site (16 Dec 2026) */
+    if (h.startsWith("depth")) { state.mode = "bullpens"; depthSet.view = h.split("/")[1] === "lin" ? "lin" : "rot"; return; }
     if (h.startsWith("fantasy")) { state.mode = "fantasy"; const v = h.split("/")[1]; state.f.view = ["leaders", "trending", "settings"].includes(v) ? v : "leaders"; return; }   // What if is off the page (16 Oct 2026)
     if (h === "league" || h.startsWith("league/")) { state.mode = "league"; const v = h.split("/")[1]; if (v && LG_TABS.some(([k]) => k === v) && lgUI.view !== v) { lgUI.view = v; lgUISave(); } return; }   // the League tab (11 Nov 2026)
     if (h === "settings" || h.startsWith("settings/") || h === "appearance") {   // #appearance is the old More menu's link and the Mac template's hidden one
@@ -16986,7 +16992,7 @@
   function noteLastPage() {
     const g = barGroup(state.mode), h = location.hash;
     if (g && LAST_OK[g].test(h) && LAST_PAGE[g] !== h) { LAST_PAGE[g] = h; try { localStorage.setItem(LAST_LS, JSON.stringify(LAST_PAGE)); } catch { /* private window */ } }
-    for (const a of document.querySelectorAll(".pbar > a[data-mode]")) if (LAST_PAGE[a.dataset.mode]) a.href = LAST_PAGE[a.dataset.mode];
+    for (const a of document.querySelectorAll(".pbar > a[data-mode=\"leaderboard\"]")) if (LAST_PAGE[a.dataset.mode]) a.href = LAST_PAGE[a.dataset.mode];
   }
   function pSearch(on) {
     const b = document.body, was = b.classList.contains("psearchon"); if (on === was) return;
@@ -17012,7 +17018,7 @@
                 search: '<svg class="pstroke" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.75"></circle><path d="M15.5 15.5 21 21"></path></svg>' };
     const bar = el("nav", "pbar"); bar.setAttribute("aria-label", "Pages");
     // the Leaders tab stands for three groups (data-modes), the Fantasy tab for its five pages (the header's group key, draftmode)
-    for (const [h, m, l, ms] of [["#home", "home", "Home"], [LAST_PAGE.leaderboard, "leaderboard", "Leaders", "leaderboard pitches flaws"], [LAST_PAGE.draftmode, "draftmode", "Fantasy", "draftmode league"], ["#settings", "settings", "Settings"]]) {   /* Settings at the bar's right (Sean, 2 Nov 2026); League is a Fantasy page and Search is the fourth tab (14 Nov 2026) */
+    for (const [h, m, l, ms] of [["#home", "home", "Home"], [LAST_PAGE.leaderboard, "leaderboard", "Leaders", "leaderboard pitches flaws"], ["#mock", "draftmode", "Mock draft", "mock"], ["#bullpens", "league", "Depth charts", "bullpens"], ["#settings", "settings", "Settings"]]) {   /* Settings at the bar's right (Sean, 2 Nov 2026); League is a Fantasy page and Search is the fourth tab (14 Nov 2026) */
       const n = el("a"); n.href = h; n.dataset.mode = m; if (ms) n.dataset.modes = ms; n.innerHTML = I[m] + `<span>${l}</span>`; bar.append(n); }   /* the Home tab wears the site's logo (Sean, 14 Nov 2026) */
     // the top bar back (Sean, 16 Nov 2026: "bring back the upper bar thing that has the app logo when it was last updated thru and the search bar
     // up top"): the logo at the left (a link home), the "Thru" pill in the middle, search at the right; Search left the bottom bar for it
