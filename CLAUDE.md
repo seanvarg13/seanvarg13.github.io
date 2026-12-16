@@ -6925,4 +6925,4 @@ line can bring them back.
 
 * **No Your players on home (Sean, 16 Dec 2026: "get rid of this your players thing")**: home's watch-list / league-team table is no longer drawn (`if (false && rows.length)` in `renderHome`).
 
-* **The player popup full screen on a desktop (Sean, 16 Dec 2026: "take up the full page and just has an x in the top corner")**: `#xboard.xpop` fills the whole window on a desktop (inset 0, no frame or shadow, over the site header), as on a phone; the draft and rankings rooms keep their inset window. Block at the end of `styles.css`.
+* **The player popup full screen on a desktop (Sean, 16 Dec 2026: "take up the full page and just has an x in the top corner")**: `#xboard.xpop` fills the whole window on a desktop from under the site header to the foot, no frame or shadow, the header still showing; the draft and rankings rooms keep their inset window. Block at the end of `styles.css`.
