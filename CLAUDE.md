@@ -6935,3 +6935,4 @@ line can bring them back.
 * **Table shadows back (Sean, 16 Dec 2026)**: every table box and the Bio / Playing time boxes carry a soft drop shadow (a `filter`, so it adds to their frame ring rather than replacing it).
 
 * **Hitter card sections 4 left / 3 right (Sean, 16 Dec 2026: "either equal or +1 on the left")**: `PCT_COLS_H` left = Results · Batted-Ball Quality · Swing Decisions · Contact, right = Batted-Ball Distribution · Expected ISO · Expected BABIP. Pitchers were already 2 / 2 (Process · Swing & Miss | Command · Batted Ball), unchanged.
+* **Filter chips stay dark in the navy popup (Sean, 16 Dec 2026)**: the white-text rule for the navy desktop popup header no longer reaches the filter chips ("last 100 PA ×"); their text is near-black.
