@@ -6931,3 +6931,5 @@ line can bring them back.
 * **Navy popup header in white (Sean, 16 Dec 2026)**: in the desktop popup the header's text, rules and dividers are white; the buttons and xwOBA pills keep their own colours.
 * **Bio and Playing time side by side (Sean, 16 Dec 2026)**: on a desktop the two boxes sit in one centred row (`.pbboxrow` in `playerView`); a phone stacks them as before.
 * **Bio / Playing time level (Sean, 16 Dec 2026)**: on a desktop the two boxes start at the same height and stretch to match; the season table sits 40px under them.
+* **Popup controls (Sean, 16 Dec 2026)**: on the navy desktop popup the Year / Level / Filters cells are split by 1px navy lines, and the bar and the × carry a dark shadow.
+* **Table shadows back (Sean, 16 Dec 2026)**: every table box and the Bio / Playing time boxes carry a soft drop shadow (a `filter`, so it adds to their frame ring rather than replacing it).
