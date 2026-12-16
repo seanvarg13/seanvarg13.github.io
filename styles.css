@@ -7621,9 +7621,9 @@ html, body, button, a, input, select, label, #mkroom, #mkroom * { touch-action: 
 
 /* The 2027 projections table sits right under the season table's key, not 160-350px down (Sean, 16 Dec 2026). */
 :root:root:root:root:root:root:root:root .sblock.fgproj { margin-top: 28px !important; padding-top: 0 !important; }
-/* The player up for bid on the draft board (Sean, 16 Dec 2026, design A): pale yellow, thick navy box, shadow, bold projection. */
-:root:root:root:root:root:root #mkroom .mktable tr.mknom > td { background: #fff3b0 !important; border-top: 3px solid #0c2340 !important; border-bottom: 3px solid #0c2340 !important; }
-:root:root:root:root:root:root #mkroom .mktable tr.mknom > td:first-child { border-left: 3px solid #0c2340 !important; }
-:root:root:root:root:root:root #mkroom .mktable tr.mknom > td:last-child { border-right: 3px solid #0c2340 !important; }
-:root:root:root:root:root:root #mkroom .mktable tr.mknom { box-shadow: 0 4px 12px rgba(12, 35, 64, .35); position: relative; z-index: 2; }
+/* The player up for bid on the draft board (Sean, 16 Dec 2026, design G): pale yellow, a thick navy box that pops 8px over the rows above / below and past the sides, deep shadow, bold projection, an UP FOR BID tag. */
+:root:root:root:root:root:root #mkroom .mktable tr.mknom > td { background: #fff3b0 !important; }
+:root:root:root:root:root:root #mkroom .mktable tr.mknom { position: relative; z-index: 3; box-shadow: 0 0 0 8px #fff3b0, 0 0 0 12px #0c2340, 0 12px 26px 8px rgba(12, 35, 64, .45); }
 :root:root:root:root:root:root #mkroom .mktable tr.mknom > td.kd { font-weight: 700 !important; }
+:root:root:root:root:root:root #mkroom .mktable tr.mknom .mkupbid { font-size: 10px; font-weight: 700; letter-spacing: .06em; color: #0c2340; margin-left: 6px; white-space: nowrap; }
+:root:root:root:root:root:root #mkroom .mktable tr:not(.mknom) .mkupbid { display: none; }
