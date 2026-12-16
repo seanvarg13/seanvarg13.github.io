@@ -378,6 +378,36 @@ def plsp(dry=False):
     print(f"  wrote the plsp source: {len(ranks)} matched; not on the site: {', '.join(miss[:12])}")
     return True
 
+def rtsports(dry=False):
+    """RT Sports' 2027 ADP from its rankings page (points rules, RULES=11): rank = his place by the ADP column (Sean, 16 Dec 2026)."""
+    import html as H
+    try:
+        s = get("https://www.rtsports.com/baseball/baseball-rankings.php?RULES=11&", headers={"User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/17.0 Safari/605.1.15"})
+    except Exception as e:
+        print(f"RT Sports: couldn't reach it ({type(e).__name__})"); return False
+    rows = []
+    for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", s, re.S):
+        m = re.search(r'class="visible-tn"><a[^>]*>([^<]+)</a>\s*([A-Z0-9,/]+)\s+([A-Z]{2,3})', tr)
+        tds = re.findall(r"<td[^>]*>(.*?)</td>", tr, re.S)
+        if not m or len(tds) < 5: continue
+        try: adp = float(re.sub(r"<[^>]+>", "", tds[4]).strip())
+        except ValueError: continue
+        rows.append((H.unescape(m.group(1)).strip(), m.group(2), m.group(3), adp))
+    rows.sort(key=lambda r: r[3])
+    print(f"RT Sports: {len(rows)} players")
+    if len(rows) < 100: return False
+    if dry: return True
+    _, by = roster(); ranks = {}; miss = 0
+    for i, (nm, pos, tm, _) in enumerate(rows):
+        want = "P" if re.search(r"\b(SP|RP|P)\b", pos) else "H"
+        m = match(by, nm, tm, want)
+        if m: ranks[m[0] + m[1]] = i + 1
+        else: miss += 1
+    adp_update("rtsports", {"key": "rtsports", "name": "RT Sports · 2027 ADP", "url": "https://www.rtsports.com/baseball/baseball-rankings.php?RULES=11&",
+                            "date": datetime.date.today().isoformat(), "kind": "overall", "weight": 2}, ranks)
+    print(f"  wrote the rtsports source: {len(ranks)} players matched, {miss} not on this season's site")
+    return True
+
 
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "check"
@@ -385,7 +415,7 @@ if __name__ == "__main__":
         proj(dry=True); nfbc(dry=True); fghitters(dry=True); plhitters(dry=True); fgsp(dry=True); plsp(dry=True); espn(dry=True); moves(dry=True)
     elif what == "proj" and len(sys.argv) > 2:          # proj steamer — only the systems named (Sean, 1 Nov 2026: Steamer alone)
         proj(want=tuple(sys.argv[2:]))
-    elif what in ("proj", "nfbc", "fanranked", "espn", "moves", "fghitters", "plhitters", "fgsp", "plsp"):
+    elif what in ("proj", "nfbc", "fanranked", "rtsports", "espn", "moves", "fghitters", "plhitters", "fgsp", "plsp"):
         globals()[what]()
     else:
         sys.exit(__doc__)
