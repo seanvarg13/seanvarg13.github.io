@@ -15454,7 +15454,7 @@
     mkClock();
   }
   // just the parts a bid changes
-  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; document.querySelectorAll(".mktable tr[data-k]").forEach((r) => r.classList.toggle("mknom", mk.auc.phase === "bid" && r.dataset.k === String(mk.auc.k))); const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"), old = document.querySelector(".mktbar .mktt"); if (tt) { const n2 = tt.querySelector(".mktt"); if (old && n2) old.textContent = n2.textContent; tt.remove(); } } mkClock(); }
+  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; document.querySelectorAll(".mktable tr[data-k]").forEach((r) => { const on = mk.auc.phase === "bid" && r.dataset.k === String(mk.auc.k); if (on !== r.classList.contains("mknom")) { r.classList.toggle("mknom", on); if (on && !r.closest(".mkqv")) r.parentNode.prepend(r); } }); const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"), old = document.querySelector(".mktbar .mktt"); if (tt) { const n2 = tt.querySelector(".mktt"); if (old && n2) old.textContent = n2.textContent; tt.remove(); } } mkClock(); }
   /* the strip under the header, ESPN's way (Sean, 4 Dec 2026: "I like this a ton"): a snake draft's picks in order, an auction's teams with money
      and spots left; the team on the clock / nominating is outlined, an auction's high bidder gold, yours tinted */
   let mkTickX = 0;
@@ -15700,7 +15700,7 @@
     th.append(hr); t.append(th); const tb = el("tbody");
     const addRow = (x) => {
       const tr = el("tr"); const gone = taken.has(x.k); if (gone) tr.className = "mkgone";
-      tr.dataset.k = x.k; if (mk.auc && mk.auc.phase === "bid" && mk.auc.k === x.k) tr.classList.add("mknom");   /* the player up for bid stands out (Sean, 16 Dec 2026) */
+      tr.dataset.k = x.k; if (mk.auc && mk.auc.phase === "bid" && mk.auc.k === x.k) { tr.classList.add("mknom"); if (!qv) tb._nom = tr; }   /* the player up for bid stands out (Sean, 16 Dec 2026) */
       if (qedit) {   /* edit mode: name, next year's position(s), ↑ ↓ × and nothing else (Sean, 3 Dec 2026) */
         const i = rows.indexOf(x), who = el("td", "l nm"); who.append(el("span", null, x.name));
         const cell = (txt, ttl, dis, fn) => { const td = el("td", "mkqc"), b = el("button", "linkbtn", txt); b.type = "button"; b.title = ttl; b.disabled = dis; b.addEventListener("click", fn); td.append(b); return td; };
@@ -15739,7 +15739,7 @@
     const FIRST = qv ? rows.length : 40;
     rows.slice(0, FIRST).forEach(addRow);
     if (rows.length > FIRST) { let n = FIRST, tries = 0; const step = () => { if (!t.isConnected) { if (n > FIRST || ++tries > 40) return; setTimeout(step, 30); return; } rows.slice(n, n + 40).forEach(addRow); n += 40; if (n < rows.length) setTimeout(step, 20); else { const l = document.querySelector("#mkroom .mklist"); if (l && mkUI._ls) l.scrollTop = mkUI._ls; } }; setTimeout(step, 0); }
-    t.append(tb);
+    if (tb._nom) tb.prepend(tb._nom); t.append(tb);
     if (qv) {
       const w = el("div");
       if (!rows.length) w.append(t, el("p", "note", "Tap Queue beside a player. When your clock runs out you get the first one who fits.")); else w.append(t);
