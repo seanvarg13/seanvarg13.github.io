@@ -13392,7 +13392,7 @@
     noteRecent(p);
     if (o.page) {
       const hd = pageHead(p, st, g, o);
-      box.append(...(hd._bar ? [hd._bar] : []), hd, bioBox(p, bio(p.id)), ...(p.type === "H" ? [lineupLine(p)].filter(Boolean) : []), seasonBlock(p, o), projBlock(p)); requestAnimationFrame(() => { bleedBar(); stickSync(); });   // the filters bar over the band; the filters area came off the same day (pageFilters stays, unused)
+      box.append(...(hd._bar ? [hd._bar] : []), hd, (() => { const r = el("div", "pbboxrow"); r.append(bioBox(p, bio(p.id)), ...(p.type === "H" ? [lineupLine(p)].filter(Boolean) : [])); return r; })(), seasonBlock(p, o), projBlock(p)); requestAnimationFrame(() => { bleedBar(); stickSync(); });   // the filters bar over the band; the filters area came off the same day (pageFilters stays, unused)
       const pg = el("div", "ppage pageflow"), B = el("div", "pcol pcolB wide");
       renderPctPanel(p, st, g, ref, B, { entry: o.entry, cur: o.key, goTo: o.pick });
       pg.append(B);
