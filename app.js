@@ -15708,11 +15708,11 @@
         tr.append(who, el("td", "c", mkPosTag(x)), cell("↑", "Move up", !i, () => mv(-1)), cell("↓", "Move down", i === rows.length - 1, () => mv(1)), cell("×", "Take out of your queue", false, () => { mk.queue = mk.queue.filter((z) => z !== x.k); mkSave(); mkDraw(); }));
         tb.append(tr); return;
       }
-      const who = el("td", "l nm"); const nb = el("button", "linkbtn pbname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x));
+      const who = el("td", "l nm"); const nb = el("button", "linkbtn pbname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); who._upb = el("span", "mkupbid", "UP FOR BID");
       const sub = el("span", "mksub", (x.team || "") + " \u2022 ");   /* every 2027 position he's eligible at, whatever the filter (Sean, 9 Dec 2026) */
       for (const ps of (x.elig && x.elig.length ? x.elig : ["–"])) { const tag = el("span", "mkptag", ps); tag.style.background = POSCLR[ps] || "#5d6d7e"; sub.append(tag, " "); }
       if (x.type === "H") { const Lp = luReady() ? luOf(x) : null; if (Lp && Lp.platoon) { const fl = el("span", "mkplat", "PLAT"); fl.title = `Platooned in ${CUR.season}: started ${Math.round(Lp.lsp)}% of games against lefties and ${Math.round(Lp.rsp)}% against righties`; sub.append(fl); } }   /* the playing-time box's platoon flag (Sean, 9 Dec 2026) */
-      who.append(nb, sub);
+      who.append(nb, who._upb, sub);
       const pj = mkUI.col === "season" ? String(Math.round(x.mine)) : mkUI.col === "adp" ? String(x.adp) : mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
       const dcell = () => el("td", null, mkVal(x.k) ? `$${mkVal(x.k)}` : "–");
       if (qv) { const rk = el("td", "rk"); rk.append(auc ? (mkVal(x.k) ? `$${mkVal(x.k)}` : "–") : String(x.adp)); tr.append(rk, who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell); }   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
