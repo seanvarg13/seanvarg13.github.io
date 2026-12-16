@@ -6922,3 +6922,5 @@ line can bring them back.
 * **The player up for bid goes to the top of the draft board (Sean, 16 Dec 2026)**: in an auction the nominated player's row (`tr.mknom`, set in `mkTable`, re-synced by `mkDrawLive`) moves to the top of the room's player list and is pale yellow with his Proj bold and an UP FOR BID tag; no size change (design G's spill past the rows was taken back: it glitched the list).
 
 * **RT Sports in the Mock draft's ADP (Sean, 16 Dec 2026)**: `build_offseason.py rtsports` reads RT Sports' 2027 rankings page (points rules, ADP column; 222 of 229 matched) into `hist/adp-2027.js` as source `rtsports`, weight 2, — **taken back the same hour** (Sean: "revert the draft board change"): `only` is `nfbc · fanranked` again; the rtsports source stays in the file, unread, and the script stays.
+
+* **No Your players on home (Sean, 16 Dec 2026: "get rid of this your players thing")**: home's watch-list / league-team table is no longer drawn (`if (false && rows.length)` in `renderHome`).
