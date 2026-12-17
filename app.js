@@ -14667,9 +14667,9 @@
   // under for ADP 1-4 and $11 over for 5-12. The $ column shows it; the computer teams bid off the curve (mkMarket) as before, and Draft mode's
   // auction values keep the plain curve. Re-fit it when the room's pricing changes (tools/mock_paid.cjs, from drafts tools/mock_check.cjs saves)
   const MK_PAID = { k: [1, 2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25, 30, 40, 50, 60, 75, 90, 105, 120, 140, 160, 180, 200, 225, 250, 280, 320, 350],
-    H: [1.03, 1.29, 1.12, 1.03, 0.95, 0.85, 0.71, 0.69, 0.73, 0.79, 0.82, 0.88, 0.93, 0.92, 0.95, 0.99, 1.01, 1.07, 1.13, 1.13, 1.09, 1.07, 1.09, 1.09, 1.07, 1.03, 1.01, 1, 1],
-    SP: [1.03, 1.29, 1.12, 1.03, 0.95, 0.84, 0.69, 0.87, 1.12, 1.14, 1.23, 1.3, 1.37, 1.39, 1.45, 1.5, 1.6, 1.68, 1.7, 1.69, 1.56, 1.36, 1.18, 1.09, 1.06, 1.07, 1.07, 1.06, 1.05],
-    RP: [1.03, 1.29, 1.12, 1.03, 0.95, 0.84, 0.7, 0.72, 0.88, 0.88, 0.92, 0.97, 1, 0.96, 1, 1.04, 1.07, 1.13, 1.18, 1.22, 1.21, 1.14, 1.06, 1.02, 1.01, 1, 1, 1, 1] };
+    H: [1.06, 1.3, 1.25, 1, 0.93, 0.81, 0.7, 0.71, 0.77, 0.8, 0.85, 0.94, 0.99, 1.02, 1.09, 1.16, 1.25, 1.33, 1.39, 1.39, 1.33, 1.27, 1.22, 1.17, 1.11, 1.05, 1.02, 1, 1],
+    SP: [1.06, 1.3, 1.29, 1.03, 0.93, 0.9, 0.73, 0.7, 0.76, 0.82, 0.84, 0.9, 0.94, 0.97, 1.03, 1.13, 1.25, 1.36, 1.4, 1.39, 1.33, 1.24, 1.16, 1.09, 1.04, 1.02, 1.01, 1, 1],
+    RP: [1.06, 1.3, 1.25, 1.03, 0.93, 0.85, 0.71, 0.71, 0.76, 0.81, 0.99, 1.01, 1.03, 1.06, 1.2, 1.32, 1.41, 1.58, 1.68, 1.64, 1.32, 1.15, 1.06, 1.03, 1.02, 1.02, 1.01, 1.01, 1.01] };
   function mkPaidMul(x) {
     const K = MK_PAID.k, V = MK_PAID[x.type === "H" ? "H" : x.role === "RP" ? "RP" : "SP"], a = x.adp;
     if (a <= K[0]) return V[0]; if (a >= K[K.length - 1]) return V[V.length - 1];
@@ -14853,7 +14853,7 @@
       // 200 players at $1. A team ahead of that pace shades its bids, one behind raises them (clamped), so the money lasts to the end.
       if (x.adp > 40 || mk.log.length >= 3 * mk.set.teams) v *= mkPace(t);   /* the stars sell at his prices in the opening lots; a star who slips later meets the room's pace */
       if (!mkFillsStarter(t, x, mk.set.roster)) v *= 0.5;
-      if (x.type === "P" && x.role !== "RP" && x.adp > 10) v *= 1.35;   /* his room paid a little more for starters than the 2027 board does (32% of its money against 30%), past the aces */
+      if (x.type === "P" && x.role !== "RP" && x.adp > 10) v *= 0.92;   /* Cockcroft's board (17 Dec 2026) ranks starters higher than his room paid them: trimmed past the aces to keep starters near the 32% of the money his room spent */
       if (warTeams && warTeams.has(i)) v *= 1.3 + 0.5 * Math.random();
       // a few dollars held back for the end (9 Dec 2026): his room's teams kept about $1 for every four open spots past the first, so 198 of his 350
       // went for $2 or more and the last $2-3 bids came as late as lot 286; a team that spends down to $1 a spot as soon as it can sold the last
