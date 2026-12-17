@@ -7672,3 +7672,19 @@ html, body, button, a, input, select, label, #mkroom, #mkroom * { touch-action: 
 :root:root:root:root:root:root .mkset.mkhome0 > .mkdesk svg { width: min(100%, 520px); height: auto; }
 /* Mock draft home buttons: dark navy outline (Sean, 17 Dec 2026) */
 :root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body:not(#n0):not(#n1):not(#n2):not(#n3):not(#n4):not(#n5):not(#n6):not(#n7):not(#n8):not(#n9):not(#n10):not(#n11):not(#n12):not(#n13):not(#n14):not(#n15):not(#n16):not(#n17):not(#n18):not(#n19):not(#n20) #pitchboard .mkset.mkhome0 > .mkpagebtns > .btn { border: 2px solid #0c2340 !important; }
+/* Mock draft Trends (Sean, 17 Dec 2026) */
+.mktrends .mktrbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+.mktrends .pgline { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 3px solid #c8102e; font-size: 14px; }
+.mktrends .pgline span { color: var(--muted); }
+.mktrtiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 0 0 12px; }
+.mktrtile { border: 1px solid var(--line-soft, #d6dde6); padding: 8px 12px; }
+.mktrtile .k { font-size: 12px; color: var(--muted); }
+.mktrtile .v { font: 700 24px var(--display, "Barlow Condensed", sans-serif); }
+.mkspend .srow { display: grid; grid-template-columns: 90px minmax(0, 1fr) 120px; gap: 8px; align-items: center; margin: 6px 0; font-size: 13px; }
+.mkspend .track { height: 16px; background: var(--surface-2, #f3f6fa); position: relative; }
+.mkspend .you { height: 100%; background: #0c2340; }
+.mkspend .room { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #c8102e; }
+:root:root:root:root:root:root .mktrends .mktrbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; display: flex !important; }
+:root:root:root:root:root:root .mktrends .mktrbar > .sbview { flex: 0 0 auto !important; width: auto !important; min-width: 0; white-space: nowrap; }
+:root:root:root:root:root:root .mktrends .sbscroll { max-height: none !important; height: auto !important; }
+:root:root:root:root:root:root:root .mktrends .mktrbar { height: auto !important; min-height: 46px; padding: 5px !important; align-items: center; gap: 4px; }
