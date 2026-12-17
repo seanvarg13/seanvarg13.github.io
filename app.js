@@ -15178,7 +15178,7 @@
       const end = el("button", "btn btn-quiet", "End this draft"); end.type = "button"; end.addEventListener("click", () => siteConfirm("End this mock draft? It can't be resumed.", "End draft", () => { mkKeepEnded(); mk = null; mkRoom = false; mkSave(); render(); }));
       row.append(back, sm, end);
     } else {
-      w.append(el("p", "note", "Practice against computer teams drafting from a 2027 consensus. Start a new draft or look back at your past mocks."));
+      w.classList.add("mkhome0");
       const nw = el("button", "btn mkgo", "New mock draft"); nw.type = "button"; nw.addEventListener("click", () => { mkScreen = "setup"; render(); });
       row.append(nw);
     }
