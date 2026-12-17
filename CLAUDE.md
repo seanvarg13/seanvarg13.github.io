@@ -6942,3 +6942,5 @@ line can bring them back.
 * **No `filter` on table scrollers (Sean, 16 Dec 2026, Gausman's season table on his iPhone drawing blank cells past K%)**: the 16 Dec "Table shadows back" `filter: drop-shadow` on every table scroller made iOS Safari stop painting a sticky-column table's cells partway across. The filter is on the Bio / Playing time boxes (`.pbinfo`) only; tables keep their frame ring. Never put `filter` (or `transform`) on a scroller with sticky children.
 
 * **No page picker on the Mock draft home (Sean, 17 Dec 2026: "doesn't have that useless mock draft button up top anymore")**: `mkDrawHome` no longer draws `mkChrome`'s picker bar; the page opens on the Mock draft heading.
+
+* **The Mock draft home with a draft desk (Sean, 17 Dec 2026)**: with no draft, the home is "Mock draft" at the left, New mock draft and History side by side under it (outlined, shadowed), and an original cartoon of three made-up analysts at a "Sean's Draft Desk" under a Draft Night board in the space below (`.mkdesk`, an inline SVG in `mkDrawHome`). Not a likeness of anyone real or ESPN's set.
