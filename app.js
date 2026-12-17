@@ -15156,6 +15156,7 @@
     document.body.classList.toggle("mkhubon", !!((mkHview || (mkScreen === "setup" && !mk)) && !mkRoom && mkReady()));
     if (!mkReady()) { box.replaceChildren(mkChrome([]).row, el("p", "note", "Loading players, projections and the 2027 rankings…")); return; }
     if (mk && mk.status === "done" && !mkRoom) { mk = null; mkSave(); }   /* a finished draft lives in History; leaving its room lands on the home page (Sean, 2 Dec 2026) */
+    if (mkHview === "trends" && !mkRoom) { mkDrawTrends(box); return; }
     if (mkHview && !mkRoom) { mkDrawHist(box); return; }
     if (mkScreen === "setup" && !mk) { mkDrawSetup(box); return; }
     if (!mk || !mkRoom) { mkDrawHome(box); return; }
@@ -15183,6 +15184,7 @@
       row.append(nw);
     }
     const hs = el("button", "btn btn-quiet", "History"); hs.type = "button"; hs.addEventListener("click", () => { mkHview = "list"; mkHteam = null; render(); }); row.append(hs);
+    const tr = el("button", "btn btn-quiet", "Trends"); tr.type = "button"; tr.addEventListener("click", () => { mkHview = "trends"; render(); }); row.append(tr);
     w.append(row);
     if (!mk) { const art = el("div", "mkdesk"); art.innerHTML = "<svg viewBox=\"0 0 360 300\" role=\"img\" aria-label=\"Cartoon of three draft-night analysts at a desk\"><rect x=\"10\" y=\"10\" width=\"340\" height=\"150\" fill=\"#0c2340\"/><text x=\"180\" y=\"40\" text-anchor=\"middle\" fill=\"#fff\" font-family=\"Barlow Condensed\" font-weight=\"800\" font-size=\"24\">DRAFT NIGHT</text><g fill=\"#7bafd4\"><rect x=\"30\" y=\"56\" width=\"90\" height=\"16\"/><rect x=\"30\" y=\"78\" width=\"90\" height=\"16\"/><rect x=\"30\" y=\"100\" width=\"90\" height=\"16\"/><rect x=\"240\" y=\"56\" width=\"90\" height=\"16\"/><rect x=\"240\" y=\"78\" width=\"90\" height=\"16\"/><rect x=\"240\" y=\"100\" width=\"90\" height=\"16\"/></g><rect x=\"135\" y=\"56\" width=\"90\" height=\"60\" fill=\"#c8102e\"/><text x=\"180\" y=\"92\" text-anchor=\"middle\" fill=\"#fff\" font-family=\"Barlow Condensed\" font-weight=\"800\" font-size=\"22\">ON THE CLOCK</text><circle cx=\"80\" cy=\"168\" r=\"24\" fill=\"#f2c9a0\"/><path d=\"M56 160q24-30 48 0\" fill=\"#3a2a1a\"/><rect x=\"50\" y=\"190\" width=\"60\" height=\"50\" fill=\"#2b4a73\"/><circle cx=\"72\" cy=\"168\" r=\"3\"/><circle cx=\"88\" cy=\"168\" r=\"3\"/><path d=\"M72 178q8 6 16 0\" stroke=\"#000\" fill=\"none\" stroke-width=\"2\"/><path d=\"M150 158q30-48 64-6q-6-22-34-26q-22 0-30 32z\" fill=\"#1a1a1a\"/><circle cx=\"180\" cy=\"168\" r=\"26\" fill=\"#f0c49a\"/><path d=\"M152 160q8-38 54-8q-10-18-30-18q-20 2-24 26z\" fill=\"#1a1a1a\"/><circle cx=\"171\" cy=\"168\" r=\"3\"/><circle cx=\"189\" cy=\"168\" r=\"3\"/><path d=\"M170 180q10 8 20 0\" stroke=\"#000\" fill=\"none\" stroke-width=\"2.5\"/><rect x=\"148\" y=\"192\" width=\"64\" height=\"50\" fill=\"#0c2340\"/><rect x=\"176\" y=\"192\" width=\"8\" height=\"30\" fill=\"#c8102e\"/><rect x=\"196\" y=\"200\" width=\"34\" height=\"42\" fill=\"#c8102e\" transform=\"rotate(-12 213 221)\"/><circle cx=\"280\" cy=\"168\" r=\"24\" fill=\"#c98e5f\"/><path d=\"M256 158q24-22 48 0v-6q-24-18-48 0z\" fill=\"#222\"/><rect x=\"250\" y=\"190\" width=\"60\" height=\"50\" fill=\"#4b6b8f\"/><circle cx=\"272\" cy=\"168\" r=\"3\"/><circle cx=\"288\" cy=\"168\" r=\"3\"/><path d=\"M272 180h16\" stroke=\"#000\" stroke-width=\"2\"/><path d=\"M20 232h320l-14 60H34z\" fill=\"#7bafd4\" stroke=\"#0c2340\" stroke-width=\"3\"/><rect x=\"20\" y=\"226\" width=\"320\" height=\"10\" fill=\"#0c2340\"/><text x=\"180\" y=\"272\" text-anchor=\"middle\" fill=\"#fff\" font-family=\"Barlow Condensed\" font-weight=\"800\" font-size=\"22\">SEAN'S DRAFT DESK</text><rect x=\"66\" y=\"214\" width=\"10\" height=\"16\" fill=\"#555\"/><rect x=\"266\" y=\"214\" width=\"10\" height=\"16\" fill=\"#555\"/></svg>"; w.append(art); }
     box.append(w);
@@ -15367,6 +15369,67 @@
       const cA = [{ h: "#", v: (r) => r.rk }, nameCol, posCol, { h: "Team", k: "team", l: 1, v: (r) => r.tn }, slotCol].concat(auc ? [costCol] : [], [pickCol, projCol]);
       w.append(el("h4", "pwh", mkHmode === "price" ? (auc ? "All players by price" : "All players by projection") : (auc ? "All players in the order they were bid" : "All players in pick order")));
       w.append(mkHTable("mkteam mkall", cA, mkHSort(all, st).map((r, n) => Object.assign(r, { rk: n + 1 })), null, redraw));
+    }
+  }
+
+  /* Trends (Sean, 17 Dec 2026): every player across the mocks in History — auction prices or snake picks, by time frame and position */
+  const mkTr = { kind: "auction", win: "all", pos: "all", k: "avg", d: 1 };
+  function mkDrawTrends(box) {
+    box.replaceChildren(mkXRow());
+    const w = el("div", "mkset mkhist mktrends"); box.append(w);
+    const auc = mkTr.kind === "auction", now = Date.now();
+    let H = mkHist().filter((e) => e.d && e.d.set && e.d.log && e.d.log.length && (e.d.set.type === "auction") === auc).sort((a, b) => b.at - a.at);
+    if (mkTr.win === "30") H = H.filter((e) => now - e.at < 30 * 864e5); else if (mkTr.win === "7") H = H.filter((e) => now - e.at < 7 * 864e5); else if (mkTr.win === "5") H = H.slice(0, 5);
+    const bar = el("div", "sbviews lbviews mktrbar"), grp = (k, opts) => { for (const [v, l] of opts) { const b = el("button", "sbview" + (mkTr[k] === v ? " on" : ""), l); b.type = "button"; b.addEventListener("click", () => { mkTr[k] = v; if (k === "kind") mkTr.k = "avg"; mkDrawTrends(box); }); bar.append(b); } };
+    grp("kind", [["auction", "Auction"], ["snake", "Snake"]]); grp("win", [["all", "All time"], ["30", "Last 30 days"], ["7", "Last 7 days"], ["5", "Last 5 drafts"]]); grp("pos", [["all", "All"], ["H", "Hitters"], ["SP", "SP"], ["RP", "RP"]]);
+    w.append(el("h2", "mkh", "Trends"), bar);
+    const kindOf = (x) => !x ? "H" : x.type === "H" ? "H" : x.role === "RP" ? "RP" : "SP";
+    const P = new Map(); let fin = 0, finN = 0, myFirst = 0, myFirstN = 0;
+    const spend = { H: 0, SP: 0, RP: 0 }, LOTS = [25, 50, 100, 150], left = LOTS.map(() => [0, 0, 0]);
+    for (const e of H) {
+      const d = e.d, me = d.teams.findIndex((t) => t.me), T = d.teams.length, B = d.set.budget || 200;
+      try { const R = mkHRows(d).sort((a, b) => b.pts - a.pts); const r = R.findIndex((z) => z.ti === me); if (r >= 0) { fin += r + 1; finN++; } } catch {}
+      const myL = d.log.filter((l) => l.t === me); if (myL.length) { myFirst += myL[0].n; myFirstN++; }
+      for (const l of d.log) {
+        const x = mkP(l.k), q = P.get(l.k) || { k: l.k, x, n: 0, sum: 0, lo: Infinity, hi: -Infinity, lot: 0, mine: 0, msum: 0 };
+        const v = auc ? (l.cost || 0) : l.n; q.n++; q.sum += v; q.lo = Math.min(q.lo, v); q.hi = Math.max(q.hi, v); q.lot += l.n;
+        if (l.t === me) { q.mine++; q.msum += v; if (auc) spend[kindOf(x)] += l.cost || 0; }
+        P.set(l.k, q);
+      }
+      if (auc) LOTS.forEach((L, i) => { const upto = d.log.filter((l) => l.n <= L); const mine = upto.filter((l) => l.t === me).reduce((s, l) => s + (l.cost || 0), 0), all = upto.reduce((s, l) => s + (l.cost || 0), 0);
+        left[i][0] += 1 - mine / B; left[i][1] += 1 - all / (B * T); left[i][2]++; });
+    }
+    const N = H.length, kind = auc ? (N === 1 ? "auction" : "auctions") : (N === 1 ? "snake draft" : "snake drafts");
+    if (!N) { w.append(el("p", "note", `No ${kind} in History for this time frame yet. Finished and ended mocks are added automatically.`)); return; }
+    const dol = mkDollars(mkSet, true);
+    let rows = [...P.values()].filter((q) => mkTr.pos === "all" || kindOf(q.x) === mkTr.pos).map((q) => ({ q, nm: q.x ? q.x.name : q.k, pos: q.x ? mkPosTag(q.x) : "", avg: q.sum / q.n, lo: q.lo, hi: q.hi, lot: q.lot / q.n, n: q.n, myn: q.mine, my: q.mine ? q.msum / q.mine : null, adp: q.x ? q.x.adp : 9999, dl: dol.get(q.k) || 0 }));
+    const lineT = el("div", "pgline"); lineT.append(el("b", null, `${rows.length} players · ${N} ${kind} · ${{ all: "all time", 30: "last 30 days", 7: "last 7 days", 5: "last 5 drafts" }[mkTr.win]}`), el("span", null, ` by ${auc ? "average price" : "average pick"}`)); w.append(lineT);
+    const tiles = el("div", "mktrtiles"), tile = (k, v) => { const t = el("div", "mktrtile"); t.append(el("div", "k", k), el("div", "v", v)); tiles.append(t); };
+    tile("Drafts", String(N));
+    if (auc) { tile("Your avg on hitters", "$" + Math.round(spend.H / N)); tile("Your avg on SP", "$" + Math.round(spend.SP / N)); tile("Your avg on RP", "$" + Math.round(spend.RP / N)); }
+    else if (myFirstN) tile("Your avg 1st pick", "#" + (myFirst / myFirstN).toFixed(1));
+    if (finN) tile("Your avg finish", `${(fin / finN).toFixed(1)} of ${H[0].d.teams.length}`);
+    w.append(tiles);
+    const f1 = (v) => (v == null ? "–" : auc ? "$" + v.toFixed(1) : v.toFixed(1));
+    const cols = [{ h: "Rk", v: (r) => r.rk }, { h: "Player", k: "nm", l: 1, v: (r) => r.nm }, { h: "Pos", v: (r) => r.pos },
+      { h: auc ? "Avg $" : "Avg pick", k: "avg", d0: auc ? -1 : 1, v: (r) => f1(r.avg) }, { h: auc ? "Low" : "Earliest", k: "lo", v: (r) => auc ? "$" + r.lo : r.lo }, { h: auc ? "High" : "Latest", k: "hi", v: (r) => auc ? "$" + r.hi : r.hi },
+      auc ? { h: "Avg lot", k: "lot", v: (r) => r.lot.toFixed(0) } : { h: "Avg round", k: "lot", v: (r) => Math.ceil(r.avg / (H[0].d.teams.length || 12)) },
+      { h: "Drafted", k: "n", d0: -1, v: (r) => `${r.n} of ${N}` }, { h: auc ? "You bought" : "You took", k: "myn", d0: -1, v: (r) => `${r.myn} of ${N}` }, { h: auc ? "Your avg $" : "Your avg pick", k: "my", v: (r) => f1(r.my) }]
+      .concat(auc ? [{ h: "Vs room", k: "vs", v: (r) => (r.my == null ? "–" : (r.my - r.avg >= 0 ? "+" : "") + (r.my - r.avg).toFixed(1)) }, { h: "$ column", k: "dl", d0: -1, v: (r) => (r.dl ? "$" + r.dl : "–") }] : [], [{ h: "ADP", k: "adp", v: (r) => (r.adp < 9999 ? r.adp : "–") }]);
+    rows.forEach((r) => { r.vs = r.my == null ? -1e9 : r.my - r.avg; });
+    if (mkTr.k === "avg" && auc && mkTr.d === 1) mkTr.d = -1;
+    const st = { k: mkTr.k, d: mkTr.d };
+    rows.sort((a, b) => { const x = a[st.k] ?? 1e9, y = b[st.k] ?? 1e9; return (x < y ? -1 : x > y ? 1 : 0) * st.d || a.adp - b.adp; }).forEach((r, i) => { r.rk = i + 1; });
+    const tbw = mkHTable("mkteam mktrt", cols, rows.map((r) => Object.assign({}, r, { mine: false })), st, () => { mkTr.k = st.k; mkTr.d = st.d; mkDrawTrends(box); });
+    w.append(tbw);
+    if (auc) {
+      w.append(el("h4", "pwh", "Your money left, by lot"));
+      const sp = el("div", "mkspend");
+      LOTS.forEach((L, i) => { const [y, r, c] = left[i]; if (!c) return; const yp = Math.round((y / c) * 100), rp = Math.round((r / c) * 100);
+        const row = el("div", "srow"), tr = el("div", "track"), you = el("div", "you"), rm = el("div", "room"); you.style.width = Math.max(0, yp) + "%"; rm.style.left = Math.max(0, rp) + "%"; tr.append(you, rm);
+        row.append(el("span", null, "After lot " + L), tr, el("span", null, `you ${yp}% · room ${rp}%`)); sp.append(row); });
+      sp.append(el("p", "note", "Navy bar: your share of the budget still unspent, averaged over the drafts. Red tick: the room's average."));
+      w.append(sp);
     }
   }
   function mkDrawSetup(box) {
