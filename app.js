@@ -14867,7 +14867,7 @@
       // a few dollars held back for the end (9 Dec 2026): his room's teams kept about $1 for every four open spots past the first, so 198 of his 350
       // went for $2 or more and the last $2-3 bids came as late as lot 286; a team that spends down to $1 a spot as soon as it can sold the last
       // 180 players at $1 (152 in his room) and the $2s dried up (11 against 34). The reserve runs out as the roster fills
-      return Math.max(1, Math.min(mkMaxBid(t) - Math.floor(Math.max(0, mkOpen(t) - 1) / 8), Math.round(v)));
+      return Math.max(1, Math.min(mkMaxBid(t) - Math.floor(Math.max(0, mkOpen(t) - 1) / 3), Math.round(v)));
     });
     mk.clock = mk.set.bidSecs * 1000; mkSave(); mkDraw(); mkAutoSell(ti);
   }
@@ -14900,7 +14900,7 @@
   const MK_CAL = [[1, 1.1], [4, 1.1], [5, 1.0], [6, 0.96], [7, 0.9], [10, 0.85], [16, 0.88], [28, 0.8], [40, 0.72], [55, 0.74], [75, 0.78], [95, 0.84], [105, 0.85], [135, 0.9], [165, 0.9], [195, 1.05], [225, 1.0], [255, 1.05], [290, 1]];
   // per-slot correction (Sean, 14 Dec 2026: "precisely aligned"): the room's mean price at each slot of the board against his n-th dearest price,
   // fitted by tools/mock_check.cjs runs (scratch cal.cjs), multiplied onto MK_CAL
-  const MK_FIT = [[1, 0.934], [2, 1.126], [4, 1.046], [6, 1.07], [8, 1.0], [12, 1.1], [18, 1.14], [26, 1.15], [31, 1.12], [38, 1.06], [45, 1.1], [53, 1.08], [62, 1.04], [71, 0.95], [80, 1.0], [91, 1.25], [101, 1.45], [113, 1.4], [138, 1.1], [163, 0.773], [188, 0.644], [216, 0.603], [246, 0.608], [308, 0.636]];
+  const MK_FIT = [[1, 0.934], [2, 1.126], [4, 1.046], [6, 1.07], [8, 0.94], [12, 1.06], [18, 1.1], [26, 1.08], [31, 1.05], [38, 1.0], [45, 1.03], [53, 0.92], [62, 0.86], [71, 0.8], [80, 0.85], [91, 1.0], [101, 1.35], [113, 1.5], [138, 1.4], [163, 1.15], [188, 0.95], [216, 0.7], [246, 0.608], [308, 0.636]];
   function mkCalib(a) { return mkCalib0(a) * mkInterp(MK_FIT, a); }
   function mkInterp(c, a) {
     if (a <= c[0][0]) return c[0][1]; if (a >= c[c.length - 1][0]) return c[c.length - 1][1];
