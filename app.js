@@ -14667,7 +14667,7 @@
     const pool = mkPool();
     if (!mkSpRk || mkSpRk.pool !== pool) { const m = new Map(); pool.filter((y) => y.type === "P" && y.role !== "RP").sort((a, b) => a.adp - b.adp).forEach((y, i) => m.set(y.k, i)); mkSpRk = { pool, m }; }
     const r = mkSpRk.m.get(x.k);
-    return r != null && r < MK_SPT.length ? MK_SPT[r] : x.adp > 10 ? 0.88 : 1;
+    return x.adp > 10 ? 1.35 : 1;   /* the NFBC + FanRanked board (back 17 Dec 2026): starters past ADP 10 x1.35, as fitted 15 Dec */
   };
   const mkRpMul = (x) => { if (!x || x.role !== "RP") return 1; const r = mkRpRank(x); return 0.38 * (r != null && r < MK_RPT.length ? MK_RPT[r] : 1); };
   // what the room pays (Sean, 10 Dec 2026, after the $ column read Ohtani $98 and Soto $58 where the computer teams paid about $114 and $45): the
