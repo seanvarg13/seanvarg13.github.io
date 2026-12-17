@@ -10,7 +10,7 @@ const fs = require("fs"), path = require("path");
 const src = fs.readFileSync(path.join(__dirname, "..", "app.js"), "utf8");
 const grab = (re) => JSON.parse(src.match(re)[1]);
 const MKT = grab(/const MK_MKT = \{[^}]*prices: (\[[^\]]*\])/), TOP = grab(/const MK_TOP = (\[[^\]]*\])/), P = TOP.concat(MKT.slice(TOP.length));
-const RPM = +src.match(/const mkRpMul = \(x\) => \(x && x\.role === "RP" \? ([\d.]+) : 1\)/)[1];
+const RPT = grab(/const MK_RPT = (\[[^\]]*\])/), RPB = +src.match(/const mkRpMul = [^\n]*?return ([\d.]+) \*/)[1];   // a reliever's 0.38 × his place among relievers by ADP (MK_RPT)
 // mkCurve in app.js for Sean's room (14 teams, $200, 25 spots): the n-th player by ADP gets the n-th price
 function curve(N, T, B) {
   const M = 14 * 25, tot = 14 * 200, sc = M / N, at = (i) => (i < P.length ? P[i] : 0);
@@ -24,7 +24,8 @@ for (const f of process.argv.slice(2)) { const d = JSON.parse(fs.readFileSync(f,
 if (!sims.length) { console.error("usage: node tools/mock_paid.cjs sims.json [more.json …]   (save them with: node tools/mock_check.cjs 60 sims.json)"); process.exit(2); }
 const S = sims.length, by = new Map();
 for (const s of sims) for (const l of s.log) if (l.adp != null && l.adp <= 350) (by.get(l.k) || by.set(l.k, { adp: l.adp, pos: l.pos, c: [] }).get(l.k)).c.push(l.cost);
-const rows = [...by.values()].map((x) => ({ ...x, base: Math.max(1, C[x.adp - 1] * (x.pos === "RP" ? RPM : 1)), paid: x.c.reduce((a, b) => a + b, 0) / x.c.length, w: x.c.length / S }));
+const rpOrd = [...by.values()].filter((x) => x.pos === "RP").sort((a, b) => a.adp - b.adp), rpm = (x) => { const r = rpOrd.indexOf(x); return RPB * (r >= 0 && r < RPT.length ? RPT[r] : 1); };
+const rows = [...by.values()].map((x) => ({ ...x, base: Math.max(1, C[x.adp - 1] * (x.pos === "RP" ? rpm(x) : 1)), paid: x.c.reduce((a, b) => a + b, 0) / x.c.length, w: x.c.length / S }));
 const K = [1, 2, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25, 30, 40, 50, 60, 75, 90, 105, 120, 140, 160, 180, 200, 225, 250, 280, 320, 350], bw = +(process.env.BW || 0.15);
 const fit = (kind, k) => { let sp = 0, sb = 0, sw = 0; for (const r of rows) { if (kind !== "all" && r.pos !== kind) continue; const d = Math.log(r.adp / k), w = Math.exp(-d * d / (2 * bw * bw)) * r.w; sp += w * r.paid; sb += w * r.base; sw += w; } return sw > 0.5 ? sp / sb : null; };
 const out = { k: K, H: [], SP: [], RP: [] };
