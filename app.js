@@ -14687,7 +14687,7 @@
   }
   function mkDollars(set, room) {
     const N = set.teams * mkSlotList(set.roster).length, curve = mkCurve(N, set.teams, set.budget, set.auctionHistory), out = new Map();
-    mkPool().forEach((x) => out.set(x.k, x.adp <= N ? Math.max(1, Math.round(curve[x.adp - 1] * mkRpMul(x) * (room ? mkPaidMul(x) : 1))) : 0));
+    mkPool().forEach((x) => out.set(x.k, x.adp <= N ? Math.max(1, Math.round(curve[x.adp - 1] * mkRpMul(x) * 1)) : 0));
     return out;
   }
   // computer teams draft with a style each (stars and scrubs, balanced, bargain hunters, early spenders, pitching- or hitting-heavy),
