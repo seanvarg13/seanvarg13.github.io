@@ -15167,7 +15167,7 @@
   /* the Mock draft home (Sean, 2 Dec 2026: "one kinda default home page that lets you choose"): a paused draft to return to, New mock draft, History */
   function mkDrawHome(box) {
     mkScreen = "home"; mkHview = null;
-    box.replaceChildren(mkChrome([]).row);
+    box.replaceChildren();
     const w = el("div", "mkset mkcard"); w.append(el("h2", "mkh", "Mock draft"));
     const row = el("div", "mkpagebtns");
     if (mk) {
