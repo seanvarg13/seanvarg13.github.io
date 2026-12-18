@@ -12989,6 +12989,11 @@
   // them — the season table's heat pools (sb / sbp / sbx, with the three park-carrying keys both ways round the switch / iso), the league leaders
   // (the hitters' with and without the parks) and the HR/FB league — built by the same functions the page runs, so a player's page reads one
   // small file a season and shows the numbers the whole files would, to the digit (28 Oct 2026, from the review: item 5)
+  // hist/xngap.js by the site's own xnERA (nERA − xnERA, BF per MLB season), so the season table matches the header and bars (18 Dec 2026)
+  window.__xnGap = (y) => new Promise((res) => { const key = y == DATA.meta.season ? CUR.key : "mlb-" + y; ensureHist(key);
+    (function w() { const ds = histDataset(key); if (!ds) return setTimeout(w, 200); res(withDataset(ds, () => withWindow(NOWIN, () => withSplit(NONE, () => { const o = {};
+      for (const p of ds.players) { if (p.type !== "P") continue; const st = rankIn("P", p), n = V(p).m.nera, bf = (p.ctx || {}).PAw || p.bf || 0;
+        if (st && st.xnera != null && n != null) o[p.id] = [Math.round(100 * (n - st.xnera)) / 100, Math.round(bf)]; } return o; })))); })(); });
   window.__lgData = () => new Promise((res, rej) => {
     window.__wholeCareer = true; const t0 = Date.now();
     ensureScript("hist/career.js", careerReady); ensureScript("hist/career-bb.js", sbxReady);
