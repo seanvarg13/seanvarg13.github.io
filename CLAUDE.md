@@ -4791,6 +4791,7 @@ changed and the repo's copy is sitting in `logs/tools-conflicts/`.
     sorted by name — the browser lists custom properties in an order that follows which ones the sheet declares) before and after in 92
     states (scratch `cssprune/cs2.js`): 28 pages, card tabs, menus and dialogs on a phone and a desktop, 18 of them in dark mode too. app.js 1.31 MB → 1.23 (411 → 391 KB gzipped),
     styles.css 699 → 642 KB (124 → 116).
+  - **18 Dec 2026**: NFBC's ADP refreshed (106 drafts, 850 matched) and FanRanked's (760).
   - **16 Nov 2026**: NFBC's ADP is in (30 drafts since 1 Oct; 818 players matched, an `nfbc` source at weight 2 in `hist/adp-2027.js`); ESPN still has no 2027 game.
   - **The off-season refresh**: `tools/build_offseason.py` — `check`, `proj` (FanGraphs' Steamer, and ZiPS once out: every category they project,
     averaged per PA / per out, Steamer's playing time; build_proj27.py's Marcel fills the rest and the players they don't project → `hist/proj-2027.js`
@@ -5423,6 +5424,7 @@ changed and the repo's copy is sitting in `logs/tools-conflicts/`.
   `V()`, the pools and the day rows don't read the team, so nothing else moves; `hist/home.js` carries the build's team strings.
   **1 Nov 2026**: the off-season check's `moves` rewrote the file — 163 players since 28 Sep (7 to a new club: two minors signings, three
   waiver claims, two trades; 156 free agents / releases). A trade now reads "Traded to Tigers from BOS" (`moveWords`; "by" for signings and claims).
+  **18 Dec 2026**: 332 players (202 to a new club).
   **16 Nov 2026**: 193 players (10 to a new club, 183 free agents / releases).
 
 * **The service worker (Sean, 28 Oct 2026, item 20 of the review's picks: "Instant opens. A service worker caching the app, data.js and the hist
