@@ -8571,60 +8571,89 @@
      pitcher hand (vs LHP / RHP; a pitcher's vs LHB / RHB), home / away and a pitcher's SP / RP, always the whole season whatever filters the card has.
      Fantasy = the card's scoring preset on that part of the season's game logs (a hand split shares each game's line out by that day's Statcast rows, so it's an
      estimate); Raw = the site's own rates for the same split (wOBA, xwOBA, K%, BB% ...; a pitcher's nERA ...). */
+  /* Splits, two bars (Sean, 18 Dec 2026: "the first bar allowing us to select the stat type ... the second is like by month handedness"): stat type
+     Standard / Fantasy / Raw, then the split — Platoon, Home / Away, Month, Role (a pitcher who both started and relieved). Standard is the season
+     table's columns where a split can carry them; counts and the slash line from the official game logs (a hand split shares each game's line out by
+     that day's Statcast rows, an estimate), the rates the site's own V() in that split / month. Always the card's whole season, whatever its filters. */
   function renderSplitsTab(p) {
-    const box = el("div", "rollbox brbox splitsbox"), grp = p.type === "H" ? "H" : "P", mode = state.spMode === "raw" ? "raw" : "fantasy";
-    box.append(viewBar([["fantasy", "Fantasy"], ["raw", "Raw"]], mode, (k) => { state.spMode = k; savePrefs(); render(); }));
+    const box = el("div", "rollbox brbox splitsbox"), grp = p.type === "H" ? "H" : "P", g = grp === "H" ? "H" : (p.primary === "RP" ? "RP" : "SP");
+    const mode = ["std", "fantasy", "raw"].includes(state.spMode) ? state.spMode : "std";
+    const BYS = [["hand", "Platoon"], ["venue", "Home / Away"], ["month", "Month"]]; if (grp === "P" && bothRoles(p)) BYS.push(["role", "Starter / Reliever"]);
+    const by = BYS.some(([k]) => k === state.spBy) ? state.spBy : "hand";
+    box.append(viewBar([["std", "Standard"], ["fantasy", "Fantasy"], ["raw", "Raw"]], mode, (k) => { state.spMode = k; savePrefs(); render(); }));
+    const b2 = viewBar(BYS, by, (k) => { state.spBy = k; savePrefs(); render(); }); b2.classList.add("spby"); box.append(b2);
     const hd = el("div", "rollhd"); hd.append(el("span", "rollname", "Splits")); box.append(hd);
-    if (DS.level !== "MLB" && mode === "fantasy") { box.append(el("p", "note", "Fantasy points are for MLB seasons.")); return box; }
-    const hl = p.type === "H" ? ["vs LHP", "vs RHP"] : ["vs LHB", "vs RHB"];
-    const rows = [["Full season", { hand: "all", venue: "all", role: "all" }], [hl[0], { hand: "L", venue: "all", role: "all" }], [hl[1], { hand: "R", venue: "all", role: "all" }],
-                  ["Home", { hand: "all", venue: "home", role: "all" }], ["Away", { hand: "all", venue: "away", role: "all" }]];
-    if (grp === "P" && bothRoles(p)) rows.push(["As SP", { hand: "all", venue: "all", role: "sp" }], ["As RP", { hand: "all", venue: "all", role: "rp" }]);
-    if (needsRowsFor(rows) && !DS.ready(p.type)) { DS.load(p.type); box.append(el("p", "note", "Loading game-by-game data…")); return box; }
-    const PCT = (k) => ({ key: k, unit: "%", dec: 1 });
-    if (mode === "fantasy") {
-      const y = String(DS.season); if (DS.kind || DS.multi || !FYEARS.includes(y)) { box.append(el("p", "note", "Fantasy splits cover the last three MLB regular seasons.")); return box; }
-      fEnsure(y); const F = fData(y); if (!F) { box.append(el("p", "note", "Loading fantasy stats…")); return box; }
-      const all = fGamesOf(F, grp, p.id); if (!all || !all.length) { box.append(el("p", "note", "No MLB games to score.")); return box; }
-      const pre = fpreset(), w = pre.w[grp] || {};
-      const heads = grp === "H"
-        ? [["Split", "l f1"], ["G"], ["PA"], ["Pts"], ["Pts/G", "", "Fantasy points per game"], ["Pts/PA", "", "Fantasy points per plate appearance"], ["HR"], ["R"], ["RBI"], ["SB"]]
-        : [["Split", "l f1"], ["G"], ["GS"], ["IP"], ["Pts"], ["Pts/G", "", "Fantasy points per game"], ["Pts/GS", "", "Fantasy points per start (starts only)"], ["Pts/IP", "", "Fantasy points per inning"], ["K"], ["ER"]];
-      const { tb, fin, wrap } = brTable([["", 1], [`${y} · ${pre.name}`, heads.length - 1]], heads); wrap.querySelector("tr.over th").classList.add("f1");
-      for (const [lab, sp] of rows) {
-        let g0 = all; if (sp.role === "sp" || sp.role === "rp") g0 = g0.filter((x) => (sp.role === "sp" ? x.GS : !x.GS));
-        const g1 = fWindow(g0, grp, { lo: 0, hi: 0, last: 0, venue: sp.venue, hand: sp.hand }, sp.hand !== "all" ? fDayShares(DS, p, sp.hand) : null);
-        const tr = el("tr", sp.hand === "all" && sp.venue === "all" && sp.role === "all" ? "tot first" : null);
-        if (!g1.length) { tr.append(el("td", "l f1", lab), ...heads.slice(1).map(() => el("td", null, "–"))); tb.append(fin(tr)); continue; }
-        const o = fSum(g1, grp), tot = fPts(w, o), pg = o.G ? tot / o.G : null;
-        const cells = grp === "H"
-          ? [o.G, Math.round(o.PA), f1(tot), f2(pg), o.PA ? (tot / o.PA).toFixed(3) : "–", Math.round(o.HR), Math.round(o.R), Math.round(o.RBI), Math.round(o.SB)]
-          : [o.G, Math.round(o.GS), outsIP(o.OUTS), f1(tot), f2(pg), o.GS ? f2(g1.filter((x) => x.GS).reduce((a, x) => a + fPts(w, fDerive(Object.assign({}, x), "P")), 0) / g1.filter((x) => x.GS).length) : "–", o.OUTS ? f2(tot / (o.OUTS / 3)) : "–", Math.round(o.K), Math.round(o.ER)];
-        tr.append(el("td", "l f1", lab), ...cells.map((c) => el("td", null, String(c)))); tb.append(fin(tr));
-      }
-      box.append(wrap);
-      box.append(el("p", "note", "The full season's game logs under the scoring picked on the Fantasy tab. A hand split shares each game's line out by that day's Statcast rows, so the two hand splits add up to the season and each side is an estimate."));
-      if (grp === "H") box.append(splitMonths(p, all, w, y));
-      return box;
+    const y = String(DS.season), mlbF = !DS.kind && !DS.multi && DS.level === "MLB" && FYEARS.includes(y);
+    if (mode === "fantasy" && !mlbF) { box.append(el("p", "note", "Fantasy splits cover the last three MLB regular seasons.")); return box; }
+    let all = null;
+    if (mlbF) { fEnsure(y); const F = fData(y); if (!F) { box.append(el("p", "note", "Loading game logs…")); return box; } all = fGamesOf(F, grp, p.id) || []; }
+    if (by === "month" && !all) { box.append(el("p", "note", "Monthly splits cover the last three MLB regular seasons.")); return box; }
+    if (!DS.ready(p.type)) { DS.load(p.type); box.append(el("p", "note", "Loading game-by-game data…")); return box; }
+    const iso = (d) => { const t = String(d); return `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}`; };
+    const A = { hand: "all", venue: "all", role: "all" }, hl = grp === "H" ? ["vs LHP", "vs RHP"] : ["vs LHB", "vs RHB"];
+    const rows = [];   // {lab, sp, win, games, tot}
+    if (by === "month") {
+      const MN = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], gm = (d) => { const m = Math.floor(d / 100) % 100; return m <= 4 ? 4 : m >= 9 ? 9 : m; };
+      const M = new Map(); for (const x of all) { const k = gm(x.date); if (!M.has(k)) M.set(k, []); M.get(k).push(x); }
+      for (const k of [...M.keys()].sort((a, b) => a - b)) { const gs = M.get(k); rows.push({ lab: k === 4 ? "Mar/Apr" : k === 9 ? "Sep/Oct" : MN[k], sp: A, win: { from: iso(gs[0].date), to: iso(gs[gs.length - 1].date), last: "" }, games: gs }); }
+    } else {
+      const S = by === "hand" ? [[hl[0], { hand: "L" }], [hl[1], { hand: "R" }]] : by === "venue" ? [["Home", { venue: "home" }], ["Away", { venue: "away" }]] : [["As SP", { role: "sp" }], ["As RP", { role: "rp" }]];
+      for (const [lab, o] of S) rows.push({ lab, sp: Object.assign({}, A, o), win: NOWIN });
     }
-    const keys = grp === "H"
-      ? [["PA", null], ["wOBA", { key: "woba", dec: 3 }], ["xwOBA", { key: "xwd", dec: 3 }], ["K%", PCT("k")], ["BB%", PCT("bb")], ["Whiff%", PCT("whf")], ["Barrel%", PCT("brl")], ["Avg EV", { key: "ev", dec: 1, unit: "mph" }]]
-      : [["BF", null], ["nERA", { key: "nera", dec: 2 }], ["K%", PCT("k")], ["BB%", PCT("bb")], ["K-BB%", PCT("kbb")], ["Whiff%", PCT("whf")], ["GB%", PCT("gb")], ["Popup%", PCT("pu")]];
-    const heads = [["Split", "l f1"], ...keys.map(([h]) => [h])];
-    const { tb, fin, wrap } = brTable([["", 1], [`${DS.label || DS.season}`, heads.length - 1]], heads); wrap.querySelector("tr.over th").classList.add("f1");
-    for (const [lab, sp] of rows) {
-      const tr = el("tr", sp.hand === "all" && sp.venue === "all" && sp.role === "all" ? "tot first" : null);
-      const pv = withWindow(NOWIN, () => withSplit(sp, () => V(p)));
-      const m = (pv && pv.m) || {}, c = (pv && pv.ctx) || {};
-      tr.append(el("td", "l f1", lab));
-      for (const [h, d] of keys) {
-        if (!d) { const n = grp === "H" ? (c.PA ?? pv.pa) : (c.PAw ?? pv.bf); tr.append(el("td", null, n == null ? "–" : String(Math.round(n)))); continue; }
-        const v = m[d.key]; tr.append(el("td", null, v == null || Number.isNaN(v) ? "–" : fmt(v, d)));
+    rows.push({ lab: "Full season", sp: A, win: NOWIN, games: all, tot: true });
+    const gamesOf = (r) => { if (!all) return null; if (r.games) return r.games; let g0 = all; if (r.sp.role !== "all") g0 = g0.filter((x) => (r.sp.role === "sp" ? x.GS : !x.GS));
+      return fWindow(g0, grp, { lo: 0, hi: 0, last: 0, venue: r.sp.venue, hand: r.sp.hand }, r.sp.hand !== "all" ? fDayShares(DS, p, r.sp.hand) : null); };
+    const viewOf = (r) => withWindow(r.win, () => withSplit(r.sp, () => { const pv = V(p); let st = null; if (grp === "P") { try { const pl = pool(g); st = pl.stats.get(p.type + p.id) || rankIn(g, p); } catch (e) { st = null; } } return { pv, st }; }));
+    const pre = fpreset(), w = pre.w[grp] || {}, PCT = (v) => (v == null || Number.isNaN(v) ? "–" : (+v).toFixed(1) + "%"), N = (v) => (v == null ? "–" : String(Math.round(v)));
+    const x3 = (v) => (v == null || Number.isNaN(v) ? "–" : fmtX(v)), d2 = (v) => (v == null || Number.isNaN(v) ? "–" : (+v).toFixed(2));
+    const full = (fn) => withWindow(NOWIN, () => withSplit(NONE, fn)), FS = full(() => pool(g).sorted || {});
+    const heat = (td, arr, v, lo) => { if (v != null && arr && arr.length) heatTd(td, insertPct(arr, lo ? -v : v)); return td; };
+    let groups, heads, cellsOf;
+    if (mode === "fantasy") {
+      heads = grp === "H" ? ["G", "PA", "Pts", "Pts/G", "Pts/PA", "HR", "R", "RBI", "SB"] : ["G", "GS", "IP", "Pts", "Pts/G", "Pts/GS", "Pts/IP", "K", "ER"];
+      groups = [[`${y} · ${pre.name}`, heads.length]];
+      cellsOf = (r) => { const gs = gamesOf(r); if (!gs || !gs.length) return null; const o = fSum(gs, grp), tot = fPts(w, o), pg = o.G ? tot / o.G : null;
+        if (grp === "H") return [o.G, Math.round(o.PA), f1(tot), f2(pg), o.PA ? (tot / o.PA).toFixed(3) : "–", N(o.HR), N(o.R), N(o.RBI), N(o.SB)];
+        const st = gs.filter((x) => x.GS); return [o.G, N(o.GS), outsIP(o.OUTS), f1(tot), f2(pg), st.length ? f2(st.reduce((a, x) => a + fPts(w, fDerive(Object.assign({}, x), "P")), 0) / st.length) : "–", o.OUTS ? f2(tot / (o.OUTS / 3)) : "–", N(o.K), N(o.ER)]; };
+    } else if (mode === "std") {
+      if (grp === "H") {
+        heads = ["wOBA", "xwOBA", "G", "PA", "HR", "R", "RBI", "BB%", "K%", "BABIP", "AVG", "OBP", "SLG", "OPS", "ISO"];
+        groups = [["", 2], ["", 5], ["", 2], ["", 1], ["", 5]];
+        cellsOf = (r) => { const { pv } = viewOf(r), m = (pv && pv.m) || {}, gs = gamesOf(r), o = gs && gs.length ? fSum(gs, "H") : null;
+          const xc = heat(el("td", null, x3(m.xwd)), FS.xwd, m.xwd);
+          const d1 = o ? o.AB + o.BB + (o.HBP || 0) + (o.SF || 0) : 0, avg = o && o.AB ? o.H / o.AB : m.ba, obp = o && d1 ? (o.H + o.BB + (o.HBP || 0)) / d1 : null, slg = o && o.AB ? o.TB / o.AB : m.slg;
+          return [x3(m.woba), xc, o ? o.G : "–", o ? N(o.PA) : N(pv && pv.ctx && pv.ctx.PA), o ? N(o.HR) : "–", o ? N(o.R) : "–", o ? N(o.RBI) : "–", PCT(m.bb), PCT(m.k), x3(m.babip),
+                  x3(avg), x3(obp), x3(slg), obp != null && slg != null ? x3(obp + slg) : "–", avg != null && slg != null ? x3(slg - avg) : "–"]; };
+      } else {
+        heads = ["SIERA", "nERA", "xnERA", "Z-O", "G", "GS", "IP", "K%", "BB%", "K-BB%", "PU%", "GB%", "Whiff%", "xBB%"];
+        groups = [["", 4], ["", 3], ["", 5], ["", 2]];
+        cellsOf = (r) => { const { pv, st } = viewOf(r), m = (pv && pv.m) || {}, gs = gamesOf(r), o = gs && gs.length ? fSum(gs, "P") : null, xn = st ? st.xnera : null;
+          const zo = m.zcon != null && m.osw != null ? m.zcon - m.osw : null;
+          return [heat(el("td", null, d2(m.siera)), FS.siera, m.siera, true), heat(el("td", null, d2(m.nera)), FS.nera, m.nera, true), heat(el("td", null, d2(xn)), FS.xnera, xn, true), zo == null ? "–" : zo.toFixed(1),
+                  o ? o.G : "–", o ? N(o.GS) : "–", o ? outsIP(o.OUTS) : "–", PCT(m.k), PCT(m.bb), heat(el("td", null, PCT(m.kbb)), FS.kbb, m.kbb), PCT(m.pu), PCT(m.gb), PCT(m.whf), PCT(m.xbbf)]; };
       }
+    } else {
+      const keys = grp === "H"
+        ? [["PA", null], ["wOBA", "woba", 3], ["xwOBA", "xwd", 3], ["K%", "k", 1, "%"], ["BB%", "bb", 1, "%"], ["Whiff%", "whf", 1, "%"], ["Barrel%", "brl", 1, "%"], ["Avg EV", "ev", 1]]
+        : [["BF", null], ["nERA", "nera", 2], ["K%", "k", 1, "%"], ["BB%", "bb", 1, "%"], ["K-BB%", "kbb", 1, "%"], ["Whiff%", "whf", 1, "%"], ["GB%", "gb", 1, "%"], ["Popup%", "pu", 1, "%"]];
+      heads = keys.map((k) => k[0]); groups = [[`${DS.label || DS.season}`, heads.length]];
+      cellsOf = (r) => { const { pv } = viewOf(r), m = (pv && pv.m) || {}, c = (pv && pv.ctx) || {};
+        return keys.map(([, k, dc, u]) => (k == null ? N(grp === "H" ? (c.PA ?? pv.pa) : (c.PAw ?? pv.bf)) : m[k] == null || Number.isNaN(m[k]) ? "–" : (+m[k]).toFixed(dc) + (u || ""))); };
+    }
+    // the group rules (a heavier line after each group)
+    const ends = new Set(); { let i = 0; for (const [, n] of groups) { i += n; ends.add(i - 1); } }
+    const H2 = [[by === "month" ? "Month" : "Split", "l f1"], ...heads.map((h, i) => [h, ends.has(i) && i < heads.length - 1 ? "ge" : ""])];
+    const { tb, fin, wrap } = brTable([["", 1], ...groups], H2); wrap.querySelector("tr.over th").classList.add("f1");
+    for (const r of rows) {
+      const tr = el("tr", r.tot ? "tot first" : null), cs = cellsOf(r);
+      tr.append(el("td", "l f1", r.lab));
+      heads.forEach((h, i) => { const c = cs ? cs[i] : "–"; const td = c instanceof Node ? c : el("td", null, String(c)); if (ends.has(i) && i < heads.length - 1) td.classList.add("ge"); tr.append(td); });
       tb.append(fin(tr));
     }
     box.append(wrap);
-    box.append(el("p", "note", "The site's own rates for each part of the season (xwOBA is the skills build in that split, regressed on small samples)."));
+    box.append(el("p", "note", mode === "fantasy" ? `Official game logs scored under ${pre.name}. A hand split shares each game's line out by that day's Statcast rows, so it's an estimate.`
+      : mode === "std" ? "Counts and the slash line from the official game logs (hand splits estimated from each day's Statcast rows); rates are the site's own for that split, xwOBA and xnERA regressed on small samples. Coloured against the season's qualifiers."
+      : "The site's own rates for each part of the season."));
     return box;
   }
   /* By month (Sean, 11 Dec 2026: "add in the splits tab for fantasy a by month split and have it show xwoba wOBA ops and fantasy points per game and per PA
