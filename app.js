@@ -17,7 +17,7 @@
         ["Batted ball", ["ev", "evfb", "brfb", "fbq", "xhrfb", "ev90", "maxev", "brl", "hh", "bs", "air", "pull", "gb", "pu"]],   // fly-ball power after Avg EV (8 Oct 2026)
         ["Plate discipline", ["k", "xk", "bb", "whf", "osw", "zsw", "zcon", "ocon"]],
         ["Fantasy", ["fpts", "fpg", "fppa", "fpab", "fpwk", "xfpts", "xfpg", "xfppa", "xfpab", "xfpwk"]]],   // points per unit and expected (Sean, 16 Oct 2026)
-    P: [["Standard", ["siera", "xnera", "k", "bb", "kbb", "xkbb", "whf", "strk", "gb"]],   // xnERA right after the nERA headline (Sean, 6 Oct 2026: "put that next to nERA on the leaderboard")   // nERA is the headline column (6 Oct 2026)
+    P: [["Standard", ["rating", "xnera", "era", "k", "bb", "kbb", "xkbb", "whf", "strk", "gb"]],   // xnERA right after the nERA headline (Sean, 6 Oct 2026: "put that next to nERA on the leaderboard")   // nERA is the headline column (6 Oct 2026)
         ["Advanced", ["rating", "xnera", "era", "fip", "siera", "xkbb", "ukb", "wsgp"]],
         ["Batted ball", ["gb", "pu", "ev", "hh", "brl"]],
         ["Plate discipline", ["whf", "strk", "zone", "osw", "swing", "zcon", "csw", "swstr"]],
@@ -749,8 +749,6 @@
     if (Array.isArray(L) && L.length === old.length && L.every((k, i) => k === old[i])) state.lb.H = LB_SETS.H[2][1].slice(); state.lb.fbAdd = true; }
   if (!state.lb.xneraFront) { const front = (L) => { if (!Array.isArray(L)) return; const i = L.indexOf("xnera"); if (i >= 0) L.splice(i, 1); L.unshift("xnera"); };   // xnERA beside the nERA headline (Sean, 6 Oct 2026)
     front(state.lb.P); for (const c of Object.values(state.cols || {})) if (c) front(c.P); state.lb.xneraFront = true; }
-  if (!state.lb.std18) { const old = ["rating", "xnera", "era", "k", "bb", "kbb", "xkbb", "whf", "strk", "gb"], L = state.lb.P;   // Standard: SIERA, xnERA, no ERA (Sean, 18 Dec 2026)
-    if (Array.isArray(L) && L.length === old.length && L.every((k, i) => k === old[i])) state.lb.P = LB_SETS.P[0][1].slice(); state.lb.std18 = true; }
   if (!state.lb.skillGone) { const SKS = [["rating", "nk", "nbb", "pkbb", "pjwhf", "ngb", "npu", "pitch"], ["rating", "pera", "nk", "nbb", "pkbb", "pjwhf", "nwhf", "ngb", "npu", "nmix", "pitch"]], std = LB_SETS.P[0][1];   // a pitcher list the 15 Oct 2026 Skills sets had set: back to Standard once
     const ALL = SKS.concat(SKS.map((S) => S.filter((k) => !["pera", "nk", "nbb", "pkbb"].includes(k))));   // as saved, or as the gone filter above has already trimmed it
     const fix = (L) => { if (Array.isArray(L) && ALL.some((S) => L.length === S.length && L.every((k, i) => k === S[i]))) { L.length = 0; L.push(...std); } };
