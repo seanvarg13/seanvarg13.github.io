@@ -6981,3 +6981,4 @@ line can bring them back.
 
 * **Full screen in the draft room (Sean, 18 Dec 2026)**: the room's Settings window has a Full screen On / Off button (the browser's Fullscreen API on the page; leaving the room exits it). An iPhone's Safari can't put a page full screen, so there it reads "Not here" with a note to add the site to the Home Screen, which already runs without Safari's bars.
   **Desktop only (Sean, 18 Dec 2026)**: the Full screen row isn't drawn on a phone (`data-view="mobile"`).
+  The test is a mouse-driven device (`(hover: hover) and (pointer: fine)`), not `data-view`: the room forces the phone layout on a desktop too (`mkForceMobile`), which had hidden the row there.
