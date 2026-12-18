@@ -14344,7 +14344,7 @@
   /* the draft room is the phone layout on every screen (Sean, 5 Dec 2026: "make the website mock draft operate identically to the mobile version ... take up the entire page"): while it's up the page is in the phone view, put back when it closes */
   const mkWide = () => window.matchMedia("(min-width: 900px)").matches && document.documentElement.dataset.viewWas != null;   /* the phone layout on a desktop-width screen: split the room */
   function mkForceMobile(on) { const r = document.documentElement; if (on) { if (r.dataset.view !== "mobile") { r.dataset.viewWas = r.dataset.view || "desktop"; r.dataset.view = "mobile"; } } else if (r.dataset.viewWas) { r.dataset.view = r.dataset.viewWas; delete r.dataset.viewWas; } }
-  function mkLeave() { mkForceMobile(false); if (!mkRoom) return; mkRoom = false; mkUI.leave = mkUI.leaveHold = mkUI.rwHold = false; mkUI.rewind = null; if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkSave(); } render(); }
+  function mkLeave() { mkForceMobile(false); try { if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } catch (e) {} if (!mkRoom) return; mkRoom = false; mkUI.leave = mkUI.leaveHold = mkUI.rwHold = false; mkUI.rewind = null; if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkSave(); } render(); }
   function mkEnter() { if (!mk) return; mkForceMobile(true); mkRoom = true; mkUI.leave = mkUI.leaveHold = mkUI.rwHold = mkUI.setHold = false; mkUI.rewind = null; if (mobileView() && mk.status !== "done") { mkUI.tab = "players"; if (mk.paused) { mk.paused = false; mkLast = Date.now(); mkSave(); } } mkAudio(); render(); }
   // the room's × (Sean, 27 Nov 2026: "when I X out of it gives me the option to [end] the draft or pause, and when I pause, when I go back to the mock
   // draft area it gives me the option to return to that paused draft"): a window with Pause draft and End draft; the clock holds while it's up and
@@ -15632,6 +15632,12 @@
       
       const ad = el("label", "mkrcell"), ab = el("button", "btn btn-quiet mksnd", mk.autoQ === false ? "Off" : "On"); ab.type = "button";
       ab.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); ad.append(el("span", null, "Auto-draft from my queue"), ab); tp.append(ad);
+      /* full screen (Sean, 18 Dec 2026): the browser's Fullscreen API; an iPhone's Safari has none for a page, so it says how there */
+      { const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement), de = document.documentElement, can = !!(de.requestFullscreen || de.webkitRequestFullscreen);
+        const fr = el("label", "mkrcell"), fb = el("button", "btn btn-quiet mksnd", fsOn() ? "On" : "Off"); fb.type = "button";
+        if (!can) { fb.textContent = "Not here"; fb.disabled = true; fb.title = "This browser can't go full screen. On an iPhone, add the site to your Home Screen (Share, then Add to Home Screen) to run it without Safari's bars."; }
+        fb.addEventListener("click", () => { const p = fsOn() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (de.requestFullscreen || de.webkitRequestFullscreen).call(de); Promise.resolve(p).catch(() => {}).then(() => setTimeout(mkDraw, 150)); });
+        fr.append(el("span", null, "Full screen"), fb); tp.append(fr); }
       const acts = el("div", "mksetacts");
       const pz = el("button", "btn mkpause", mk.paused ? "Resume" : "Pause"); pz.type = "button";
       pz.addEventListener("click", () => { mkUI.setHold = false; mk.paused = !mk.paused; mkLast = Date.now(); mkSave(); mkTick(true); mkDraw(); });
