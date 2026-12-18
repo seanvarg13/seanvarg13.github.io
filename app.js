@@ -12900,19 +12900,19 @@
     { const G = lgOf(y); if (G && G.sbp) return G.sbp; }
     const ck = y + ":" + sbxReady();
     if (SB_POOLS_P.has(ck)) return SB_POOLS_P.get(ck);
-    const out = { "K-BB%": [], nERA: [], "Z-O": [], "Stuff SIERA": [] }, C = window.DRAFT_CAREER || {}, b = 2 + RAW_P.length, iK = 2 + RAW_P.indexOf("K"), iB = 2 + RAW_P.indexOf("BB"), iIP = 2 + RAW_P.indexOf("IP");
+    const out = { "K-BB%": [], nERA: [], xnERA: [], SIERA: [], "Z-O": [], "Stuff SIERA": [] }, C = window.DRAFT_CAREER || {}, b = 2 + RAW_P.length, iK = 2 + RAW_P.indexOf("K"), iB = 2 + RAW_P.indexOf("BB"), iIP = 2 + RAW_P.indexOf("IP");
     for (const id in C) for (const r of C[id].P || []) {
       if (y ? r[0] !== y : r[0] < 2015) continue;
       if (ipNum(r[iIP]) < (r[0] === 2020 ? 60 : 162)) continue;
       const bf = +r[b + 1] || 0; if (bf) out["K-BB%"].push(100 * ((+r[iK] || 0) - (+r[iB] || 0)) / bf);
-      const q = sbpOf(id, r[0]); if (q && q.nera != null) out.nERA.push(-q.nera);
+      const q = sbpOf(id, r[0]); if (q && q.nera != null) out.nERA.push(-q.nera); if (q && q.xnera != null) out.xnERA.push(-q.xnera); if (q && q.siera != null) out.SIERA.push(-q.siera);
       if (q && q.zcon != null && q.osw != null) out["Z-O"].push(-(q.zcon - q.osw));
       { const v = q && stuffSiera(q); if (v != null) out["Stuff SIERA"].push(-v); }
     }
     for (const k in out) out[k].sort((a, b) => a - b);
     if (careerReady()) SB_POOLS_P.set(ck, out); return out;
   }
-  const SB_HEAT_P = new Set(["K-BB%", "nERA", "Z-O", "Stuff SIERA"]), SB_LO_P = new Set(["nERA", "Z-O", "Stuff SIERA"]);
+  const SB_HEAT_P = new Set(["K-BB%", "nERA", "xnERA", "SIERA", "Z-O", "Stuff SIERA"]), SB_LO_P = new Set(["nERA", "xnERA", "SIERA", "Z-O", "Stuff SIERA"]);
   // League leaders, Baseball-Reference's way (Sean, 8 Oct 2026: "the bold indicates the player led the league and italics indicates they led the
   // MLB"): for a season, every column's best value in the AL, the NL and MLB from every player's line in hist/career.js — the file holds every
   // MLB player since 2015 with his whole career, so a season before 2015 is missing whoever had retired and isn't marked. Counts lead by the
