@@ -15608,43 +15608,8 @@
     // button that brings up a pop up window with all of those adjustment things ... auto pause the draft too"): the window holds sound, the
     // clocks, the computer teams' speed, scoring, Pause / Resume and End; opening it pauses a running draft and closing it resumes that
     const btns = el("div", "mkbtns");
-    const gear = el("button", "btn mkgear", "\u2699"); gear.type = "button"; gear.setAttribute("aria-label", "Settings"); gear.title = "Settings";
-    gear.addEventListener("click", () => { if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkUI.setHold = true; mkSave(); } mkUI.timer = true; mkDraw(); });
     // a paused draft says so with a Resume beside Settings (27 Nov 2026): a draft paused from the × comes back to the room this way
     if ((!mobileView() || mkWide()) && mk.paused && !mkUI.setHold && !mkUI.leaveHold && !mkUI.rwHold && !mkCardHold) { const rs = el("button", "btn mkresume", "Resume"); rs.type = "button"; rs.addEventListener("click", () => { mkAudio(); mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); mkDraw(); }); btns.prepend(rs); }
-    if (mkUI.timer) {
-      const close = mkCloseSettings;
-      const bg = el("div", "mksetbg"); bg.addEventListener("click", close);
-      const tp = el("div", "mktimer mksetwin"); tp.setAttribute("role", "dialog");
-      const hd = el("div", "mksethd"); const x = el("button", "pop-close", "×"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", close); hd.append(el("b", null, "Draft settings"), x); tp.append(hd);
-      const f = (label, key, min, max) => { const l = el("label", "mkrcell"); const i = el("input", "mknum"); i.type = "number"; i.min = min; i.max = max; i.value = mk.set[key];
-        i.addEventListener("change", () => { const v = Math.max(min, Math.min(max, Math.round(+i.value || min))); i.value = v; mk.set[key] = v; mkSet[key] = v; mkSaveSet();
-          const live = mk.set.type === "snake" ? key === "pickSecs" : (mk.auc.phase === "nom" ? key === "nomSecs" : key === "bidSecs");
-          if (live && mk.clock > v * 1000) mk.clock = v * 1000; mkSave(); mkClock(); });
-        l.append(el("span", null, label), i); tp.append(l); };
-      if (mk.set.type === "snake") f("Seconds per pick", "pickSecs", 10, 600);
-      else { f("Seconds per nomination", "nomSecs", 10, 300); f("Seconds per bid", "bidSecs", 3, 60); }
-      const ai = el("label", "mkrcell"); const sel = el("select", "mksel"); for (const [v, l] of [["fast", "Fast"], ["normal", "Normal"], ["slow", "Slow"]]) { const o = el("option", null, l); o.value = v; o.selected = mk.set.ai === v; sel.append(o); }
-      sel.addEventListener("change", () => { mk.set.ai = sel.value; mkSet.ai = sel.value; mkSaveSet(); mkSave(); }); ai.append(el("span", null, "Computer teams"), sel); tp.append(ai);
-      const bl = el("div", "mkrcell mkbiasrow"); bl.append(el("span", null, "Team and player bias"), mkBiasEdit(() => { mk.set.bias = JSON.parse(JSON.stringify(mkSet.bias)); mkSaveSet(); mkSave(); })); tp.append(bl);
-      const sc = el("label", "mkrcell"); const ss = el("select", "mksel"); for (const p of fpresets()) { const o = el("option", null, p.name); o.value = p.id; o.selected = p.id === mkScoring().id; ss.append(o); }
-      ss.addEventListener("change", () => { mk.set.scoring = ss.value; mkSet.scoring = ss.value; mkSaveSet(); mkSave(); mkDraw(); }); sc.append(el("span", null, "Scoring"), ss); tp.append(sc);
-      
-      const ad = el("label", "mkrcell"), ab = el("button", "btn btn-quiet mksnd", mk.autoQ === false ? "Off" : "On"); ab.type = "button";
-      ab.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); ad.append(el("span", null, "Auto-draft from my queue"), ab); tp.append(ad);
-      /* full screen (Sean, 18 Dec 2026): the browser's Fullscreen API; an iPhone's Safari has none for a page, so it says how there */
-      if (!/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) && !(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) { const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement), de = document.documentElement, can = !!(de.requestFullscreen || de.webkitRequestFullscreen);
-        const fr = el("label", "mkrcell"), fb = el("button", "btn btn-quiet mksnd", fsOn() ? "On" : "Off"); fb.type = "button";
-        if (!can) { fb.textContent = "Not here"; fb.disabled = true; fb.title = "This browser can't go full screen. On an iPhone, add the site to your Home Screen (Share, then Add to Home Screen) to run it without Safari's bars."; }
-        fb.addEventListener("click", () => { const p = fsOn() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (de.requestFullscreen || de.webkitRequestFullscreen).call(de); Promise.resolve(p).catch(() => {}).then(() => setTimeout(mkDraw, 150)); });
-        fr.append(el("span", null, "Full screen"), fb); tp.append(fr); }
-      const acts = el("div", "mksetacts");
-      const pz = el("button", "btn mkpause", mk.paused ? "Resume" : "Pause"); pz.type = "button";
-      pz.addEventListener("click", () => { mkUI.setHold = false; mk.paused = !mk.paused; mkLast = Date.now(); mkSave(); mkTick(true); mkDraw(); });
-      const quit = el("button", "btn btn-quiet", "End draft"); quit.type = "button"; quit.addEventListener("click", () => siteConfirm("End this mock draft? It can't be resumed.", "End draft", () => { mkUI.timer = false; mkUI.setHold = false; mkKeepEnded(); mk = null; mkSave(); render(); }));
-      acts.append(pz, quit); tp.append(acts);
-      top.append(bg, tp);
-    }
     // the two numbers bigger and bold (Sean, 27 Nov 2026: "make the left and max bid #s bigger and bold them")
     if (mk.set.type === "auction") { const me = mk.teams[mk.me], bud = el("span", "mkbudget"), l1 = el("span", "mkbl"), l2 = el("span", "mkbl mkbl2"); l1.append(el("b", null, `$${me.budget} left \u00b7 max $${Math.max(0, mkMaxBid(me))}`)); l2.append(`${mkOpen(me)} spots to fill \u00b7 ${mk.log.length} of ${mkTotal()} sold`); bud.append(l1, l2); }
     // an auction's top box is the clock, his money and the buttons, centred (Sean, 27 Nov 2026: "i dont need to see 'bidding 1 of 350 sold' in the
