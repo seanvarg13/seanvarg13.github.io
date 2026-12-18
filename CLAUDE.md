@@ -6980,3 +6980,4 @@ line can bring them back.
 * **A ceiling on the stars' auction prices (Sean, 18 Dec 2026, a mock with Crow-Armstrong $154 and Ohtani $136: "way too exorbitant")**: in `mkNominate` no computer team values a top-40 player past his $ (`mkMarket`, with any bias) × 1.2 for the top ADP and × 1.3 after, times a 0.92-1.08 draw. 12 drafts: #1 price 94-117 (his room $108), #2 77-103 ($92), top-20 average $49.5 ($50.5); Crow-Armstrong 77-103 (was up to 138+).
 
 * **Full screen in the draft room (Sean, 18 Dec 2026)**: the room's Settings window has a Full screen On / Off button (the browser's Fullscreen API on the page; leaving the room exits it). An iPhone's Safari can't put a page full screen, so there it reads "Not here" with a note to add the site to the Home Screen, which already runs without Safari's bars.
+  **Desktop only (Sean, 18 Dec 2026)**: the Full screen row isn't drawn on a phone (`data-view="mobile"`).
