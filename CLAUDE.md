@@ -6976,3 +6976,5 @@ line can bring them back.
 * **Your picks green in the draft room (Sean, 18 Dec 2026, red, then green, then "faint like the navy", then a shade darker: 20%; the picks list runs the box's full width)**: every pick or win of yours on the Picks list (`li.me`) and your row in the Teams / results / History tables (`tr.mkmine`, which had been the faint blue accent wash) is a faint green (10%), the Picks rows with a soft green bar at the left, on every row.
 
 * **Mock draft home: no picture, one centred column (Sean, 18 Dec 2026)**: the draft-desk cartoon is gone; the home's buttons (New mock draft / Return to draft …, History, Trends) stack in one centred 320px column with a real drop shadow, the heading and note centred.
+
+* **A ceiling on the stars' auction prices (Sean, 18 Dec 2026, a mock with Crow-Armstrong $154 and Ohtani $136: "way too exorbitant")**: in `mkNominate` no computer team values a top-40 player past his $ (`mkMarket`, with any bias) × 1.2 for the top ADP and × 1.3 after, times a 0.92-1.08 draw. 12 drafts: #1 price 94-117 (his room $108), #2 77-103 ($92), top-20 average $49.5 ($50.5); Crow-Armstrong 77-103 (was up to 138+).

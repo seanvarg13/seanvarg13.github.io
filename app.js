@@ -14898,6 +14898,7 @@
       if (!mkFillsStarter(t, x, mk.set.roster)) v *= 0.5;
       if (x.type === "P" && x.role !== "RP") v *= mkSpMul(x);   /* Cockcroft's board (17 Dec 2026) ranks starters higher than his room paid them: trimmed past the aces to keep starters near the 32% of the money his room spent */
       if (warTeams && warTeams.has(i)) v *= 1.3 + 0.5 * Math.random();
+      if (x.adp <= 40) v = Math.min(v, mkMarket(x) * mkBiasMul(x) * (x.adp <= 1 ? 1.2 : 1.3) * (0.92 + 0.16 * Math.random()));   /* a ceiling on the stars (Sean, 18 Dec 2026: Crow-Armstrong $154, Ohtani $136 — his room's dearest was $108): no team values a top-40 player past ~1.1x his $ */
       // a few dollars held back for the end (9 Dec 2026): his room's teams kept about $1 for every four open spots past the first, so 198 of his 350
       // went for $2 or more and the last $2-3 bids came as late as lot 286; a team that spends down to $1 a spot as soon as it can sold the last
       // 180 players at $1 (152 in his room) and the $2s dried up (11 against 34). The reserve runs out as the roster fills
