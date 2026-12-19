@@ -15540,6 +15540,8 @@
     /* a wide room is two boxes like the phone's (Sean, 9 Dec 2026: "two separate boxes one having the timer and one being the nomination below that", "the team stuff up above is also not necessary"): the clock box with its Pause, then the nomination / on-the-clock box; no navy bar, no team ticker */
     const wd = mob && mkWide();
     box.classList.toggle("mkwd", !!wd);
+    /* the clock and nomination boxes keep the Draft tab's size on every tab (Sean, 19 Dec 2026): set after they are built, below */
+    box._fixTop = () => { if (!wd) return; for (const n of box.querySelectorAll(":scope > .mktop.mkc, :scope > .mkauc")) { n.style.setProperty("width", "calc((100% - 10px) * 0.6)", "important"); n.style.setProperty("max-width", "calc((100% - 10px) * 0.6)", "important"); n.style.setProperty("margin-left", "0", "important"); n.style.setProperty("margin-right", "auto", "important"); } };
     { const top = mkTop(), ttl = top.querySelector(".mktitle"), tbar = el("div", "mktop mkesp mktbar"); if (ttl && !wd) tbar.append(ttl); if (mk.set.type !== "auction" && !wd) box.append(mkTicker()); if (wd) left.append(top); else left.append(tbar, top);
       if (wd && mk.set.type !== "auction") { const wh = top.querySelector(".mkwhat"), nb = el("div", "mkauc mknomwait" + (top.classList.contains("mine") ? " mkmyturn" : "")), l1 = el("div", "mkaucn mkaucl1", wh ? wh.textContent : ""); nb.append(l1); if (mk.status === "pre") { const go = el("button", "btn mkpause", "Start now"); go.type = "button"; go.addEventListener("click", () => { mkAudio(); mkGo(); }); nb.append(go); } nb.classList.add("mknomsn"); left.append(nb); } }
     if (mk.auc && mk.status === "live") left.append(mkAuctionPanel());   /* on every tab (Sean, 6 Dec 2026) */
@@ -15561,7 +15563,8 @@
     if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind));
     if (mkUI.off) box.append(...mkOffWin(mkUI.off));
     if (mkUI.nom) box.append(...mkNomWin(mkUI.nom));
-    const l = box.querySelector(".mklist"); if (l) l.scrollTop = keep.tab === tabNow ? keep.list : 0; mkUI._ls = keep.list;
+    if (!box.querySelector(".mkmain.split")) box._fixTop();
+        const l = box.querySelector(".mklist"); if (l) l.scrollTop = keep.tab === tabNow ? keep.list : 0; mkUI._ls = keep.list;
     const s = box.querySelector(".mkside"); if (s) s.scrollTop = keep.side;
     if (keep.inner && keep.tab === tabNow) { const n = box.querySelector(".mkside .mkscroll, .mkside .mkboardw, .mklist .mkboardw"); if (n) { n.scrollTop = keep.inner[0]; n.scrollLeft = keep.inner[1]; } }
     box._tab = tabNow;
@@ -15737,14 +15740,15 @@
     cb2.addEventListener("click", (e) => { e.stopPropagation(); ddOpenOn(cb2, COLN, mkUI.col || "per", (v) => { mkUI.col = v; mkDraw(); }); });
     const rs = el("button", "mkfreset", "Reset"); rs.type = "button"; rs.addEventListener("click", () => { mkUI.pos = "ALL"; mkUI.col = "per"; mkUI.q = ""; mkUI.sort = "adp"; mkUI.hide = false; mkUI.qOpen = false; mkDraw(); });
     const sb2 = el("button", "mkfsearch"); sb2.type = "button"; sb2.setAttribute("aria-label", "Search players"); sb2.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"></circle><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>';
-    sb2.addEventListener("click", () => { mkUI.qOpen = !mkUI.qOpen; mkDraw(); if (mkUI.qOpen) { const i = document.getElementById("mkq"); if (i) i.focus(); } });
+    sb2.addEventListener("click", () => { mkUI.qOpen = !mkUI.qOpen; if (!mkUI.qOpen) mkUI.q = ""; mkDraw(); if (mkUI.qOpen) { const i = document.getElementById("mkq"); if (i) i.focus(); } });
     if (false) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "seg mkplsw"); for (const [v, l] of [["board", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String((mkUI.plView || "board") === v)); b.addEventListener("click", () => { mkUI.plView = v; mkDraw(); }); sw.append(b); } row.append(sw); }
     /* the Draft board | Queue switch back in the filters bar, in the season table's Regular Season / Playoffs dress (Sean, 11 Dec 2026) */
     if (mobileView()) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "mkqsw");
       for (const [v, l] of [["board", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const on = (mkUI.plView || "board") === v, b = el("button", "mkqswb" + (on ? " on" : ""), l); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { if ((mkUI.plView || "board") !== v) { mkUI.plView = v; mkUI.tab = "players"; mkDraw(); } }); sw.append(b); }
       row.append(sw); }
     row.append(el("span", "mkfsp"), pb, sb2);
-    bar.append(row); if (mkUI.qOpen || mkUI.q) bar.append(q);
+    /* the search box follows the icon alone (Sean, 19 Dec 2026): a second tap closes it even with text in it (and drops the filter); open, the bar grows to hold it so the board can't cover it */
+    bar.append(row); if (mkUI.qOpen) { bar.append(q); bar.style.setProperty("height", "auto", "important"); bar.style.setProperty("flex", "0 0 auto", "important"); bar.style.setProperty("overflow", "visible", "important"); q.style.setProperty("flex", "1 1 100%", "important"); q.style.setProperty("min-width", "0", "important"); q.style.setProperty("box-sizing", "border-box", "important"); }
     const list = el("div", "mklist"); list.append(mkTable(mobileView() && mkUI.plView === "queue"));
     pane.append(bar, list); return pane;
   }

@@ -1797,6 +1797,8 @@ is deploy-limited.
 
 * **wOBA and xwOBA on the Fantasy splits; Pitch Efficiency (Sean, 19 Dec 2026)**: the hitters' Fantasy splits table has wOBA and xwOBA after Pts/PA (heat-mapped against the season's qualifiers). Pitchers get a **Pitch Efficiency** group — IP / start (`ipgs`: innings in games he started over starts, `ctx.IPs / ctx.GS`, a window sums the day rows whose `gs` flag is set; higher is better), Pitches / IP (`ppi`) and Pitches / PA (`ppa`, lower is better) — a card section (both sides, right column), a Leaderboard group, a rule-separated group on the Splits tab's Standard view, and the season table's IP/GS · P/IP · P/PA columns after Z-O (heat-mapped; `SBP_KEYS` in `tools/build_career.py` gained `ppi ppa ipgs`; `hist/career-bb.js`, `hist/c/*` and `hist/lg/*` regenerated with `build_career.py bb`-style `season_bb()` and `node tools/build_lg.cjs`). The season table's totals weight these by BF, so they're approximate for swingmen.
 
+* **The draft room's boxes hold one size; the search box (Sean, 19 Dec 2026)**: on a wide room the clock box and the nomination / bid box are the Draft tab's size (three fifths of the width, left) on every tab (`box._fixTop` in `mkDraw`, inline `!important`), so they no longer stretch full width on Board / Settings. The search box shows only while the magnifier is open: the bar grows to hold it (it had been clipped behind the board), and a second tap closes it even with text in it and clears the filter.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
