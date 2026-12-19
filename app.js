@@ -1196,7 +1196,7 @@
       const pki = p.type === "H" ? f.indexOf("pk") : -1, pkAcc = pki >= 0 ? new Map() : null, pkhi = p.type === "H" ? f.indexOf("pkh") : -1; let hasPkS = false;   /* pkh: the rows carry the per-ball park sums (15 Oct 2026) */
       if (pkAcc && !parksReady()) ensureParks();   /* a past season's day file comes through ds.load, not ensureDays: ask for the table here too */
       const [ipa, ihr, ihh, ibip, ipu, ifp, ifc, ifo] = ["pa", "hr", "h", "bip", "mxpu", "mxfbp", "mxfbc", "mxfbo"].map((k) => f.indexOf(k));
-      let hasEvs = false, hasBk = false, hasDir = false, lo = w.lo;
+      let hasEvs = false, hasBk = false, hasDir = false, lo = w.lo, outsS = 0;
       if (w.last) {   // trailing window: the fewest most-recent game days that reach N PA (hitters) / N IP (pitchers)
         const si = f.indexOf(p.type === "P" ? "outs" : "pa"), need = p.type === "P" ? 3 * w.last : w.last, byDay = new Map();
         for (const row of rowsOf(p)) { if (row[0] > w.hi || (hand >= 0 && row[1] !== hand) || (home >= 0 && row[2] !== home) || !roleOK(row)) continue; byDay.set(row[0], (byDay.get(row[0]) || 0) + row[si]); }
@@ -1210,7 +1210,7 @@
         if (pkhi >= 0 && row[pkhi] != null) hasPkS = true;
         if (pkAcc && row[pki] != null && row[pki] >= 0) { const side = p.bats === "S" ? (row[1] ? "L" : "R") : p.bats || "R", key = row[pki] + side; let a = pkAcc.get(key); if (!a) pkAcc.set(key, (a = { code: row[pki], side, pa: 0, fb: 0, nh: 0, nhh: 0 }));
           const hr0 = row[ihr] || 0; a.pa += row[ipa] || 0; a.fb += (row[ipu] || 0) + (row[ifp] || 0) + (row[ifc] || 0) + (row[ifo] || 0); a.nh += (row[ibip] || 0) - hr0; a.nhh += (row[ihh] || 0) - hr0; }
-        if (p.type === "P" && row[f.indexOf("gs")]) gsset.add(row[0]);
+        if (p.type === "P" && row[f.indexOf("gs")]) { gsset.add(row[0]); outsS += row[f.indexOf("outs")] || 0; }
         if (norm) { const g = (k) => row[f.indexOf(k)] || 0, rp = !row[gsi];
           tN.stwl += rp ? spNorm("xwl", g("stwl"), g("stnl")) : g("stwl"); tN.stgl += rp ? spNorm("xgb", g("stgl"), g("stnb")) : g("stgl"); tN.stpl += rp ? spNorm("xpu", g("stpl"), g("stnb")) : g("stpl"); }
         if (ei >= 0 && Array.isArray(row[ei])) { hasEvs = true; for (const e of row[ei]) evs.push(e);
@@ -1251,7 +1251,7 @@
                    xcraw: t.stcn ? 100 * (t.stck - t.stcs) / t.stcn : null,   // the command models' called-strike chance per pitch (strike chance − swing chance), uncentred
                    ...stuffPlusLoc(t), _stn: t.stn, _stw: t.stw, _stg: t.stg, _stp: t.stp, _stnl: t.stnl, _stwl: norm ? tN.stwl : t.stwl, _stf: t.stf, _stnf: t.stnf, _stfl: t.stfl, _stfw: t.stfw, _stnb: t.stnb, _stgl: norm ? tN.stgl : t.stgl, _stpl: norm ? tN.stpl : t.stpl },
               sample: ip, ip, bf: t.bf, g: games, gs, role: p.primary, ex: arsenalExtras(p, t),
-              ctx: { G: games, GS: gs, wOBA: t.wden ? Math.round(1000 * t.wnum / t.wden) / 1000 : null, Pitches: t.pit, bbl, PAw: t.wden, HBP: t.hbp } };
+              ctx: { G: games, GS: gs, wOBA: t.wden ? Math.round(1000 * t.wnum / t.wden) / 1000 : null, Pitches: t.pit, bbl, PAw: t.wden, HBP: t.hbp, IPs: DS.hist && role < 0 ? p.ctx.IPs : Math.round(10 * outsS / 3) / 10 } };
       } else {
         const pkw = pkAcc && pkAcc.size ? parkExposure([...pkAcc.values()], +DS.season) : null;   /* his parks in the window; the season's exposure (p.m) stands in without the day field or the table */
         const pkm = {}; for (const k of PK_KEYS) pkm[k] = pkw && pkw[k] != null ? pkw[k] : p.m && p.m[k] != null ? p.m[k] : null;
@@ -1300,7 +1300,7 @@
     // xBB% (Sean, 4 Oct 2026: "below bb% add xBB%"): the walk formula — BB% on Strike%, first-pitch strike% and three-ball strike%, fitted over
     // every 100+ BF pitcher-season 2020-26 (BF-weighted, R² .82, error 1.1 points; Strike% alone .58). Null on a file without the count-state
     // fields. Key xbbf — "xbb" was the command models' walk rate (removed 3 Oct 2026) and saved lists still drop that key on load
-    if (p.type === "P" && v.m && v.m.xbbf === undefined) v.m = Object.assign({}, v.m, { xbbf: xBBFormula(v.m), zco: v.m.zcon != null && v.m.osw != null ? Math.round(10 * (v.m.zcon - v.m.osw)) / 10 : null, ppi: v.ctx && v.ctx.Pitches && v.ip ? Math.round(10 * v.ctx.Pitches / v.ip) / 10 : null, ipgs: v.ctx && v.ctx.GS > 0 && v.ip ? Math.round(10 * v.ip / v.ctx.GS) / 10 : null, ppa: v.ctx && v.ctx.Pitches && v.bf ? Math.round(100 * v.ctx.Pitches / v.bf) / 100 : null, ssie: stuffSiera(v.m), fpc: foulPerContact(v.m), cstr: v.m.cstr != null ? v.m.cstr : v.m.csw != null && v.m.swstr != null ? Math.round(10 * (v.m.csw - v.m.swstr)) / 10 : null, ncstr: xCalled(v.m) });   // called strikes per pitch on a file built before CStr_pct
+    if (p.type === "P" && v.m && v.m.xbbf === undefined) v.m = Object.assign({}, v.m, { xbbf: xBBFormula(v.m), zco: v.m.zcon != null && v.m.osw != null ? Math.round(10 * (v.m.zcon - v.m.osw)) / 10 : null, ppi: v.ctx && v.ctx.Pitches && v.ip ? Math.round(10 * v.ctx.Pitches / v.ip) / 10 : null, ipgs: v.ctx && v.ctx.GS > 0 && v.ctx.IPs != null ? Math.round(10 * v.ctx.IPs / v.ctx.GS) / 10 : null, ppa: v.ctx && v.ctx.Pitches && v.bf ? Math.round(100 * v.ctx.Pitches / v.bf) / 100 : null, ssie: stuffSiera(v.m), fpc: foulPerContact(v.m), cstr: v.m.cstr != null ? v.m.cstr : v.m.csw != null && v.m.swstr != null ? Math.round(10 * (v.m.csw - v.m.swstr)) / 10 : null, ncstr: xCalled(v.m) });   // called strikes per pitch on a file built before CStr_pct
     // Command+ and the Pitching+ built on it (Sean's review of the pitching models, 13 Nov 2026): Location+ only valued where a pitch was when the
     // batter swung or made contact — balls and called strikes never entered it — so it had no relation to walks (r -.01) or Strike%, predicted
     // nothing next season (nERA +.08, BB% +.03) and made Pitching+ forecast worse than Stuff+ (next nERA -.62 vs -.65, K-BB% .55 vs .59). Command+ is
@@ -8628,9 +8628,9 @@
       } else {
         heads = ["SIERA", "nERA", "xnERA", "Z-O", "IP/GS", "P/IP", "P/PA", "G", "GS", "IP", "K%", "BB%", "K-BB%", "PU%", "GB%", "Whiff%", "xBB%"];
         groups = [["", 4], ["", 3], ["", 3], ["", 5], ["", 2]];
-        cellsOf = (r) => { const { pv, st } = viewOf(r), m = (pv && pv.m) || {}, gs = gamesOf(r), o = gs && gs.length ? fSum(gs, "P") : null, xn = st ? st.xnera : null;
+        cellsOf = (r) => { const { pv, st } = viewOf(r), m = (pv && pv.m) || {}, gs = gamesOf(r), o = gs && gs.length ? fSum(gs, "P") : null, xn = st ? st.xnera : null, sg = gs ? gs.filter((x) => x.GS) : [], ips = sg.length ? sg.reduce((a, x) => a + (x.OUTS || 0), 0) / 3 / sg.length : null;
           const zo = m.zcon != null && m.osw != null ? m.zcon - m.osw : null;
-          return [heat(el("td", null, d2(m.siera)), FS.siera, m.siera, true), heat(el("td", null, d2(m.nera)), FS.nera, m.nera, true), heat(el("td", null, d2(xn)), FS.xnera, xn, true), zo == null ? "–" : zo.toFixed(1), heat(el("td", null, o && o.GS > 0 ? (o.OUTS / 3 / o.GS).toFixed(1) : "–"), FS.ipgs, o && o.GS > 0 ? o.OUTS / 3 / o.GS : null), heat(el("td", null, m.ppi == null ? "–" : m.ppi.toFixed(1)), FS.ppi, m.ppi, true), heat(el("td", null, m.ppa == null ? "–" : m.ppa.toFixed(2)), FS.ppa, m.ppa, true),
+          return [heat(el("td", null, d2(m.siera)), FS.siera, m.siera, true), heat(el("td", null, d2(m.nera)), FS.nera, m.nera, true), heat(el("td", null, d2(xn)), FS.xnera, xn, true), zo == null ? "–" : zo.toFixed(1), heat(el("td", null, ips != null ? ips.toFixed(1) : "–"), FS.ipgs, ips), heat(el("td", null, m.ppi == null ? "–" : m.ppi.toFixed(1)), FS.ppi, m.ppi, true), heat(el("td", null, m.ppa == null ? "–" : m.ppa.toFixed(2)), FS.ppa, m.ppa, true),
                   o ? o.G : "–", o ? N(o.GS) : "–", o ? outsIP(o.OUTS) : "–", PCT(m.k), PCT(m.bb), heat(el("td", null, PCT(m.kbb)), FS.kbb, m.kbb), PCT(m.pu), PCT(m.gb), PCT(m.whf), PCT(m.xbbf)]; };
       }
     } else {
@@ -12854,7 +12854,7 @@
     }
     if (k === "FIP") return a.fip; if (k === "Whiff%") return a.whf; if (k === "Strike%") return a.strk; if (k === "GB%") return a.gb;
     const bp = l.bp || {};
-    if (k === "nERA") return bp.nera ?? null; if (k === "SIERA") return bp.siera ?? null; if (k === "xnERA") return bp.xnera ?? null; if (k === "Stuff SIERA") return stuffSiera(bp); if (k === "Z-O") return bp.zcon != null && bp.osw != null ? bp.zcon - bp.osw : null; if (k === "PU%") return bp.pu ?? null; if (k === "IP/GS") return (+c.GS) > 0 ? ipNum(c.IP) / +c.GS : null; if (k === "P/IP") return bp.ppi ?? null; if (k === "P/PA") return bp.ppa ?? null;
+    if (k === "nERA") return bp.nera ?? null; if (k === "SIERA") return bp.siera ?? null; if (k === "xnERA") return bp.xnera ?? null; if (k === "Stuff SIERA") return stuffSiera(bp); if (k === "Z-O") return bp.zcon != null && bp.osw != null ? bp.zcon - bp.osw : null; if (k === "PU%") return bp.pu ?? null; if (k === "IP/GS") return bp.ipgs ?? null; if (k === "P/IP") return bp.ppi ?? null; if (k === "P/PA") return bp.ppa ?? null;
     if (k === "xBB%") return bp.strk == null || bp.fstrk == null || bp.b3strk == null ? null : XBBF.c + XBBF.strk * bp.strk + XBBF.fstrk * bp.fstrk + XBBF.b3strk * bp.b3strk;
     const r = l.rc || c;   // rates from the unscaled line — the 162-game average scales K and BB but not BF (it had read Skenes's K% as 10.0%)
     if (k === "K%") return r.BF ? 100 * r.K / r.BF : null; if (k === "BB%") return r.BF ? 100 * r.BB / r.BF : null; if (k === "K-BB%") return r.BF ? 100 * (r.K - r.BB) / r.BF : null;
@@ -12937,7 +12937,7 @@
       const bf = +r[b + 1] || 0; if (bf) out["K-BB%"].push(100 * ((+r[iK] || 0) - (+r[iB] || 0)) / bf);
       const q = sbpOf(id, r[0]); if (q && q.nera != null) out.nERA.push(-q.nera); if (q && q.xnera != null) out.xnERA.push(-q.xnera); if (q && q.siera != null) out.SIERA.push(-q.siera);
       if (q && q.zcon != null && q.osw != null) out["Z-O"].push(-(q.zcon - q.osw));
-      { const gs = +r[2 + RAW_P.indexOf("GS")]; if (gs > 0) out["IP/GS"].push(ipNum(r[iIP]) / gs); }
+      if (q && q.ipgs != null) out["IP/GS"].push(q.ipgs);
       if (q && q.ppi != null) out["P/IP"].push(-q.ppi); if (q && q.ppa != null) out["P/PA"].push(-q.ppa);
       { const v = q && stuffSiera(q); if (v != null) out["Stuff SIERA"].push(-v); }
     }
