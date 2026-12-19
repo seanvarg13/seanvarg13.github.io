@@ -569,7 +569,7 @@ def _xs_parts(i, L, park=False):
 
 # a pitcher's season numbers for his season table (Sean, 9 Oct 2026: "ERA, FIP, nERA, and SIERA ... k%, bb%, popup%, gb% ... whiff% and xBB%"):
 # nERA, SIERA, Popup% and the three strike rates xBB% is built from (the app runs XBBF on them), under "pkeys" / "pp" in the same file
-SBP_KEYS = ["nera", "siera", "pu", "strk", "fstrk", "b3strk", "zcon", "osw", "stuff", "ppi", "ppa"]   # ppi / ppa (pitches per inning / per PA, 19 Dec 2026) come from the season's pitch count, not p.m
+SBP_KEYS = ["nera", "siera", "pu", "strk", "fstrk", "b3strk", "zcon", "osw", "stuff", "ppi", "ppa", "ipgs"]   # ppi / ppa (pitches per inning / per PA, 19 Dec 2026) come from the season's pitch count, not p.m
 
 
 def season_bb():
@@ -587,7 +587,8 @@ def season_bb():
             if p.get("type") == "P":
                 pm = p.get("m") or {}
                 cxp = p.get("ctx") or {}; pit = cxp.get("Pitches")
-                pv = {"ppi": (pit / p["ip"]) if pit and p.get("ip") else None, "ppa": (pit / p["bf"]) if pit and p.get("bf") else None}
+                pv = {"ppi": (pit / p["ip"]) if pit and p.get("ip") else None, "ppa": (pit / p["bf"]) if pit and p.get("bf") else None,
+                      "ipgs": (cxp["IPs"] / cxp["GS"]) if cxp.get("GS") and cxp.get("IPs") is not None else None}   # innings in games he started only (Sean, 19 Dec 2026)
                 pout.setdefault(str(p["id"]), {})[str(y)] = [r(pv[k] if k in pv else pm.get(k), 2 if k in ("nera", "siera", "ppa") else 1) for k in SBP_KEYS]
                 continue
             if p.get("type") != "H":
