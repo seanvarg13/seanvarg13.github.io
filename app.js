@@ -14360,7 +14360,8 @@
   // the page did; the draft runs only while the room is open
   let mkRoom = false;
   const mkRoomEl = () => { let r = $("mkroom"); if (!r) { r = el("section", "mkroom"); r.id = "mkroom"; r.hidden = true; r.setAttribute("role", "dialog"); r.setAttribute("aria-label", "Draft room"); const bg = el("div", "mkroombg"); bg.hidden = true; bg.addEventListener("click", mkAskLeave); $("xboard").before(bg, r); r._bg = bg; } return r; };
-  function mkRoomSync() { const r = $("mkroom"); if (!r) return; const on = state.mode === "mock" && mkRoom && !!mk; mkForceMobile(on); r.hidden = !on; r._bg.hidden = !on; document.body.classList.toggle("mkroomon", on); }
+  // While a player page is open, restore the normal site view and keep the draft mounted for the return trip.
+  function mkRoomSync() { const r = $("mkroom"); if (!r) return; const on = state.mode === "mock" && mkRoom && !!mk && !xPop; mkForceMobile(on); r.hidden = !on; r._bg.hidden = !on; document.body.classList.toggle("mkroomon", on); }
   /* the draft room is the phone layout on every screen (Sean, 5 Dec 2026: "make the website mock draft operate identically to the mobile version ... take up the entire page"): while it's up the page is in the phone view, put back when it closes */
   const mkWide = () => window.matchMedia("(min-width: 900px)").matches && document.documentElement.dataset.viewWas != null;   /* the phone layout on a desktop-width screen: split the room */
   function mkForceMobile(on) { const r = document.documentElement; if (on) { if (r.dataset.view !== "mobile") { r.dataset.viewWas = r.dataset.view || "desktop"; r.dataset.view = "mobile"; } } else if (r.dataset.viewWas) { r.dataset.view = r.dataset.viewWas; delete r.dataset.viewWas; } }
@@ -15544,7 +15545,7 @@
   }
   // the whole room; the list and side panes keep their scroll, the search box its text and focus
   function mkDraw() {
-    if (state.mode !== "mock" || !mk || !mkRoom || mkUI.qdrag) return;   // the room, a popup since 29 Oct 2026; a queue row mid-drag isn't redrawn under the finger
+    if (state.mode !== "mock" || !mk || !mkRoom || xPop || mkUI.qdrag) return;   // the room, a popup since 29 Oct 2026; a queue row mid-drag isn't redrawn under the finger
     const box = mkRoomEl(); mkRoomSync();
     const inner0 = box.querySelector(".mkside .mkscroll, .mkside .mkboardw, .mklist .mkboardw");
     const keep = { list: box.querySelector(".mklist")?.scrollTop || 0, side: box.querySelector(".mkside")?.scrollTop || 0, inner: inner0 ? [inner0.scrollTop, inner0.scrollLeft] : null, tab: box._tab, focus: document.activeElement && document.activeElement.id === "mkq", cust: document.activeElement && document.activeElement.id === "mkcust" };
