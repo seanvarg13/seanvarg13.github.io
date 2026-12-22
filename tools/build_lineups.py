@@ -200,10 +200,9 @@ def main():
     if not years:
         build(season, through)
         return
-    for y in years:   # past seasons, by hand: build_lineups.py 2015 2016 …  (a finished season never changes, so once is enough)
-        if y >= season:
-            build(season, through)
-            continue
+    # finished seasons, each to its own file: build_lineups.py 2015 2016 …  (it never changes, so once is enough). cloud_daily.finish names the one data.js
+    # still holds, before the site moves on to the next (it was written over hist/lineups.js until 22 Dec 2026)
+    for y in years:
         games = schedule(y)
         build(y, games[-1][0] if games else f"{y}-10-01", past=True)
 
