@@ -987,9 +987,12 @@
   // twenty redraws of 0.4 s on a phone's chip, the page stuttering for ten seconds (22 Dec 2026). The first draws at once, the ones that land
   // within 0.7 s of a redraw share the next; any other redraw in between (a tap) takes them along (render() clears the wait).
   let drawT = 0, drawnAt = -1e9;
+  /* a list he has open, or a box he's typing in: a late file's redraw took it down under his finger, so it waits (22 Dec 2026); a file the page is
+     waiting on only waits for a list, or Enter on "last 100 PA" would sit there with the box still focused */
+  const midPick = (now) => !!ddOpen || (!now && !!(document.activeElement && document.activeElement.matches(".phmodal input, .pop input")));
   function drawSoon(now) {   // now: a file the page is waiting on (his career, a season, the day rows), not a garnish — drawn the moment it lands
     if (drawT && !now) return;
-    const go = () => { drawT = 0; render(); if (state.gq) renderGlobalSearch(); drawnAt = performance.now(); }, left = drawnAt + 700 - performance.now();
+    const go = () => { clearTimeout(drawT); if (midPick(now)) { drawT = setTimeout(go, 250); return; } drawT = 0; render(); if (state.gq) renderGlobalSearch(); drawnAt = performance.now(); }, left = drawnAt + 700 - performance.now();
     if (now || left <= 0) go(); else drawT = setTimeout(go, left);
   }
   function ensureScript(src, isReady) {
@@ -4839,7 +4842,7 @@
   const noteList = () => { listAt = { mode: state.mode, y: window.scrollY, s: listScrollers().map((e) => [e.scrollTop, e.scrollLeft]) }; };
   function render() {
     if (drawT) { clearTimeout(drawT); drawT = 0; drawnAt = window.performance.now(); }   // what drawSoon was waiting to draw is in this one
-    document.querySelectorAll(".phmodal").forEach((x) => x.remove());   // the card's Filters window is rebuilt by playerHead; a closed card leaves none
+    document.querySelectorAll(state.mode === "flaws" && !xPop ? ".phmodal:not(.fxmodal)" : ".phmodal").forEach((x) => x.remove());   // the Filters window is rebuilt with the page's header; Movers' own window stays when a late file redraws the page (22 Dec 2026)
     const cardKey = () => (state.mode === "player" ? "x" + state.x.id : state.expanded);   // his page is a card too
     const keep = keepScroll(), mb = cardSc(), open = !$("modal").hidden ? cardKey() : null, mtop = mb ? mb.scrollTop : 0;
     const wasCard = !$("modal").hidden;
@@ -8063,8 +8066,8 @@
       const by = new Map();
       for (const sp of ((j.stats || [])[0] || {}).splits || []) { if (!sp.date || !sp.opponent) continue;
         const o = TEAM_BY_ID[sp.opponent.id] || sp.opponent.abbreviation || ""; (by.get(sp.date) || by.set(sp.date, []).get(sp.date)).push([o, !!sp.isHome]); }
-      OPPS.set(key, by); if (pageNow()) render();
-    }).catch(() => { OPPS.set(key, false); if (pageNow()) render(); });
+      OPPS.set(key, by); if (pageNow()) drawSoon();
+    }).catch(() => { OPPS.set(key, false); if (pageNow()) drawSoon(); });
     return null;
   }
   function renderGamesTab(p) {
@@ -8589,20 +8592,20 @@
   // tap a percentile row: what the stat is, the league's middle value, his season before (minimal pass 6, Sean, 30 Sep 2026)
   function statPop(row, r) {
     const host = row.closest(".svchart"); if (!host) return;
-    const old = host.querySelector(".statpop"), same = old && old.dataset.k === r.k; if (old) old.remove(); if (same) return;
-    const d = el("div", "statpop"); d.dataset.k = r.k;
+    const old = host.querySelector(".statpop"), same = old && old.dataset.k === row.dataset.k; state.statPopKey = null; if (old) old.remove(); if (same) return;
+    const d = el("div", "statpop"); d.dataset.k = state.statPopKey = row.dataset.k;   // open: a late file's redraw takes the note down and pctSvg puts it back (22 Dec 2026)
     const top = el("div", "sphd"); top.append(el("b", null, r.label), el("span", null, `${fmt(r.v, r.m)}${r.pct != null ? " · " + ordinal(r.pct) + " percentile" : ""}`)); d.append(top);
     if (r.gloss) d.append(el("p", null, r.gloss));
     const facts = [r.lg != null ? `League middle: ${r.lg}` : "", r.hib === false ? "Lower is better" : "",
                    r.prev ? `${r.prevYear}: ${r.prev.value}${r.prev.pct != null ? " (" + ordinal(r.prev.pct) + ")" : ""}` : ""].filter(Boolean);
-    // last season's file (~6 MB gzipped) used to load with every full-season card for this one line; now it loads on the first tap, and the
-    // note re-opens with his line once it's in (statPopKey; the redraw it brings takes the note down)
-    if (!r.prev && r.prevKey && !failed.has(`hist/${r.prevKey}.js`)) { ensureHist(r.prevKey); state.statPopKey = r.who + ":" + r.k; facts.push(`Loading ${r.prevYear}…`); }
+    // last season's file (~6 MB gzipped) used to load with every full-season card for this one line; now it loads on the first tap
+    if (!r.prev && r.prevKey && !failed.has(`hist/${r.prevKey}.js`)) { ensureHist(r.prevKey); facts.push(`Loading ${r.prevYear}…`); }
     if (facts.length) d.append(el("p", "spfacts", facts.join(" · ")));
     const hr = host.getBoundingClientRect(), rr = row.getBoundingClientRect();
     d.style.top = Math.round(rr.bottom - hr.top + 4) + "px";
     host.append(d);
-    const away = (e) => { if (!d.contains(e.target)) { d.remove(); document.removeEventListener("click", away, true); } };
+    /* a tap anywhere else closes it; one on its own bar is left to the bar, which closes it too */
+    const away = (e) => { if (d.contains(e.target) || (row.isConnected && row.contains(e.target))) return; if (d.isConnected) { state.statPopKey = null; d.remove(); } document.removeEventListener("click", away, true); };
     setTimeout(() => document.addEventListener("click", away, true), 0);
   }
   // Savant's percentile bars (Sean, 1 Oct 2026: "make it baseballsavant style and go back to the length we previously had"):
@@ -8669,7 +8672,7 @@
         M.append(mk("text", { class: "svlbl svvl", x: 85 + bar + VW, y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
         // a fold-out parent: tapping the name opens / closes its rows; the bar still opens the note
         M.addEventListener("click", (e) => { e.stopPropagation(); if (r.fold && e.target === L) { state.open[r.fold.key] = !r.fold.open; savePrefs(); render(); return; } statPop(M, r); });
-        if (state.statPopKey && state.statPopKey === r.who + ":" + r.k && !r.prevKey) { state.statPopKey = null; setTimeout(() => { if (M.isConnected) statPop(M, r); }, 0); }   // the note that was waiting on last season's file
+        M.dataset.k = r.who + ":" + g.title + ":" + r.k; if (state.statPopKey === M.dataset.k) setTimeout(() => { if (M.isConnected && state.statPopKey === M.dataset.k) statPop(M, r); }, 0);   // his note was open: open again
         if (!first_) M.append(mk("path", { class: "svdash", d: "M80,-1.5L0,-1.5" }), mk("path", { class: "svdash", d: `M${85 + bar + 5},-1.5L${85 + bar + VW},-1.5` }));
         if (on) {
           const C = mk("g", { transform: `translate(${85 + x(r.pct)},10)` });
@@ -8903,8 +8906,8 @@
                                                 team: (d.team || {}).name, school: (d.school || {}).name } : null });
       for (const n of document.querySelectorAll(`.hbio[data-bio="${id}"]`)) {
         fillBio(n, n._p, BIO.get(id)); delete n.dataset.bio; }
-      if (pageNow()) render();
-    }).catch((e) => { console.error("bio", e); BIO.set(id, false); if (pageNow()) render(); });   // false: asked and refused, so the page stops saying "Loading"; the error logged, since a redraw that throws lands here too
+      if (pageNow()) drawSoon();
+    }).catch((e) => { console.error("bio", e); BIO.set(id, false); if (pageNow()) drawSoon(); });   // false: asked and refused, so the page stops saying "Loading"; the error logged, since a redraw that throws lands here too
     return null;
   }
 
@@ -9409,7 +9412,7 @@
         const l = by.get(y) || by.set(y, []).get(y); if (!l.some((x) => x[0] === hit[0])) l.push(hit);
       }
       for (const l of by.values()) l.sort((a, b) => AWARD_ORDER.indexOf(a[0]) - AWARD_ORDER.indexOf(b[0]));
-      AWARDS.set(p.id, by); render();
+      AWARDS.set(p.id, by); drawSoon();
     }).catch(() => { AWARDS.set(p.id, false); });
     return null;
   }
@@ -9440,8 +9443,8 @@
         (by.get(y) || by.set(y, []).get(y)).push({ season: y, team, c, mlb: true, pos: posAt(y) });
       }
       const out = [...by].map(([y, ls]) => (ls.length === 1 ? ls[0] : { season: y, team: "TOT", c: sbCombine(H, ls).c, mlb: true, pos: posAt(y) })).sort((a, b) => a.season - b.season);
-      PSTATS.set(key, out); if (pageNow()) render();
-    }).catch(() => { PSTATS.set(key, false); if (pageNow()) render(); });
+      PSTATS.set(key, out); if (pageNow()) drawSoon(true);
+    }).catch(() => { PSTATS.set(key, false); if (pageNow()) drawSoon(true); });
     return null;
   }
   // a hitter's columns are FanGraphs' batting dashboard, with its group rules (Sean, 8 Oct 2026, from Ohtani's FanGraphs table: "make it so
@@ -12318,7 +12321,7 @@
       if (SET_TABS.some(([k]) => k === v)) state.setTab = v; return; }
     state.mode = h === "depth" ? "bullpens" : ["home", "leaderboard", "mock", "flaws", "bullpens"].includes(h) ? h : h === "pitches" || h === "trending" ? "leaderboard" : h === "movers" ? "flaws" : h === "explore" ? "player" : "home";   // #movers is the Movers page (18 Oct 2026); #flaws its old name   // #eligibility / #planner / #claude land on home (16 Oct 2026)
   }
-  window.addEventListener("hashchange", () => { readMode(); xPop = false; mkRoom = false; state.expanded = null; if (POPPED.has(state.panel)) { state.panel = null; $("pop").hidden = true; parkControls(); } render(); });   // a toolbar dropdown doesn't follow you to another page
+  window.addEventListener("hashchange", () => { readMode(); xPop = false; mkRoom = false; state.statPopKey = null; state.expanded = null; if (POPPED.has(state.panel)) { state.panel = null; $("pop").hidden = true; parkControls(); } render(); });   // a toolbar dropdown doesn't follow you to another page
   $("search").addEventListener("input", (e) => { state.q = e.target.value; state.expanded = null; renderRows(); });
   $("sort").addEventListener("change", (e) => { state.sort = e.target.value; state.dir = state.sort === "name" ? "asc" : "desc"; savePrefs(); render(); });
   let minTimer;

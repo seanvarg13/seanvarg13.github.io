@@ -98,6 +98,7 @@ function minorsId() {
     if (!QUICK) await step("movers", async () => { await hash("#movers"); await until(() => document.querySelectorAll(".flawpage table tbody tr").length > 0 || /Movers starts once/.test((document.querySelector("#pitchboard .flawpage") || {}).innerText || ""), null, 120000);
       if (await pg.evaluate(WAITING)) return;
       await pg.evaluate(() => document.querySelector(".flawpage table tbody tr .pbname").click()); await count(".fxwin", 1);
+      await pg.evaluate(() => { window.dispatchEvent(new Event("hashchange")); if (!document.querySelector(".fxwin")) throw new Error("a redraw closed the window over Movers"); });   // (22 Dec 2026)
       // his name in the flaw popup opens his page as the Leaderboard's popup over Movers, the flaw popup gone (23 Oct 2026)
       await pg.evaluate(() => document.querySelector(".fxwin .fxname").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
       await until(() => !document.querySelector(".fxwin") && !!document.querySelector("#xboard.xpop .xpopx")); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop"));
@@ -219,6 +220,9 @@ function minorsId() {
       await step("settings", async () => { for (const t of ["glossary", "appearance", "key", "how"]) { await hash("#settings/" + t); await count(".stabs .btab", 3); } });
     }
     await step("hitter page", async () => { await hash("#player/592450"); await count("table.sbt tbody tr", 5, 60000);
+      // the year list opened while his files are still landing stays open (22 Dec 2026: every late file's redraw took it down)
+      await pg.evaluate(() => [...document.querySelectorAll("#xboard .pgctl *")].filter((x) => /^20\d\d/.test(x.textContent.trim())).pop().click()); await count(".ddmenu", 1); await pg.waitForTimeout(1500);
+      if (!(await pg.evaluate(() => !!document.querySelector(".ddmenu")))) throw new Error("a redraw closed the year list"); await pg.keyboard.press("Escape"); await until(() => !document.querySelector(".ddmenu"));
       await clickAll("#xboard .btabs .btab");
       if (!QUICK) { await count(".sbviews .sbview", 5); await clickAll(".sbviews .sbview"); } });   // the five tables, a row of buttons on both layouts again (25 Oct 2026)
     await step("pitcher page", async () => { await hash("#player/694973"); await count("table.sbt tbody tr", 2, 60000); await clickAll("#xboard .btabs .btab");

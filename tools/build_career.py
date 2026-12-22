@@ -678,7 +678,8 @@ def main():
     season_bb()
     idx = load_js(HERE / "hist" / "index.js", "window.DRAFT_INDEX = ")
     ids = [e["id"] for e in idx["players"]]
-    teams = {t["id"]: t["abbreviation"] for y in range(2000, 2027)
+    last = max(int(sv[1]) for e in idx["players"] for sv in e["s"])           # the newest season on the site
+    teams = {t["id"]: t["abbreviation"] for y in range(2000, last + 1)
              for t in requests.get(f"https://statsapi.mlb.com/api/v1/teams?sportId=1&season={y}", headers=UA, timeout=60).json()["teams"]}
     # our advanced numbers per player-season
     ours = {}
