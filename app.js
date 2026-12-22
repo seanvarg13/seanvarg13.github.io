@@ -8799,6 +8799,14 @@
   // FB EV + EV90 already; what's left (the launch angle landing in the window) repeats year to year at r .12 and its correlation with next
   // season's wOBA is −.008. The by-season table's FB Brl% column is EV90 now; Barrel% by type stays on the Batted Ball Quality tab, the Leaderboard
   // and the card as what it is — a description of contact, not an input
+  // PULL_EV (Sean, 22 Dec 2026): a pulled fly ball is worth more to a soft hitter than to one who can leave any part of the park, so the pull weight
+  // falls 0.015 a mph of EV90 over the league's (never under zero). Every 2015-26 hitter-season (scratch hx/): actual HR/FB beyond the old fit takes
+  // −0.008 (±0.003) on pull × EV90, next season's wOBA more. With LD% at 60% (XBAB.ld), xwOBA from the live build → this: first half → second half
+  // wOBA r .425 → .439 (better in 10 of 11 seasons), next season .569 → .576 (8 of 9), 100+ PA .479 → .484, the same season .833 → .828; settings
+  // picked on 2015-20 alone beat the old build on 2021-26 too. Soft pull hitters (Paredes) were 2.9 points under next season, now 0.9. EV90 /
+  // more exit velocity as a term of its own forecasts better too but puts those hitters 5-7 points under: don't add it
+  const PULL_EV = -0.015;
+  const pullFit = (w, bx, lg) => (w.pfb == null || bx.ev90 == null || !lg || lg.ev90 == null ? w : Object.assign({}, w, { pfb: Math.max(0, w.pfb + PULL_EV * (bx.ev90 - lg.ev90)) }));
   const TW_HF = { c: 0.096, w: { evfb: 1.364, ev90: 0.822, pfb: 0.097 } }, TW_USE_EV = true;   // true again since 14 Nov 2026: exit velocity alone is the HR piece and the xHR/FB tab's fit (barrels left it — see the 14 Nov note above)
   // The xwOBA build-up review (Sean, 12 Nov 2026: "ok do them all", the five fixes of the review):
   // TW_WIN — a date window's skills numbers regressed toward the league by PA / (PA + k), the final number only; the pieces stay the window's own,
@@ -8902,11 +8910,14 @@
     const bx = { evfb: m.evfb, brfb: m.brfb, brld: m.brld, pfb: I.pfb, brl: m.brl, ev90: m.ev90 };
     // exit velocity alone, as the xHR/FB tab's (Sean, 14 Nov 2026: "remove barrel rate from the xwoba build up ... and the xHR to fb ratio as well"):
     // the 16 Oct barrel fit (XHRFB.d) is the fallback for a file without FB EV / EV90 / pull share
-    const ev = TW_USE_EV && Object.keys(TW_HF.w).every((k) => bx[k] != null && L.twh && L.twh[k] != null), f = ev ? TW_HF.w : hrfbFit(bx, L.hr); if (!f) return null;
+    const ev = TW_USE_EV && Object.keys(TW_HF.w).every((k) => bx[k] != null && L.twh && L.twh[k] != null), f = ev ? pullFit(TW_HF.w, bx, L.twh) : hrfbFit(bx, L.hr); if (!f) return null;
     let xhf = L.hr.hrfb + (ev ? TW_HF.c : 0); const dh = {}; for (const k in f) { dh[k] = f[k] * (bx[k] - (ev ? L.twh : L.hr)[k]); xhf += dh[k]; } xhf = Math.max(0, xhf);
     const hrb = xhf / 100 * I.fbs;
+    // the home runs Extra power is measured against are the plain fit's, without the soft-hitter pull credit (PULL_EV): taken off here too, that
+    // credit would be handed straight back (Paredes 2026: .356 instead of .360) and forecast worse
+    const xhf0 = ev ? Math.max(0, L.hr.hrfb + TW_HF.c + Object.keys(TW_HF.w).reduce((q, k) => q + TW_HF.w[k] * (bx[k] - L.twh[k]), 0)) : xhf;
     const D = xbabDrivers(I, L); if (!D) return null; const { xbab, dv } = D;
-    const bip = Math.max(0, 1 - xk / 100 - xbb / 100 - hbp), xhr = hrb * bip * I.pa;
+    const bip = Math.max(0, 1 - xk / 100 - xbb / 100 - hbp), xhr = xhf0 / 100 * I.fbs * bip * I.pa;
     // Extra power (the review's items 2-3): the model's bases per hit that isn't a home run once the home runs xHR/FB credits are taken out of its
     // xSLG — so where the model sees more home-run power than xHR/FB does, the difference lands here (Judge 2026: 1.57 against his real 1.26).
     // Re-centred on the season's real bases per non-HR hit (L.tphU above); before that pass it is the raw model number
@@ -9018,7 +9029,7 @@
     if (t.xslg != null && t.xs.bra != null && L.sba != null) { const pkB = t.parkIn && t.xslgPk != null && t.xs.braPk != null; t.xba = (pkB ? t.xs.braPk : t.xs.bra) * L.sba; t.xiso = (pkB ? t.xslgPk : t.xslgN) - t.xba; }
     return t;
   }
-  const hrfbFit = (bx, lg) => { const has = (ks) => bx && lg && ks.every((k) => bx[k] != null && lg[k] != null); return has(["evfb", "ev90", "pfb"]) ? XHRFB.e : has(["evfb", "brfb", "brld", "pfb"]) ? XHRFB.d : has(["evfb", "brfb", "brld"]) ? XHRFB.c : has(["evfb", "brl"]) ? XHRFB.a : has(["brl", "ev90"]) ? XHRFB.b : null; };
+  const hrfbFit = (bx, lg) => { const has = (ks) => bx && lg && ks.every((k) => bx[k] != null && lg[k] != null); return has(["evfb", "ev90", "pfb"]) ? pullFit(XHRFB.e, bx, lg) : has(["evfb", "brfb", "brld", "pfb"]) ? XHRFB.d : has(["evfb", "brfb", "brld"]) ? XHRFB.c : has(["evfb", "brl"]) ? XHRFB.a : has(["brl", "ev90"]) ? XHRFB.b : null; };
   const HRFB_LG = new Map();
   function hrfbLeague(y) {   // that season's league: HR/FB, FB-weighted FB EV / Barrel% / EV90, and the qualifiers' sorted values for the heat map
     { const G = lgOf(y); if (G && G.hrfb) return G.hrfb; }
@@ -9198,11 +9209,13 @@
   // for each side (scratch gbside.js, same 3,321 hitter-seasons): righty −0.61, lefty −1.48, a switch hitter 70% lefty (he bats left against
   // the right-handers he mostly faces); held out r .7751 → .7769, next season's BABIP .3658 → .3672; a separate lefty level term added nothing.
   // XBAB.gbp is only the sign; xbabW gives the weight for his side
-  const XBAB = { ld: 3.73, pu: -3.16, evgb: 2.05, gbp: -1, evld: 1.24, ldp: 0.29, spd: 14 * 0.83, oppo: 0.41, fb: -0.72 };
+  /* LD% at 60% of its same-season weight (3.73) since 22 Dec 2026 (Sean: "a xwoba model that is better than the current one ... but doesnt sacrifice
+     isaac paredes"): a line-drive rate repeats at only r .33, so most of what it explains in a season is luck. See PULL_EV for the tests */
+  const XBAB = { ld: 2.24, pu: -3.16, evgb: 2.05, gbp: -1, evld: 1.24, ldp: 0.29, spd: 14 * 0.83, oppo: 0.41, fb: -0.72 };
   const XBAB_GBP = { R: -0.61, L: -1.48, S: 0.3 * -0.61 + 0.7 * -1.48 };
   const xbabW = (k, bats) => (k === "gbp" ? XBAB_GBP[bats] ?? -0.95 : XBAB[k]);
   const XBAB_LAB = { ld: ["LD%", "%"], pu: ["Popup%", "%"], evgb: ["GB EV", ""], gbp: ["GB Pull%", "%"], evld: ["LD EV", ""], ldp: ["LD Pull%", "%"], spd: ["Sprint", ""], oppo: ["Oppo%", "%"], fb: ["FB%", "%"] };
-  const XBAB_TIP = { ld: "line drives fall for hits about two times in three", pu: "a popup is all but an out — the fewer the better", evgb: "a harder grounder gets through the infield",
+  const XBAB_TIP = { ld: "line drives fall for hits about two times in three, but a line-drive rate is mostly luck from year to year, so it counts for 60% of that", pu: "a popup is all but an out — the fewer the better", evgb: "a harder grounder gets through the infield",
     gbp: "the share of his ground balls pulled — a pulled grounder goes right at the infield's thickest side and is a hit about .198 of the time, against ~.306 up the middle and ~.354 the other way; it moves BABIP only through his grounders, so the row is his side's weight × (his GB Pull% − the league's) × his grounders' share of his non-HR balls in play — −0.61 for a righty, −1.48 for a lefty (whose pulled grounders go into the right side's short throw: BABIP .170 pulled against .429 the other way), a switch hitter in between", evld: "a harder liner finds a gap",
     ldp: "the share of his line drives he pulled — a pulled liner falls in about .659 of the time, one up the middle or the other way about .589",
     spd: "speed beats out infield grounders and does nothing else: each ft/s adds .014 to his hit rate on grounders an infielder fields (83% of grounders), so the row is 14 × 0.83 × (his sprint − the league's) × his grounders' share of his non-HR balls in play (Savant's sprint speed, full season)", oppo: "the opposite field is where the infield doesn't shift its gloves", fb: "a fly ball in the park is mostly an out" };
@@ -9321,7 +9334,7 @@
   // Barrel% on line drives against the league's (XHRFB, the fit the table uses), landing on his xHR/FB, then the luck, landing on his HR/FB —
   // and under it HR / FB by season (hrfbTable, moved here from the Mix tab). Full seasons from hist/career.js + career-bb.js, whatever the
   // card's dates and splits (a window has no Savant fly-ball count); a card on a season he has no line for reads his latest one
-  const HRFB_LAB = { pfb: ["Pull FB%", "%", "the share of his fly balls he pulled — a pulled fly ball has the shortest way out, so pulling more of them turns the same contact into more home runs"], evfb: ["FB EV", "", "exit velocity on fly balls — a harder fly ball carries"], brfb: ["FB Brl%", "%", "barrels per fly ball — the fly balls hit hard enough at the right angle to leave"],
+  const HRFB_LAB = { pfb: ["Pull FB%", "%", "the share of his fly balls he pulled — a pulled fly ball has the shortest way out, so pulling more of them turns the same contact into more home runs; it counts for more the softer he hits (a slugger leaves any part of the park)"], evfb: ["FB EV", "", "exit velocity on fly balls — a harder fly ball carries"], brfb: ["FB Brl%", "%", "barrels per fly ball — the fly balls hit hard enough at the right angle to leave"],
     brld: ["LD Brl%", "%", "barrels per line drive — a homer Statcast calls a liner counts in his fly balls"], brl: ["Barrel%", "%", "barrels per batted ball"], ev90: ["EV90", "", "90th-percentile exit velocity"] };
   // the minors' HR/FB in the card's view (Sean, 10 Oct 2026: "the xhr/fb tab does not update for minor leagues at all like the xbabip tab
   // does"): home runs from the day rows, fly balls = his fly balls + popups from the Mix buckets (MLB's count is Statcast's fly balls +
