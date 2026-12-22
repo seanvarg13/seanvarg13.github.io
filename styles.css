@@ -4480,13 +4480,13 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .simrow .simname + .simname::before { content: none !important; }
   .simrow .simname:not(:last-child)::after { content: " ·" !important; color: var(--muted) !important; }
 }
-/* NAVY AND WHITE: the Cowboys' home look: the jersey's navy for every band, everything else pure white */
+/* NAVY AND WHITE: the Cowboys' home look: the jersey's navy for every bar and table head, the page pure white, every other row light blue */
 @layer now {
-  :root[data-scheme="navywhite"] { --nwp: #ffffff; --nwi: #1f2a44; --nv: #1f2a44; --pp: #ffffff; --hl: #ffffff; --xl: #1f2a44 !important; --outline: #1f2a44 !important; --rowband: #ffffff !important; --paper: #ffffff !important; --delta-ink: #1f2a44 !important; }
+  :root[data-scheme="navywhite"] { --nwp: #ffffff; --nwi: #1f2a44; --nv: #1f2a44; --pp: #ffffff; --hl: #ffffff; --xl: #1f2a44 !important; --outline: #1f2a44 !important; --rowband: #e8eff9 !important; --paper: #ffffff !important; --delta-ink: #1f2a44 !important; }
   @media (prefers-color-scheme: dark) {
-    :root[data-scheme="navywhite"]:not([data-theme="light"]) { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #1f2a44 !important; --paper: #1f2a44 !important; --delta-ink: #ffffff !important; }
+    :root[data-scheme="navywhite"]:not([data-theme="light"]) { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #2c3853 !important; --paper: #1f2a44 !important; --delta-ink: #ffffff !important; }
   }
-  :root[data-scheme="navywhite"][data-theme="dark"] { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #1f2a44 !important; --paper: #1f2a44 !important; --delta-ink: #ffffff !important; }
+  :root[data-scheme="navywhite"][data-theme="dark"] { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #2c3853 !important; --paper: #1f2a44 !important; --delta-ink: #ffffff !important; }
   :root[data-scheme="navywhite"] body, :root[data-scheme="navywhite"] main.wrap, :root[data-scheme="navywhite"] #hub, :root[data-scheme="navywhite"] #xboard, :root[data-scheme="navywhite"] #pboard, :root[data-scheme="navywhite"] #pitchboard { background: var(--nwp) !important; }
   /* what's picked on navy: white with navy type, the jersey's numbers */
   :root[data-scheme="navywhite"] body #colhead button.h[aria-sort], :root[data-scheme="navywhite"] body #hub .hsec table thead tr:not(.over) :is(th.lit, th.sorted), :root[data-scheme="navywhite"] body :is(#xboard, #modal) .btabs :is(.btab.on, .btab[aria-selected="true"]) { background: #ffffff !important; color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; box-shadow: inset 0 0 0 2px #1f2a44 !important; }
@@ -4520,17 +4520,15 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="navywhite"] body table.sbt.kbuild td.krk.kexp.kneut, :root[data-scheme="navywhite"] body .kmarks .kmk.kneut .kmsw { background: color-mix(in srgb, var(--nwi) 24%, var(--nwp)) !important; color: var(--nwi) !important; }
   /* home's Δ like Movers' */
   :root[data-scheme="navywhite"] body #hub td.up { color: var(--delta-ink) !important; }
-  /* Movers and Bullpens on a computer: a line under each row, as the Leaderboard has (the gray bands did that job in the other themes) */
-  :root[data-scheme="navywhite"]:not([data-view="mobile"]) body #pitchboard table.flawt tbody td { border-bottom: 1px solid var(--xl) !important; }
-  /* the draft room: one navy, no gray bands (the thin lines do it), "you" in a breath of the navy instead of light blue */
+  /* the draft room: one navy, the site's light blue bands, "you" in a breath of the navy */
   :root[data-scheme="navywhite"] #mkroom > .mktop.mine.mkesp:not(.mkc) { background: #1f2a44 !important; }
   :root[data-scheme="navywhite"] #mkroom .mkticker { background: #ffffff !important; }
   :root[data-scheme="navywhite"] #mkroom :is(.mkpk.me:not(.now), .mkbh.me) { background: #e9ebf0 !important; }
-  :root[data-scheme="navywhite"] #mkroom :is(.mktable, .sbt.mkteam, .sbt.mkteams, .sbt.mkdone) tbody tr:nth-child(even):not(.mkmine):not(.mknom):not(.tot) td, :root[data-scheme="navywhite"] #mkroom .mklog li:nth-child(even):not(.me) { background: #ffffff !important; }
+  :root[data-scheme="navywhite"] #mkroom :is(.mktable, .sbt.mkteam, .sbt.mkteams, .sbt.mkdone) tbody tr:nth-child(even):not(.mkmine):not(.mknom):not(.tot) td, :root[data-scheme="navywhite"] #mkroom .mklog li:nth-child(even):not(.me) { background: var(--rowband) !important; }
   :root[data-scheme="navywhite"] :is(input, progress) { accent-color: var(--nwi) !important; }
   /* the bars' thin line, and the light boxes drawn inside the dark page (the draft room, Fantasy's tiles), in this theme's own colors */
   :root[data-scheme="navywhite"] { --svline: var(--pctrack, #e6e9ef) !important; --pctrule: var(--hair) !important; --svframe: var(--nwi) !important; --svdots: var(--hair) !important; --svsec: var(--nwi) !important; }
-  :root[data-scheme="navywhite"] body :is(#mkroom, .fanttiles) { --nwp: #ffffff !important; --nwi: #1f2a44 !important; --accent-2-text: #1f2a44 !important; --ink-2: #414b62 !important; --muted: #5d6679 !important; --surface: #ffffff !important; --surface-2: #ffffff !important; --ground: #ffffff !important; --page: #ffffff !important; --stripe: #ffffff !important; --hair: #cfd4dd !important; --line-soft: #cfd4dd !important; --hover: #f3f4f7 !important; --rowband: #ffffff !important; --xl: #1f2a44 !important; --delta-ink: #1f2a44 !important; --svtext: #1f2a44 !important; }
+  :root[data-scheme="navywhite"] body :is(#mkroom, .fanttiles) { --rowband: #e8eff9 !important; --nwp: #ffffff !important; --nwi: #1f2a44 !important; --accent-2-text: #1f2a44 !important; --ink-2: #414b62 !important; --muted: #5d6679 !important; --surface: #ffffff !important; --surface-2: #ffffff !important; --ground: #ffffff !important; --page: #ffffff !important; --stripe: #ffffff !important; --hair: #cfd4dd !important; --line-soft: #cfd4dd !important; --hover: #f3f4f7 !important; --xl: #1f2a44 !important; --delta-ink: #1f2a44 !important; --svtext: #1f2a44 !important; }
   :root[data-scheme="navywhite"] body .bpchip.few { background: #5d6679 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   /* a picked choice in a panel (Full season, Standard, All pitchers): navy with white type, white with navy type on the dark page */
   :root[data-scheme="navywhite"] body :is(.segbtn[aria-pressed="true"]:not(.phfilt), .hdropt.on, .ptab.on) { background: var(--nwi) !important; color: var(--nwp) !important; -webkit-text-fill-color: var(--nwp) !important; border-color: var(--nwi) !important; }
@@ -4538,8 +4536,13 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="navywhite"] body #pitchboard .mkhist table.mkhtable thead th { background: #1f2a44 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   /* History and Trends on the dark page */
   :root[data-scheme="navywhite"] body #pitchboard .mkxrow { background: var(--nwp) !important; }
-  :root[data-scheme="navywhite"] body #pitchboard .mkhist :is(table.mkhtable, .mkhrest, table.mkhtable tbody td) { background: var(--surface) !important; }
+  :root[data-scheme="navywhite"] body #pitchboard .mkhist :is(table.mkhtable, .mkhrest, table.mkhtable tbody tr:nth-child(odd) td) { background: var(--surface) !important; }
   :root[data-scheme="navywhite"] body #pitchboard .mkhist table.mkhtable tbody td, :root[data-scheme="navywhite"] body #pitchboard .mkhist table.mkhtable tbody td :is(.linkbtn, .mkhname, b, span, button) { color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
   :root[data-scheme="navywhite"] body #pitchboard .mkhist :is(.segbtn[aria-pressed="false"], .mkflip .btn, .mkflip select, table.mkhtable tbody td .btn) { background: var(--surface) !important; color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; border-color: var(--rail) !important; }
   :root[data-scheme="navywhite"] body #pitchboard .mktrends .srow .track .you { background: var(--nwi) !important; }
+  /* Table format's Banded rows switch, for every table on the site: it had stopped doing anything when the bands got a color of their own (10 Dec 2026) */
+  :root body[data-band="off"] { --rowband: var(--surface) !important; }
+  :root body[data-band="off"] :is(#mkroom, .fanttiles) { --rowband: #ffffff !important; }
+  /* an opened draft's tables and Trends', the only ones that never had bands */
+  :root body #pitchboard .mkhist table.sbt:is(.mkteam, .mkteams, .mkdone, .mktrt) tbody tr:nth-child(even):not(.mkmine):not(.tot) td { background: var(--rowband) !important; }
 }

@@ -736,6 +736,7 @@
     const add = (L) => { if (!Array.isArray(L) || L.includes("xkbb")) return; const i = L.indexOf("kbb"); if (i >= 0) L.splice(i + 1, 0, "xkbb"); };
     add(state.lb.P); for (const c of Object.values(state.cols || {})) if (c) add(c.P); state.lb.xkbbAdd = true; }
   if (!state.lb.heatSorted) { state.tbl.heat = false; delete state.tbl.soft; state.lb.heatSorted = true; }   // the heat map on the sorted column alone (Sean, 22 Dec 2026): every device once; Table format can still put it on all of them
+  if (!state.lb.bandBack) { state.tbl.band = true; state.lb.bandBack = true; }   // the light blue bands back (Sean, the same evening), on every device once: the switch had done nothing since 10 Dec 2026, so one saved as off meant nothing
   if (!state.lb.xwdAdded) { if (!state.lb.H.includes("xwdiff")) state.lb.H.splice(Math.max(0, state.lb.H.indexOf("woba") + 1), 0, "xwdiff"); state.lb.xwdAdded = true; }   // xwOBA − wOBA, 27 Sep 2026
   let poolVersion = 0;               // bumps when eligibility changes, so cached pools rebuild
 
@@ -10333,7 +10334,7 @@
     const toggle = (label, hint, key) => { const l = el("label", "toggle trow"); const c = el("input"); c.type = "checkbox"; c.checked = !!T[key]; c.addEventListener("change", () => { T[key] = c.checked; apply(); }); const t = el("span"); t.append(el("b", null, label)); if (hint) t.append(el("small", null, hint)); l.append(c, t); return l; };
     const sec = el("div", "psec"); sec.append(el("h4", null, "Look"));
     sec.append(toggle("Heat map on every column", "off: the sorted column only", "heat"),
-               ...(document.documentElement.dataset.scheme === "navywhite" ? [] : [toggle("Banded rows", "alternate row shading", "band")]),   /* the navy and white theme's rows are pure white */
+               toggle("Banded rows", "every other row shaded", "band"),
                toggle("Highlight the sorted stat", "shade the column the table is sorted by", "sortHl"),
                toggle("Regress small samples", "in a date window or split, pull every rate toward the league average by how little he has played (120 PA or batters faced is the halfway point), so a hot week reads as a lean, not a new player", "shrink"));
     const dens = el("div", "prow"); dens.append(el("span", "plbl", "Density"));

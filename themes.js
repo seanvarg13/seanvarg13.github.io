@@ -64,7 +64,7 @@ window.DRAFT_THEMES = (function () {
       dark: { accent: "#9cc6e8", "accent-2-ink": "#0f213d", "accent-2-dim": "rgba(15, 33, 61, 0.85)", "on-fill-line": "rgba(15, 33, 61, 0.35)", "tab-ink": "#0f213d", "accent-2-text": "#9cc6e8", ink: "#edf3fa", "ink-2": "#b7c5d8", hover: "#1b2b45", "accent-wash": "rgba(123, 175, 212, 0.22)" },
     },
     navywhite: {
-      name: "Navy and white", blurb: "The navy jersey, everything else pure white.",   /* the default since 22 Dec 2026: styles.css's data-scheme="navywhite" block has the rest */
+      name: "Navy and white", blurb: "The navy jersey on a white page.",   /* the default since 22 Dec 2026: styles.css's data-scheme="navywhite" block has the rest */
       light: { "flat-ink": "#1f2a44", phsep: "#1f2a44", accent: "#1f2a44", "accent-2": "#1f2a44", ...onDark(), "accent-2-text": "#1f2a44", pop: "#ffffff", rule: "#1f2a44", "stripe-line": "transparent", "accent-wash": "rgba(31, 42, 68, 0.06)",
                ink: "#1f2a44", "ink-2": "#414b62", hover: "#f3f4f7", page: "#ffffff", surface: "#ffffff", "surface-2": "#ffffff", hair: "#cfd4dd", rail: "#aeb6c4", stripe: "#ffffff", band: "#1f2a44", plate: "#cfd4dd", muted: "#5d6679",
                btn: "#ffffff", "btn-ink": "#1f2a44", "btn-line": "#1f2a44", "tab-fill": "#ffffff", "tab-ink": "#1f2a44",
