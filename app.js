@@ -12705,6 +12705,7 @@
     if (!mk) mkRoom = false;
     if (mk && !mkRoom && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkSave(); }   // a draft the room isn't open on is paused
     mkRoomSync();
+    document.body.classList.remove("mkhone");
     document.body.classList.toggle("mkhubon", !!((mkHview || (mkScreen === "setup" && !mk)) && !mkRoom && mkReady()));
     if (!mkReady()) { box.replaceChildren(mkChrome([]).row, el("p", "note", "Loading players, projections and the 2027 rankings…")); return; }
     if (mk && mk.status === "done" && !mkRoom) { mk = null; mkSave(); }   /* a finished draft lives in History; leaving its room lands on the home page (Sean, 2 Dec 2026) */
@@ -12867,9 +12868,13 @@
     const get = { slot: (r) => r.si, cost: (r) => r.cost, proj: (r) => r.p.mine, name: (r) => r.p.name, pick: (r) => r.n, team: (r) => r.ti };
     const f = get[st.k]; return rows.slice().sort((a, b) => { const x = f(a), y = f(b); return (x < y ? -1 : x > y ? 1 : 0) * st.d || a.si - b.si || a.n - b.n; });
   }
+  let mkHlast = null;
   function mkDrawHist(box) {
     box.replaceChildren(mkXRow());
     const w = el("div", "mkset mkhist"); box.append(w);
+    // an opened draft is one long page that scrolls, its tables whole (Sean, 22 Dec 2026); a draft opens at its top, a view or team change keeps its place
+    const one = mkHview === "list" ? null : mkHview; document.body.classList.toggle("mkhone", one != null);
+    if (one !== mkHlast) { mkHlast = one; const sc = box.closest("main.wrap"); if (sc) requestAnimationFrame(() => { sc.scrollTop = 0; }); }
     const h = mkHist(), e = mkHview === "list" ? null : h.find((x) => x.id === mkHview);
     if (mkHview !== "list" && !e) { mkHview = "list"; mkDrawHist(box); return; }
     if (!e) {
