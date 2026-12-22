@@ -1143,6 +1143,8 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **Regular Season | Playoffs is a bar of its own (Sean, 22 Dec 2026: "make the regular season and playoff ... selector separate from the rest of the ... standard stats table")**: `viewBar` with class `sbkind` in `seasonBlock`, just under a hitter's Standard / Batted Ball … bar and over the table's title, in that bar's dress (picked side white). The strip on the table's top edge (`.sbtabs`) and the code that sized it to the table are gone; its old CSS rules match nothing.
 
+* **An opened draft in History is one scrolling page (Sean, 22 Dec 2026: "make the draft history for each draft be full tables and the page requires scrolling")**: under `body.mkhone` (set in `mkDrawHist`, cleared by `renderMock`) the page (`main.wrap`) scrolls and every table is whole, in all four views; the one-screen flex page before it had squashed All rosters' tables to slivers. A team or view change keeps the scroll, another draft opens at its top (`mkHlast`). The × row stays at the top on the page's own ground (it had been a grey strip on History, Trends and setup too). The list of drafts and Trends still scroll inside their one table.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
