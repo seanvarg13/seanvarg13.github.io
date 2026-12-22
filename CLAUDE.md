@@ -1145,6 +1145,14 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **An opened draft in History is one scrolling page (Sean, 22 Dec 2026: "make the draft history for each draft be full tables and the page requires scrolling")**: under `body.mkhone` (set in `mkDrawHist`, cleared by `renderMock`) the page (`main.wrap`) scrolls and every table is whole, in all four views; the one-screen flex page before it had squashed All rosters' tables to slivers. A team or view change keeps the scroll, another draft opens at its top (`mkHlast`). The × row stays at the top on the page's own ground (it had been a grey strip on History, Trends and setup too). The list of drafts and Trends still scroll inside their one table.
 
+* **The review's mistakes fixed; the draft room and player pages lighter (Sean, 22 Dec 2026: "them all except show me what 13 looks like before doing it and also same with 14", of 26 recommendations)**:
+  - **Speed**: 61 `#mkroom:has(.mkmain.split)` rules, `tr:has(+ tr.tot)` and a few `body:has(…)` / `html:has(…)` made every text change restyle the whole page: 85 ms a clock tick in the draft room, 97% of a phone-speed processor. They are classes now (`mksplit` on the room, `btot` / `bgap` on a table's row, `data-pg` and `mkhistpg` on `<html>`, `mkroomon` for the room's dropdowns): 0.4 ms a tick, 12%. Player pages do about 30% less work. **Never write a `:has()` that starts at `:root`, `html`, `body`, `#mkroom` or a table row**; set a class where the page is drawn.
+  - **Mock draft**: a hitter who threw a mop-up inning, or a pitcher who batted once, is one player in `mkPool` (both only with 100+ PA and 80+ batters faced). 35 hitters had carried 50-70 points of a made-up relief season: Javier Sanoja was 68th and sold for $17, now $1.
+  - **Year over year**: a pitcher's expected rates are on each season's own level (`xAdj` in that season's dataset), so they match the xnERA tab; a hitter's pieces are the xwOBA tab's park-neutral numbers with Parks a row of its own.
+  - **Walk rate** (`renderBBBuild`) is the xBB% formula itself, ending on the site's xBB% (`BBCONV` is gone). A hand split has no IP / start.
+  - **Below Triple-A** there is no xwOBA anywhere (it had repeated the wOBA); a player with no MLB seasons shows his minors lines without asking.
+  - **Glossary** (`GL_LIST`) and **How this page works** rewritten to what the site shows, in American spelling; every printed "colour" is "color".
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
