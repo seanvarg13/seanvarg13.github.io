@@ -10963,6 +10963,11 @@
     if (H) box.append(viewBar(SB_VIEWS.map(([k, lab]) => [k, lab]), view,
       (k) => { if (sbTable === k) return; sbTable = k; try { localStorage.setItem("draft2027.sbtable", k); } catch (er) { /* private window */ } if (k !== "std") sbKind = "reg"; render(); }));
     /* a pitcher's Raw / Stuff moved up into the header's row (2 Nov 2026) */
+    // Regular Season / Playoffs: a bar of its own over the table's title, the dress of the bar above it (Sean, 22 Dec 2026: "separate from the rest of
+    // the ... standard stats table"); it had been a strip on the table's top edge since 8 Oct
+    const kb = viewBar([["reg", "Regular Season"], ["post", "Playoffs"]], sbKind,
+      (k) => { if (sbKind === k) return; sbKind = k; if (k === "post" && sbTable !== "std") { sbTable = "std"; try { localStorage.setItem("draft2027.sbtable", "std"); } catch (er) { /* private window */ } } render(); });
+    kb.classList.add("sbkind"); box.append(kb);
     const sx = view !== "std";   // a Statcast table: regular season only, read from hist/career-bb.js
     ensureCareer(p.id);   // his bucket: the season lines and, for a Statcast table, his seasons' numbers
     const hd = el("div", "sbhead"); hd.append(el("h3", "sbtitle", H ? SB_VIEWS.find((v) => v[0] === view)[2] : "Standard pitching"));
@@ -10972,12 +10977,6 @@
     const post = sbKind === "post";
     if (!post) hd.append(mi); hd.append(gl);
     box.append(hd);
-    const tabs = el("div", "sbtabs");   // Regular Season / Playoffs, B-Ref's tabs on the table's top edge (Sean, 8 Oct 2026)
-    for (const [k, lab] of [["reg", "Regular Season"], ["post", "Playoffs"]]) {
-      const bt = el("button", "sbtab" + (sbKind === k ? " on" : ""), lab); bt.type = "button"; bt.setAttribute("aria-pressed", String(sbKind === k));
-      bt.addEventListener("click", (e) => { e.stopPropagation(); if (sbKind !== k) { sbKind = k; if (k === "post" && sbTable !== "std") { sbTable = "std"; try { localStorage.setItem("draft2027.sbtable", "std"); } catch (er) { /* private window */ } } render(); } }); tabs.append(bt);
-    }
-    box.append(tabs);
     if (!post) { const w = careerWait(p); if (w) { box.append(w); return box; } }
     if (sx && !sbxReadyFor(p.id)) { box.append(el("p", "note", "Loading Statcast seasons…")); return box; }
     if (!post && sbMinors) ensureMinors(p.id);
@@ -11164,10 +11163,6 @@
     }
     table.append(tbody);
     const sc = el("div", "sbscroll"); sc.append(table); if (!(post && !mlb.length)) box.append(sc);
-    // the Regular Season / Playoffs strip ends where the table does on a desktop (Sean, 9 Oct 2026: "get rid of this weird blue line that just
-    // comes out for no reason when the table is done"); a phone's table and strip are both the screen's width
-    if (!mobileView() && box.contains(sc)) { const fit = () => { if (sc.isConnected) tabs.style.width = sc.offsetWidth + "px"; };
-      requestAnimationFrame(fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(table); }
     // B-Ref's frozen columns are the season and the team: Age slides out from between them as the table scrolls sideways, fading as it goes
     // (Sean, 8 Oct 2026: "when you scroll it fades and you just see the year and team"); the stylesheet keeps Team stuck right after Season
     sc.addEventListener("scroll", () => { const w = parseFloat(table.style.getPropertyValue("--sbw2")) || 40; table.style.setProperty("--sbage", Math.max(0, 1 - sc.scrollLeft / w).toFixed(3)); }, { passive: true });
