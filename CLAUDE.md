@@ -1799,6 +1799,8 @@ is deploy-limited.
 
 * **The draft room's boxes hold one size; the search box (Sean, 19 Dec 2026)**: on a wide room the clock box and the nomination / bid box are the Draft tab's size (three fifths of the width, left) on every tab (`box._fixTop` in `mkDraw`, inline `!important`), so they no longer stretch full width on Board / Settings. The search box shows only while the magnifier is open: the bar grows to hold it (it had been clipped behind the board), and a second tap closes it even with text in it and clears the filter.
 
+* **The draft room's boxes full width off the Draft tab; the phone tables tidied (Sean, 21 Dec 2026)**: (1) on a wide room's Board and Settings tabs the clock box and the nomination / bid box run the page's width with 10px each side, level with the box under them, and a little taller than on the Draft tab (96 / 66px; `box._fixTop`, also called by `mkDrawLive`, whose refresh had dropped the size). The Draft tab keeps its left column. This replaces the 19 Dec three-fifths width. (2) On a phone's card tabs a table's frame is as wide as its table (a line had run past narrow ones); `freezeFirst(t)` freezes the first column of every tab table that had none (Season on the by-season tables, Player on Similar); Similar's heading read "[object HTMLSpanElement]"; Splits ▸ Standard has no empty over-header row; the Fantasy box has 12px of padding; text coloured `--stripe-line` (transparent on UNC — negative fantasy points were invisible) is `--neg-ink`, a fixed red.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

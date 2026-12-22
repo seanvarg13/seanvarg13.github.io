@@ -8643,11 +8643,12 @@
     }
     // the group rules (a heavier line after each group)
     const ends = new Set(); { let i = 0; for (const [, n] of groups) { i += n; ends.add(i - 1); } }
-    const H2 = [[by === "month" ? "Month" : "Split", "l f1"], ...heads.map((h, i) => [h, ends.has(i) && i < heads.length - 1 ? "ge" : ""])];
-    const { tb, fin, wrap } = brTable([["", 1], ...groups], H2); wrap.querySelector("tr.over th").classList.add("f1");
+    const lead = groups.some((g0) => g0[0]);   /* groups without names (Standard) draw no empty over-header row (21 Dec 2026) */
+    const H2 = [[by === "month" ? "Month" : "Split", lead ? "l f1" : "l f1 ge"], ...heads.map((h, i) => [h, ends.has(i) && i < heads.length - 1 ? "ge" : ""])];
+    const { tb, fin, wrap } = brTable(lead ? [["", 1], ...groups] : null, H2); if (lead) wrap.querySelector("tr.over th").classList.add("f1");
     for (const r of rows) {
       const tr = el("tr", r.tot ? "tot first" : null), cs = cellsOf(r);
-      tr.append(el("td", "l f1", r.lab));
+      tr.append(el("td", lead ? "l f1" : "l f1 ge", r.lab));
       heads.forEach((h, i) => { const c = cs ? cs[i] : "–"; const td = c instanceof Node ? c : el("td", null, String(c)); if (ends.has(i) && i < heads.length - 1) td.classList.add("ge"); tr.append(td); });
       tb.append(fin(tr));
     }
@@ -9799,7 +9800,7 @@
     if (!pick) return sec;
     const body = el("div", "btabbody");
     /* the card tabs' tables get the season table's white gaps (Sean, 17 Nov 2026) */
-    const gw = () => { for (const t of body.querySelectorAll("table.sbt:not([data-gw])")) { t.dataset.gw = "1"; gapWatch(t); } };
+    const gw = () => { for (const t of body.querySelectorAll("table.sbt:not([data-gw])")) { t.dataset.gw = "1"; freezeFirst(t); gapWatch(t); } };
     new MutationObserver(gw).observe(body, { childList: true, subtree: true });
     if (pick === "compare") {
       const row = el("div", "pacts");
@@ -10783,7 +10784,7 @@
       const bar = (k, label, v) => { const pc = st && st.pct ? st.pct[k] : null; return v == null ? null : { k, label, v, value: v.toFixed(2), pct: pc == null ? null : Math.round(pc), lg: null, hib: false,
         m: { key: k, label, hib: false }, gloss: GLOSS[k] || "", tip: `${label}: ${v.toFixed(2)} · ${pc == null ? "n/a" : ordinal(Math.round(pc)) + " pctl"}` }; };
       const rws = [bar("xnera", "xnERA", st ? st.xnera : null), bar("nera", "nERA", m.nera)].filter(Boolean);
-      if (rws.length) { const c = el("div", "pcttab"); c.append(pctChart([{ title: "", rows: rws }], 0, false)); box.append(c); }
+      if (rws.length) { const c = el("div", "pcttab"); c.append(pctChart([{ title: "xnERA and nERA", rows: rws }], 0, false)); box.append(c); }
     }
     if (!rows.length) {   // no pitch tracking (Double-A and below): no arsenal table, but the strikeout profile and the whiffs-to-strikeouts
       // summary read the calls, swings and fouls Gameday does carry (Sean, 6 Oct 2026: "add these functionalities to the minor league pitchers too")
@@ -11641,7 +11642,7 @@
     stuff: "Stuff+", strk: "Strike%", kbb: "K-BB%", nera: "nERA" };
   function renderSimilarTab(p) {
     const box = el("div", "rollbox brbox simtab");
-    box.append(el("div", "rollhd", el("span", "rollname", "Most similar player-seasons")));
+    { const hd = el("div", "rollhd"); hd.append(el("span", "rollname", "Most similar player-seasons")); box.append(hd); }
     const A = similarAcross(p, 15);
     if (A === "wait") { box.append(el("p", "note", "Loading every season 2015-now…")); ensureScript("hist/similar.js", () => { if (simReady()) render(); }); return box; }
     if (!A || !A.length) { box.append(el("p", "note", "Similar players are matched on a full MLB regular season of a qualified player. Clear the filters, or pick an MLB season, to see them.")); return box; }
@@ -13089,6 +13090,22 @@
   }
   // white gaps between the season table's column groups (Sean, 17 Nov 2026): a real empty column after each group's last cell, so no row line,
   // fill or heat crosses it; only the table's outer border runs past. Rows are gapped as they're added (heat and totals come later)
+  // a card tab's wide table keeps its row's name while it slides (Sean, 21 Dec 2026: "fix the tables that are like broken"): the first column — the
+  // player's on Similar, where Rk leads — is the frozen one (f1) on every tab table that had none. The over-header's first cell is split over the
+  // columns it named, so its frozen part is one column wide like the names under it. Before gapWatch, so a group's end stays on the last of them
+  function freezeFirst(t) {
+    if (!t.classList.contains("brt") || t.classList.contains("kbuild") || t.querySelector(".f1, .f3")) return;
+    const c = t.classList.contains("simt") ? 1 : 0, ov = t.querySelector("tr.over");
+    if (ov && ov.cells[0].colSpan > 1 && !ov.cells[0].textContent) {
+      const a = ov.cells[0], n = a.colSpan, ge = a.classList.contains("ge"); a.colSpan = 1; a.classList.remove("ge");
+      for (let i = 1; i < n; i++) { const b = el("th", ge && i === n - 1 ? "ge" : null); ov.cells[i - 1].after(b); }
+    }
+    for (const tr of t.rows) {
+      const td = tr.cells[c]; if (!td || td.colSpan > 1) continue;
+      if (!c && tr.classList.contains("tot") && !td.textContent && tr.cells[1] && /^\d+ Yrs?$/.test(tr.cells[1].textContent)) { td.textContent = tr.cells[1].textContent; tr.cells[1].textContent = ""; }
+      td.classList.add("f1");
+    }
+  }
   function gapWatch(t) {
     const fix = () => { let n = 0;
       for (const tr of t.rows) { if (tr.dataset.gp) { n = Math.max(n, +tr.dataset.gp); continue; } let k = 0;
@@ -15542,7 +15559,7 @@
     const wd = mob && mkWide();
     box.classList.toggle("mkwd", !!wd);
     /* the clock and nomination boxes keep the Draft tab's size on every tab (Sean, 19 Dec 2026): set after they are built, below */
-    box._fixTop = () => { if (!wd) return; for (const n of box.querySelectorAll(":scope > .mktop.mkc, :scope > .mkauc")) { n.style.setProperty("width", "calc((100% - 10px) * 0.6)", "important"); n.style.setProperty("max-width", "calc((100% - 10px) * 0.6)", "important"); n.style.setProperty("margin-left", "0", "important"); n.style.setProperty("margin-right", "auto", "important"); } };
+    box._fixTop = () => { if (!wd) return; for (const n of box.querySelectorAll(":scope > .mktop.mkc, :scope > .mkauc")) { n.style.setProperty("width", "calc(100% - 20px)", "important"); n.style.setProperty("max-width", "calc(100% - 20px)", "important"); n.style.setProperty("margin-left", "10px", "important"); n.style.setProperty("min-height", n.classList.contains("mktop") ? "96px" : "66px", "important"); n.style.setProperty("margin-right", "10px", "important"); } };
     { const top = mkTop(), ttl = top.querySelector(".mktitle"), tbar = el("div", "mktop mkesp mktbar"); if (ttl && !wd) tbar.append(ttl); if (mk.set.type !== "auction" && !wd) box.append(mkTicker()); if (wd) left.append(top); else left.append(tbar, top);
       if (wd && mk.set.type !== "auction") { const wh = top.querySelector(".mkwhat"), nb = el("div", "mkauc mknomwait" + (top.classList.contains("mine") ? " mkmyturn" : "")), l1 = el("div", "mkaucn mkaucl1", wh ? wh.textContent : ""); nb.append(l1); if (mk.status === "pre") { const go = el("button", "btn mkpause", "Start now"); go.type = "button"; go.addEventListener("click", () => { mkAudio(); mkGo(); }); nb.append(go); } nb.classList.add("mknomsn"); left.append(nb); } }
     if (mk.auc && mk.status === "live") left.append(mkAuctionPanel());   /* on every tab (Sean, 6 Dec 2026) */
@@ -15574,7 +15591,7 @@
     mkClock();
   }
   // just the parts a bid changes
-  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; document.querySelectorAll(".mktable tr[data-k]").forEach((r) => { const on = mk.auc.phase === "bid" && r.dataset.k === String(mk.auc.k); if (on !== r.classList.contains("mknom")) { r.classList.toggle("mknom", on); if (on && !r.closest(".mkqv")) r.parentNode.prepend(r); } }); const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"), old = document.querySelector(".mktbar .mktt"); if (tt) { const n2 = tt.querySelector(".mktt"); if (old && n2) old.textContent = n2.textContent; tt.remove(); } } mkClock(); }
+  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; document.querySelectorAll(".mktable tr[data-k]").forEach((r) => { const on = mk.auc.phase === "bid" && r.dataset.k === String(mk.auc.k); if (on !== r.classList.contains("mknom")) { r.classList.toggle("mknom", on); if (on && !r.closest(".mkqv")) r.parentNode.prepend(r); } }); const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"), old = document.querySelector(".mktbar .mktt"); if (tt) { const n2 = tt.querySelector(".mktt"); if (old && n2) old.textContent = n2.textContent; tt.remove(); } } { const rm = document.getElementById("mkroom"); if (rm && rm._fixTop && !rm.querySelector(".mkmain.split")) rm._fixTop(); } mkClock(); }
   /* the strip under the header, ESPN's way (Sean, 4 Dec 2026: "I like this a ton"): a snake draft's picks in order, an auction's teams with money
      and spots left; the team on the clock / nominating is outlined, an auction's high bidder gold, yours tinted */
   let mkTickX = 0;
