@@ -24,6 +24,8 @@ import sys
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+from season import get as api
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://statsapi.mlb.com/api/v1"
 CACHE = os.path.join(ROOT, ".cache", "lineups")
@@ -48,7 +50,7 @@ def season_of():
 
 def schedule(season):
     """Every finished regular-season game: (date, gamePk, away team id, home team id), in date order."""
-    js = get(f"/schedule?sportId=1&season={season}&gameType=R&fields=dates,date,games,gamePk,status,abstractGameState,codedGameState,teams,away,home,team,id")
+    js = api(f"/schedule?sportId=1&season={season}&gameType=R&fields=dates,date,games,gamePk,status,abstractGameState,codedGameState,teams,away,home,team,id")
     out = []
     for d in js.get("dates", []):
         for g in d.get("games", []):

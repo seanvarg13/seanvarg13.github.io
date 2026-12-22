@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, ".."), OUT = path.join(ROOT, "hist", "lg");
   try {
     const page = await (await browser.newContext(DESK)).newPage(), errs = [];
     page.on("pageerror", (e) => errs.push(e.message));
-    await page.route(/^https?:\/\//, (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));   // nothing outside the repo
+    await page.route(/^https?:\/\//, (r) => (r.request().url().startsWith(base) && !/\/build\.json/.test(r.request().url()) ? r.continue() : r.abort()));   // nothing outside the repo
     await page.goto(base + "#home", { waitUntil: "load", timeout: 120000 });
     await page.waitForFunction(() => typeof window.__lgData === "function", null, { timeout: 60000 });
     const data = await page.evaluate(() => window.__lgData());

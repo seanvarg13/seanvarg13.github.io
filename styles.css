@@ -4551,4 +4551,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
      470px window; the page scrolls now. A long log says its columns again at each month */
   body .sblock .sbscroll, body .gamelogbox .brscroll { max-height: none !important; overflow-y: hidden !important; overscroll-behavior: auto !important; touch-action: pan-x pan-y !important; }
   .gamelogbox tr.gmhd th:not(.gapc) { background: var(--band, #13294b) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+/* a Leaders page's message in place of its table (Movers in the first week) starts under the count, on a phone too */
+:root[data-view="mobile"] .flawpage > p.note { margin-left: 12px !important; margin-right: 12px !important; }
+/* Bio and the box beside it stay side by side on a 1280-wide window: they wrapped under each other for want of 18px (22 Dec 2026) */
+:root:not([data-view="mobile"]) .pbboxrow > .pbinfo { flex: 1 1 420px !important; max-width: 560px !important; }
 }

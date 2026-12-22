@@ -348,7 +348,8 @@
       if (hd && hd.consts && hd.consts.lgwOBA != null) { const r = { lg: hd.consts.lgwOBA, sc: hd.consts.wobaScale || 1.25, y: +hd.season }; wrcLgMemo.set(key, r); return r; }
     }
     const k2 = key || (ds && ds.key) || "", y = +((String(k2).match(/(\d{4})/) || [])[1]) || +DS.season;
-    return { lg: WRC_LGW[k2] != null ? WRC_LGW[k2] : (DS.consts || {}).lgwOBA, sc: 1.25, y };   /* a span's own "league" is its seasons' mean — the rows go through wrcRow instead */
+    const IL = (window.DRAFT_INDEX || {}).lg || {};   // tools/build_history.py, so a new season needs no line in WRC_LGW
+    return { lg: IL[k2] != null ? IL[k2] : WRC_LGW[k2] != null ? WRC_LGW[k2] : (DS.consts || {}).lgwOBA, sc: 1.25, y };   /* a span's own "league" is its seasons' mean — the rows go through wrcRow instead */
   };
   const wrcRpa = (y) => WRC_RPA[y] || WRC_RPA[Math.max(...Object.keys(WRC_RPA).map(Number))];
   const wrcOf = (v, key) => { const L = wrcLg(key); return L.lg == null ? null : 100 * (1 + (v - L.lg) / L.sc / wrcRpa(L.y)); };
@@ -493,7 +494,7 @@
     const T = {}, pair = (k, a, x, w, pt) => { if (a == null || x == null || !(w > 0)) return; S[k + "a"] = (S[k + "a"] || 0) + a * w; S[k + "x"] = (S[k + "x"] || 0) + x * w; S[k + "n"] = (S[k + "n"] || 0) + w;
       if (pt) { const t = T[pt] || (T[pt] = {}); t[k + "a"] = (t[k + "a"] || 0) + a * w; t[k + "x"] = (t[k + "x"] || 0) + x * w; t[k + "n"] = (t[k + "n"] || 0) + w; } };
     for (const q of DS.players) {
-      if (q.type !== "P" || !(q.bf >= 20) || !q.ctx || !q.ctx.arsenal) continue;
+      if (q.type !== "P" || !(q.bf >= lgMin()) || !q.ctx || !q.ctx.arsenal) continue;
       for (const r of q.ctx.arsenal) {
         const g = (k) => (I[k] == null ? null : r[I[k]]), sw = g("sw"), bip = g("bip"), whf = g("whf"), gb = g("gb"), pu = g("pu"), pt = g("pt");
         pair("wl", whf, g("xwhfl"), sw, pt); pair("ws", whf, g("xwhf"), sw, pt);
@@ -537,12 +538,16 @@
   // his balls in play — the day rows' sums in a window or split, the season's arsenal otherwise
   function pitchRatesRaw(p) {
     const m = V(p).m;
-    if (m._stnl && m._stnb) return { xw: 100 * m._stwl / m._stnl, xg: m._stgl / m._stnb, xp: m._stpl / m._stnb };
+    // a start or two in, no single pitch has the 5 swings or 5 balls in play its location rates ask for: that half is the stuff-only rate, where the pitcher had
+    // no xnERA at all (22 Dec 2026)
+    if (m._stnl || m._stnb) { const q = m._stnl && m._stnb ? null : stuffRatesRaw(p); if (!(m._stnl && m._stnb) && !q) return null;
+      return { xw: m._stnl ? 100 * m._stwl / m._stnl : q.xw, xg: m._stnb ? m._stgl / m._stnb : q.xg, xp: m._stnb ? m._stpl / m._stnb : q.xp }; }
     const a = p.ctx && p.ctx.arsenal, F = DATA.meta.arsenalFields; if (!a || !F || needsDays() || F.indexOf("xgbl") < 0) return null;
     const I = { t: F.indexOf("pt"), sw: F.indexOf("sw"), bip: F.indexOf("bip"), w: F.indexOf("xwhfl"), g: F.indexOf("xgbl"), p: F.indexOf("xpul") }, L0 = xLevel();
     let sw = 0, w = 0, bip = 0, g = 0, pp = 0;
     for (const r of a) { const L = (L0.pt && L0.pt[r[I.t]]) || L0; if (r[I.w] != null) { sw += r[I.sw]; w += r[I.sw] * (r[I.w] + L.wl); } if (r[I.g] != null) { bip += r[I.bip]; g += r[I.bip] * (r[I.g] + L.gl); pp += r[I.bip] * (r[I.p] + L.pl); } }
-    return sw && bip ? { xw: w / sw, xg: g / bip / 100, xp: pp / bip / 100, lv: true } : null;
+    const q = sw && bip ? null : stuffRatesRaw(p); if (!(sw && bip) && !q) return null;
+    return { xw: sw ? w / sw : q.xw, xg: bip ? g / bip / 100 : q.xg, xp: bip ? pp / bip / 100 : q.xp, lv: true };
   }
   // his whole arsenal: the stuff-only rates (stuffRates) and the location-aware ones (pitchRates) through the same blend — in a window or
   // split the day rows' sums, the season's arsenal otherwise. xg / xp as shares, xw in %
@@ -829,6 +834,14 @@
   // the reference population every percentile is measured against: hitters with 300+ PA (pro-rated for a
   // date window or split); pitchers use the tab's minimum
   const REF_PA = 300;   /* a full season's bar; the current season's own (meta.refMinPA) follows the games played early on (13 Nov 2026) */
+  /* the same for every other minimum (22 Dec 2026, item 1 of the review): a full season's 300 PA is 19 after ten games, 100 IP six. young = under 45 game days, too
+     few for the last month against the season to say anything, so Movers and home compare with last season */
+  const soFar = (n, lo = 1) => (CUR.refPA < REF_PA ? Math.max(Math.min(n, lo), Math.round(n * CUR.refPA / REF_PA)) : n);
+  const teamGames = (y) => (+y === 2020 ? 60 : +y === +CUR.season ? soFar(162) : 162), qualPA = (y) => (+y === 2020 ? 110 : +y === +CUR.season ? soFar(300) : 300);   // a season's length and its qualifying line, this one's so far
+  const youngSeason = () => CUR.refPA < REF_PA && (CUR.days || []).length < 45;
+  /* who counts toward the league's rates: 20+ PA or batters faced, everyone past the bar above in a season's first two weeks. No hitter has 20 in the first
+     days, and with no league K% there was no xwOBA from his skills: the site had fallen back to the batted-ball model (tools/build_career.py does the same) */
+  const lgMin = () => (DS.kind ? 20 : Math.min(20, DS.refPA));
   function refMin(g) { return DS.refPA; }                 // hitters: PA; pitchers: batters faced — same bar, any position or role
   const refSample = (p) => (p.type === "P" ? p.bf : p.pa);   // the full-season count that qualifies a player for the reference population
   const needsDays = () => winRequested() || splitActive();
@@ -992,7 +1005,7 @@
       if (n < 3) { setTimeout(() => ensureScript(src, isReady), 1500 * n); return; } failed.add(src); render(); };
     const run = (url, blob) => { const sc = document.createElement("script"); sc.src = url;
       if (/\/(?:similar|awards|injuries|adp-\d+|proj-\d+)\.js/.test(src)) sc.fetchPriority = "low";   // nothing waits on these; a page's own files go first
-      sc.onload = () => { if (blob) URL.revokeObjectURL(url); arrived(); };
+      sc.onload = () => { if (blob) URL.revokeObjectURL(url); if (!isReady()) failed.add(src); arrived(); };   /* it came, but not with what was asked for (a season's file still holding the one before): it was asked for again on every draw, 3.6 MB a time (22 Dec 2026) */
       sc.onerror = () => { if (blob) URL.revokeObjectURL(url); fail(sc); };
       document.head.append(sc); };
     if (isGz(src)) gunzipUrl(src + ".gz").then((u) => run(u, true), () => (window.DRAFT_BUILD ? fail() : run(src)));   // no map (a local server): the plain file, if that's what there is
@@ -1534,7 +1547,7 @@
     const key = DS.key; if (lgHCache.has(key)) return lgHCache.get(key);
     const s = {}, n = {};
     for (const q of DS.players) {
-      if (q.type !== "H" || !(q.pa >= 20)) continue;
+      if (q.type !== "H" || !(q.pa >= lgMin())) continue;
       for (const k of ["k", "whf", "zsw", "osw", "strk"]) { const v = q.m[k]; if (v == null) continue; s[k] = (s[k] || 0) + v * q.pa; n[k] = (n[k] || 0) + q.pa; }
     }
     const out = {}; for (const k in s) out[k] = s[k] / n[k];
@@ -1545,7 +1558,7 @@
     const key = DS.key; if (lgPCache.has(key)) return lgPCache.get(key);
     const s = {}, n = {};
     for (const q of DS.players) {
-      if (q.type !== "P" || !(q.bf >= 20)) continue;
+      if (q.type !== "P" || !(q.bf >= lgMin())) continue;
       for (const k of ["k", "bb", "strk", "zone", "osw", "swing", "zcon", "whf", "csw", "swstr", "gb", "pu", "fbv", "ext", "stuff", "swhf", "sloc", "pitch", "foul", "fstrk", "b3strk", "s2whf", "s2sw", "s2zone", "cstr"]) { const v = q.m[k]; if (v == null) continue; s[k] = (s[k] || 0) + v * q.bf; n[k] = (n[k] || 0) + q.bf; }
       if (q.m.xstrk != null && q.m.xswing != null) { s.xcstr = (s.xcstr || 0) + (q.m.xstrk - q.m.xswing) * q.bf; n.xcstr = (n.xcstr || 0) + q.bf; }   // the command models' raw called-strike chance, for xCalled's centring
     }
@@ -1683,10 +1696,10 @@
   function lgXw() {
     const key = viewKey(); if (lgXwCache.has(key)) return lgXwCache.get(key);
     let a = 0, b = 0, c = 0, na = 0, nb = 0, nc = 0;
-    for (const q of DS.players) { if (q.type !== "P" || !(q.bf >= 20)) continue; const r = pitchRates(q), s = stuffRates(q), m = V(q).m; if (r) { a += r.xw * q.bf; na += q.bf; } if (s) { b += s.xw * q.bf; nb += q.bf; }
+    for (const q of DS.players) { if (q.type !== "P" || !(q.bf >= lgMin())) continue; const r = pitchRates(q), s = stuffRates(q), m = V(q).m; if (r) { a += r.xw * q.bf; na += q.bf; } if (s) { b += s.xw * q.bf; nb += q.bf; }
       const xf = r && m.swing != null ? foulChance(q) : null; if (xf != null) { c += m.swing * (1 - r.xw / 100) * xf / 100 * q.bf; nc += q.bf; } }   // the league's expected fouls per pitch
     let sc = 0, nsc = 0, sf = 0, nsf = 0, sb = 0, nsb = 0;   /* the four-input xK%'s league means (1 Dec 2026): expected called strikes, expected foul share of contact, xBB% */
-    for (const q of DS.players) { if (q.type !== "P" || !(q.bf >= 20)) continue; const m = V(q).m, r = pitchRates(q); if (m.ncstr != null) { sc += m.ncstr * q.bf; nsc += q.bf; } if (m.xbbf != null) { sb += m.xbbf * q.bf; nsb += q.bf; } const xf = r ? foulChance(q) : null; if (xf != null) { sf += xf * q.bf; nsf += q.bf; } }
+    for (const q of DS.players) { if (q.type !== "P" || !(q.bf >= lgMin())) continue; const m = V(q).m, r = pitchRates(q); if (m.ncstr != null) { sc += m.ncstr * q.bf; nsc += q.bf; } if (m.xbbf != null) { sb += m.xbbf * q.bf; nsb += q.bf; } const xf = r ? foulChance(q) : null; if (xf != null) { sf += xf * q.bf; nsf += q.bf; } }
     const out = { xw: na ? a / na : null, xws: nb ? b / nb : null, xfp: nc ? c / nc : null, xnc: nsc ? sc / nsc : null, xnf: nsf ? sf / nsf : null, xnb: nsb ? sb / nsb : null }; lgXwCache.set(key, out); return out;
   }
   // the stuff model's foul chance on contact (%) over his pitches: the day rows' sums in a window, the arsenal otherwise
@@ -3701,7 +3714,9 @@
   // November 1 to March 15, New York time: no regular-season games, so home turns to next year and the Weekly Planner steps aside
   let offAt = -1, offIs = false;
   function offSeason() { const now = Math.floor(Date.now() / 6e4); if (now !== offAt) { offAt = now; offIs = offSeasonNow(); } return offIs; }
-  function offSeasonNow() { const d = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" })), mo = d.getMonth() + 1, dy = d.getDate(); return mo >= 11 || mo <= 2 || (mo === 3 && dy <= 15); }
+  // from November until the next season's numbers are in: data.js holds the finished one until every club has played (tools/season.py). It ended on 15 March
+  // until 22 Dec 2026, which left the last week of spring with last September's box scores
+  function offSeasonNow() { const d = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" })), mo = d.getMonth() + 1, yr = d.getFullYear(), y = +DATA.meta.season; return yr > y ? mo <= 4 : yr === y && mo >= 11; }
   // Movers (Fixing the flaw until 18 Oct 2026) — the rows for home's card and the page (Sean, 16 Oct 2026: "expand the fixing the flaw table and see the whole table ...
   // its own page"): every 200+ PA hitter's xwOBA build-up pieces on the full season, each swapped alone into the league's set and priced in
   // wOBA points; elite = his two best worth FX.elite together, the flaws = his two worst at FX.flaw or under; each flaw piece re-read over the
@@ -3730,6 +3745,9 @@
   // Extra power 830 (it repeats half to half at r .24: a 100-PA window's Extra power move is a tenth real). The guesses before were 60 / 120 /
   // 250 / 110 / 220 / 300
   const FX_K = { xk: 55, xbb: 90, xhf: 125, fbs: 125, xbab: 370, tph: 830 };
+  /* the first week: nobody has the plate appearances or innings Movers asks for yet (22 Dec 2026) */
+  const mvWait = (side) => { if (!youngSeason()) return ""; const H = side === "H", n = H ? soFar(FX.minPA, 25) : soFar(PM.minIP, 8);
+    return CUR.players.some((p) => p.type === side && ((H ? p.pa : p.ip) || 0) >= n) ? "" : `Movers starts once ${H ? "hitters" : "pitchers"} have ${n} ${H ? "plate appearances" : "innings"}, about a week into the season.`; };
   const fxPrevKey = () => `mlb-${DATA.meta.season - 1}`, fxPrevDS = () => histDataset(fxPrevKey());
   const fxWin = (id) => { const days = DATA.meta.days || [], last = days[days.length - 1];
     if (String(id).startsWith("pa")) { const n = +String(id).slice(2); return { w: { from: "", to: "", last: String(n) }, pa: Math.round(0.75 * n), label: `last ${n} PA` }; }
@@ -3742,11 +3760,11 @@
     // this season vs last (Sean, 16 Oct 2026: "compare this season vs last too"): the base is last season's full-season pieces on that season's
     // league, the "window" this season's full season, players matched by id; last season's file is asked for by the page
     if (prevMode && !prevDS) { const out = { rows: [], cand: 0, loading: true, label: "this season", minPA: FX.minPA }; return out; }
-    const FW = prevMode ? { w: NOWIN, pa: FX.minPA, label: `${DATA.meta.season} vs ${DATA.meta.season - 1}` } : fxWin(winId), win30 = FW.w, minPA = FW.pa;
+    const FW = prevMode ? { w: NOWIN, pa: soFar(FX.minPA, 25), label: `${DATA.meta.season} vs ${DATA.meta.season - 1}` } : fxWin(winId), win30 = FW.w, minPA = FW.pa;
     const baseDS = prevMode ? prevDS : DS, curById = new Map(DATA.players.filter((q) => q.type === "H").map((q) => [q.id, q]));
     const season = new Map(); let L = null;
     withDataset(baseDS, () => inWin(NOWIN, () => {
-      for (const p of DS.players) { if (p.type !== "H" || (p.pa || 0) < FX.minPA) continue; if (prevMode && !curById.has(p.id)) continue; const t = V(p).tal; if (!t || !t.L) continue; season.set(p, t); L = L || t.L; }
+      for (const p of DS.players) { if (p.type !== "H" || (p.pa || 0) < (prevMode ? FX.minPA : soFar(FX.minPA, 40))) continue; if (prevMode && !curById.has(p.id)) continue; const t = V(p).tal; if (!t || !t.L) continue; season.set(p, t); L = L || t.L; }
     }));
     // last season's pieces as the witness for the credibility (a window mode only; the prev mode's witness would be two seasons back)
     const prior = new Map();
@@ -3829,9 +3847,9 @@
     if (!prevMode && !daysReady("P")) return { rows: [], wait: true };   // the pitchers' day rows (days-p.js)
     const inWin = (w, fn) => withWindow(w, () => withSplit(NONE, fn));
     const days = DATA.meta.days || [], last = days[days.length - 1], n = String(winId).startsWith("pa") ? 30 : (+winId || 30);
-    const from = last ? addDays(last, -(n - 1)) : "", minN = prevMode ? PM.minIP : Math.min(25, Math.max(5, Math.round(10 * n / 30)));
+    const from = last ? addDays(last, -(n - 1)) : "", minN = prevMode ? soFar(PM.minIP, 8) : Math.min(25, Math.max(5, Math.round(10 * n / 30)));
     const win = prevMode ? NOWIN : { from: from && from > days[0] ? from : "", to: "", last: "" };
-    const take = (v, p) => { const nb = nbOf(v, p); return nb && v.sample >= PM.minIP ? { nb, nera: v.m.nera, ip: v.sample, pc: { k: v.m.k, bb: v.m.bb, gb: v.m.gb, pu: v.m.pu } } : null; };
+    const take = (v, p) => { const nb = nbOf(v, p); return nb && v.sample >= (DS.key === CUR.key ? soFar(PM.minIP, 10) : PM.minIP) ? { nb, nera: v.m.nera, ip: v.sample, pc: { k: v.m.k, bb: v.m.bb, gb: v.m.gb, pu: v.m.pu } } : null; };
     const base = new Map(), prior = new Map(), rows = []; let c0 = null, all = 0;
     // the season's pieces: last season's stored lines in the vs-last mode (rebuilt from their rates); else this season's line with nERA's own sums from his day rows
     if (prevMode) withDataset(prevDS, () => inWin(NOWIN, () => { c0 = K(); for (const q of DS.players) if (q.type === "P") { const t = take(V(q)); if (t) base.set(q.id, t); } }));
@@ -3873,7 +3891,7 @@
     switch (k) { case "@xbbFit": return t.xbbFit; case "@xhf": return t.xhf; case "@pfb": return t.I.pfb; case "@fbs100": return 100 * t.fbs; case "@gbp": return t.I.gbp; case "@ldp": return t.I.ldp; case "@tph": return t.tph; } return null; };
   function flawPop(r, winId) {
     document.querySelectorAll(".phmodal").forEach((x) => x.remove());
-    const prevMode = winId === "prev", FW = prevMode ? { w: NOWIN, pa: 300, label: String(DATA.meta.season) } : fxWin(winId), inWin = (w, fn) => withWindow(w, () => withSplit(NONE, fn));
+    const prevMode = winId === "prev", FW = prevMode ? { w: NOWIN, pa: soFar(300), label: String(DATA.meta.season) } : fxWin(winId), inWin = (w, fn) => withWindow(w, () => withSplit(NONE, fn));
     const pcs = FX_PCS.map(([lab, k]) => ({ lab, k }));
     const secs = [[wsLab("xwOBA"), [["xwd", wsLab("xwOBA"), true]]], [r.flaw.lab + " — the flaw", FX_IN[r.flaw.k]], ...r.elite.map((e) => [e.lab + " — elite", FX_IN[e.k]])];
     const fmtV = (k, x) => { const d = FX_FMT[k] ?? 1; return WS_VAL.has(k) && wrcOn() ? wsV(x) : d === 3 ? fmtX(x) : x.toFixed(d); };
@@ -3906,8 +3924,8 @@
       return groups;
     };
     const G1 = prevMode ? chart(NOWIN, String(DATA.meta.season - 1), (q) => (q.pa || 0) >= 300, `percentiles among ${DATA.meta.season - 1}'s 300+ PA hitters`, fxPrevDS(), r.base)
-                        : chart(NOWIN, "Full season", (q) => (q.pa || 0) >= 300, "percentiles among the 300+ PA hitters");
-    const G2 = prevMode ? chart(NOWIN, String(DATA.meta.season), (q) => (q.pa || 0) >= 300, "percentiles among the 300+ PA hitters")
+                        : chart(NOWIN, "Full season", (q) => (q.pa || 0) >= soFar(300), `percentiles among the ${soFar(300)}+ PA hitters`);
+    const G2 = prevMode ? chart(NOWIN, String(DATA.meta.season), (q) => (q.pa || 0) >= soFar(300), `percentiles among the ${soFar(300)}+ PA hitters`)
                         : chart(FW.w, FW.label[0].toUpperCase() + FW.label.slice(1), (q, v) => v.sample >= FW.pa, `among hitters with ${FW.pa}+ PA in the window`);
     const win = el("div", "phwin pop fxwin"), x = el("button", "pop-close", "×"); x.type = "button"; x.setAttribute("aria-label", "Close");
     const head = el("div", "fxhead"); const nm = el("button", "linkbtn fxname", r.p.name); nm.type = "button"; nm.addEventListener("click", () => { close(); openPlayer(r.p, { tab: "talent" }); });
@@ -3931,7 +3949,7 @@
     const box = $("pitchboard"); box.innerHTML = "";
     const page = el("div", "flawpage"), PH = mobileView(); box.append(page);
     const save = () => { try { localStorage.setItem("draft2027.flaws", JSON.stringify(fxSet)); } catch {} render(); };
-    const side = fxSet.side === "P" ? "P" : "H", prevMode = fxSet.win === "prev", Y = DATA.meta.season, Y0 = Y - 1;
+    const side = fxSet.side === "P" ? "P" : "H", wNow = youngSeason() && String(fxSet.win) === "30" && fxSet.d30 !== DATA.meta.season ? "prev" : String(fxSet.win), prevMode = wNow === "prev", Y = DATA.meta.season, Y0 = Y - 1;   /* the first six weeks open on this season against last, unless he picks 30 days */
     // the side and the position in one pill up top (Sean, 23 Oct 2026: "the ability up top to filter by pitchers or hitters/by position"), in place
     // of the Hitters | Pitchers switch: the hitters' positions and the pitchers' roles under their headings, a hitter's position his fantasy
     // eligibility as the Leaderboard's filter reads it (eligiblePositions), a pitcher's SP / RP by his starts and relief innings. The table is
@@ -3940,13 +3958,13 @@
     const inPos2 = (p) => allPos || eligiblePositions(p).includes(pos);
     const posOpts = [[null, "Hitters"], ...HIT_TABS.map((k) => [k, TAB_LABEL[k] || k]), [null, "Pitchers"], ...PIT_TABS.map((k) => [k, TAB_LABEL[k] || k])];
     // a pitcher has no PA window (one reads 30 days), so his side lists the day windows and This season vs last
-    const wcur = side === "P" && String(fxSet.win).startsWith("pa") ? "30" : String(fxSet.win), wlab = (FX_WINS.find((w) => w[0] === wcur) || FX_WINS[1])[1];
+    const wcur = side === "P" && wNow.startsWith("pa") ? "30" : wNow, wlab = (FX_WINS.find((w) => w[0] === wcur) || FX_WINS[1])[1];
     const big = side === "H" ? "Biggest Δ xwOBA" : "Biggest Δ nERA";   // the order is shared: by the move, or by the move × its credibility
     // the Leaders bar (29 Oct 2026): the page picker, then Position · Window · Order as buttons (marked when set), and the count line under it saying
     // what's listed, the window and the order — the Leaderboard's dress; the pills and the "Hitting Movers" heading are history
     const C = leadersChrome("flaws", [
       barPick({ name: "Position", key: "pos", opts: posOpts, cur: pos, now: TAB_LABEL[pos] || pos, pick: (v) => { fxSet.pos = v; fxSet.side = PIT_TABS.includes(v) ? "P" : "H"; save(); }, set: !allPos }),
-      barPick({ name: "Window", key: "win", opts: side === "P" ? FX_WINS.filter(([k]) => !k.startsWith("pa")) : FX_WINS, cur: wcur, now: wlab, pick: (v) => { fxSet.win = v; save(); }, set: wcur !== "30" }),
+      barPick({ name: "Window", key: "win", opts: side === "P" ? FX_WINS.filter(([k]) => !k.startsWith("pa")) : FX_WINS, cur: wcur, now: wlab, pick: (v) => { fxSet.win = v; if (v === "30") fxSet.d30 = DATA.meta.season; save(); }, set: wcur !== (youngSeason() ? "prev" : "30") }),
       barPick({ name: "Order", key: "ord", opts: [["gain", big], ["cred", "Most credible"]], cur: fxSet.sort, now: fxSet.sort === "cred" ? "Most credible" : big, pick: (v) => { fxSet.sort = v; save(); }, set: fxSet.sort === "cred" })]);
     page.append(C.row, C.line);
     const count = C.count, WIN = prevMode ? `${Y} vs ${Y0}` : wlab.toLowerCase();   // the window, on the count line
@@ -3965,10 +3983,10 @@
       if (!prevMode && !S && !daysReady("H")) { say(daysBad.H ? "Couldn't load the game-by-game data." : "Loading game-by-game data…"); return; }
       const R = S || flawRows(fxSet.win), { cand } = R, rows = R.rows.filter((r) => inPos2(r.p)).sort((a, b) => fxSet.sort === "cred" ? b.cgain - a.cgain : b.gain - a.gain);
       if (R.loading) { say(`Loading the ${Y0} season…`); return; }
-      const elite = PH ? "" : ` · ${cand} elite with a flaw${prevMode ? ` in ${Y0}` : ""}`;   // a phone's line keeps to the count and the window
+      const elite = PH || (prevMode && mvWait("H")) ? "" : ` · ${cand} elite with a flaw${prevMode ? ` in ${Y0}` : ""}`;   // a phone's line keeps to the count and the window
       count.textContent = (allPos ? `${rows.length} hitters${elite}` : `${rows.length} at ${pos} · ${R.rows.length} hitters${elite}`) + ` · ${WIN}`;
       const refH = [], noPct = (x) => x.replace("%", "");   // a phone's Flaw column drops the % signs, as home's card does (the piece's name says it's a rate)
-      withDataset(R.baseDS || DS, () => withWindow(NOWIN, () => withSplit(NONE, () => { for (const p of DS.players) if (p.type === "H" && (p.pa || 0) >= 300) { const v = V(p).m.xwd; if (v != null) refH.push(v); } }))); refH.sort((a, b) => a - b);
+      withDataset(R.baseDS || DS, () => withWindow(NOWIN, () => withSplit(NONE, () => { for (const p of DS.players) if (p.type === "H" && (p.pa || 0) >= DS.refPA) { const v = V(p).m.xwd; if (v != null) refH.push(v); } }))); refH.sort((a, b) => a - b);
       const S0 = prevMode ? String(Y0) : "Season", credTip = `how much of the move is likely real: the piece's reliability at the window's PA, then last season as a witness (a prior season already past the midpoint of the move raises it, one on the far side lowers it)`;
       const heads = PH
         ? [["Rk", "f1"], ["Player", "l f3"], ["Flaw"], ["Cred", "", credTip], [wsLab("xwOBA")], ["If held"], ["Δ"]]
@@ -3984,7 +4002,7 @@
         else tr.append(el("td", "c", r.p.team || ""), el("td", "c", r.strengths), el("td", "c", r.flaw.lab), el("td", "c", r.flaw.f(r.was)), el("td", "c", r.flaw.f(r.now)), el("td", "c", String(Math.round(r.pa))), cred, el("td", "c", fw(r.xw)), held, dl);
         tb.append(fin(tr));
       });
-      if (!rows.length) say(allPos ? "Nobody with an elite base and a flaw that's moved in the window yet." : `No ${pos} with an elite base and a flaw that's moved in the window yet.`);
+      if (!rows.length) say(mvWait("H") ? mvWait("H") : allPos ? "Nobody with an elite base and a flaw that's moved in the window yet." : `No ${pos} with an elite base and a flaw that's moved in the window yet.`);
       else { wrap.classList.add("pbscroll"); page.append(wrap); }
       more(flawNote(R) + (prevMode ? ` Here the base is ${Y0}'s full season (its own league) and the move is ${Y}'s full season.` : "") + ` Credible = the piece's reliability at the window's PA, with last season as a witness. Biggest Δ xwOBA orders by Δ; Most credible by Δ × that. Tap a name for his bars, the full season beside the window.`);
       return;
@@ -3999,7 +4017,7 @@
     const prow = M.rows.filter((r) => inPos2(r.p)).sort((a, b) => fxSet.sort === "cred" ? b.cgain - a.cgain : b.gain - a.gain);
     count.textContent = (allPos ? `${M.rows.length} of ${M.all} pitchers${PH ? "" : " with a stat that moved"}` : `${prow.length} ${pos} · ${M.rows.length} of ${M.all} pitchers${PH ? "" : " with a stat that moved"}`) + ` · ${WIN}`;
     const refP = [];   // If it held is coloured by its place among the season's 100+ IP pitchers' nERA, as home's lists are
-    withDataset(M.rows.length && prevMode ? fxPrevDS() : DS, () => withWindow(NOWIN, () => withSplit(NONE, () => { for (const p of DS.players) if (p.type === "P" && (p.ip || 0) >= 100) { const v = V(p).m.nera; if (v != null) refP.push(-v); } }))); refP.sort((a, b) => a - b);
+    withDataset(M.rows.length && prevMode ? fxPrevDS() : DS, () => withWindow(NOWIN, () => withSplit(NONE, () => { for (const p of DS.players) if (p.type === "P" && (p.ip || 0) >= DS.refPA / 3) { const v = V(p).m.nera; if (v != null) refP.push(-v); } }))); refP.sort((a, b) => a - b);
     const f2 = (x) => (x == null ? "–" : x.toFixed(2)), noPct = (x) => x.replace("%", ""), S0 = prevMode ? String(Y0) : "Season";
     const pcredTip = `how much of the move is likely real: the stat's reliability at the window's batters faced (K% settles in ~${PM_K.k} BF, GB% ~${PM_K.gb}, BB% and Popup% ~${PM_K.bb}), then last season's value as a witness (already past the middle of the move raises it, on the far side lowers it)`;
     const pheads = PH ? [["Rk", "f1"], ["Pitcher", "l f3"], ["Move"], ["Cred", "", pcredTip], ["nERA"], ["If held"], ["Δ"]]
@@ -4139,7 +4157,7 @@
     const C = leadersChrome(view === "lin" ? "depthlin" : "depthrot", picks.slice(1), DEPTH_PAGES); page.append(C.row, C.line);
     C.by.textContent = (team === "ALL" ? "all 30 clubs" : TEAM_NAMES[team]) + " · projected for 2027" + (window.DRAFT_MOVES ? " · with the winter's moves" : "");
     C.count.textContent = view === "rot" ? "Projected rotations" : "Projected lineups";
-    mkEnsure(); luEnsure();
+    mkEnsure(); const LY = mkY();
     if (!mkReady()) { page.append(el("p", "note", "Loading the 2027 projections…")); setTimeout(() => { if (state.mode === "bullpens" && /^#depth/.test(location.hash)) render(); }, 900); return; }
     const D = depthTeams();
     const who = (x, sub) => { const w = el("div", "dcell"), b = el("button", "linkbtn pbname", x.name); b.type = "button"; b.addEventListener("click", () => openPlayer(x.p, {}));
@@ -4153,8 +4171,8 @@
     const sgn = view === "rot" ? -1 : 1, regs = Object.values(D).flatMap((R) => (view === "rot" ? R.sp.slice(0, 5) : R.nine)).map(rate).filter((v) => v != null).map((v) => sgn * v).sort((a, b) => a - b);
     const rTxt = (v) => (view === "rot" ? v.toFixed(2) + " ERA" : fmtX(v) + " wOBA");
     const tint = (td, x) => { const v = rate(x); if (v == null || regs.length < 20) return td; const pc = insertPct(regs, sgn * v); td.title = `Projected ${rTxt(v)}: ${ordinal(pc)} percentile among the ${regs.length} projected regulars`; return softHeat(td, pc, 0.45); };
-    const platOf = (x) => { const L = luReady() ? luOf(x.p) : null; return L && L.platoon ? L : null; };
-    const platChip = (x) => { const L = platOf(x); if (!L) return null; const c = el("span", "mkplat", "PLAT"); c.title = `Platooned in ${CUR.season}: started ${Math.round(L.lsp)}% of games against lefties and ${Math.round(L.rsp)}% against righties`; return c; };
+    const platOf = (x) => { const L = luReady(LY) ? luOf(x.p, LY) : null; return L && L.platoon ? L : null; };
+    const platChip = (x) => { const L = platOf(x); if (!L) return null; const c = el("span", "mkplat", "PLAT"); c.title = `Platooned in ${LY}: started ${Math.round(L.lsp)}% of games against lefties and ${Math.round(L.rsp)}% against righties`; return c; };
     if (team === "ALL") {
       const heads = view === "rot" ? [["Team", "l f1"], ["1"], ["2"], ["3"], ["4"], ["5"]] : [["Team", "l f1"], ["C"], ["1B"], ["2B"], ["3B"], ["SS"], ["OF"], ["OF"], ["OF"], ["DH"]];
       const { tb, fin, wrap } = brTable([["", 1], [view === "rot" ? "Rotation · projected starts and ERA" : "Lineup by position · projected PA and wOBA", heads.length - 1]], heads); wrap.querySelector("tr.over th").classList.add("f1");
@@ -4168,18 +4186,18 @@
     }
     const R = D[team]; if (!R) { page.append(el("p", "note", "No projected players for that club yet.")); return; }
     if (view === "rot") {
-      const heads = [["#", "f1"], ["Pitcher", "l"], ["Hand"], ["Proj GS"], ["Proj IP"], ["Proj ERA", "", "FanGraphs' 2027 projections averaged"], ["Pts/GS", "", "Projected fantasy points per start under your scoring"], [`${CUR.season} nERA`]];
+      const heads = [["#", "f1"], ["Pitcher", "l"], ["Hand"], ["Proj GS"], ["Proj IP"], ["Proj ERA", "", "FanGraphs' 2027 projections averaged"], ["Pts/GS", "", "Projected fantasy points per start under your scoring"], [`${LY} nERA`]];
       const { tb, fin, wrap } = brTable(null, heads);
       R.sp.slice(0, 9).forEach((x, i) => { const tr = el("tr", i === 5 ? "tot first" : null); tr.append(el("td", "f1", i < 5 ? String(i + 1) : "–"), (() => { const c = el("td", "l"); c.append(who(x)); return c; })(), el("td", null, (x.p.throws || x.p.hand || "") ? String(x.p.throws || x.p.hand) : "–"), el("td", null, String(Math.round(x.gp || 0))), el("td", null, String(x.time)), (() => { const v = rate(x), c = el("td", null, v == null ? "–" : v.toFixed(2)); return tint(c, x); })(), el("td", null, x.gp ? (x.mine / x.gp).toFixed(1) : "–"), el("td", null, x.p.m && x.p.m.nera != null ? x.p.m.nera.toFixed(2) : "–")); tb.append(fin(tr)); });
       page.append(wrap); page.append(el("p", "note", "The five best starters by projected starts are the rotation; the rows after the rule are the depth. Steamer 2027 with Marcel filling the gaps, the winter's signings and trades applied."));
     } else {
-      const ord = R.nine.map((x) => { const L = luReady() ? luOf(x.p) : null; return { x, slot: L && L.slot != null ? L.slot : null, L }; });
+      const ord = R.nine.map((x) => { const L = luReady(LY) ? luOf(x.p, LY) : null; return { x, slot: L && L.slot != null ? L.slot : null, L }; });
       const rk = [...ord].sort((a, b) => (b.x.line ? (b.x.mine) : 0) - (a.x.line ? a.x.mine : 0));
       ord.forEach((o) => { o.k = o.slot != null ? o.slot : 5 + 0.01 * rk.indexOf(o); }); ord.sort((a, b) => a.k - b.k);
-      const heads = [["#", "f1"], ["Player", "l"], ["Pos"], ["Proj PA"], ["Proj wOBA", "", "FanGraphs' 2027 projections averaged"], [`${CUR.season} slot`, "", "His mean lineup slot when he started last season"], ["xwOBA"], ["Flag"]];
+      const heads = [["#", "f1"], ["Player", "l"], ["Pos"], ["Proj PA"], ["Proj wOBA", "", "FanGraphs' 2027 projections averaged"], [`${LY} slot`, "", "His mean lineup slot when he started last season"], ["xwOBA"], ["Flag"]];
       const { tb, fin, wrap } = brTable(null, heads);
-      const add = (x, i, slot, bench) => { const tr = el("tr"), c = el("td", "l"); c.append(who(x)); const L = luReady() ? luOf(x.p) : null, pc = platChip(x), fl = el("td"); if (pc) fl.append(pc);
-        tr.append(el("td", "f1", bench ? "bench" : String(i + 1)), c, el("td", null, bench ? x.elig[0] || "" : x.dpos), el("td", null, String(x.time)), (() => { const v = rate(x), c = el("td", null, v == null ? "–" : fmtX(v)); return tint(c, x); })(), el("td", null, L && L.slot != null ? L.slot.toFixed(1) : "–"), el("td", null, (() => { const m = withWindow(NOWIN, () => withSplit(NONE, () => V(x.p).m)); return m && m.xwd != null ? fmtX(m.xwd) : "–"; })()), fl); tb.append(fin(tr)); };
+      const add = (x, i, slot, bench) => { const tr = el("tr"), c = el("td", "l"); c.append(who(x)); const L = luReady(LY) ? luOf(x.p, LY) : null, pc = platChip(x), fl = el("td"); if (pc) fl.append(pc);
+        tr.append(el("td", "f1", bench ? "bench" : String(i + 1)), c, el("td", null, bench ? x.elig[0] || "" : x.dpos), el("td", null, String(x.time)), (() => { const v = rate(x), c = el("td", null, v == null ? "–" : fmtX(v)); return tint(c, x); })(), el("td", null, L && L.slot != null ? L.slot.toFixed(1) : "–"), el("td", null, (() => { const m = withDataset(mkDS(), () => withWindow(NOWIN, () => withSplit(NONE, () => V(x.p).m))); return m && m.xwd != null ? fmtX(m.xwd) : "–"; })()), fl); tb.append(fin(tr)); };
       ord.forEach((o, i) => add(o.x, i, o.slot, false)); R.bench.forEach((x, i) => add(x, i, null, true));
       page.append(wrap); page.append(el("p", "note", "The nine best bats by projected plate appearances, placed at their 2027 positions and ordered by where each hit last season (a new bat by his projection). PLAT = platooned last season. Steamer 2027 with Marcel filling the gaps, the winter's moves applied."));
     }
@@ -4328,13 +4346,15 @@
       out.last = { hit: hit.slice(0, 5), pit: pit.slice(0, 5) }; }
     // trending: hitters over their last 100 PA by xwOBA (75+ in the window), pitchers over their last 50 IP by nERA (37.5+)
     { const t = { hit: [], pit: [] };
-      inWin({ from: "", to: "", last: "100" }, () => { t.hit = DATA.players.filter((p) => p.type === "H").map((p) => [p, V(p)]).filter(([, v]) => v.sample >= 75 && v.m.xwd != null).sort((a, b) => b[1].m.xwd - a[1].m.xwd).slice(0, 4).map(([p, v]) => ({ id: p.id, n: v.sample, xwd: v.m.xwd })); });
-      inWin({ from: "", to: "", last: "50" }, () => { t.pit = DATA.players.filter((p) => p.type === "P").map((p) => [p, V(p)]).filter(([, v]) => v.sample >= 37.5 && v.m.nera != null).sort((a, b) => a[1].m.nera - b[1].m.nera).slice(0, 4).map(([p, v]) => ({ id: p.id, n: v.sample, nera: v.m.nera })); });
+      const YG = youngSeason() && CUR.refPA < 75, W7 = { from: YG ? addDays(DATA.meta.through, -6) : "", to: "", last: "" };
+      inWin(YG ? W7 : { from: "", to: "", last: "100" }, () => { t.hit = DATA.players.filter((p) => p.type === "H").map((p) => [p, V(p)]).filter(([, v]) => v.sample >= (YG ? Math.min(15, soFar(300)) : 75) && v.m.xwd != null).sort((a, b) => b[1].m.xwd - a[1].m.xwd).slice(0, 4).map(([p, v]) => ({ id: p.id, n: v.sample, xwd: v.m.xwd })); });
+      inWin(YG ? W7 : { from: "", to: "", last: "50" }, () => { t.pit = DATA.players.filter((p) => p.type === "P").map((p) => [p, V(p)]).filter(([, v]) => v.sample >= (YG ? 4 : 37.5) && v.m.nera != null).sort((a, b) => a[1].m.nera - b[1].m.nera).slice(0, 4).map(([p, v]) => ({ id: p.id, n: v.sample, nera: v.m.nera })); });
       out.trend = t; }
     // movers: the hitters whose flaw moved over the last 30 days (flawRows), the pitchers whose nERA fell (pitchMovers); the move without its % signs
     const np = (z) => String(z).replace(/%$/, "");
-    out.movers = flawRows().rows.slice(0, 4).map((r) => ({ id: r.p.id, fl: `${r.flaw.lab} ${np(r.flaw.f(r.was))} → ${np(r.flaw.f(r.now))}`, xw: r.xw, held: r.held, gain: r.gain }));
-    out.pmovers = pitchMovers("30").rows.slice(0, 4).map((r) => ({ id: r.p.id, mv: `${r.piece} ${np(pmF(r.was))} → ${np(pmF(r.now))}`, nera: r.nera, held: r.held, gain: r.gain }));   // the stat that moved, the nERA if it held (29 Oct 2026)
+    const MW = youngSeason() ? "prev" : "30";
+    out.movers = flawRows(MW).rows.slice(0, 4).map((r) => ({ id: r.p.id, fl: `${r.flaw.lab} ${np(r.flaw.f(r.was))} → ${np(r.flaw.f(r.now))}`, xw: r.xw, held: r.held, gain: r.gain }));
+    out.pmovers = pitchMovers(MW).rows.slice(0, 4).map((r) => ({ id: r.p.id, mv: `${r.piece} ${np(pmF(r.was))} → ${np(pmF(r.now))}`, nera: r.nera, held: r.held, gain: r.gain }));   // the stat that moved, the nERA if it held (29 Oct 2026)
     homeMemo = { key, val: out }; return out;
   }
   // the Movers page's own two tables at its default window (30 days), carried in hist/home.js as well (mv, 22 Dec 2026): a fresh page drew nothing until the
@@ -4391,9 +4411,9 @@
     // a value's colour is its place among the season's qualifiers: hitters 300+ PA by xwOBA, pitchers 100+ IP by nERA (lower better); a start's nERA
     // on the last game day among the season's starts (outingPool)
     const sortedOf = (xs) => xs.filter((x) => x != null).sort((a, b) => a - b);
-    let refH = [], refP = [];
+    let refH = [], refP = []; const LMH = soFar(300, 8), LMP = soFar(100, 4);   /* the first days: 8 PA and 4 IP at least, or the leaders are one clean inning each */
     inWin(NOWIN, () => {
-      const H = DATA.players.filter((p) => p.type === "H" && (p.pa || 0) >= 300), P = DATA.players.filter((p) => p.type === "P" && (p.ip || 0) >= 100);
+      const H = DATA.players.filter((p) => p.type === "H" && (p.pa || 0) >= LMH), P = DATA.players.filter((p) => p.type === "P" && (p.ip || 0) >= LMP);
       refH = sortedOf(H.map((p) => V(p).m.xwd)); refP = sortedOf(P.map((p) => { const v = puOf(p); return v == null ? null : -v; }));
     });
     const pcOf = (ref, v, neg) => (v == null || !ref.length ? null : insertPct(ref, neg ? -v : v));
@@ -4491,11 +4511,11 @@
     const RK = PH ? 26 : 30, TM = PH ? 40 : 46;
     { const b = section(grid, `${m.season} leaders`, "full season", "Leaderboard →");
       inWin(NOWIN, () => {
-        const hit = DATA.players.filter((p) => p.type === "H" && (p.pa || 0) >= 300).map((p) => [p, V(p).m]).filter(([, v]) => v.xwd != null).sort((a, b) => b[1].xwd - a[1].xwd).slice(0, NH);
-        const pit = DATA.players.filter((p) => p.type === "P" && (p.ip || 0) >= 100).map((p) => [p, V(p).m]).filter(([, v]) => v.nera != null).sort((a, b) => a[1].nera - b[1].nera).slice(0, NP);
-        table(b, { label: "Hitters · 300+ PA", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["PA", 42], [wsLab("wOBA"), 50], [wsLab("xwOBA"), 54, "heat"]], ends: [2, 4],
+        const hit = DATA.players.filter((p) => p.type === "H" && (p.pa || 0) >= LMH).map((p) => [p, V(p).m]).filter(([, v]) => v.xwd != null).sort((a, b) => b[1].xwd - a[1].xwd).slice(0, NH);
+        const pit = DATA.players.filter((p) => p.type === "P" && (p.ip || 0) >= LMP).map((p) => [p, V(p).m]).filter(([, v]) => v.nera != null).sort((a, b) => a[1].nera - b[1].nera).slice(0, NP);
+        table(b, { label: `Hitters · ${LMH}+ PA`, cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["PA", 42], [wsLab("wOBA"), 50], [wsLab("xwOBA"), 54, "heat"]], ends: [2, 4],
           rows: hit.map(([p, v], i) => [i + 1, nm(p), p.team || "", Math.round(p.pa || 0), fw(v.woba), { v: fw(v.xwd), pc: pcOf(refH, v.xwd) }]) });
-        table(b, { label: "Pitchers · 100+ IP", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["IP", 54], ["ERA", 46], ["nERA", 54, "heat"]], ends: [2, 4],
+        table(b, { label: `Pitchers · ${LMP}+ IP`, cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["IP", 54], ["ERA", 46], ["nERA", 54, "heat"]], ends: [2, 4],
           rows: pit.map(([p, v], i) => [i + 1, nm(p, "nera"), p.team || "", fmtIP(p.ip || 0), f2(v.era), { v: f2(v.nera), pc: pcOf(refP, v.nera, true) }]) });
       });
     }
@@ -4503,14 +4523,15 @@
     // every MLB season 2015 on with 300+ PA (110 in 2020), the park switch picking the footing; a name opens that season
     // trending (Sean, 3 Oct 2026): hitters over their last 100 PA by xwOBA, pitchers over their last 50 IP by nERA — from the day rows; the PA / IP
     // in the window is a column like the leaders' (Sean, 9 Oct 2026: "just add the actual PA ... and add IP too")
-    { const W100 = { from: "", to: "", last: "100" }, W50 = { from: "", to: "", last: "50" };
-      const b = section(grid, "Trending", "last 100 PA · last 50 IP", "Leaderboard →", goLB("ALL", "score", "desc", W100));   /* a window's xwOBA is regressed for its size (TW_WIN, 12 Nov 2026) */
+    /* until hitters have 100 PA to look back on, the last seven days (22 Dec 2026) */
+    { const YG = youngSeason() && CUR.refPA < 75, W7 = { from: YG ? addDays(m.through, -6) : "", to: "", last: "" }, W100 = YG ? W7 : { from: "", to: "", last: "100" }, W50 = YG ? W7 : { from: "", to: "", last: "50" };
+      const b = section(grid, "Trending", YG ? "last 7 days" : "last 100 PA · last 50 IP", "Leaderboard →", goLB("ALL", "score", "desc", W100));   /* a window's xwOBA is regressed for its size (TW_WIN, 12 Nov 2026) */
       if (!HL) loading(b);
       else {
         const hit = HL.trend.hit.map((r) => who("H", r)).filter((r) => r.p).slice(0, NH), pit = HL.trend.pit.map((r) => who("P", r)).filter((r) => r.p).slice(0, NP);
-        table(b, { label: "Hitters · last 100 PA", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["PA", 42], [wsLab("xwOBA"), 58, "heat"]], ends: [2, 3],
+        table(b, { label: YG ? "Hitters · last 7 days" : "Hitters · last 100 PA", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["PA", 42], [wsLab("xwOBA"), 58, "heat"]], ends: [2, 3],
           rows: hit.map((r, i) => [i + 1, nm(r.p, undefined, W100), r.p.team || "", Math.round(r.n), { v: fw(r.xwd), pc: pcOf(refH, r.xwd) }]) });   /* a Trending name opens his card on that window (Sean, 19 Nov 2026) */
-        table(b, { label: "Pitchers · last 50 IP", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["IP", 54], ["nERA", 58, "heat"]], ends: [2, 3],
+        table(b, { label: YG ? "Pitchers · last 7 days" : "Pitchers · last 50 IP", cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["IP", 54], ["nERA", 58, "heat"]], ends: [2, 3],
           rows: pit.map((r, i) => [i + 1, nm(r.p, "nera", W50), r.p.team || "", fmtIP(r.n), { v: f2(r.nera), pc: pcOf(refP, r.nera, true) }]) });
       }
     }
@@ -4521,7 +4542,7 @@
     // the full-width Fixing the flaw section under the grid with it
     // each side's list opens the page on that side and the card's 30 days (23 Oct 2026: the page shows one side at a time)
     { const goMv = (sd) => (e) => { e.preventDefault(); fxSet.side = sd; fxSet.pos = sd === "P" ? "ALLP" : "ALL"; fxSet.win = "30"; try { localStorage.setItem("draft2027.flaws", JSON.stringify(fxSet)); } catch {} location.hash = "#movers"; };
-      const b = section(grid, "Movers", "last 30 days", "Hitters →", goMv("H"));
+      const b = section(grid, "Movers", youngSeason() ? `${m.season} against ${m.season - 1}` : "last 30 days", "Hitters →", goMv("H"));
       { const a = el("a", "hmore", "Pitchers →"); a.href = "#movers"; a.title = "Every pitcher whose strikeouts, walks, ground balls or popups moved over the last 30 days, and the nERA it's worth if it held"; a.addEventListener("click", goMv("P")); b.parentNode.querySelector(".hsech").append(a); }
       if (!HL) loading(b);
       else {
@@ -4529,7 +4550,7 @@
         // without its % signs (the piece's name says it's a rate), so "xHR/FB 11.3 → 17.2" fits the card's column on a phone and in the grid
         const show = HL.movers.map((r) => who("H", r)).filter((r) => r.p).slice(0, NH), pshow = (HL.pmovers || []).map((r) => who("P", r)).filter((r) => r.p).slice(0, NP);
         const xw = (x) => ({ v: fw(x), pc: pcOf(refH, x) }), dl = (r) => "+" + Math.round(wrcOn() ? wrcPts(r.gain / 1000) : r.gain);
-        if (!show.length) b.append(el("p", "hnote", "Nobody with an elite base and a flaw that's moved in the window yet."));
+        if (!show.length) b.append(el("p", "hnote", mvWait("H") || "Nobody with an elite base and a flaw that's moved in the window yet."));
         else table(b, { label: "Hitters · elite but for one flaw", cols: [["Player", null, "nm"], ["Flaw", 118, "c"], [wsLab("xwOBA"), 50], ["If held", 48, "heat"], ["Δ", 32, "up"]], ends: [1, 2],
           rows: show.map((r) => [nm(r.p, "talent"), String(r.fl).replace(/^Extra power/, "Power"), fw(r.xw), xw(r.held), dl(r)]) });
         const f2 = (x) => (x == null ? "–" : x.toFixed(2));
@@ -5557,7 +5578,7 @@
     { const off = offSeason(), m = DATA.meta, thr = new Date(m.through + "T12:00:00"), x = el("p", "sstamp", `Games through ${thr.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`);
       x.title = `${m.season} Statcast through ${m.through} (built ${m.built})`; box.append(x);
       /* the build's own time and whether it is expected to be still (Sean's recommendation 1 + 9, 12 Nov 2026): a quiet line, red when a live-season build has gone stale */
-      const y = el("p", "sstamp sbuild", off ? "Season over: no new games, so the site holds at its last game day until the builds restart (mid-February)." : "Checking the last build…"); box.append(y);
+      const y = el("p", "sstamp sbuild", off ? `Season over: no new games, so the site holds at its last game day until the ${+m.season + 1} season starts.` : "Checking the last build…"); box.append(y);
       buildInfo().then((j) => {
         if (!j || !j.at) { if (!off) y.textContent = "Couldn't read the last build time."; return; }
         const t = new Date(j.at.replace(" ", "T") + ":00-05:00"), ago = (Date.now() - t) / 36e5, when = j.at + " ET";
@@ -5637,8 +5658,8 @@
   // points with his place among the hitters or pitchers and at his positions, points a game / start / outing, and the projected line under them. The room is
   // the draft in progress, else the one last set up; pre is the scoring. "wait" while the files load, null when nobody projects him
   function outlook27(p, pre) {
-    ensureScript("hist/proj-2027.js", () => !!window.DRAFT_PROJ27); ensureScript("hist/adp-2027.js", () => !!window.DRAFT_ADP27); fEnsure(String(DATA.meta.season));
-    if (!mkReady()) return failed.has("hist/proj-2027.js") || failed.has("hist/adp-2027.js") ? null : "wait";
+    ensureScript("hist/proj-2027.js", () => !!window.DRAFT_PROJ27); ensureScript("hist/adp-2027.js", () => !!window.DRAFT_ADP27); fEnsure(String(mkY()));
+    if (!mkReady()) return failed.has("hist/proj-2027.js") || failed.has("hist/adp-2027.js") || failed.has(fFile(String(mkY()))) ? null : "wait";
     const pool = mkPool(), x = mkP(p.type + p.id) || pool.find((q) => q.two && q.id === p.id); if (!x) return null;   // Ohtani the pitcher is his one two-way entry
     const set = mk ? mk.set : mkSet, auc = set.type === "auction", same = JSON.stringify(pre.w) === JSON.stringify(mkScoring().w), w = same ? null : pre.w;
     const pts = (q) => (same ? q.mine : fPts(pre.w[q.type], q.line) + (q.two ? q.two.mine : 0)), mine = pts(x), H = x.type === "H";
@@ -6343,7 +6364,7 @@
     const C = window.DRAFT_CAREER || {}, out = { hr: 0, fb: 0, s: {}, w: {}, arr: { hrfb: [], evfb: [], brl: [], brfb: [], brld: [], ev90: [], pfb: [], x: [] } };
     const rows = [];
     for (const id in C) {
-      const r = (C[id].H || []).find((q) => q[0] === y); if (!r || (+r[3] || 0) < (y === 2020 ? 110 : 300)) continue;
+      const r = (C[id].H || []).find((q) => q[0] === y); if (!r || (+r[3] || 0) < qualPA(y)) continue;
       const l = mlbLine(true, r), fb = l.c.ext ? +l.c.ext[2] : 0, bx = sbxOf(id, y); if (!fb) continue;
       out.hr += +l.c.HR || 0; out.fb += fb; rows.push([l, fb, bx]);
       out.arr.hrfb.push(100 * (+l.c.HR || 0) / fb - (bx && bx.pkhr != null ? bx.pkhr : 0));   /* each hitter's HR/FB at a neutral park (15 Oct 2026) */
@@ -6821,7 +6842,7 @@
     { const G = lgOf(y); if (G && G.iso) return G.iso; }   // the season's file (tools/build_lg.cjs)
     if (ISO_POOLS.has(y)) return ISO_POOLS.get(y);
     const C = window.DRAFT_CAREER || {}, out = [];
-    for (const id in C) { const r = (C[id].H || []).find((x) => x[0] === y); if (!r || (+r[3] || 0) < (y === 2020 ? 110 : 300)) continue; const iv = isoLine(mlbLine(true, r)); if (iv != null) out.push(iv); }
+    for (const id in C) { const r = (C[id].H || []).find((x) => x[0] === y); if (!r || (+r[3] || 0) < qualPA(y)) continue; const iv = isoLine(mlbLine(true, r)); if (iv != null) out.push(iv); }
     out.sort((a, b) => a - b); if (careerReady()) ISO_POOLS.set(y, out); return out;
   }
   function renderXisoTab(p, g) {
@@ -8985,9 +9006,10 @@
         for (const x of careerRows(p)) { const a = x[2 + RAW_H.length + 2], pa = +x[3] || 0;   /* our numbers sit at a fixed index (fields are appended after them) */ if (Array.isArray(a) && pa) { if (a[0] != null) { wn += a[0] * pa; wd += pa; if (W) wrn += (wrcOf(a[0], "mlb-" + x[0]) || 0) * pa; } const bx = sbxReadyFor(p.id) ? sbxOf(p.id, +x[0]) : null, xw = bx && bx.txw != null ? bx.txw : a[1];   /* talent xwOBA where the season has it (11 Oct 2026) */ if (xw != null) { xn += xw * pa; xd += pa; if (W) xrn += (wrcOf(xw, "mlb-" + x[0]) || 0) * pa; } } }
         career = { wOBA: wd ? (W ? String(Math.round(wrn / wd)) : f3(wn / wd)) : "–", xwOBA: xd ? (W ? String(Math.round(xrn / xd)) : f3(xn / xd)) : "–", _xw: xd ? xn / xd : null, PA: car[1], AB: car[2], H: car[4], HR: car[7], R: car[3], RBI: car[8], SB: car[9], BA: f3(car[12]), OBP: f3(car[13]), SLG: f3(car[14]), OPS: f3(car[15]) };
       } else {
-        let k = 0, bb = 0, bf = 0;
-        for (const x of careerRows(p)) { if (x[16]) { k += +x[12] || 0; bb += +x[11] || 0; bf += +x[16] || 0; } }
-        career = { nERA: "–", xnERA: "–", ERA: f2(car[2]), W: car[0], L: car[1], G: car[3], GS: car[4], IP: car[6], H: car[7], HR: car[8], BB: car[9], K: car[10], WHIP: f2(car[11]), "K%": pctOf(k, bf), "BB%": pctOf(bb, bf), "K-BB%": pctOf(k - bb, bf) };
+        let k = 0, bb = 0, bf = 0; const w = { nera: [0, 0], xnera: [0, 0] };   /* nERA / xnERA by batters faced over the seasons that have one, the season table's totals row (22 Dec 2026: a dash until then) */
+        for (const x of careerRows(p)) { if (x[16]) { k += +x[12] || 0; bb += +x[11] || 0; bf += +x[16] || 0; const q = sbxReadyFor(p.id) ? sbpOf(p.id, +x[0]) : null; if (q) for (const c in w) if (q[c] != null) { w[c][0] += q[c] * +x[16]; w[c][1] += +x[16]; } } }
+        const cn = (c) => (w[c][1] ? f2(w[c][0] / w[c][1]) : "–");
+        career = { nERA: cn("nera"), xnERA: cn("xnera"), ERA: f2(car[2]), W: car[0], L: car[1], G: car[3], GS: car[4], IP: car[6], H: car[7], HR: car[8], BB: car[9], K: car[10], WHIP: f2(car[11]), "K%": pctOf(k, bf), "BB%": pctOf(bb, bf), "K-BB%": pctOf(k - bb, bf) };
       }
     }
     // the first pair heat-mapped as the Mix tab's Lg wOBA chips (Sean, 8 Oct 2026: "heat map these two like this"): wOBA / xwOBA (a pitcher's
@@ -9136,8 +9158,8 @@
     // in the draft room a second band under the Summary carries his fantasy boxes, sliding sideways (Sean, 2 Dec 2026)
     let fantBand = null;
     if (state.mode === "mock" && xPop) { const pre = mk ? mkScoring() : fpreset(), O = outlook27(p, pre);
-      if (O && O !== "wait") { fantBand = el("div", "mplate pbfantband"); const w = el("div", "pbfant"), t = O.querySelector(".fanttiles"), F = fData(String(DATA.meta.season)), g = p.type === "H" ? "H" : "P", o26 = F ? (g === "H" ? fHit(F, p.id) : fPit(F, p.id)) : null;
-        if (o26 && o26.G) { const v = fPts(pre.w[g] || {}, o26); fantTile(t, f1(v), `${DATA.meta.season} points`, `${f2(v / o26.G)} a game`); }
+      if (O && O !== "wait") { fantBand = el("div", "mplate pbfantband"); const w = el("div", "pbfant"), t = O.querySelector(".fanttiles"), F = fData(String(mkY())), g = p.type === "H" ? "H" : "P", o26 = F ? (g === "H" ? fHit(F, p.id) : fPit(F, p.id)) : null;
+        if (o26 && o26.G) { const v = fPts(pre.w[g] || {}, o26); fantTile(t, f1(v), `${mkY()} points`, `${f2(v / o26.G)} a game`); }
         w.append(el("div", "pbfanthd", `${FGP_YEAR} · ${pre.name}`), O); fantBand.append(w); } }
     if (o.entry && !isMulti(o.key)) { const sum = filtersWindow(p, twoWay, inWin); if (!state.cardTools && sum.childNodes.length) plate.append(sum); }
     top.append(plate); if (fantBand) top.append(fantBand);
@@ -9340,7 +9362,7 @@
     const C = window.DRAFT_CAREER || {}, B = window.DRAFT_CAREER_BB, out = [];
     // "babipn": BABIP less what his parks added (pkbab), the park-neutral BABIP the tables show (15 Oct 2026)
     if (B) { const i = B.keys.indexOf(key === "babipn" ? "babip" : key) + 1, j = key === "babipn" ? B.keys.indexOf("pkbab") + 1 : 0, ip = pkx ? B.keys.indexOf(key === "xslg" ? "xslgpk" : key === "xiso" ? "xisopk" : "txwpk") + 1 : 0;   /* ip: the in-park xwOBA (18 Oct 2026) / xSLG / xISO (23 Oct 2026) */
-      for (const id in B.p) { const a0 = B.p[id][String(y)]; if (!a0 || a0[i] == null) continue; const a = ip > 0 && a0[ip] != null ? Object.assign([], a0, { [i]: a0[ip] }) : a0; const r = ((C[id] || {}).H || []).find((x) => x[0] === y); if (r && (+r[3] || 0) >= (y === 2020 ? 110 : 300)) out.push(+a[i] - (j > 0 && a[j] != null ? a[j] / 1000 : 0)); } }
+      for (const id in B.p) { const a0 = B.p[id][String(y)]; if (!a0 || a0[i] == null) continue; const a = ip > 0 && a0[ip] != null ? Object.assign([], a0, { [i]: a0[ip] }) : a0; const r = ((C[id] || {}).H || []).find((x) => x[0] === y); if (r && (+r[3] || 0) >= qualPA(y)) out.push(+a[i] - (j > 0 && a[j] != null ? a[j] / 1000 : 0)); } }
     out.sort((a, b) => a - b); if (B) SBX_POOLS.set(id0, out); return out;   // a pool built before hist/career-bb.js is in isn't kept: on a slow line the file landed after the
   }   // table's first draw, the empty pool was cached and the re-render reused it, so the current season's xwOBA drew without its heat (Valencia, 16 Oct 2026)
   // his postseason lines, MLB's official ones fetched in the browser like the bio (Sean, 8 Oct 2026: "add in the postseason and regular season
@@ -9533,7 +9555,7 @@
     const out = { wOBA: [], xwOBA: [], Sprint: [] }, C = window.DRAFT_CAREER || {}, b = 2 + RAW_H.length;
     for (const id in C) for (const r of C[id].H || []) {
       if (y ? r[0] !== y : r[0] < 2015) continue;
-      if ((+r[3] || 0) < (r[0] === 2020 ? 110 : 300)) continue;
+      if ((+r[3] || 0) < qualPA(r[0])) continue;
       const a = Array.isArray(r[b + 2]) ? r[b + 2] : null, sab = Array.isArray(r[b + 4]) ? r[b + 4] : null, ex = Array.isArray(r[b + 5]) ? r[b + 5] : null;
       const w = a && a[0] != null ? a[0] : sab ? sab[5] : null;
       if (w != null) out.wOBA.push(+w); if (a && a[1] != null) out.xwOBA.push(+a[1]); if (ex && ex[1] != null) out.Sprint.push(+ex[1]);
@@ -9556,7 +9578,7 @@
     const out = { "K-BB%": [], nERA: [], xnERA: [], SIERA: [], "Z-O": [], "IP/GS": [], "P/IP": [], "P/PA": [], "Stuff SIERA": [] }, C = window.DRAFT_CAREER || {}, b = 2 + RAW_P.length, iK = 2 + RAW_P.indexOf("K"), iB = 2 + RAW_P.indexOf("BB"), iIP = 2 + RAW_P.indexOf("IP");
     for (const id in C) for (const r of C[id].P || []) {
       if (y ? r[0] !== y : r[0] < 2015) continue;
-      if (ipNum(r[iIP]) < (r[0] === 2020 ? 60 : 162)) continue;
+      if (ipNum(r[iIP]) < teamGames(r[0])) continue;
       const bf = +r[b + 1] || 0; if (bf) out["K-BB%"].push(100 * ((+r[iK] || 0) - (+r[iB] || 0)) / bf);
       const q = sbpOf(id, r[0]); if (q && q.nera != null) out.nERA.push(-q.nera); if (q && q.xnera != null) out.xnERA.push(-q.xnera); if (q && q.siera != null) out.SIERA.push(-q.siera);
       if (q && q.zcon != null && q.osw != null) out["Z-O"].push(-(q.zcon - q.osw));
@@ -9586,7 +9608,7 @@
     const key = (H ? "H" : "P") + y + (H && sbxReady() ? "x" + (XWN ? "n" : "p") : "");   // the xwOBA leaders are talent's once career-bb.js is in, with or without the parks
     if (SB_LEADS.has(key)) return SB_LEADS.get(key);
     if (!careerReady()) return { AL: {}, NL: {}, MLB: {} };   // nothing to lead from yet (the file still loading); not cached
-    const C = window.DRAFT_CAREER || {}, t = H ? "H" : "P", games = y === 2020 ? 60 : 162, cols = H ? SB_H : SB_P;
+    const C = window.DRAFT_CAREER || {}, t = H ? "H" : "P", games = teamGames(y), cols = H ? SB_H : SB_P;
     const qual = (l) => (H ? (+l.c.PA || 0) >= 3.1 * games : ipNum(l.c.IP) >= games);
     const num = (k, v) => (k === "IP" ? ipNum(v) : v == null || v === "" ? null : +v);
     const out = { AL: {}, NL: {}, MLB: {} };
@@ -9862,7 +9884,7 @@
         }
         if (opts.lead && v != null && v !== "") {
           const n = k === "IP" ? ipNum(v) : +v, same = (x) => x != null && Math.abs(n - x) < 1e-9;
-          const cnt = SB_COUNT[p.type].has(k), q = cnt || (H ? (+l.c.PA || 0) >= 3.1 * (l.season === 2020 ? 60 : 162) : ipNum(l.c.IP) >= (l.season === 2020 ? 60 : 162));
+          const cnt = SB_COUNT[p.type].has(k), q = cnt || (H ? (+l.c.PA || 0) >= 3.1 * teamGames(l.season) : ipNum(l.c.IP) >= teamGames(l.season));
           // a traded season: the league lead is read off his clubs' league if they were all in one (the TOT line itself stands for it)
           let lgv = opts.lead.lg ? opts.lead.lg[k] : null;
           if (!opts.lead.lg && l.team === "TOT" && opts.lgTOT) lgv = opts.lgTOT[k];
@@ -9951,7 +9973,7 @@
       // a pitcher's per 162 games on the active roster (Sean, 14 Oct 2026: "based on how many days they were on the active roster and pro rate
       // those stats to if they were on it for 162 days"): each season counts the team games he was on the active roster (build_career.py reads
       // every box score's staff list, 2009 on), never fewer than the games he pitched; a season without the count (before 2009) counts as a full one
-      const G = +tot.c.G || 0, actOf = (l) => (l.c.ag != null ? Math.max(l.c.ag, +l.c.G || 0) : l.season === 2020 ? 60 : 162);
+      const G = +tot.c.G || 0, actOf = (l) => (l.c.ag != null ? Math.max(l.c.ag, +l.c.G || 0) : teamGames(l.season));
       const games = H ? G : mlb.reduce((a, l) => a + actOf(l), 0);
       if (!post && games) {
         const avg = { c: Object.assign({}, tot.c), rc: tot.c, bp: tot.bp, wrc: tot.wrc }, f = 162 / games;
@@ -10865,14 +10887,25 @@
   const mkSave = () => { try { if (mk) localStorage.setItem("draft2027.mockdraft", JSON.stringify(mk)); else localStorage.removeItem("draft2027.mockdraft"); } catch {} };
   // the scoring the room's Proj column and team totals use: one of the saved Fantasy presets, picked at setup (Sean, 2 Oct 2026)
   const mkScoring = () => { const id = mk ? mk.set.scoring : mkSet.scoring; return fpresets().find((p) => p.id === id) || fpreset(); };
-  const mkReady = () => !!(fData(String(DATA.meta.season)) && window.DRAFT_PROJ27 && window.DRAFT_ADP27);
+  /* the season the board is drawn from: the last one finished before its drafts, 2026 for 2027's. Once 2027's own games are on the site the room and Depth charts
+     stay on it (four days of stats are no board, and a man on the injured list would be off it), only with each player's club as of today (22 Dec 2026) */
+  const mkY = () => Math.min(+DATA.meta.season, FGP_YEAR - 1), mkDS = () => (mkY() === +DATA.meta.season ? CUR : histDataset(`mlb-${mkY()}`));
+  let mkBaseL = null;
+  function mkBase() {
+    const d = mkDS(); if (!d || d === CUR) return d ? d.players : [];
+    const mv = !!window.DRAFT_MOVES; if (mkBaseL && mkBaseL.mv === mv) return mkBaseL.L;
+    const now = new Map(CUR.players.map((p) => [p.type + p.id, p])), M = (window.DRAFT_MOVES || {}).p || {};
+    mkBaseL = { mv, L: d.players.map((p) => { const q = now.get(p.type + p.id), m = q ? null : M[p.id]; return Object.assign({}, p, { team: q ? q.team : m && m.tm && TEAM_NAMES[m.tm] ? m.tm : p.team, moved: m || undefined }); }) };
+    return mkBaseL.L;
+  }
+  const mkReady = () => !!(fData(String(mkY())) && mkDS() && window.DRAFT_PROJ27 && window.DRAFT_ADP27);
   function mkEnsure() {
-    fEnsure(String(DATA.meta.season));
+    fEnsure(String(mkY()));
     ensureScript("hist/proj-2027.js", () => !!window.DRAFT_PROJ27);
     ensureScript("hist/adp-2027.js", () => !!window.DRAFT_ADP27);
     ensureScript("hist/fgproj-2027.js", () => !!window.DRAFT_FGPROJ);
     /* the platoon flag on hitters' rows (Sean, 9 Dec 2026) reads last season's lineup file; the room redraws once it lands */
-    luEnsure(); if (!luReady()) { const t = setInterval(() => { if (luReady()) { clearInterval(t); if (mk && mkRoom) { try { mkDraw(); } catch {} } } }, 700); setTimeout(() => clearInterval(t), 20000); }
+    luEnsure(mkY()); if (!luReady(mkY())) { const t = setInterval(() => { if (luReady(mkY())) { clearInterval(t); if (mk && mkRoom) { try { mkDraw(); } catch {} } } }, 700); setTimeout(() => clearInterval(t), 20000); }
   }
   // the pool, built once per scoring: every 2026 MLB player with a projection, his eligibility, role and projected points
   let mkPoolCache = null;
@@ -10893,18 +10926,18 @@
     // 2027 projections (hist/proj-2027.js, tools/build_proj27.py — Sean, 2 Oct 2026: "use like some sort of 2027 projection system"):
     // Marcel's weighted, regressed, aged rates on every official category, H / TB / ER pulled halfway to Statcast's expected, and
     // playing time that doesn't punish a regular for one lost season. Scored with any preset, so Proj is in your scoring
-    const wEspn = ESPN_PRESET.w, wMe = mkScoring().w, S = mk ? mk.set : mkSet, sig = JSON.stringify([wMe, S.teams, S.roster]);
+    const wEspn = ESPN_PRESET.w, wMe = mkScoring().w, S = mk ? mk.set : mkSet, sig = JSON.stringify([wMe, S.teams, S.roster, !!window.DRAFT_MOVES]);
     if (mkPoolCache && mkPoolCache.sig === sig) return mkPoolCache.pool;
     const J = window.DRAFT_PROJ27, pool = [];
     /* players with no MLB line yet (Sean, 6 Dec 2026: "add in teruaki sato"): a stub with his club and positions, his projection in hist/proj-2027.js */
     /* ... and everyone real drafts take who has no line this season (Pepiot, Steele, Westburg ...), from the projections file (22 Dec 2026) */
-    const have = new Set(CUR.players.map((q) => q.type + q.id)), stubs = [...(((J || {}).stubs || []).map((x) => ({ id: x.id, type: x.type, name: x.name, team: x.team, primary: x.primary, stub: x.type === "H" ? [...x.elig, "UTIL"] : x.elig, m: {}, ctx: {} }))), ...MK_STUBS]
+    const base = mkBase(), have = new Set(base.map((q) => q.type + q.id)), stubs = [...(((J || {}).stubs || []).map((x) => ({ id: x.id, type: x.type, name: x.name, team: x.team, primary: x.primary, stub: x.type === "H" ? [...x.elig, "UTIL"] : x.elig, m: {}, ctx: {} }))), ...MK_STUBS]
       .filter((x) => !have.has(x.type + x.id) && have.add(x.type + x.id));
     /* a hitter who threw a mop-up inning, or a pitcher who batted once, is one player (22 Dec 2026: 35 hitters carried 50-70 points of a made-up relief
        season and Javier Sanoja sold for $17, and two pitchers were on the board as DHs). Only a real two-way man, 100+ PA and 80+ batters faced, is both */
-    const batPA = new Map(), armBF = new Map(); for (const p of CUR.players) (p.type === "H" ? batPA : armBF).set(p.id, (p.type === "H" ? p.pa : p.bf) || 0);
+    const batPA = new Map(), armBF = new Map(); for (const p of base) (p.type === "H" ? batPA : armBF).set(p.id, (p.type === "H" ? p.pa : p.bf) || 0);
     const phantom = (p) => { const a = batPA.get(p.id), b = armBF.get(p.id); return a != null && b != null && !(a >= 100 && b >= 80) && (p.type === "H") !== (a >= b); };
-    for (const p of [...CUR.players, ...stubs]) {
+    for (const p of [...base, ...stubs]) {
       if (phantom(p)) continue;
       const a = J && J[p.type === "H" ? "hitters" : "pitchers"][p.id]; if (!a) continue;
       const o = {}; (p.type === "H" ? J.hk : J.pk).forEach((k, i) => { o[k] = a[i] || 0; }); fDerive(o, p.type === "H" ? "H" : "P");
@@ -10962,7 +10995,7 @@
   // draft in History or one in progress opens; it used to stop the page
   function mkGone(k) {
     if (typeof k !== "string" || !/^[HP]\d+$/.test(k)) return undefined;
-    const id = +k.slice(1), type = k[0], p = CUR.players.find((q) => q.type === type && q.id === id) || CUR.players.find((q) => q.id === id), e = !p && indexReady() ? window.DRAFT_INDEX.players.find((q) => q.id === id) : null;
+    const id = +k.slice(1), type = k[0], p = mkBase().find((q) => q.type === type && q.id === id) || mkBase().find((q) => q.id === id), e = !p && indexReady() ? window.DRAFT_INDEX.players.find((q) => q.id === id) : null;
     const role = type === "P" ? (p && p.primary === "RP" ? "RP" : "SP") : null, el0 = type === "P" ? [role] : p && p.type === "H" ? eligiblePositions(p) : ["DH"];
     const x = { k, p: p || { id, type, name: e ? e.name : "Player", team: "", pos: [], m: {}, ctx: {} }, id, type, name: p ? p.name : e ? e.name : "Player " + id, team: p ? p.team : "", line: {}, elig: el0.length ? el0 : ["DH"], role, time: 0, espn: 0, mine: 0, gp: 0, adp: 999, votes: 0, gone: true };
     mkPoolCache.map.set(k, x); return x;
@@ -12078,7 +12111,7 @@
       const who = el("td", "l nm"); const nb = el("button", "linkbtn pbname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); who._upb = el("span", "mkupbid", "UP FOR BID");
       const sub = el("span", "mksub", (x.team || "") + " \u2022 ");   /* every 2027 position he's eligible at, whatever the filter (Sean, 9 Dec 2026) */
       for (const ps of (x.elig && x.elig.length ? x.elig : ["–"])) { const tag = el("span", "mkptag", ps); tag.style.background = POSCLR[ps] || "#5d6d7e"; sub.append(tag, " "); }
-      if (x.type === "H") { const Lp = luReady() ? luOf(x) : null; if (Lp && Lp.platoon) { const fl = el("span", "mkplat", "PLAT"); fl.title = `Platooned in ${CUR.season}: started ${Math.round(Lp.lsp)}% of games against lefties and ${Math.round(Lp.rsp)}% against righties`; sub.append(fl); } }   /* the playing-time box's platoon flag (Sean, 9 Dec 2026) */
+      if (x.type === "H") { const Lp = luReady(mkY()) ? luOf(x, mkY()) : null; if (Lp && Lp.platoon) { const fl = el("span", "mkplat", "PLAT"); fl.title = `Platooned in ${mkY()}: started ${Math.round(Lp.lsp)}% of games against lefties and ${Math.round(Lp.rsp)}% against righties`; sub.append(fl); } }   /* the playing-time box's platoon flag (Sean, 9 Dec 2026) */
       who.append(nb, who._upb, sub);
       const pj = mkUI.col === "season" ? String(Math.round(x.mine)) : mkUI.col === "adp" ? String(x.adp) : mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
       const rk = el("td", "rk"), wv = mkWorth(x), price = auc ? mkVal(x.k) : x.adp; rk.append(auc ? (price ? `$${price}` : "\u2013") : String(x.adp));   /* an auction's $, a snake's ADP (Sean, 4 Dec 2026); under it what he's worth to you */

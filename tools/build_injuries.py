@@ -14,21 +14,15 @@ import json
 import os
 import re
 import sys
-import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from zoneinfo import ZoneInfo
 
+from season import get
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-API = "https://statsapi.mlb.com/api/v1"
 IL = {"D7", "D10", "D15", "D60"}
 MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
                                       "November", "December"], 1)}
-
-
-def get(path):
-    req = urllib.request.Request(API + path, headers={"User-Agent": "seanvarg13.github.io daily update"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        return json.load(r)
 
 
 def placed_on(txs):

@@ -19,11 +19,12 @@ import json
 import os
 import re
 import sys
-import urllib.request
 from zoneinfo import ZoneInfo
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import season
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-API = "https://statsapi.mlb.com/api/v1"
 LEVELS = {"aaa": 11, "aa": 12, "ap": 13, "a": 14}        # build_milb.py's LEVELS: key -> MLB sportId
 POST = "F,D,L,W"                                         # wild card, division series, LCS, World Series (build_history's KINDS)
 
@@ -45,6 +46,16 @@ def through_of(rel):
     return m.group(1) if m else None
 
 
+def short_days():
+    """the days data.js was built without all of their games, from its meta.games"""
+    try:
+        with open(os.path.join(ROOT, "data.js"), encoding="utf-8") as f:
+            m = re.search(r'"games":\s*\{"in":\s*(\d+),\s*"of":\s*(\d+),\s*"short":\s*\[([^\]]*)\]', f.read(4000))
+        return re.findall(r"\d{4}-\d\d-\d\d", m.group(3)) if m and int(m.group(1)) < int(m.group(2)) else []
+    except OSError:
+        return []
+
+
 def last_built():
     """The latest build stamp ("YYYY-MM-DD HH:MM", UTC) among the files a check read, or ""."""
     return max(BUILT.values(), default="")
@@ -56,15 +67,7 @@ def day_after(d):
 
 def finals(sport, types, start, end):
     """The days from start to end (inclusive) with a game of these types final, from MLB's schedule."""
-    if start > end:
-        return []
-    u = f"{API}/schedule?sportId={sport}&gameType={types}&startDate={start}&endDate={end}"
-    req = urllib.request.Request(u, headers={"User-Agent": "seanvarg13.github.io daily update"})
-    with urllib.request.urlopen(req, timeout=60) as r:
-        js = json.load(r)
-    kinds = set(types.split(","))
-    return sorted({d["date"] for d in js.get("dates", []) for g in d.get("games", [])
-                   if (g.get("status") or {}).get("codedGameState") in ("F", "O") and g.get("gameType") in kinds})
+    return sorted({day for day, _ in season.finals(start, end, sport, types)})
 
 
 def check(end):
@@ -77,7 +80,16 @@ def check(end):
         seen[rel] = t
         return day_after(t) if t else fallback
 
-    new["mlb"] = finals(1, "R", since("data.js", f"{y}-03-01"), end)
+    # a new season's first days: data.js moves to it once 15 of its games are final (season.py), and until then there is nothing to build
+    held = season.data_season(ROOT)
+    if held and int(y) > held:
+        new["mlb"] = sorted({d for d, _ in season.finals(season.dates(int(y))["start"], end)}) if season.season_for(end) > held else []
+        seen["data.js"] = through_of("data.js")
+    else:
+        new["mlb"] = finals(1, "R", since("data.js", f"{y}-03-01"), end)
+        # last night's games Savant hadn't posted when data.js was built count as new until they're in (meta.games, build_data.py)
+        near = str(dt.date.fromisoformat(end) - dt.timedelta(days=1))
+        new["mlb"] = sorted({*new["mlb"], *(d for d in short_days() if near <= d <= end)})
     # spring training and the postseason are rebuilt in their months only, as cloud_daily.py always has
     new["spring"] = finals(1, "S", since(f"hist/mlb-{y}-spring.js", f"{y}-02-15"), end) if mon in (2, 3) else []
     new["post"] = finals(1, POST, since(f"hist/mlb-{y}-post.js", f"{y}-09-01"), end) if mon in (9, 10, 11) else []

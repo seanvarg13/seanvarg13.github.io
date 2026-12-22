@@ -27,6 +27,10 @@ on:
       auto:
         description: "set by the outside timer (cron-job.org): only build if today's update isn't live yet, like a scheduled run"
         default: ""
+      accept:
+        description: "publish even if the numbers check objects (a change made on purpose: a retrained model, a redefined stat)"
+        type: boolean
+        default: false
       dry:
         description: "build but don't publish"
         type: boolean
@@ -124,6 +128,11 @@ jobs:
             fi
           fi
           echo "go=$go" >> "$GITHUB_OUTPUT"
+          # GitHub drops a cache nobody has read for a week. On a day with nothing to build it's read on Mondays and Thursdays all the same, so a season's
+          # first morning doesn't start with last year's pitches and 44,000 box scores to fetch again (22 Dec 2026)
+          if [ "$go" != "true" ] && [ "${{ github.event.schedule }}" = "45 9 * * *" ]; then
+            case "$(date -u +%u)" in 1|4) echo "keep=true" >> "$GITHUB_OUTPUT";; esac
+          fi
 
       - name: Models and the versions they were saved with (from the "models" release)
         if: steps.gate.outputs.go == 'true'
@@ -159,7 +168,7 @@ jobs:
           echo "PW_CHANNEL=chrome" >> "$GITHUB_ENV"
 
       - name: Restore the download caches
-        if: steps.gate.outputs.go == 'true'
+        if: steps.gate.outputs.go == 'true' || steps.gate.outputs.keep == 'true'
         uses: actions/cache/restore@v4
         with:
           path: |
@@ -170,6 +179,8 @@ jobs:
 
       - name: Build and publish
         if: steps.gate.outputs.go == 'true'
+        env:
+          ACCEPT_NUMBERS: ${{ inputs.accept && '1' || '' }}
         run: |
           git config user.name "Sean's Site (GitHub Actions)"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

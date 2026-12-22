@@ -34,6 +34,7 @@ BRANCH = "main"
 FILES = {
     "CLAUDE.md": os.path.join(HERE, "CLAUDE.md"),
     "docs/site-README.md": os.path.join(HERE, "README.md"),   # the long-form manual; not served by the site
+    "tools/season.py": os.path.join(HERE, "season.py"),           # the seasons' dates, which the build scripts import (22 Dec 2026)
     "tools/build_data.py": os.path.join(HERE, "build_data.py"),
     "tools/build_history.py": os.path.join(HERE, "build_history.py"),
     "tools/build_milb.py": os.path.join(HERE, "build_milb.py"),
