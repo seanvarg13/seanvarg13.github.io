@@ -6265,3 +6265,437 @@ Search here before changing or bringing back a feature: it says what Sean asked 
 * **Auction: nominating from the queue and your bid standing** are in; **the draft-room history page** is in (see above). 
 
 * **xnERA and xK% use the card's own expected rates (Sean, 30 Nov 2026, Schlittler: xK% 23.0 beside an xWhiff% bar of 27.0)**: `XN_STUFF` is false, so xnERA, its build-up (`renderXnBuild`, `xnCore`), the xK% bar / column (`xks`) and the xK% build-up all take the location-aware expected whiff, ground-ball and popup rates the xWhiff% / xGB% / xPU% bars show (the stuff-only ones stay as the second whiff input of the fit). Schlittler 2026: xK% 26.0 on the bar, the xK% build-up and the xnERA build-up. The old stuff-only xnERA forecast next season's nERA a little better (r .600 vs .590) — the price of lining up with the bars. Tested for Cavalli / Schlittler's "walks should help": adding his BB% to the xK% fit improves the same-season fit (rmse 1.28 → 1.14, −0.73 K% a BB point) but not next season's K% (3.525 → 3.524), and xBB% / called-strike% add nothing since the fit already carries their pieces (Strike%, 1st-pitch, 3-ball strike%, CSW%) — not shipped.
+
+## December 2026, to the 21st (moved from CLAUDE.md §8 on 22 Dec 2026)
+
+* **wOBA and xwOBA on the Fantasy splits; Pitch Efficiency (Sean, 19 Dec 2026)**: the hitters' Fantasy splits table has wOBA and xwOBA after Pts/PA (heat-mapped against the season's qualifiers). Pitchers get a **Pitch Efficiency** group — IP / start (`ipgs`: innings in games he started over starts, `ctx.IPs / ctx.GS`, a window sums the day rows whose `gs` flag is set; higher is better), Pitches / IP (`ppi`) and Pitches / PA (`ppa`, lower is better) — a card section (both sides, right column), a Leaderboard group, a rule-separated group on the Splits tab's Standard view, and the season table's IP/GS · P/IP · P/PA columns after Z-O (heat-mapped; `SBP_KEYS` in `tools/build_career.py` gained `ppi ppa ipgs`; `hist/career-bb.js`, `hist/c/*` and `hist/lg/*` regenerated with `build_career.py bb`-style `season_bb()` and `node tools/build_lg.cjs`). The season table's totals weight these by BF, so they're approximate for swingmen.
+
+* **The draft room's boxes hold one size; the search box (Sean, 19 Dec 2026)**: on a wide room the clock box and the nomination / bid box are the Draft tab's size (three fifths of the width, left) on every tab (`box._fixTop` in `mkDraw`, inline `!important`), so they no longer stretch full width on Board / Settings. The search box shows only while the magnifier is open: the bar grows to hold it (it had been clipped behind the board), and a second tap closes it even with text in it and clears the filter.
+
+* **The draft room's boxes full width off the Draft tab; the phone tables tidied (Sean, 21 Dec 2026)**: (1) on a wide room's Board and Settings tabs the clock box and the nomination / bid box run the page's width with 10px each side, level with the box under them, and a little taller than on the Draft tab (96 / 66px; `box._fixTop`, also called by `mkDrawLive`, whose refresh had dropped the size). The Draft tab keeps its left column. This replaces the 19 Dec three-fifths width. (2) On a phone's card tabs a table's frame is as wide as its table (a line had run past narrow ones); `freezeFirst(t)` freezes the first column of every tab table that had none (Season on the by-season tables, Player on Similar); Similar's heading read "[object HTMLSpanElement]"; Splits ▸ Standard has no empty over-header row; the Fantasy box has 12px of padding; text coloured `--stripe-line` (transparent on UNC — negative fantasy points were invisible) is `--neg-ink`, a fixed red.
+
+* **The 20 Oct recommendations, the speed pass and the off-season refresh (items 4 and 6 of the same list)**:
+  - **The day rows, one file a side and leaner**: `days.js` (31.2 MB, 8.1 MB over the wire) is `days-h.js` (16.6 MB, 3.7 gzipped) and
+    `days-p.js` (12.0 MB, 3.7), and a view loads only the side it needs (`CUR.ready(t)` / `CUR.load(t)` / `ensureDays(t)`, `daysIn`, `sideOf(g)`;
+    the list's `ensureView(side)`, `V()` and the pool / rank keys by side; Game Logs and Movers ask for theirs; home takes both). Opening one of this
+    season's cards no longer loads any (`ensureHist(CUR.key)` had been calling `ensureDays()`: every player page fetched and parsed the whole 31 MB
+    file); a filter or Game Logs loads his side. Eleven fields nothing read left the rows: `evbk` (EV by Mix bucket), `xhgb xhld xhfb xhpu` (expected
+    hits by type; `ctx.xbt` keeps its shape with the second element null) and the command sums `stco stcso stci stcsi stcwi stcw` (`stcn stcs stck`
+    stay, xCalled reads them). Past seasons' files keep them and are read by `LEGACY_DF` (§3). Checked with the old and new code side by side
+    (scratch `speed/eq.js`): every player's `V()` under seven windows and splits, the pools, a past season, the postseason, two spans of seasons
+    (one file of each layout) and the outing pool came out identical, the game logs identical but for the retired fields; home, a 30-day hitters'
+    and pitchers' Leaderboard, Judge vs LHP and Skenes' game log render the same text; each page loads only its file (scratch `speed/loads.js`).
+    `build_trends.py` reads the new files — and stops adding `evbk`'s bucket codes to the exit velocities (League Trends' EV90 read ~101 for
+    every season, 103.5-105 now; the page is off the menus). Build side: `HITTER_DAY` / `PITCHER_DAY` without the eleven, `build_history.py` /
+    `build_milb.py` write `"dayFields"`, `cloud_daily.py` / `publish.py` publish the two files, `data.js` and the two files were made from the
+    current `days.js` the same way (scratch `speed/split.py`). The frozen `/xyz/` copy (3 Oct) loads both files (`DAYS_FILES` in `xyz/app.js`,
+    ready once both are in): every field it reads sits before the eleven in the old layout, so its own reads and past seasons' rows keep their
+    places. A day file that fails to download is
+    tried twice more (1.5 s, 3 s) and then left until a reload (`loadDays`, `daysBad` by side — a pitchers' failure no longer stops a hitters'
+    view); before, every redraw asked for it again, ~40 requests a second for as long as the page stayed open (scratch `speed/fail.js`). A span
+    of seasons with a date window or last-N (Filters ▸ Multiple seasons) renders exactly as before with only its side's file in (`speed/span.js`).
+  - **Dead code out**: every top-level declaration in `app.js` nothing referenced, round by round until none were left (ESLint's no-unused-vars
+    + a TypeScript cut, scratch `prune/prune.js`): 60 of them, 79 KB — the old cards (`renderCard`, `renderHitterCard`, `renderPitcherCard`,
+    `renderRawStats`, `renderSavantPlate`, Player apps), `pctRows`, `bandTiles`, `condensedBar`, `pageFilters`, `bioLines` / `moreBio`,
+    `sideSwitch`, `gameLog` / `gamePitches` / `seasonPitches`, `renderKConv`, `renderXkBreakdown`, `renderWhiffCheck` / `WGAP`,
+    `renderAsStarter`, `showPageCard` and the like (git has them, before this entry's merge). The unreachable renderers that are still
+    referenced (`renderTrends`, `renderCallups`, Compare, `renderPlanner`, `renderClaude` …) stay, as before. In `styles.css`, the 508 rules
+    whose selectors need a class or id nothing in `app.js` / `themes.js` / `index.html` produces (a prefix built in code counts as produced;
+    scratch `cssprune/analyze.py`): 56 KB, 42 of them `.phcond`. Checked by every element's full computed style (custom properties included,
+    sorted by name — the browser lists custom properties in an order that follows which ones the sheet declares) before and after in 92
+    states (scratch `cssprune/cs2.js`): 28 pages, card tabs, menus and dialogs on a phone and a desktop, 18 of them in dark mode too. app.js 1.31 MB → 1.23 (411 → 391 KB gzipped),
+    styles.css 699 → 642 KB (124 → 116).
+  - **18 Dec 2026**: NFBC's ADP refreshed (106 drafts, 850 matched) and FanRanked's (760).
+  - **16 Nov 2026**: NFBC's ADP is in (30 drafts since 1 Oct; 818 players matched, an `nfbc` source at weight 2 in `hist/adp-2027.js`); ESPN still has no 2027 game.
+  - **The off-season refresh**: `tools/build_offseason.py` — `check`, `proj` (FanGraphs' Steamer, and ZiPS once out: every category they project,
+    averaged per PA / per out, Steamer's playing time; build_proj27.py's Marcel fills the rest and the players they don't project → `hist/proj-2027.js`
+    with `systems`), `nfbc` (NFBC's ADP from its drafts since 1 Oct 2026, 20+ needed → an `nfbc` source, weight 2, in `hist/adp-2027.js`),
+    `espn` (ESPN's own ADP once its 2027 game opens → `espnadp`, weight 2). Each writes only when its source has 2027 data. On 20 Oct: FanGraphs
+    still served 2026 (its page title says the season; the API answers a Safari user agent, a bare "Mozilla/5.0" gets Cloudflare's challenge), NFBC
+    had no drafts since 1 Oct, ESPN had no 2027 game. Exercised with this year's Steamer / ZiPS and last winter's NFBC drafts standing in (1,084
+    of 1,337 players matched) and the Mock Draft loaded with them. The Mock Draft's projection note names the systems once they're in. A
+    **scheduled task, "Off-season data check"**, fires into this session on the 1st and 15th, November through March, 8:41 New York: it runs the
+    check and any step that's out, publishes, tells Sean in a line, looks for SABR's Lahman release with 2026 in January-March (`build_awards.py`'s
+    `FILES` then point at the new Box files), says nothing when nothing is new, and disables itself once everything is in.
+  - **With the other chat's work of the same day** (merged on top of it): `hist/home.js` is built from both day files (`window.__homeData` asks
+    for both; home uses the file until both are in, then computes the lists itself as before); the Movers page asks for both, its hitters'
+    table waits for `days-h.js` and its pitchers' (`pitchMovers`) for `days-p.js`, each with its own "Loading…"; the gzipped past seasons' day
+    files go through `ensureScript`'s gz path and are read by `LEGACY_DF` as the plain ones were; `pack_hist.py` looks only in `hist/`, so this
+    season's two files at the root stay plain whatever the season. None of the 508 stylesheet rules is one the merged code can reach (the
+    analysis re-run on it), and nothing `app.js` gained references a removed declaration (ESLint's no-undef on the merged file).
+
+* **xK% is four expected inputs (Sean, 1 Dec 2026: "a model for xk% that uses xWhiff xcalled strikes xfoul and xbb")**: `xKStuff` (the Stuff-side xK% bar and column, xnERA and both build-ups) = the league's K% + `XKS` weights × (his − the league's) on xWhiff% .9125, expected called strikes .4692, expected Foul% of contact .4345 and xBB% −.3328 (`lgXw()` carries the league means `xnc / xnf / xnb`); ridge over every 100+ BF pitcher-season 2020-26 (scratch `t5/w.py`). Held out by season: same-season K% error 3.21 (old stuff-side fit 3.54), next season 3.81 (3.96; his own K% 3.74). The Raw side's `XKM` is unchanged. 2026: Schlittler 26.0, Cavalli 23.3, Skenes 24.6, Anderson 21.5. xnERA's xK% follows; the xK% build-up's group table (`renderXkFit`) still shows the old fit's inputs on the Stuff side and needs a four-row version if he wants it.
+
+* **Off-season check, 1 Dec 2026**: `moves` rewrote hist/moves.js (274 players, 97 to a new club); `nfbc` refreshed from 57 drafts (827 matched). ESPN has no 2027 game yet; FanGraphs still Steamer only.
+
+* **Sean's 2027 auction recap drives the Mock draft's computer teams (Sean, 1 Dec 2026: five screenshots of his real 14 × $200 auction, 350 lots in nomination order with the price: "Incorporate this into the cpu bidding behavior")**:
+  **`hist/auction-2027.js`** (`window.DRAFT_AUC27 = {teams, budget, spots, p: {type+id: [lot, price, name]}}`) from `tools/build_auction27.py` (repo only, run by hand on the transcribed recap; names matched to `data.js`, 344 of 350 — Steele, Pepiot, Aidan Miller, Carpio, Westburg and Musgrove have no 2026 MLB line, so they're not in the pool). Where his typed prices and the screenshots disagreed the screenshots won (Langeliers $13, Wetherholt $8). In `app.js`: `mkRecap(x)` / `mkRecapPrice(r)` scale a recapped player's price to the room's money over the $1 floor; `mkMarket` and `mkDollars` (the $ column) return it; `mkNominate` uses it as the price all teams centre on — no rank `calib`, no pace brake, no slip / war for a recapped player, a smaller room mood (σ·0.25-0.45 tier), team noise / style / budget limits unchanged; `mkAiNominate` takes the available recapped player with the lowest lot number (the next one or two, by |gauss|·1.4), then the board's order for anyone he never saw. `mkReady` and `mkEnsure` load the file. Players not in the recap keep the old ADP curve. Three simulated 14 × $200 auctions (every seat bid by the computer): mean absolute miss against the recap's price 1.0-1.3 dollars on the ~250 recapped players who were drafted, 75-78 players at $10+ . The six-step calibration entries of 28-30 Nov (`calib` ranks, pace) are the fallback for unrecapped players only.
+  **Mock draft | History beside the picker (Sean, 1 Dec 2026)**: the Mock draft page's bar is the page picker, then **Mock draft** and **History** (`mkTabs`, the open one pressed) on every view — setup, the draft's card, the history list and an opened past draft; History is how you switch between prior results and a new mock draft (Mock draft goes to a new draft's setup, or to the card of the one in progress).
+  **Timing-neutral prices (Sean, 1 Dec 2026: "if a player gets nominated much earlier than he should ... I don't want him to go for $20 more ... and if later, not for less")**: a recapped player's computer-team price no longer takes the room's inflation (`infl` is 1) and the money-per-open-spot factor is held to 0.8-1.25, so he sells for about his recap price whenever he's nominated; the unrecapped keep the old inflation.
+  **Mock draft | History is a switch of its own (Sean, 1 Dec 2026)**: not in the Fantasy bar any more — `mkSwitch(hist)` draws a centred two-button segment (`.mkswitch`) under the bar on every Mock draft view, both always showing, the open one filled; the bar keeps the page picker and Return to draft / See the results.
+  **History is a table (Sean, 1 Dec 2026)**: one row a finished draft — Name (its start time unless renamed; opens the draft) · Started · Ended (`d.ended`, set in `mkFinish`; "–" on a draft kept before it) · Rename / Delete · a ★ column at the far end that pins it to the top (starred first, then newest).
+  **Variability kept (Sean, 1 Dec 2026: "i like how they currently behave being decently variable")**: the money-per-open-spot clamp is back to 0.5-2 for every player; the timing fix is only that a recapped player takes no room inflation. Room mood, team noise, style and budget limits are as before.
+  **Back in the bar, set apart (Sean, 1 Dec 2026: "where and what it previously was, just ... separated")**: `mkTabs` is the bar's buttons again (the `mkSwitch` row is gone), Mock draft | History to the right of the page picker with a 16px gap and a rule before them (`.mksep`); on a phone one dropdown button ("Mock draft ▾" / "History ▾", `ddOpenOn`) in their place.
+  **A bar of its own (Sean, 1 Dec 2026, from a screenshot: "technically connected ... I want white space between them")**: Mock draft | History is a second `.sbviews` bar (`mkBarWith`, `.mkbar2`) in the page-picker row with 16px of page ground between the two framed bars; the rule and gap of the earlier version are gone.
+  **The recap pricing is out (Sean, 1 Dec 2026: "eliminate any of the draft logic changes that we made this morning ... Aaron Judge went for $147 ... Misiorowski's default is listed as $10")**: `mkRecap` / `mkRecapPrice`, the recap branches in `mkMarket` / `mkDollars` / `mkNominate` / `mkAiNominate` and the file's load are gone — a lot's price and the nomination order are the 30 Nov logic again (ADP rank curve, `calib`, pace, inflation). A recapped player's own price made Misiorowski a $10 default (he went $10 in that league) and let Judge reach $147 (his $92 under the room's mood and a team's pull). `hist/auction-2027.js` and `tools/build_auction27.py` stay in the repo, unread. The History table and the Mock draft | History bar stay.
+
+* **The draft room's fantasy boxes are a band of their own (Sean, 2 Dec 2026, Aranda's popup showing only the Summary with the boxes clipped away)**: in `pageHead` the Summary stays in the plate and the fantasy tiles (`pbfant`, scrolling sideways) go in a second `.mplate.pbfantband` under it, so the band's height clip can't hide them.
+
+* **The queue is the draft board's table (Sean, 2 Dec 2026: "make the queue table look identical to the draft board table ... let me nominate in the same way")**: `mkTable(true)` draws the queue as the player list's own table (ADP · Player · Tm · Pos · Proj · $) over his queued players in his order, with ↑ / × in the action cell, and the same Draft / Nominate button on his turn (`myTurn`, offline Draft included).
+
+* **Down-fill and ranks on every fantasy box (Sean, 2 Dec 2026: "make every box be per total and per their position(s)", "down fill their position like espn does and not upfill")**: the Fantasy tab's points-per-PA and PA-per-game tiles carry the position ranks too (every ranked tile now shows overall and at each position). **`mkAssign`** is ESPN's way: players in pick order each take the first open starting slot that fits, scanning C, 1B, 2B, 3B, SS, 2B/SS, 1B/3B, OF, UTIL, P, else the bench, and stay put; the old matching is `mkAssignMax`, still the judge of whether a pick is allowed (`mkCanAdd`, `mkFillsStarter`) and the fallback layout when greedy can't seat everyone.
+
+* **Queue: ↑ ↓ × in columns of their own (Sean, 2 Dec 2026)**: the queue table's move-up, move-down and remove buttons are three narrow columns (`td.mkqc`) after the action cell.
+
+* **Mock draft home, and a naming window when a draft finishes (Sean, 2 Dec 2026)**: the Mock draft | History pair is off every page. The Mock draft page opens on a home (`mkDrawHome`, `mkScreen`): **New mock draft** (the setup), **History**, and, with a draft paused, Return to draft / Simulate the rest / End this draft. Setup and History each get a **‹ Mock draft home** button in the bar. When a draft finishes in the room, `mkNameWin` opens over it — a name box (placeholder = the date-and-time name), **Save name** or **Keep default name** — then leaves the room for the home page; the finished draft lives in History only (`mk` is cleared once its room closes, so it can no longer be rewound there).
+
+* **Fuentes and Taylor as starters on Rankings (Sean, 2 Dec 2026)**: `RANK_SP` (800311 Didier Fuentes, 691799 Grant Taylor) in `app.js` puts SP first in `pitcherRoles`, so Rankings, Draft mode, the Fantasy lists and the Mock draft's eligibility list them as SPs (the Mock draft already forced Fuentes via `MK_SP`).
+
+* **Tier headers flush (Sean, 2 Dec 2026)**: a stuck tier bar (`li.tier > .th`) sticks at `top: 0` with no cover shadow, so no row shows above it, and every tier bar has a 3px top border in the table-frame colour.
+
+* **"Tier 1:" bars (Sean, 2 Dec 2026)**: the tier bars read bold "Tier 1: <name>" (no white T1 box); an unnamed tier shows no name ("add a name" while editing).
+
+* **Move N… over the rankings room (Sean, 2 Dec 2026)**: the tier picker (`#modal`) drew at z 50 under the fixed rankings room, so Move 5… seemed dead; under `body.rankroom` it is z 75 (a phone: fixed, full screen, dimmed).
+
+* **Mock draft setup and History are full pages with just an × (Sean, 2 Dec 2026)**: `body.mkhubon` (set in `renderMock` while History or a new draft's setup shows) makes `main.wrap` a fixed full-screen sheet over the site header and bottom bar; the picker bar and ‹ Mock draft home button are replaced by a single × at the top right (`mkXRow`) that goes back to the Mock draft home. Not done yet: History's by-roster / bid-order / price-order views, why drafts ended with End draft weren't saved, auto-sim when your roster is full.
+
+* **Mock draft History views, ended drafts saved, auto-sim (Sean, 2 Dec 2026)**: an opened draft in History has a switch — One team · All rosters (every team's roster table) · Bid / Pick order (everyone in the order bid or picked) · By price (cost, or projection in a snake). Ending a draft early (every End button) now keeps it in History with the picks so far (`mkKeepEnded`) — before, only finished drafts were saved, so ended ones vanished. When your own roster has no open spots in a live mock, `mkTick` runs `mkSimRest` so the draft finishes and saves (`mk.autoSim`).
+
+* **Flip through teams in History (Sean, 2 Dec 2026)**: the One team view has ‹ Prev / Next › buttons and a team select over the roster table (wraps around).
+
+* **Raw Skill, with fold-outs under it and Z-O (Sean, 2 Dec 2026)**: the pitcher card's Process section ends Z-O · **Raw Skill** (`rawsk`, `RAWSK_M`) = half the whiff side (his Whiff% and Foul% of contact percentiles averaged) and half his Strike% percentile, a 0-100 number whose bubble is itself (pool `pct.rawsk`, `placeIn`, `statsFor`). Both rows are fold-outs (▸ / ▾ on the name): Z-O opens Z-Contact% and Chase%, Raw Skill opens Whiff%, Foul% of contact and Strike%, each with its own percentile bar. Both sides of the Raw / Stuff switch use the raw inputs. Not a Leaderboard column.
+
+* **Mock draft fixes (Sean, 3 Dec 2026)**: (1) History save hardened — a draft kept in History drops its bid history / values (the bulk of its size) and the "latest mock" copy is no longer written, and `mkHistSave` never drops the newest draft when storage is full (it removes the oldest unpinned first). (2) The Queue tab is the draft board's table (ADP · Player · Tm · Pos · Proj · $ · ☆ / Draft); an **Edit** button turns it into name · next-year position(s) · ↑ ↓ × only, **Done** goes back (`mkUI.qedit`). (3) Simulating the rest (the full-roster auto-sim and Simulate the rest) is silent (`mkSimming` mutes `mkSnd`) and shows a "Simulating the draft… please wait" window, painted before the work starts.
+
+* **The mock room before the ESPN-style redesign is saved (Sean, 4 Dec 2026: "save the current output from this screenshot ... so that we can immediately go back to this")**: **`docs/mock-room-classic-revert.patch`** is the diff of `app.js`, `styles.css` and `tools/check_site.cjs` from main at 7f9b3ad (PR #1006, the room as it was) to main on 4 Dec 2026 after PR #1018. To go back: `git apply -R docs/mock-room-classic-revert.patch` (checked clean on that main), then restamp and publish. That room: the clock, "$ left · max bid" and Settings on one line, no team strip, the framed lot box with Skip, search / sort / position pills over the table, ADP · Player · Proj · $ columns, six bottom tabs. A branch or tag could not be created through the proxy, which is why it is a patch; a later change to those files may stop it applying cleanly, so apply it soon after any edit or re-diff against 7f9b3ad.
+
+* **The Mock draft against Sean's 2026 auction (Sean, 9 Dec 2026: "go through and review the current mock draft logic and ensure that it matches the draft
+  behavior that i sent you from the prior season. i want this review because the rankings have been adjusted a bit so i want to ensure it goes as my draft
+  did")**: **`tools/mock_check.cjs`** (repo only, `node tools/mock_check.cjs [N=20]`, ~11 s a draft) plays N whole 14 × $200 auctions on the room's own logic
+  in headless Chrome and sets them beside his real draft. Each draft goes through `window.__mkSim` in `app.js`, with every seat bid by the computer and
+  nothing saved; `window.__mkBoard` lists the pool. His draft is `hist/auction-2027.js` in nomination order, plus the six players it can't match (Pepiot
+  $13 at lot 93 and five $1s). The tool compares:
+  - the n-th dearest price
+  - price bands
+  - money spent by lot
+  - average price by stage of the draft
+  - the hitter / starter / reliever split
+
+  Each line shows where the real draft falls among the simulated ones; the 0th or 100th percentile marks a behaviour the room doesn't reproduce. What the
+  re-ranked board had broken, and what changed:
+  - **Ohtani was the second player.** The hitters-only lists (RotoGraphs', Pitcher List's) and the category lists rank his bat alone, so he had dropped
+    to ADP 2 behind Crow-Armstrong, who became the room's ~$110 player. A two-way player's ADP is now the better of the lists' rank and the projection's
+    (`mkPool`), since the projection counts his pitching. Ohtani: ADP 1, $98 in the $ column, $100-137 in the room (median $114), nominated in the first two lots in 18 of
+    20 drafts (first in 12). His room paid $108.
+  - **Prices by rank** (`calib` in `mkNominate`). ADP 5-10 had sold $5-10 over his 5th-10th prices, and ADP 91-150 had sold 20-40% over what his room
+    paid at those ranks. Re-fitted: ADP 5 .85, 6-16 .71, 17-40 .79, 41-60 .84, 61-90 .77, 91-120 .80, 121-150 .90 (1-4, 151-260 unchanged). The n-th dearest
+    player now sells within about $1 of his n-th price from rank 30 down (within $3 from rank 15); at the top: rank 3 $79 vs his $74, rank 8 $51 vs $45, rank 10 $47 vs $43.
+  - **The cheap end.** The computer teams spent down to $1 a spot as soon as they could. So the room sold the last ~182 players at $1 (his 157), with only
+    11 at $2 (his 34). Each team now holds back $1 for every four open spots past the first (the cap on its price in `mkNominate`). The reserve runs out
+    as the roster fills, and its leftovers are the few dollars a real room leaves on the table: ~$15 a draft, his $20. Now: $1 155, $2 34.
+  - **Nominations** (`mkAiNominate`). His first 14 lots went strictly down the top (Ohtani, Judge, Soto, Skenes, Witt), so the first T lots take
+    |gauss| × 1.5 (2.5 after). From lot ~50 on he mixed in cheap targets: 22% of his lots 51-100 and 34% of 101-150 sold for $4 or less. So from lot 3T,
+    ~15% of nominations are a cheap player 60-200 spots down the board, one the nominating team would start. Sean had asked on 27 Nov 2026 for
+    "nothing extreme", and these sell for $1-4. (History since 10 Dec 2026: it threw deep players out mid-draft, see the next entry.)
+  - **Pace** (`mkCum`). It now reads his draft in lot order (`MK_LOTS`). It used to read his prices sorted high to low, which put the target 4-6 points
+    ahead of his room between lots 25 and 100.
+  - **Simulate the rest, two bugs.**
+    - It stopped around lot 170 with half the rosters empty whenever your own seat's $1 nomination sold on the spot (`mkAutoSell`: late in a draft
+      nobody can top $1).
+    - When that sale was the last lot, it fell through to `mkSkip` and sold the same player twice (26 players, −$1).
+
+    Fixed: the loop counts an instant sale as progress and continues, and `mkSkip` won't sell once the draft is done.
+  - **The page check's Mock draft step** had failed since 4 Dec 2026 (#1049): it expected Return to draft to bring the room back paused, but it comes
+    back with the clock running. It now expects that, and it tests the top box's own Pause / Resume.
+  - **Still apart from his room** (20 drafts):
+    - The 7th-8th prices run ~$6 high (his 46 / 45).
+    - His room kept good players for late lots (Freeman, Perez, Riley at $16-17 past lot 100), so his lots 101-150 averaged $7.1 against the room's $5.9.
+    - The room drafts ~3 more relievers and ~5 fewer starters than his room, and starters take 30.5% of the money against his 32.1%. This comes from the
+      2027 board, which ranks fewer starters near the top; left as the rankings' call.
+
+* **No mock board refresh in the off-season; the Mock draft's nominations and prices re-fitted (Sean, 10 Dec 2026: "get rid of the agent we have now
+  set up to daily update the mock draft board ... keep it so the daily data updates are only during season ... get the mock draft behavior to line up
+  with the 2026 draft, get it as close as possible to reality", then "get rid of the random crazy out of order nominations. Like it doesn't have to be
+  exactly in order of the board or even close to that. But Heriberto Hernandez and Chase Meidroth and Sean Burke shouldn't get nominated early like
+  they did in my mock")**:
+  - **The scheduled task** "Site daily update kick" lost its off-season branch: from 15 Nov to 14 Feb it no longer re-reads the public 2027 rankings
+    and ADP into `hist/adp-2027.js` every morning or searches for new lists. It fires February through November (`50 4 * 2-11 *`, New York) and
+    still kicks the daily update in season. The twice-monthly "Off-season data check" (Steamer / ZiPS, NFBC and ESPN ADP, awards, moves) and
+    `moves.yml` (the winter's signings each morning) are unchanged. The ranking scrapers stay in `tools/build_offseason.py`, run by hand only.
+  - **Nominations** (`mkAiNominate`, `mkNomKey`, `mkNomZ`). The 9 Dec rule above is gone. It drew one nomination in seven, from lot 42 on, from
+    60-200 places down the board, which is how Burke (ADP 158), Hernández (204) and Meidroth (239) came up at lots 45-70: about 11 nominations a draft
+    in the first 120 lots came from 30+ places down. Now:
+    - **His place**: each player has a place in this draft's order: his ADP, times a draw fixed for him for the whole draft. A reliever's place
+      starts from the geometric mean of his ADP and the rank his $ puts him at (his room nominated the closers mid-draft); a starter's from his
+      ADP × 0.85.
+    - **The draw**: a normal z from a hash of the draft's start time (`mk.started`) and his key, so a resumed draft keeps it.
+      - z below 0 moves him up by at most a quarter: × exp(0.15 z), with z floored at −2.
+      - z above 0 moves him back by × exp(z), saturating at 3×. The top ~35 barely move (the factor ramps in with the place).
+    - **Each lot**: a team takes |gauss| places from the top of that order (× 1 in the first round of lots, × 2 after). A team down to its last
+      dollars still nominates a starter it needs, as before.
+    - **What it gives**: a good player can slip a long way, as Freeman, Riley and Seager did in his room (lots 104-124, $16-17), but a deep one never
+      jumps the queue. In 60 test drafts no nomination by lot 150 had an ADP past 2 × the lot + 30 (it was 7.8 a draft).
+      - Burke's earliest lot was 90 (median ~155), Hernández's 140 (~210), Meidroth's 156 (~240).
+      - About one ADP 150-172 player a draft comes up in lots 87-98, at $2-6, like the $2-4 players his room took there (Ponce, Adell, Happ, Uribe).
+  - **Prices**, fitted with `tools/mock_check.cjs` (16 drafts a try, ~40 tries; it now also counts deep players thrown out early):
+    - **Calibration**: smooth in log ADP (`MK_CAL` / `mkCalib`). The old steps (0.9 up to ADP 150, 2.7 after) priced ADP 151-160 above ADP 140-150,
+      which showed once nominations stopped following the board: Bryson Stott, ADP 155, sold for $17 at lot 108.
+    - **Room mood**: wider for ADP 43-224 (σ 0.37, held to −45% / +50%). His room paid $3 for Arozarena and $17 for Freeman.
+    - **Pace** (`mkPace`): the money still in the room against what his room had left after the same number of lots, raised to the 1.5th power
+      and held to 0.6-1.5. It now works both ways. It applies to everyone after the first 3T lots; a star who slips meets it too.
+    - **Starters past ADP 10**: × 1.05.
+  - **Against his auction** (60 drafts; real / now / before):
+    - Top-20 average: 50.5 / 51.4 / 53.2. Ohtani: 108 / 109-120 (the three batches' medians) / 114.
+    - Price bands: $5-9 38 / 39 / 54; $3-4 33 / 33 / 27; $10-19 50 / 47 / 43; $1 157 / 149 / 155.
+    - Starters: 32.1% / 31.6% / 30.5% of the money, 103 / 100 / 98 players. Relievers: 36 / 38 / 39.
+  - **Still apart**:
+    - Lots 101-150 average $5.4 against his $7.1, and lots 151-200 $3.0 against $2.2. His room left more good players to lots 100-150 by throwing
+      cheap ones out in lots 43-100 (Santillan $1 at lot 59), which is the thing the new order won't do.
+    - The 7th price is ~$50 against his $46.
+    - The $20-29 band holds 19 players against his 13.
+
+* **The Mock draft follows the board with his room's share of surprises; the $ column is the room's price (Sean, 10 Dec 2026: "So now is the mock
+  draft experience and behavior almost identical to the real draft results?", then "try and narrow down all the remaining gaps", "make it so it like
+  mostly goes by the general draft board order, obviously certain things can happen ... I'm also not sure if a guy going earlier than his draft board
+  slot suggests should be causing his price to be much higher than the board says. Idk if that happened in my real draft, and if it did then keep it",
+  and "keep it at the level the real draft had it at, because when I did the mock at a certain point it felt everyone was going way too early")**:
+  - **What his draft did**: **`tools/mock_board2026.json`** holds the 2026 preseason ADP of each player his room sold. It comes from FantasyPros'
+    2026 ADP page: ESPN's column, or the average where ESPN has none; 344 lots, read 10 Dec 2026. ESPN's own 2026 ADP has since been reset, and
+    NFBC no longer serves 2026.
+    - **Coming up early**: 17% of his room's top-150 players came up 15%+ before their slot. A player's slot is his ADP's rank among the players
+      sold, set against the lot he went in.
+    - **What early cost**: those players went for 29% (board 1-60) and 50% (61-150) more than players of the same slot. Players on slot went for
+      about the same, and players 15%+ late for ~10% less.
+    - **The mock he played**: it brought 39% of the top 150 up early, for only +5% / +21%. It had the early nominations without the reason behind them.
+  - **The order** (`mkNomKey`): the board, with every player moved by his draw for the draft (`mkNomZ`).
+    - **Buzz**: a draw under −0.7 (`mkBuzz`, about one player in four, 0 to 1.8) brings him up as much as 40% early, × exp(−0.3 × buzz).
+    - **Slips**: a draw over 0 lets him slip, × exp(0.4 z). This ramps in over the top 35 and saturates at 1.5× his rank.
+    - **Pitchers**: starters and relievers are keyed at their ADP like everyone else.
+    - **Each lot** takes |gauss| × 1.2 places down the order (× 1 in the first round of lots).
+  - **The price** (`mkNominate`): every team's price is multiplied by exp(tb × (0.5 × buzz − 0.05 × max(0, z))), where tb is 0.75 at ADP 1, rising
+    to 1 by ADP 29.
+    - A hot player costs up to ~2.5× in the rare cases; one the room is cold on costs a few percent less.
+    - `MK_CAL` was re-fitted for it: ADP 4-16 a few points lower, 28-40 held at 0.7.
+    - The pace (`mkPace`) is cubed. It was the 1.5th power, and following the board spends the money faster through lots 51-100.
+  - **Against his auction** (60 drafts; real / now):
+
+    | Measure | Real | Now |
+    |---|---|---|
+    | Top 150 coming up 15%+ early | 17% | 16% |
+    | Top 150 within 15% of their slot | 29% | 58% |
+    | Early premium, board 1-60 | +29% | +23% |
+    | Early premium, board 61-150 | +50% | +54% |
+    | Top-20 average | $50.5 | $51.4 |
+    | Ohtani | $108 | ~$114 |
+    | Spent by lot 100 | 76.9% | 79.5% |
+    | Lots 101-150 average | $7.1 | $5.8 |
+    | $1 players | 157 | 151 |
+
+    No deep players are thrown out early (by lot 150, ADP past 2 × the lot + 30): 0 a draft. Earliest lots: Burke 105, Hernández 130, Meidroth 186.
+  - **Still apart, and why**:
+    - **Lots 51-150**: his room threw cheap players out in lots 51-100 (22% of them went for $4 or less, against the mock's 6%). That put good
+      players later and left money for lots 101-150. Sean declined the sleeper version of that the same day ("don't add the deep sleeper things
+      anymore"), and following the board keeps it out. So the mock's money goes ~3 points faster by lot 100, and lots 101-150 sell $1.3 cheaper.
+    - **The 7th price** runs ~$52 against his $46: his 6th was $58, then a cliff.
+    - **Pitchers**: his room drafted 103 starters to the mock's 98, and 36 relievers to its 40.
+  - **The $ column is the room's price** (`MK_PAID` / `mkPaidMul`, `mkDollars(set, room)`): the curve × the room's average price over it, by ADP and
+    kind (hitters / starters / relievers), fitted on those 60 drafts and interpolated in log ADP.
+    - **Accuracy**: within ~$1 of the average paid all along the board. Ohtani reads $117 (paid ~$114), Crow-Armstrong $82, Witt $79, Skubal $72.
+      Before, it read $98 for Ohtani and $58 for Soto, where the room paid ~$114 and ~$41.
+    - **What still uses the curve**: computer teams still bid off the curve, and Draft mode's auction values (`aucBase`) keep the plain curve.
+    - **Re-fitting**: after a pricing change, run `node tools/mock_check.cjs 60 sims.json`, then `node tools/mock_paid.cjs sims.json`.
+  - **`tools/mock_check.cjs`** now also prints the $ column against what was paid, how closely nominations follow the board, and the early / late
+    price, each beside his room. It no longer crashes after its profile: it loads `hist/auction-2027.js` once, since `require` caches it.
+  - **History**: the 10 Dec entry above's "Nominations" bullets (slips to 3×, the reliever geometric mean, starters 15% sooner, × 2 after the first
+    round, the room pace's 1.5th power) describe the room before this.
+
+* **Classic is the default look again (Sean, 10 Dec 2026: "the big soft changes to everything recently, I want to revert back")**: `DRAFT_LOOK` in `themes.js` defaults to Classic (class `oldlook`, the site as it was before 17 Nov 2026); the Manrope look is Appearance ▸ Look ▸ New, stored as `draft2027.look = "new"` (a device that had picked Classic keeps Classic). Nothing else changed.
+
+* **Soft passes and shadows taken out (Sean, 10 Dec 2026: "Make the tables like that too, like revert everything", "Shadows too")**: out of `styles.css` — the 5 Dec trial blocks that restyled the Leaderboard, home's and the player page's tables (rounded frames, history-style headers, soft pills), the soft Leaders bar / draft-prep links / desktop header buttons, and the 17 Nov "no soft shadows" block, so tables and boxes carry their shadows again. The Mock draft room's own soft styling and all functionality are untouched.
+
+* **Mock draft buttons square (Sean, 10 Dec 2026: "Make the mock draft buttons all square formatted too")**: a final block at the end of `styles.css` sets `border-radius: 0 !important` on every button, pill, tab, select, input and window in the Mock draft page and room (`#mkroom`, `.mkset`, `.mkcard`, `.mkbar2` …), over the 5 Dec soft blocks. This includes the Queue and Rewind pills.
+
+* **Banded Rank and Player cells (Sean, 10 Dec 2026)**: on the Leaders page the frozen Rk / Player cells of an even row take the row band (`#eceff4`) like every other column.
+
+* **Square page top corners (Sean, 10 Dec 2026)**: the page card (`main.wrap` and its boards) has no rounded top corners where it meets the header, on every page.
+
+* **Mock draft, round 3 (Sean, 10 Dec 2026: squares, shadows, no outer box, popup in the site's format, header overlap)**: the setup page and History (`body.mkhubon main.wrap`) and everything in the room (`#mkroom *`) have no rounded corners; the room's boxes (top box, list frame, ticker picks, side panes, windows, tab bar) have the soft table shadow; the box round the Draft board / Queue switch and the filter / search row (`.mkbar`) is gone. The setup page's header had been showing (its hide rule lost on specificity) and the page scrolled under it; it is hidden with a stronger rule and the × row has a ground. The browser's confirm for "End this mock draft?" is `siteConfirm(msg, okLabel, onOk)` in `app.js`, a square in-site window (× / Cancel / Escape / backdrop close it); the Delete-preset and Stop-syncing confirms still use the browser's.
+
+* **Zero soft-edged buttons (Sean, 10 Dec 2026)**: a last rule at the end of `styles.css` squares every button, input, select, pill, segment and `[class*="btn"|"pill"]` element site-wide (radio / checkbox / range excepted).
+
+* **No inner fold in the draft room's top box (Sean, 10 Dec 2026)**: the round-3 shadow rule had reached a row inside the timer box and drew a line between the clock and the money; everything inside `.mktop` but the Pause button has no shadow now.
+
+* **Draft room in one face (Sean, 10 Dec 2026)**: every element of the room, the Mock draft setup / History pages and the in-site confirm window uses `--display` (Barlow Condensed), the face of "Paused".
+
+* **Draft room tabs, names only (Sean, 10 Dec 2026)**: the room's bottom tab bar has no icons and no separate boxes — a flat row of names, 32px tall, so the board gets the room.
+
+* **Filters row boxed again (Sean, 10 Dec 2026)**: the Draft board / Queue + position + search row in the room has its 2px navy box and shadow back (reverses the round-3 removal).
+
+* **Draft room top box and tabs (Sean, 10 Dec 2026)**: the cream "Draft · teams · type" strip under the timer box is hidden (it was the odd fold); the timer box is 77px before and after the draft starts, with Start now in Pause's spot (Pause is hidden until the draft starts, `mkpre` class); the bottom tabs are 76px tall, names only. Checked headless on a phone screenshot.
+
+* **Draft room tabs, gap, budget (Sean, 10 Dec 2026)**: the room's bottom tabs are 76px again (the earlier 76px rule had lost to the 32px names-only rule on specificity; the new block has 70 roots and 60 ids), the top box has 12px under it before the lot box, and `.mkbudget` ("$X left · max $Y", auction) is pinned inside the 77px top box at its foot, so it shows while paused. Tab height checked headless; the auction budget placement was not screenshotted (the headless draft was a snake).
+
+* **Draft room tabs back to the icon tabs; one side margin; top box bottom border (Sean, 10 Dec 2026)**: the three names-only / 32px / 76px `.mknavb` override blocks of today are out of `styles.css`, so the tab bar is the icon-over-word bar again. The room's top box has a 2px navy bottom border, and its direct children (ticker, top box, main) share a 10px left / right margin so their edges align (headless: all 10 to 380 at 390 wide). The gap under the top box and the budget line stay.
+
+* **Draft room phone: shorter tabs, even filter row (Sean, 10 Dec 2026)**: the room's bottom tab buttons are 38px (icons 20px, was 48 / 26); the filters box has 4px of padding above and below, and the Draft board | Queue switch, the Position menu and the search button are all 44px tall. Block at the end of `styles.css`.
+
+* **Draft room tabs, icons back to 26px (Sean, 10 Dec 2026)**: buttons 42px, content top-aligned so the space under the labels is gone; icons 26px again.
+
+* **Draft room, 11 Dec 2026**: filters row controls 40px (box ~49px, the nomination box's height); tab buttons 48px with 8px of space above the icon and label.
+
+* **Draft room filters box, 11 Dec 2026**: the box is 49px tall, border-box, no padding above or below the 37px controls, so it matches the nomination box.
+
+* **Draft room filters box shows again (Sean, 11 Dec 2026)**: the 49px box had `min-height: 0` in a flex column, so it shrank to a sliver; it is `flex: 0 0 49px` with a 49px minimum.
+
+* **Air round the draft room's filters box (Sean, 11 Dec 2026)**: the 49px filters box has 10px of margin above and below it.
+
+* **Queue is its own tab in the phone draft room (Sean, 11 Dec 2026)**: the room's bottom tabs are Players · Queue · Teams · Board · Settings; the Draft board | Queue switch is gone from the list pane (`mkUI.tab === "queue"` draws the queue table in `mkListPane`).
+
+* **Draft room gaps and tabs (Sean, 11 Dec 2026)**: every stacked box in the room (timer box, lot box, filters box, table frame) has the same 10px gap above it and none below; the bottom tabs are one non-wrapping row of equal cells with nowrap labels at 11px. Not checked on a phone by screenshot.
+
+* **The draft room's filters bar is gone (Sean, 11 Dec 2026)**: the timer box is one row, Pause / Resume / Start now at the left, the clock in the middle, the Position menu and search button (44px, Pause's height) at the right (`mkListPane` puts them in `.mkfctl` inside the top box, `mkUI._fctl` keeps them across live redraws; an open search box takes a row under them). The auction's "$ left · max $" is a line under the timer again (`.mkbline`; the earlier one sat in the title strip, which is hidden). The draft board is that much taller. Not checked on a phone.
+
+* **The timer box back; the filters box under the nomination box (Sean, 11 Dec 2026)**: the previous entry is undone except the money line under the clock (`.mkbline`, pinned at the box's foot). The Position / search box is back between the nomination box and the board, 49px like the nomination box; the timer box, nomination box, filters box and board are all 10px apart.
+
+* **Start now in Pause's spot before the draft (Sean, 11 Dec 2026)**: during the pre-draft minute the room's Pause button reads Start now and starts the draft (`mkGo`).
+
+* **The room's boxes 10px apart on every tab; the money readable; one Start now (Sean, 11 Dec 2026, phone screenshots)**: the timer box no longer keeps a 12px bottom margin (it had stacked on the next box's 10px), the Queue / Teams / Board / Settings pane sits 10px under the nomination box, the "$ left · max $" line is navy under the clock (it had been white, behind the clock) with the box grown to fit, and the pre-draft Start now is only Pause's button (a second one in `.mkbtns` had sat behind it, and the `mkpre` class's grid rules had shrunk the clock). Checked by headless phone screenshots before, during and on Settings.
+
+* **The money line not bold (Sean, 11 Dec 2026)**: the room's "$ left · max $" under the clock is regular weight.
+
+* **Your nomination keeps its outline (Sean, 11 Dec 2026)**: the light-blue "Your nomination" box (`.mkauc.mkmyturn`) has the room's 2px navy border and shadow like the other boxes.
+
+* **Every draft board box one size (Sean, 11 Dec 2026)**: the room's board cells (`.mkbc`) are all 52px tall (`grid-auto-rows`, the team-name row its own height), the price, name and team each one line cut short with "…" if long.
+
+* **Draft board | Queue switch back in the filters bar (Sean, 11 Dec 2026)**: on a phone the room's Position / search box leads with a Draft board | Queue switch (`.mkqsw`, `mkListPane`) in the player card's Regular Season / Playoffs dress — the band's blue strip with 5px round the buttons, the picked one navy with white type, the other plain white words — with no outline. It sets the same `mkUI.tab` as the Players / Queue tabs.
+
+* **Teams and Budget are two tabs (Sean, 11 Dec 2026)**: a phone's draft room tabs are Players · Queue · Teams (each team's roster, the old Roster view) · Budget (every team's money, the old Budget view) · Board · Settings; the Roster / Budget switch is gone (`mkTeamsMob` unused).
+
+* **The Draft board | Queue switch white (Sean, 11 Dec 2026)**: its strip is white and the unpicked side navy text; the picked side stays navy with white type.
+
+* **Queue off the bottom tabs (Sean, 11 Dec 2026)**: a phone's draft room tabs are Players · Teams · Budget · Board · Settings; the Draft board | Queue switch in the filters bar flips the list in place and the Players tab stays lit (`mkUI.plView`; an old `mkUI.tab` of queue becomes Players with the queue shown).
+
+* **All Pos and search as tall as the switch (Sean, 11 Dec 2026)**: in the room's filters bar the position menu and the search button are 40px, the Draft board | Queue switch's height.
+
+* **The season table's totals rows like the season rows; portrait on phones (Sean, 11 Dec 2026)**: in the season table the N Yrs and 162 Game Avg rows keep the white gap columns open (no band colour, no lines in them) and draw black cell lines (`--xl`) like the season rows, the last row closed with a black line under it (block at the end of `styles.css`). `manifest.json` asks for `"orientation": "portrait"` and `lockPortrait()` in `app.js` locks a phone's screen where the browser allows it (Android's installed app); iOS lets no web page lock rotation, so on an iPhone only Control Center's Portrait Orientation Lock keeps it upright.
+
+* **Fantasy boxes square (Sean, 11 Dec 2026)**: the fantasy tiles on the Fantasy tab and in the draft room popup's band (`.fanttile`, `.fanttiles`, `.fantbox`, `.pbfant`) have no rounded corners.
+
+* **All Pos and search the switch buttons' height, for real (Sean, 11 Dec 2026)**: on his iPhone the Draft board / Queue buttons came out shorter than All Pos and search (the 40px match was to the switch's strip, not its buttons); the three buttons are all set to 32px outright (`.mkqswb`, `.mkfbtn`, `.mkfsearch`), the strip round the switch 40px.
+
+* **The phone draft room's Teams and Budget tabs (Sean, 11 Dec 2026)**: Teams is shaped like Players — a 49px filters box with a Roster | Picks switch (the Draft board | Queue dress) and a team menu (`ddOpenOn`, "Your team" or any team), then one framed table box: the team's roster by slot (Slot · Player · Tm · Proj · $) or its picks in order (Pick / # · Player · Tm · Pos · Proj · $), no outer box (`mkTeamPane`, `mkUI.teamView` "roster" / "picks", `mkUI.boardTeam`). Budget drops its inner frame; the teams' money table sits straight in the outer box (`.mkbudgetw`). A list's scroll is kept only on the same tab / view / team.
+
+* **No zoom on a phone, for real (Sean, 11 Dec 2026, the draft room zoomed in and cut off at the top)**: `themes.js`'s `applyView()` rewrote the viewport tag on load and every resize as `width=device-width, initial-scale=1, viewport-fit=cover`, dropping the `maximum-scale=1, user-scalable=no` the room had set on 6 Dec — so a pinch zoomed again. It writes the no-zoom tag now (only when it changes). `app.js` also cancels `gestureend` and any two-finger `touchmove`, and snaps a page that got zoomed anyway back to 1 (`unzoom` on the visual viewport's resize); a phone's `html` / `body` are `touch-action: pan-x pan-y` (no pinch, no double-tap zoom). Portrait-only still isn't possible on an iPhone from a web page (§8 11 Dec entry).
+
+* **The phone draft room's Board tab in the Queue's shape (Sean, 11 Dec 2026: "make it be structured like the queue so if ... a team had only made say 2 picks the table is not the full screen length")**: the Draft board | Picks switch is its own filters box (`.mkqsw`), then one framed box (`mkBoardPane`): Picks (`.mkpicklist`) is as long as its picks, the draft board (`.mkboardlist`, its `.mkboardw` scrolling inside) fills the screen and keeps its scroll across picks. The Teams tab's Picks view already sized to its rows.
+
+* **By month on the Splits tab (Sean, 11 Dec 2026: "add in the splits tab for fantasy a by month split and have it show xwoba wOBA ops and fantasy points per game and per PA for each month")**: under a hitter's Fantasy splits table, `splitMonths(p, all, w, y)` draws a **By month** table — Month (March folded into Mar/Apr, October into Sep/Oct) · G · PA · wOBA · xwOBA · OPS · Pts/G · Pts/PA, then a Full season band row. G, PA, OPS and the points come from his official game logs that month under the card's scoring preset; wOBA and xwOBA are `V()` under a window of his first to last game that month (xwOBA regressed on the month's sample like any date window), xwOBA filled by its place among the season's 300+ PA hitters. Hitters only; the last three MLB seasons (the fantasy files' game logs).
+
+* **The wide draft room's boxes lined up (Sean, 12 Dec 2026: "the ends of the boxes are all aligned", the Roster / Budget view its own box, equal gaps, "paused and timer ... centered and directly over the budget and max bid", the budget shown once)**: a block at the end of `styles.css` (`#mkroom.mkwd`, 260 `:not(#wc…)` ids to outrank the older passes): the timer box, nomination box and the filters / table column share one left and right edge with 10px between them; the timer box is a centred column — Paused / the clock, then "$ left · max $" under it, once (the title strip and `.mkbudget` copies are hidden), Pause / Resume / Start now kept at the right; the right column is two boxes — the Roster view | Budget view switch, then one table box — with its top and bottom level with the left column's.
+
+* **Team view | Pick view on the wide room's Roster view (Sean, 12 Dec 2026)**: under Roster view the right column shows the phone's Teams pane (`mkTeamPane(true)`): a Team view | Pick view switch (`mkUI.teamSub`) and a team menu over one table, the roster by slot or the team's picks in order.
+
+* **The Playing time box follows the card's filters (Sean, 13 Dec 2026: "the playing time box also gets adjusted by the filters like time period or PA")**: `hist/lineups.js` carries `dt` (the season's game dates) and, per hitter, `gm` — four numbers a game: day index, slot (1-9 started, 0 off the bench, −1 on the roster without playing), PA, and the starting pitcher's hand (1 L, 2 R, 0 unknown) + 3 at home (`tools/build_lineups.py`; ~740 KB, this season only). `luOf` re-sums the box from those rows under a date range, Last N days, Last N PA (counted back from the end) and the card's vs LHP / RHP and home / away splits, and the head says which ("Playing time · 2026 · last 50 PA"); the Last 15 strip stays his club's last 15 games. Past seasons have no rows and stay whole. A view with no games says so.
+
+* **The Mock draft board is NFBC and FanRanked alone, Ohtani locked at #1 (Sean, 14 Dec 2026: "a consensus of both nfc and fanranked adps with shohei ohtani locked at #1")**: `hist/adp-2027.js` has `only: ["nfbc", "fanranked"]`, and `mkPool` skips every other list's vote. **nfbc** is NFC's own table (nfc.shgn.com, 97 drafts); **fanranked** (`build_offseason.py fanranked`, from `www.fanranked.com/api/adp/board`, last-30-days ADP = NFBC and Fantrax averaged; 760 players matched) — equal weight, the board's ADP the weighted median of the two, the projection still placing anyone neither names. A two-way player's ADP is 0 (Ohtani is #1 whatever the lists say). The other lists stay in the file, unread; delete `only` to bring them back. Refresh both with `build_offseason.py nfbc` and `fanranked`.
+
+* **The second tier priced up (Sean, 14 Dec 2026: "it goes from high price to basically immediately $20 ... nick kurtz ... over $30 in my draft")**: `tools/mock_check.cjs` (8 drafts) showed the room selling ADP 4-35 at 0.7-0.9 of his draft's n-th prices (ADP 7-10 averaged $30 against his $44, 4th-12th prices $8-15 under) and 29 players at $20-29 against his 13, with only 3 at $60+ and 5 at $30-39. `MK_CAL` was lifted for ADP 1-40 (1-4 1.1, 5 1.0, 6 .96, 7 .9, 10 .85, 16 .88, 28 .8, 40 .72) and trimmed for 55-105 (.74 / .8 / .9 / .97) so the money still adds up. Now: 4th-12th prices within ~$4-10 of his (4th $64 vs 70, 7th $53 vs 46), top-20 average $51.3 (his $50.5), $60+ 4, $40-59 7, $30-39 11, $20-29 18 (his 13). The $5-9 band reads ~59 against his 38; left. The $ column (`MK_PAID`) should be re-fitted with `node tools/mock_check.cjs 60 sims.json` then `node tools/mock_paid.cjs sims.json`.
+
+* **Fix: the Ohtani lock caught every hitter who also pitches (14 Dec 2026)**: `x.two` is set for any hitter with a pitcher entry in the pool (Sanoja, Vaughn …), so the lock put them at #1-#15 and Crow-Armstrong at #39. The lock is Ohtani's MLB id (660271) alone. The same-day price lift of `MK_CAL` was fitted on that broken board and is re-fitted below.
+
+* **Prices re-fitted on the NFC + FanRanked board; nominations closer to the board; the $ column re-fitted (Sean, 14 Dec 2026: "less like way up the board nominations ... mostly in line", "refit the $ column as well as fix the mid tier count")**: `MK_CAL` lifted for ADP 1-40 and trimmed for 75-165 (`mock_check.cjs`, 8 drafts: the 4th-12th prices within ~$5 of his, top-20 average $51, $60+ 4-5, $40-59 8, $30-39 9-10, $20-29 13-16); nominations key moves players less (`mkNomKey`: buzz .15, slip .22; |gauss| × .9 places down the order after the first round); the room's reserve is $1 per six open spots (was four). **$ column** (`MK_PAID`) re-fitted on 30 drafts (`mock_paid.cjs`): ADP 1-4 $84.6, 5-12 $46.6, 13-30 $29.9 against the average paid within ~$1. **Still apart**: the $5-9 band holds ~55-60 players against his 38 and the room sells ~125 at $1 against his 157 — the money-pacing brake pushes any price I take off the middle back into it; left.
+
+* **The Mock draft's prices fitted band by band to his 2026 auction (Sean, 14-15 Dec 2026: "rework it so it is precisely aligned and make sure to keep working until you get it to be damn near exactly aligned", and with the recap PDF: "a lot of the players in that like 40-70 range still went for teens and a couple even in the 20s ... they are all going for like $7 in that range")**:
+  - **Why the 40-70 range sold for ~$7**: the cubed room pace (`mkPace`) overrode the price curve, and the reserve and the bench halving starved the late lots — by lot 150 every team had ~$17 for 13 spots and a $1-per-3-spots reserve capped every bid at $1.
+  - **The room pace is off** (`room = 1`): the nominations follow the board where his room's didn't, so comparing money left by lot pushed money back into the middle. The reserve is $1 per eight open spots (`/ 8`).
+  - **`MK_FIT`** (beside `MK_CAL`, multiplied in `mkCalib`): a per-slot correction fitted with `tools/mock_check.cjs` runs so each sorted price matches his n-th dearest, smoothed between neighbouring nodes so the board stays smooth (Soto ~$40, Misiorowski ~$38, Chourio ~$37).
+  - **Narrower spread through the middle**: per-team noise σ 0.12 past ADP 6 (0.2 at the top and tail), room mood σ 0.08 for ADP 7-224, the hot-player premium capped at 1.3× to ADP 60 and 1.35× after, bidding wars 3% of late lots. Starters × 1.35 past ADP 10, relievers' pooled adjust 1.1, and nominations bring starters up a little sooner (× 0.62 on the key) and relievers later (× 1.6).
+  - **30 drafts against his auction**: every price band inside the sims' 10th-90th range ($60+ 5 / 5, $40-59 7 / 8, $30-39 12 / 12, $20-29 19 / 13, $10-19 44 / 50, $5-9 43 / 38, $3-4 30 / 33, $2 36 / 34, $1 157 / 157); 1st-12th prices in range (7th $52 / $46); top-20 average $50.4 / $50.5; money by position H 64.7 / 63.9, SP 31.1 / 32.1, RP 4.2 / 4.0; no deep player nominated early.
+  - **Still apart**: the room drafts ~97 starters / 39 relievers against his 103 / 36 (the 2027 board ranks fewer starters); lots 15-100 sell a little higher and 101-150 lower than his because his room threw cheap players out mid-draft and the mock follows the board.
+  - **`MK_PAID`** re-fitted on those 30 drafts (`tools/mock_paid.cjs`): the $ column within ~$1 of the average paid at every stretch.
+
+* **The $20-29 band trimmed (Sean, 15 Dec 2026: "can you still fix the 20-29 and 10-19")**: `MK_FIT` lowered for ADP 26-62 (26 1.07, 31 1.05, 38 1.0, 45 1.0, 53 1.16, 62 1.2) and raised for 91-113 (1.45 / 1.5 / 1.32) so the money moves later. 30 drafts against his auction: $20-29 17 (his 13, was 19), $10-19 54 (his 50, was 44), $5-9 37 (38), top-20 average $49.6 ($50.5); every band but $3-4 (27 vs 33) inside the sims' 10th-90th. `MK_PAID` re-fitted. **Undone the same day** (Sean: "just go back to 'mock before'"): `MK_FIT` and `MK_PAID` are the 14-15 Dec band-by-band fit again.
+
+* **Relievers top-heavy (Sean, 15 Dec 2026: "mason miller a tad more than he went for last year ... Cade smith 75-80% of what mason miller did ... Louis Varland and Duran a decent bit and then the much later relievers go for less ... keep the reliever share the same")**: `mkRpMul` multiplies a reliever's 0.42 by his rank among relievers by ADP (`MK_RPT`): 1st 1.3, 2nd 1.25, 3rd 1.3, 4th 1.75, 5th-13th 0.66, the rest unchanged. 12 drafts: Miller ~$17.5 (his room $16), Smith ~$14, Duran / Varland ~$11, the next closers $3-4 (were $4-7); relievers' share of the money 4.2% median against his 4.0% (4.1% before).
+
+* **Hader up, Smith ~$12 (Sean, 15 Dec 2026)**: `MK_RPT` = 1.3, 1.15, 1.3, 1.75, **1.4** (the 5th reliever by ADP, Hader), then 0.6 for 6th-13th. 8 drafts: Miller ~$18.5, Smith ~$12, Varland / Duran ~$10-11, Hader ~$9 (was ~$4), the next closers $2.5-3.5; relievers' share 4.1% (his 4.0%).
+
+* **Pitchers nominated at their ADP (Sean, 15 Dec 2026: "rps end up not getting nominated close to their adp and then there ends up being a cluster up top")**: `mkNomKey` no longer keys relievers at 1.6× and starters at 0.62× their ADP; every pitcher's place in the order is his own ADP (with the same per-draft draw as everyone). Relievers come up earlier, so `mkRpMul`'s base is 0.38 (was 0.42) to keep their prices: 8 drafts, Miller ~$18, Smith ~$14, Varland ~$11, Hader / Duran ~$9-10, RP share 4.1% (his 4.0%).
+
+* **FanGraphs' 2027 projections under the season table (Sean, 16 Dec 2026: "a new table below the season stats table that is the various projections that fangraphs also includes ... the identical columns we have in our season stats table")**: `projBlock(p)` in `app.js` (after `seasonBlock`, drawn under it on his page and in the popup) is a "2027 projections" table in the season table's dress and with its columns (`SB_H` / `SB_P`, group rules, Pos), a row per FanGraphs system that projects him. Data: **`hist/fgproj-2027.js`** (`window.DRAFT_FGPROJ = {year, sys: [[key, label]], hk, pk, H: {id: {sysIndex: [...]}}, P: …}`, ~1.4 MB, loaded on a player page, value-free in `ensureScript`) from **`tools/build_fgproj.py`** (repo only, run by hand; reads FanGraphs' `/api/projections` through `build_offseason.fg_rows` for Steamer, ZiPS, ZiPS DC, THE BAT, THE BAT X, ATC, Depth Charts and OOPSY, keeping the ones that are out). On 16 Dec 2026: Steamer, Depth Charts and OOPSY. Columns FanGraphs doesn't project (xwOBA, HR/FB, bWAR; nERA, SIERA, Z-O, PU%, Whiff%, xBB%) read "–". Re-run the script when ZiPS / THE BAT / ATC come out (the off-season check should).
+
+* **No gap over the projections table (Sean, 16 Dec 2026: "get rid of that weird white space")**: `.sblock.fgproj` inherited the season block's 160-350px top space; it sits 28px under the key now.
+
+* **The Mock draft's Proj column is FanGraphs' projected rate (Sean, 16 Dec 2026: "the proj column instead shows the players average projected woba across the three services ... for pitchers ... k-bb%")**: `mkProjRate(x)` (before `mkPer`) averages a hitter's wOBA or a pitcher's K-BB% over every system in `hist/fgproj-2027.js` (Steamer, Depth Charts, OOPSY on 16 Dec; ZiPS, THE BAT, ATC … join the average and the player page's projections table as soon as `tools/build_fgproj.py` is re-run once they're out). `mkPer` shows it wherever Proj shows (player list, queue, My team, team rosters); a player no system projects keeps his points per game / start (`mkPer0`). The board's order, prices and the Sort by Proj option still use projected points under your scoring; team totals stay points.
+
+* **The player up for bid goes to the top of the draft board (Sean, 16 Dec 2026)**: in an auction the nominated player's row (`tr.mknom`, set in `mkTable`, re-synced by `mkDrawLive`) moves to the top of the room's player list and is pale yellow with his Proj bold and an UP FOR BID tag; no size change (design G's spill past the rows was taken back: it glitched the list).
+
+* **RT Sports in the Mock draft's ADP (Sean, 16 Dec 2026)**: `build_offseason.py rtsports` reads RT Sports' 2027 rankings page (points rules, ADP column; 222 of 229 matched) into `hist/adp-2027.js` as source `rtsports`, weight 2, — **taken back the same hour** (Sean: "revert the draft board change"): `only` is `nfbc · fanranked` again; the rtsports source stays in the file, unread, and the script stays.
+
+* **No Your players on home (Sean, 16 Dec 2026: "get rid of this your players thing")**: home's watch-list / league-team table is no longer drawn (`if (false && rows.length)` in `renderHome`).
+
+* **The player popup full screen on a desktop (Sean, 16 Dec 2026: "take up the full page and just has an x in the top corner")**: `#xboard.xpop` fills the whole window on a desktop from under the site header to the foot, no frame or shadow, the header still showing; the draft and rankings rooms keep their inset window. Block at the end of `styles.css`.
+
+* **Desktop popup: header usable, navy player header (Sean, 16 Dec 2026)**: while a player popup is up on a desktop the site header sits above its backdrop (z 80) and the backdrop is clear, so the header isn't faded and can be clicked; the popup's sticky bar and band are dark navy `#0c2340`. Rooms unchanged.
+
+* **Navy popup header in white (Sean, 16 Dec 2026)**: in the desktop popup the header's text, rules and dividers are white; the buttons and xwOBA pills keep their own colours.
+
+* **Bio and Playing time side by side (Sean, 16 Dec 2026)**: on a desktop the two boxes sit in one centred row (`.pbboxrow` in `playerView`); a phone stacks them as before.
+
+* **Bio / Playing time level (Sean, 16 Dec 2026)**: on a desktop the two boxes start at the same height and stretch to match; the season table sits 40px under them.
+
+* **Popup controls (Sean, 16 Dec 2026)**: on the navy desktop popup the Year / Level / Filters cells are split by 1px navy lines, and the bar and the × carry a dark shadow.
+
+* **Table shadows back (Sean, 16 Dec 2026)**: every table box and the Bio / Playing time boxes carry a soft drop shadow (a `filter`, so it adds to their frame ring rather than replacing it).
+
+* **Hitter card sections 4 left / 3 right (Sean, 16 Dec 2026: "either equal or +1 on the left")**: `PCT_COLS_H` left = Results · Batted-Ball Quality · Swing Decisions · Contact, right = Batted-Ball Distribution · Expected ISO · Expected BABIP. Pitchers were already 2 / 2 (Process · Swing & Miss | Command · Batted Ball), unchanged.
+
+* **Filter chips stay dark in the navy popup (Sean, 16 Dec 2026)**: the white-text rule for the navy desktop popup header no longer reaches the filter chips ("last 100 PA ×"); their text is near-black.
+
+* **Fantasy is the Mock draft; a Depth charts tab (Sean, 16 Dec 2026)**: Rankings / Draft mode, the Fantasy leaderboard, Scoring settings and League are off the menus and routes (`#rankings`, `#draft`, `#fantasy…`, `#league…` land on the Mock draft; their code stays). The header is Home · Leaders · Pitching+ · Movers · Mock draft · Depth charts · Settings; Depth charts is Bullpens · Lineups · Rotations in one page picker (`DEPTH_PAGES`; `#depth/lin`, `#depth/rot` are the existing projected lineups and rotations). The phone's bottom bar is Home · Leaders · Mock draft · Depth charts · Settings and scrolls sideways when the tabs don't fit. Fantasy points stay on the Leaderboard as the Fantasy column set (Filters ▸ Stats), scored with the current preset.
+
+* **Header buttons as tabs (Sean, 16 Dec 2026, design B of the header-button canvas)**: on a desktop the header's pages are plain white words 28px apart with no boxes; the current page is the band's ink, bold, with a 5px ink bar at the header's foot on the red rule; hover shows a faint white bar. The block at the end of `styles.css`. A phone is unchanged.
+
+* **No `filter` on table scrollers (Sean, 16 Dec 2026, Gausman's season table on his iPhone drawing blank cells past K%)**: the 16 Dec "Table shadows back" `filter: drop-shadow` on every table scroller made iOS Safari stop painting a sticky-column table's cells partway across. The filter is on the Bio / Playing time boxes (`.pbinfo`) only; tables keep their frame ring. Never put `filter` (or `transform`) on a scroller with sticky children.
+
+* **No page picker on the Mock draft home (Sean, 17 Dec 2026: "doesn't have that useless mock draft button up top anymore")**: `mkDrawHome` no longer draws `mkChrome`'s picker bar; the page opens on the Mock draft heading.
+
+* **The Mock draft home with a draft desk (Sean, 17 Dec 2026)**: with no draft, the home is "Mock draft" at the left, New mock draft and History side by side under it (outlined, shadowed), and an original cartoon of three made-up analysts at a "Sean's Draft Desk" under a Draft Night board in the space below (`.mkdesk`, an inline SVG in `mkDrawHome`). Not a likeness of anyone real or ESPN's set.
+
+* **Navy outline on the Mock draft home's buttons (Sean, 17 Dec 2026)**: New mock draft and History have a 2px dark navy (`#0c2340`) border.
+
+* **Mock draft Trends (Sean, 17 Dec 2026: "a new button on the mock draft page ... shows data on all the players for all the mocks that have been done ... flip between snakes and auctions and then also filter on time frames")**: the Mock draft home has a third button, **Trends** (`mkHview = "trends"`, `mkDrawTrends`, a full screen with the × like History). It reads every draft in History (`mkHist()`, finished and ended), with a bar: Auction | Snake, All time · Last 30 days · Last 7 days · Last 5 drafts, All · Hitters · SP · RP (`mkTr`). Summary boxes: drafts, your average spend on hitters / SP / RP (auctions) or your average first pick (snakes), your average finish by starters' projected points (`mkHRows`). Table, sortable: Avg $ / Avg pick, Low / High (Earliest / Latest), Avg lot / Avg round, Drafted (n of N), You bought / You took, your average, Vs room (auction), the current $ column (`mkDollars(mkSet, true)`) and ADP. Auctions add **Your money left, by lot** (after lots 25 / 50 / 100 / 150, your share of the budget unspent against the room's). Drafts deleted from History drop out.
+
+* **The Mock draft board is Cockcroft's alone (Sean, 17 Dec 2026: "since we draft on espn ... use his rankings ... dated to december 2 ... make sure the mock draft bidding behavior is updated")**: `hist/adp-2027.js`'s `espn300` source is Tristan H. Cockcroft's 2027 points-league top 300 as updated 2 Dec 2026 (the same ESPN story id 35437997; 298 of 300 matched by ESPN id through `hist/ids.js`, else name + club — Teruaki Sato and Kaima Taira have no MLB line and are left out), `only: ["espn300"]`, so the board's ADP is his rank; the projection still places anyone he doesn't list, and Ohtani stays locked at #1. His list ranks starters higher than Sean's 2026 room paid them, so the starters-past-ADP-10 price multiplier in `mkNominate` is 0.92 (was 1.35): 12 drafts, starters ~34% of the money (his room 32%), top-20 average ~$49 ($50.5), Ohtani ~$103, every price band near his. Skubal (Cockcroft's #3) tops starters at ~$90 against the $70 the room's best starter went for. `MK_PAID` re-fitted on 30 drafts (`mock_paid.cjs`). To go back to NFBC + FanRanked: `only: ["nfbc", "fanranked"]` and the multiplier 1.35.
+
+* **Pitcher prices fitted to his league on Cockcroft's board (Sean, 17 Dec 2026: "close the remaining gaps")**: starters are priced by their rank among starters (`MK_SPT` / `mkSpMul` in `app.js`: the 1st ×0.83, 2nd ×0.9, 3rd ×0.95, the rest past ADP 10 ×0.88); the top reliever's `MK_RPT` is 1.15 (was 1.3); `MK_FIT` lifted for ADP 6-18 and 91-138 and trimmed for 53-80; per-team price noise σ 0.24 for ADP 41-224 (was 0.12). 30 drafts against his auction: dearest starter $70 (his $70, was ~$84), starters 32.7% of the money (32.1%), top reliever $17 ($16), #1-#4 prices $106 / 94 / 75 / 69 ($108 / 92 / 74 / 70), top-20 average $48.8 ($50.5). `MK_PAID` re-fitted. **Still apart**: the room buys ~46 relievers to his 36 (keying deep relievers later in the nomination order didn't move it — teams fill their pitcher slots with whoever's left), and ~63 players go for $10-19 against his 50 with ~31 at $5-9 against 38 (lots 51-100 sell ~$1.5 high, the money pace pulls it back there).
+
+* **The $ column is the price curve again (Sean, 17 Dec 2026, the room's list reading Schlittler $42, Judge $35, then into the $20s: "I'd like the $ values to kinda sorta match the price curve")**: `mkDollars` no longer multiplies by `MK_PAID` (the room's average paid, which pulled ADP 6-20 to 0.75-0.86 of the curve and lifted 75-150 to 1.2-1.6×, flattening the column). The $ column is his league's n-th price for the player's ADP rank, scaled to teams × budget, with the relievers' `mkRpMul`. The computer teams' bidding is unchanged. `MK_PAID` / `mkPaidMul` stay in `app.js`, unused.
+
+* **Back to the NFBC + FanRanked board (Sean, 17 Dec 2026: "let's not use his rankings, let's use the consensus one we previously had")**: `hist/adp-2027.js` `only: ["nfbc", "fanranked"]` again (Cockcroft's `espn300` stays in the file, unread), and `mkSpMul` is ×1.35 for starters past ADP 10 as before the switch (`MK_SPT` unused). The other 17 Dec fits (`MK_FIT`, `MK_RPT[0]` 1.15, noise σ 0.24) stay.
+
+* **RT Sports joins the Mock draft board (Sean, 17 Dec 2026: "add rt sports points leagues adp and make it equally weighted between the three")**: `hist/adp-2027.js` `only: ["nfbc", "fanranked", "rtsports"]`, each weight 1, so a player's ADP is the median of the three (RT Sports' points-rules ADP, 222 players, read 16 Dec by `build_offseason.py rtsports`; a player it doesn't list is ranked on the other two). Prices were not re-fitted for the new board.
+
+* **Prices re-fitted on the three-source board (Sean, 17 Dec 2026: "re run the price check")**: `tools/mock_check.cjs` (14-16 drafts a try): `MK_FIT` lowered for ADP 8-91 (0.8-1.06) and raised for 101-188 (1.35-1.5, 163 1.15, 188 0.95); the computer teams' reserve is $1 per three open spots past the first (`/ 3`, was eight). Against his auction: top-20 average $50.9 ($50.5), #1-#6 and #10-#12 inside the sims' range, money spent by lot 100 79.6% (his 76.9%, was 81.7%), lots 101-150 $6.6 ($7.1, was $5.5), lots 51-100 $11.7 ($10.5). Still apart: the 7th price ~$53 ($46), $3-4 players ~19 (33), $1 ~168 (157), lots 151-200 $1.5 ($2.2), ~96 starters (103) — the board-following nominations spend the money before the tail.
+
+* **The pitchers' season table: SIERA, nERA, xnERA, no ERA (Sean, 18 Dec 2026)**: `SB_P` starts SIERA · nERA · xnERA · Z-O (ERA out; the projections table under it follows). A season's xnERA is nERA − his `hist/xngap.js` gap (`sbpOf` sets `bp.xnera`), BF-weighted in the totals. An hour-earlier change to the Leaderboard's Standard set was reverted.
+
+* **SIERA and xnERA heat-mapped in the season table (Sean, 18 Dec 2026)**: `SB_HEAT_P` / `SB_LO_P` carry both (lower = better), their pools in `sbPoolP` among each season's qualified pitchers; `hist/lg/*` rebuilt. The Leaderboard's Standard set is back as it was (rating, xnERA, ERA …).
+
+* **Splits tab: two bars (Sean, 18 Dec 2026: "the first bar allowing us to select the stat type ... the second is like by month handedness")**: `renderSplitsTab` on both cards has a stat bar — **Standard** (the season table's columns a split can carry: hitters wOBA · xwOBA | G PA HR R RBI | BB% K% | BABIP | AVG OBP SLG OPS ISO; pitchers SIERA · nERA · xnERA · Z-O | G GS IP | K% BB% K-BB% PU% GB% | Whiff% xBB%, SIERA / nERA / xnERA / K-BB% / xwOBA heat-mapped against the season's qualifiers), **Fantasy** and **Raw** (the old two) — and a split bar (`.spby`): **Platoon**, **Home / Away**, **Month** (Mar/Apr … Sep/Oct, from the game logs), **Starter / Reliever** for a pitcher who did both; `state.spMode` / `state.spBy`, per visit. Counts and the slash line from the official game logs (hand splits estimated from each day's Statcast rows), rates `V()` in that split or month window, xnERA from the pool's stats there. Month needs the fantasy game logs (last three MLB seasons). `splitMonths` stays in `app.js`, unused.
+
+* **The season table's xnERA matches the header (Sean, 18 Dec 2026, Logan Webb)**: `hist/xngap.js` had been built from the xnERA of 25 Nov (beats-his-stuff, the sample pull, stuff-only rates); it is rebuilt from today's xnERA by `window.__xnGap(year)` in `app.js` (the pool's own `st.xnera`, every MLB season 2015-26; scratch `/tmp/claude-0/xg.cjs`). Rebuild it the same way after any xnERA change.
+
+* **Prices re-fitted on the 18 Dec board, and the off-season check re-fits them (Sean, 18 Dec 2026: "when this review gets done and updates happen the mock draft bidding logic also gets properly updated")**: `MK_FIT` lowered for ADP 45-91 (0.68-0.97) and raised for 101-246 (1.25-1.6, 216 1.2, 246 0.8), checked with `tools/mock_check.cjs` (12 drafts): every price band but $3-4 / $2 inside the sims' 10th-90th, lots 51-150 averages in range, top-20 average $51.5 (his $50.5). Still apart: the 7th price (~$53 vs $46), $3-4 players ~15 (33), lots 151-200 ~$1.4 ($2.2) — the room is out of money by then. The "Off-season data check" now runs `mock_check.cjs` whenever it refreshes an ADP source and adjusts `MK_FIT` until the bands sit back in range before publishing.
+
+* **Your picks green in the draft room (Sean, 18 Dec 2026, red, then green, then "faint like the navy", then a shade darker: 20%; the picks list runs the box's full width)**: every pick or win of yours on the Picks list (`li.me`) and your row in the Teams / results / History tables (`tr.mkmine`, which had been the faint blue accent wash) is a faint green (10%), the Picks rows with a soft green bar at the left, on every row.
+
+* **Mock draft home: no picture, one centred column (Sean, 18 Dec 2026)**: the draft-desk cartoon is gone; the home's buttons (New mock draft / Return to draft …, History, Trends) stack in one centred 320px column with a real drop shadow, the heading and note centred.
+
+* **A ceiling on the stars' auction prices (Sean, 18 Dec 2026, a mock with Crow-Armstrong $154 and Ohtani $136: "way too exorbitant")**: in `mkNominate` no computer team values a top-40 player past his $ (`mkMarket`, with any bias) × 1.2 for the top ADP and × 1.3 after, times a 0.92-1.08 draw. 12 drafts: #1 price 94-117 (his room $108), #2 77-103 ($92), top-20 average $49.5 ($50.5); Crow-Armstrong 77-103 (was up to 138+).
+
+* **Full screen in the draft room (Sean, 18 Dec 2026)**: the room's Settings window has a Full screen On / Off button (the browser's Fullscreen API on the page; leaving the room exits it). An iPhone's Safari can't put a page full screen, so there it reads "Not here" with a note to add the site to the Home Screen, which already runs without Safari's bars.
+  **Desktop only (Sean, 18 Dec 2026)**: the Full screen row isn't drawn on a phone (`data-view="mobile"`).
+  The test is a mouse-driven device (`(hover: hover) and (pointer: fine)`), not `data-view`: the room forces the phone layout on a desktop too (`mkForceMobile`), which had hidden the row there.
+  **The test is the device, not the pointer (Sean, 18 Dec 2026, still missing on his computer)**: the row shows unless the browser is an iPhone, iPad or Android phone (user agent, and an iPad posing as a Mac by touch points).
+
