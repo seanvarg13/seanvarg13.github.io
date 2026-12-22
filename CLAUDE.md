@@ -1139,6 +1139,8 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Pitchers' Workload box** beside Bio (`workBox`, the Playing time box's twin): starts, innings, IP / start, pitches an inning and a batter with percentiles, pitches and batters a start, and the last ten pitch counts when `fantasy.js` is already in (it never fetches it). The season and projections tables run the full width of the boxes above on a desktop.
   - **Settings ▸ Appearance**: the long paragraphs are a line each.
 
+* **One soft shadow on every table (Sean, 22 Dec 2026: "add it to all of them")**: home's tables, the season and projections tables, every table in the player page's tabs and the Mock draft's History / Trends had none; they carry the Leaderboard's `0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08)` beside their own frame lines (block at the end of `styles.css`; a `box-shadow`, never a `filter`). The tab boxes (`.btabbody .rollbox`) no longer clip, which had cut it off at the sides; `.btabbody` still does. The Flat look keeps none.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
