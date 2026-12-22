@@ -68,6 +68,8 @@ function minorsId() {
       await until(() => !/Loading game-by-game/.test(document.querySelector("#hub").innerText), null, 120000);
     });
     await step("leaderboard, hitters", async () => { await hash("#leaderboard"); await count("#rows > li.row", 20);
+      // the heat map on the sorted column and no other (Sean, 22 Dec 2026)
+      const hot = await pg.evaluate(() => [...document.querySelectorAll("#rows > li.row:nth-child(3) :is(.score, .pct)")].filter((x) => x.style.background || x.classList.contains("softheat")).length); if (hot !== 1) throw new Error(`${hot} heat-mapped columns on the Leaderboard, not 1`);
       // the filters are a row of buttons, one per page, each opening its own dropdown (25 Oct 2026)
       await count("#tbtns .sbviews .sbview", 5);
       for (const k of ["positions", "stats", "dates"]) { await pg.evaluate((p) => document.querySelector('#tbtns [data-panel="' + p + '"]').click(), k); await until(() => !document.getElementById("pop").hidden); }
@@ -223,7 +225,7 @@ function minorsId() {
       // the year list opened while his files are still landing stays open (22 Dec 2026: every late file's redraw took it down)
       await pg.evaluate(() => [...document.querySelectorAll("#xboard .pgctl *")].filter((x) => /^20\d\d/.test(x.textContent.trim())).pop().click()); await count(".ddmenu", 1); await pg.waitForTimeout(1500);
       if (!(await pg.evaluate(() => !!document.querySelector(".ddmenu")))) throw new Error("a redraw closed the year list"); await pg.keyboard.press("Escape"); await until(() => !document.querySelector(".ddmenu"));
-      await clickAll("#xboard .btabs .btab");
+      await clickAll("#xboard .btabs .btab"); await pg.evaluate(() => document.querySelector("#xboard .ptabs .btab").click()); await count("table.sbt tbody tr", 5);   // every tab, then back to Overview
       if (!QUICK) { await count(".sbviews .sbview", 5); await clickAll(".sbviews .sbview"); } });   // the five tables, a row of buttons on both layouts again (25 Oct 2026)
     await step("pitcher page", async () => { await hash("#player/694973"); await count("table.sbt tbody tr", 2, 60000); await clickAll("#xboard .btabs .btab");
       // Raw / Stuff in the header's control row (2 Nov 2026): Stuff, then back to Raw

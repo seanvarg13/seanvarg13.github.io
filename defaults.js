@@ -1,1 +1,1 @@
-window.DRAFT_DEFAULTS = {"scheme": "unc-navy", "font": "system", "theme": "system", "view": "auto"};
+window.DRAFT_DEFAULTS = {"scheme": "navywhite", "font": "system", "theme": "system", "view": "auto"};
