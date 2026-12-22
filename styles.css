@@ -4428,9 +4428,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._.
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._) .depthpage .dcell .dsub { white-space: nowrap; }
 /* dark mode: the draft room and the Fantasy boxes are drawn on white */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body :is(#mkroom, .fanttiles) { color-scheme: light; --band-ink: #141414; --ink: #13294b; --ink-2: #3a4a66; --muted: #6d6b64; --surface: #fbfaf7; --surface-2: #edece7; --ground: #fbfaf7; --page: #f3f2ee; --stripe: #f8fafc; --hair: #e4e2db; --line-soft: #e4e2db; --rail: #13294b; --frame: #13294b; --hover: #eaf2f9; --accent: #13294b; --accent-2-text: #2b78ad; --rowband: #eceff4; --xl: #1c1c1c; --delta-ink: #c8102e; color: #13294b; }
+  :root:not([data-theme="light"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body :is(#mkroom, .fanttiles) { color-scheme: light; --band-ink: #141414; --ink: #13294b; --ink-2: #3a4a66; --muted: #6d6b64; --surface: #fbfaf7; --surface-2: #edece7; --ground: #fbfaf7; --page: #f3f2ee; --stripe: #f8fafc; --hair: #e4e2db; --line-soft: #e4e2db; --rail: #13294b; --frame: #13294b; --hover: #eaf2f9; --accent: #13294b; --accent-2-text: #2b6ea6; --rowband: #eceff4; --xl: #1c1c1c; --delta-ink: #c8102e; color: #13294b; }
 }
-:root[data-theme="dark"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body :is(#mkroom, .fanttiles) { color-scheme: light; --band-ink: #141414; --ink: #13294b; --ink-2: #3a4a66; --muted: #6d6b64; --surface: #fbfaf7; --surface-2: #edece7; --ground: #fbfaf7; --page: #f3f2ee; --stripe: #f8fafc; --hair: #e4e2db; --line-soft: #e4e2db; --rail: #13294b; --frame: #13294b; --hover: #eaf2f9; --accent: #13294b; --accent-2-text: #2b78ad; --rowband: #eceff4; --xl: #1c1c1c; --delta-ink: #c8102e; color: #13294b; }
+:root[data-theme="dark"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body :is(#mkroom, .fanttiles) { color-scheme: light; --band-ink: #141414; --ink: #13294b; --ink-2: #3a4a66; --muted: #6d6b64; --surface: #fbfaf7; --surface-2: #edece7; --ground: #fbfaf7; --page: #f3f2ee; --stripe: #f8fafc; --hair: #e4e2db; --line-soft: #e4e2db; --rail: #13294b; --frame: #13294b; --hover: #eaf2f9; --accent: #13294b; --accent-2-text: #2b6ea6; --rowband: #eceff4; --xl: #1c1c1c; --delta-ink: #c8102e; color: #13294b; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body tr.cur .pwtag { color: #13294b !important; }
 }
@@ -4494,4 +4494,47 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 @layer now {
   .bootnote { margin: 40px 16px !important; text-align: center !important; }
   .bootnote + main.wrap, .phthrua[hidden] { display: none !important; }
+  /* the draft room: what he's worth to you under the price, and who has the high bid under the amount */
+  #mkroom .mkown { display: block !important; margin-top: 1px !important; font: 600 11px/1.15 var(--display) !important; color: #6b7380 !important; white-space: nowrap !important; }
+  #mkroom .mkown.good { color: #1a7f3c !important; }
+  #mkroom .mkown.bad { color: #b3261e !important; }
+  #mkroom .mkauc .mkhigh { display: flex !important; flex-direction: column !important; align-items: flex-end !important; gap: 1px !important; min-width: 44px !important; line-height: 1.1 !important; }
+  #mkroom .mkauc .mkhigh b { font: 700 18px/1 var(--display) !important; }
+  #mkroom .mkauc .mkhigh .mkbwho { width: auto !important; max-width: 84px !important; font: 600 11px/1.1 var(--display) !important; color: #6b7380 !important; }
+  #mkroom .mkauc.win .mkhigh .mkbwho { color: #fff !important; }
+  /* the 2027 outlook boxes: the Fantasy tab's first section and the draft room popup's band */
+  .out27 { min-width: 0 !important; }
+  .outline27 { margin: 8px 0 4px !important; font-size: 12.5px !important; line-height: 1.45 !important; color: var(--ink-2) !important; }
+  .fanttile.deal-good b { color: #1a7f3c !important; }
+  .fanttile.deal-bad b { color: #b3261e !important; }
+  .pbfantband .outline27, .pbfantband .pbfanthd { color: #fff !important; }
+  :root:not([data-view="mobile"]) .pbfantband > .pbfant { width: 100% !important; max-width: 1144px !important; margin-inline: auto !important; box-sizing: border-box !important; }
+  /* the draft room in the navy theme: names, table heads and lines navy, Carolina blue for what's picked or up (it had bright blue names and red lines) */
+  #mkroom .mktable td.nm .pbname, #mkroom .sbt td .linkbtn, #mkroom .mkbh.me, #mkroom :is(.mkfbtn, .mkfreset, .mkfsearch), #mkroom .mkpanehd .mksel,
+  #mkroom .mkboardsw .segbtn:not([aria-pressed="true"]), #pitchboard .mkhist table.mkhtable td :is(.linkbtn, a) { color: #13294b !important; -webkit-text-fill-color: #13294b !important; }
+  #mkroom .sbt thead th { background: #13294b !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  #mkroom .mkauc .mkaucp2 .mkstep, #mkroom .mksetwin .btn.mkpause { background: #7bafd4 !important; color: #13294b !important; -webkit-text-fill-color: #13294b !important; }
+  #mkroom .mkpk.now, #mkroom .mkboard .mkbc.now { border-color: #7bafd4 !important; box-shadow: inset 0 0 0 2px #7bafd4 !important; }
+  #mkroom > .mknav { border-top-color: #13294b !important; }
+  #mkroom > .mknav > .mknavb[aria-current="page"] { color: #13294b !important; box-shadow: inset 0 4px 0 #7bafd4 !important; }
+  .mktrends .pgline { border-bottom-color: #7bafd4 !important; }
+  /* the snake strip's cards: three whole lines */
+  #mkroom .mkpk :is(small, b, .who) { line-height: 1.2 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+  #mkroom.mksplit .mkside .mkpane > .mkscroll { padding: 0 !important; }
+  /* your nomination's box is navy, so its type is white, on a phone too */
+  #mkroom .mkauc.mkmyturn .mkaucn { color: #fff !important; -webkit-text-fill-color: #fff !important; }
+  #mkroom .mkboard .mkbc b { white-space: nowrap !important; overflow: hidden !important; text-overflow: ellipsis !important; display: block !important; }
+  #mkroom .mkqpill:not(.mkqoff) { background: #13294b !important; border-color: #13294b !important; }
+  #mkroom .mkleave { width: min(340px, 88vw) !important; box-sizing: border-box !important; }
+  #mkroom .mkleave h3, #mkroom .mkleave > b:first-child { padding-right: 34px !important; }
+  /* the small grey type a step darker, so it reads on cream and on a banded row */
+  :root[data-theme="light"]:is([data-scheme="unc-navy"], [data-scheme="unc"]) { --muted: #6a6861 !important; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]):is([data-scheme="unc-navy"], [data-scheme="unc"]) { --muted: #6a6861 !important; } }
+  /* Appearance: two boxes a row on a computer with room for their notes, one swatch each; a team's Use beside its colors */
+  #pboard .czroles { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)) !important; }
+  :root[data-view="mobile"] #pboard .czroles { grid-template-columns: minmax(0, 1fr) !important; }
+  #pboard .czrole .czpick { width: 34px !important; height: 34px !important; }
+  #pboard .cztog { justify-self: start !important; }
+  #pboard .czteam { grid-template-columns: minmax(0, 1fr) auto !important; align-items: center !important; }
+  #pboard .czteam .czth { grid-column: 1 / -1 !important; }
 }

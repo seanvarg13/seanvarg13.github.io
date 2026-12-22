@@ -64,7 +64,7 @@
   // against what was last synced: a key changed on one side takes that side; changed on both, the fantasy presets and
   // the keyed lists (stars, ranks …) are merged, anything else keeps this device's. A pull that changes anything here
   // reloads the page once, so every screen reads the new copy.
-  const SYNC_KEYS = [LS.drafted, LS.extra, LS.roles, LS.ranks, LS.tiers, LS.tierNames, LS.sets, LS.extraPos, LS.stars, "draft2027.fantasy", "draft2027.watch", "draft2027.auction", "draft2027.league", "draft2027.notes"];   /* the rankings, Draft mode and League keys stay in the sync though those pages are gone (22 Dec 2026), so nothing saved is lost */
+  const SYNC_KEYS = [LS.drafted, LS.extra, LS.roles, LS.ranks, LS.tiers, LS.tierNames, LS.sets, LS.extraPos, LS.stars, "draft2027.fantasy", "draft2027.watch", "draft2027.auction", "draft2027.league", "draft2027.notes", "draft2027.mock", "draft2027.mockhist"];   /* the rankings, Draft mode and League keys stay in the sync though those pages are gone (22 Dec 2026), so nothing saved is lost */
   const SYNC_LS = "draft2027.sync", GIST_FILE = "sean-site-sync.json", GIST_DESC = "Sean's Site: saved settings (synced by the site)";
   const sync = Object.assign({ token: "", gist: "", base: null, at: "", err: "" }, load(SYNC_LS, {}));
   const syncSave = () => { try { localStorage.setItem(SYNC_LS, JSON.stringify(sync)); } catch {} };
@@ -75,6 +75,18 @@
     if (!r.ok) throw new Error(r.status === 401 ? "GitHub didn't accept the key" : r.status === 404 ? "not found" : `GitHub said ${r.status}`);
     return r.status === 204 ? null : r.json();
   };
+  // finished mock drafts (Sean, 22 Dec 2026, item 9 of the review: "back up your mock drafts with Sync. They live only on the device you used"): what was last
+  // synced is kept as a fingerprint and the drafts' ids, not a second copy, since an iPhone's web app has ~5 MB for everything
+  const SYNC_HIST = "draft2027.mockhist";
+  let histSigOf = [null, null];
+  function histSig(v) {
+    if (v == null) return null; if (histSigOf[0] === v) return histSigOf[1];
+    let h = 5381; for (let i = 0; i < v.length; i++) h = (Math.imul(h, 33) ^ v.charCodeAt(i)) >>> 0;
+    const ids = []; try { for (const x of JSON.parse(v)) ids.push(x.id); } catch { /* unreadable: no ids */ }
+    histSigOf = [v, `${h.toString(36)}.${v.length}|${ids.join(",")}`]; return histSigOf[1];
+  }
+  const syncBase = (k, v) => (k === SYNC_HIST ? histSig(v) : v), syncSame = (k, v, B) => syncBase(k, v) === B;
+  const syncDue = () => { if (!sync.base) return false; const s0 = syncSnap(); return SYNC_KEYS.some((k) => !syncSame(k, s0[k], sync.base[k] === undefined ? null : sync.base[k])); };   // something here changed since the last sync
   const syncBlob = (data) => ({ files: { [GIST_FILE]: { content: JSON.stringify({ v: 1, at: new Date().toISOString(), data }) } } });
   async function syncGist() {                               // the gist's id: remembered, else found by its description, else made
     if (sync.gist) return sync.gist;
@@ -84,12 +96,18 @@
       if (list.length < 100) break;
     }
     const g = await gh("POST", "/gists", Object.assign({ description: GIST_DESC, public: false }, syncBlob(syncSnap())));
-    sync.base = syncSnap(); return (sync.gist = g.id);
+    { const s0 = syncSnap(); sync.base = {}; for (const k of SYNC_KEYS) sync.base[k] = syncBase(k, s0[k]); } return (sync.gist = g.id);
   }
   // both sides changed one key: presets and keyed lists are merged (this device wins a clash), anything else stays local
-  function syncMerge(k, L, R) {
+  function syncMerge(k, L, R, B) {
     if (L == null) return R; if (R == null) return L;
     let l, r; try { l = JSON.parse(L); r = JSON.parse(R); } catch { return L; }
+    if (k === SYNC_HIST) {   // every draft on either device; one that was there last time and is gone from a side was deleted on it
+      const had = new Set(String(B || "").split("|")[1] ? String(B).split("|")[1].split(",") : []), inL = new Map(l.map((x) => [x.id, x])), inR = new Map(r.map((x) => [x.id, x])), out = [];
+      for (const x of l) { const y = inR.get(x.id); if (!y && had.has(String(x.id))) continue; out.push(y ? Object.assign({}, x, { name: x.name || y.name || "", pinned: !!(x.pinned || y.pinned) }) : x); }
+      for (const y of r) if (!inL.has(y.id) && !had.has(String(y.id))) out.push(y);
+      return JSON.stringify(out.sort((a, b) => b.at - a.at));
+    }
     if (k === "draft2027.fantasy" && l && r) {
       const ids = new Set((l.presets || []).map((x) => x.id));
       return JSON.stringify(Object.assign({}, r, l, { presets: [...(l.presets || []), ...(r.presets || []).filter((x) => !ids.has(x.id))] }));
@@ -100,6 +118,7 @@
   let syncBusy = false, syncLastPull = 0;
   async function syncNow() {
     if (!sync.token || syncBusy) return;
+    { const rm = document.getElementById("mkroom"); if (rm && !rm.hidden) return; }   // not over a draft: a pull can reload the page
     syncBusy = true;
     try {
       const id = await syncGist();
@@ -109,7 +128,7 @@
       const remote = (JSON.parse(text || "{}").data) || {}, local = syncSnap(), base = sync.base, out = {};
       for (const k of SYNC_KEYS) {
         const L = local[k], R = remote[k] === undefined ? null : remote[k], B = base ? base[k] : undefined;
-        out[k] = L === R ? L : base && L === B ? R : base && R === B ? L : syncMerge(k, L, R);
+        out[k] = L === R ? L : base && B !== undefined && syncSame(k, L, B) ? R : base && B !== undefined && syncSame(k, R, B) ? L : syncMerge(k, L, R, B);
       }
       // the saved rankings lists never go to a pull (17 Oct 2026, after Sean's phone lost its lists): an empty or missing copy on the gist
       // keeps this device's and pushes it back (so deleting the last list on another device brings it back here — rare, and deletable
@@ -119,20 +138,21 @@
       const here = SYNC_KEYS.filter((k) => out[k] !== local[k]), there = SYNC_KEYS.some((k) => out[k] !== (remote[k] === undefined ? null : remote[k]));
       for (const k of here) { try { if (out[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, out[k]); } catch {} }
       if (there) await gh("PATCH", `/gists/${id}`, syncBlob(out));
-      sync.base = out; sync.at = new Date().toISOString(); sync.err = ""; syncLastPull = Date.now(); syncSave();
-      if (here.length) {                                     // the new copy is only read at start-up: reload, but never in a loop
+      sync.base = {}; for (const k of SYNC_KEYS) sync.base[k] = syncBase(k, out[k]); sync.at = new Date().toISOString(); sync.err = ""; syncLastPull = Date.now(); syncSave();
+      if (here.includes(SYNC_HIST)) mkHmem = null;           // read from storage each time it's shown, so no reload for it
+      if (here.some((k) => k !== SYNC_HIST)) {               // the new copy is only read at start-up: reload, but never in a loop
         let last = 0; try { last = Number(sessionStorage.getItem("draft2027.syncReload")) || 0; sessionStorage.setItem("draft2027.syncReload", String(Date.now())); } catch {}
         if (Date.now() - last > 15000) { location.reload(); return; }
       }
     } catch (e) { sync.err = e.message || String(e); syncSave(); }
     finally { syncBusy = false; }
-    try { if (state.mode === "settings") render(); } catch {}   // (state is declared further down)
+    try { if (state.mode === "settings" || (state.mode === "mock" && !mkRoom)) render(); } catch {}   // (state is declared further down)
   }
   // a pull when the site opens and whenever it comes back to the front; a push a few seconds after anything is saved
   if (sync.token) {
     setTimeout(syncNow, 800);
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - syncLastPull > 20000) syncNow(); });
-    setInterval(() => { if (sync.base && SYNC_KEYS.some((k) => syncSnap()[k] !== sync.base[k])) syncNow(); }, 4000);
+    setInterval(() => { if (syncDue()) syncNow(); }, 4000);
   }
   // MLB teams by league and division (the codes the data uses; the A's were OAK through 2024)
   const DIVS = { "AL East": ["BAL", "BOS", "NYY", "TB", "TOR"], "AL Central": ["CWS", "CLE", "DET", "KC", "MIN"], "AL West": ["ATH", "HOU", "LAA", "SEA", "TEX"],
@@ -4124,7 +4144,7 @@
     // each player's cell is tinted by his projected rate among the clubs' regulars (Sean, 22 Dec 2026): FanGraphs' systems averaged, wOBA for a
     // bat and ERA for a starter (none of them projects xwOBA or nERA)
     const rate = (x) => { const F = window.DRAFT_FGPROJ, H = x.type === "H", rows = F && (H ? F.H : F.P)[x.id]; if (!rows) return null;
-      const i = (H ? F.hk : F.pk).indexOf(H ? "wOBA" : "ERA"), v = Object.values(rows).map((r) => r[i]).filter((n) => n != null && isFinite(n)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+      const i = (H ? F.hk : F.pk).indexOf(H ? "wOBA" : "ERA"), v = fgOwn(F, rows, H).map((r) => r[i]).filter((n) => n != null && isFinite(n)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
     const sgn = view === "rot" ? -1 : 1, regs = Object.values(D).flatMap((R) => (view === "rot" ? R.sp.slice(0, 5) : R.nine)).map(rate).filter((v) => v != null).map((v) => sgn * v).sort((a, b) => a - b);
     const rTxt = (v) => (view === "rot" ? v.toFixed(2) + " ERA" : fmtX(v) + " wOBA");
     const tint = (td, x) => { const v = rate(x); if (v == null || regs.length < 20) return td; const pc = insertPct(regs, sgn * v); td.title = `Projected ${rTxt(v)}: ${ordinal(pc)} percentile among the ${regs.length} projected regulars`; return softHeat(td, pc, 0.45); };
@@ -5134,7 +5154,7 @@
         sync.token = t; sync.gist = ""; sync.base = null; sync.err = ""; go.disabled = true; go.textContent = "Connecting…";
         try { await gh("GET", "/gists?per_page=1"); syncSave(); await syncNow(); } catch (e) { sync.token = ""; sync.err = e.message; }
         render();
-        if (sync.token) setInterval(() => { if (sync.base && SYNC_KEYS.some((k) => syncSnap()[k] !== sync.base[k])) syncNow(); }, 4000);
+        if (sync.token) setInterval(() => { if (syncDue()) syncNow(); }, 4000);
       });
       row.append(inp, go); wrap.append(row);
     } else {
@@ -5163,7 +5183,7 @@
   // to select the color for every necessary piece")
   const CZ_ROLES = [["main", "Main", "bands, headers, buttons, tabs"], ["text", "Text", "the type"], ["stripe", "Stripe", "the rule under the bands"], ["accent", "Highlight", "links and accent type"],
     ["lines", "Outlines", "the edges of buttons, boxes and menus"], ["frame", "Table frame", "the thick border round tables and their thick lines"], ["grid", "Table lines", "the thin lines between cells"], ["page", "Background", "the page behind the cards"], ["heading", "Headings", "the big bold titles"], ["sorted", "Sorted header", "the sorted column's name in a table"], ["fbar", "Filter bars", "the bars of filter buttons over the tables"], ["picked", "Picked button", "the highlighted button in those bars, like Standard"], ["table", "Tables", "the cells of every table"], ["sub", "Subtitles", "the gray notes and labels"], ["ref", "References", "links like All hitters →, About, Glossary"]];
-  const cz = { act: "main", lg: "ALL", yr: "today", q: "", mode: "teams", cq: "" };
+  const cz = { act: "main", lg: "ALL", yr: "today", q: "", mode: "teams", cq: "", open: false };   /* open = the team list is showing (22 Dec 2026: it was most of the page) */
   // the colour search (Sean, 1 Nov 2026: "allow me to search cream white and it comes up with every teams color who has cream white"): every team
   // colour matched by its name and by the families its hex falls in (czFam: hue / saturation / lightness — a cream is also a white, a navy also a
   // blue), a word standing for a family through CZ_SYN (crimson → red, ivory → cream …); every word of the query has to match. A hex finds the
@@ -5254,8 +5274,13 @@
     // Subtitles and References can go back to the site's own (Sean, 2 Nov 2026: "allow me to go back to the default too ... what it is pre adding any
     // change ability"): null = not set, the scheme's grey and the links' own colours; the box shows them and says Default
     const CZ_DEF = { sub: "#6f7c90", ref: cfg.colors.accent || "#2f6fb3" };
-    const save = (c, name) => { T.setCustom(Object.assign({}, c, { name: name || c.name || "Custom" })); renderSettings(); };
-    const on = cur.scheme === "custom";
+    // the picked button and the sorted header start as the main color's, the titles as the text's: they go with it until set on their own (a first
+    // save wrote all three down, and a new main color left them behind)
+    const save = (c, name) => { const was = cfg.colors, n = { ...c.colors }, tint = (h) => czMix(h, "#ffffff", 0.22);
+      if (n.main !== was.main) { if (n.picked === was.main) n.picked = n.main; if (n.sorted === tint(was.main)) n.sorted = tint(n.main); }
+      if (n.text !== was.text && n.heading === was.text) n.heading = n.text;
+      T.setCustom(Object.assign({}, c, { colors: n, name: name || c.name || "Custom" })); renderSettings(); };
+    const on = cur.scheme === "custom", CZ_SAY = "Tap a swatch to choose its color. The percentile colors stay red and blue.";
     const wrap = el("div", "czbox");
     if (!on) { const nb = el("p", "cznote", "Changing anything here switches you to your own colors. Follow the site default, at the bottom, undoes it."); wrap.append(nb); }
     const ctl = el("div", "czrow");
@@ -5263,31 +5288,42 @@
     ctl.append(el("span", "czlab", "References"), segOf("References", [[false, "Regular"], [true, "Bold"]], !!cfg.refBold, (v) => save(Object.assign({}, cfg, { refBold: v }))));
     wrap.append(ctl);
     const roles = el("div", "czroles");
-    /* grouped under short headings (Sean's recommendation, 12 Nov 2026): the thirteen roles were one undivided grid */
-    const CZ_GROUP = { main: "Bands and buttons", stripe: "Bands and buttons", sorted: "Bands and buttons", fbar: "Bands and buttons", picked: "Bands and buttons", text: "Text", heading: "Text", sub: "Text", accent: "Text", ref: "Text", lines: "Tables and borders", frame: "Tables and borders", grid: "Tables and borders", table: "Tables and borders", page: "Page" };
-    let czLast = "";
-    for (const [k, lab, note] of CZ_ROLES) {
-      if ((CZ_GROUP[k] || "") !== czLast) { czLast = CZ_GROUP[k] || ""; roles.append(el("h4", "czgroup", czLast)); }
-      const isDef = k in CZ_DEF && !cfg.colors[k], shown = cfg.colors[k] || CZ_DEF[k] || "#000000";
-      const r = el("div", "czrole" + (cz.act === k ? " on" : "")), sw = el("button", "czsw"); sw.type = "button"; sw.style.background = shown;
-      sw.setAttribute("aria-label", lab + " color"); sw.title = "Tap a team color below to put it here";
-      sw.addEventListener("click", () => { cz.act = k; renderSettings(); });
-      const pick = el("input", "czpick"); pick.type = "color"; pick.value = shown; pick.setAttribute("aria-label", "Choose the " + lab.toLowerCase() + " color");
-      pick.addEventListener("change", () => save({ ...cfg, colors: { ...cfg.colors, [k]: pick.value } }));
-      const hex = el("input", "czhex"); hex.value = isDef ? "" : shown; if (isDef) hex.placeholder = "Default"; hex.maxLength = 7; hex.setAttribute("aria-label", lab + " hex");
-      hex.addEventListener("change", () => { const v = hex.value.trim().replace(/^([0-9a-f]{6})$/i, "#$1"); if (/^#[0-9a-f]{6}$/i.test(v)) save({ ...cfg, colors: { ...cfg.colors, [k]: v.toLowerCase() } }); else hex.value = isDef ? "" : shown; });
-      const tx = el("div", "cztx"); tx.append(el("b", null, lab), el("span", null, note));
-      r.append(sw, tx, pick, hex);
-      if (k in CZ_DEF) {   // back to the site's own colour
-        const d = el("button", "czdef" + (isDef ? " on" : ""), "Default"); d.type = "button"; d.disabled = isDef && !(k === "ref" && cfg.refBold); d.title = isDef ? "Using the site's own color" : "Go back to the site's own color";
-        d.addEventListener("click", () => save({ ...cfg, ...(k === "ref" ? { refBold: false } : {}), colors: { ...cfg.colors, [k]: null } })); r.append(d);
+    /* each group once with its roles together (22 Dec 2026: read in CZ_ROLES' order the four headings came up eleven times). CZ_ROLES keeps its own
+       order, which is the order a team's colors fill in. */
+    const CZ_GROUPS = [["Bands and buttons", ["main", "stripe", "sorted", "fbar", "picked"]], ["Text", ["text", "heading", "accent", "sub", "ref"]],
+      ["Tables and borders", ["table", "frame", "grid", "lines"]], ["Page", ["page"]]];
+    for (const [head, ks] of CZ_GROUPS) {
+      roles.append(el("h4", "czgroup", head));
+      for (const k of ks) {
+        const [, lab, note] = CZ_ROLES.find((r) => r[0] === k);
+        const isDef = k in CZ_DEF && !cfg.colors[k], shown = cfg.colors[k] || CZ_DEF[k] || "#000000";
+        const r = el("div", "czrole" + (cz.open && cz.act === k ? " on" : ""));
+        const pick = el("input", "czpick"); pick.type = "color"; pick.value = shown; pick.title = "Choose the " + lab.toLowerCase() + " color"; pick.setAttribute("aria-label", pick.title);
+        pick.addEventListener("change", () => save({ ...cfg, colors: { ...cfg.colors, [k]: pick.value } }));
+        const hex = el("input", "czhex"); hex.value = isDef ? "" : shown; if (isDef) hex.placeholder = "Default"; hex.maxLength = 7; hex.setAttribute("aria-label", lab + " hex");
+        hex.addEventListener("change", () => { const v = hex.value.trim().replace(/^([0-9a-f]{6})$/i, "#$1"); if (/^#[0-9a-f]{6}$/i.test(v)) save({ ...cfg, colors: { ...cfg.colors, [k]: v.toLowerCase() } }); else hex.value = isDef ? "" : shown; });
+        const tx = el("div", "cztx"); tx.append(el("b", null, lab), el("span", null, note));
+        r.append(pick, tx, hex);
+        if (k in CZ_DEF && !isDef || k === "ref" && cfg.refBold) {   // back to the site's own colour, once it has been changed
+          const d = el("button", "czdef", "Reset"); d.type = "button"; d.title = "Go back to the site's own color";
+          d.addEventListener("click", () => save({ ...cfg, ...(k === "ref" ? { refBold: false } : {}), colors: { ...cfg.colors, [k]: null } })); r.append(d);
+        }
+        roles.append(r);
       }
-      roles.append(r);
     }
     wrap.append(roles);
     if (on && cfg.name && cfg.name !== "Custom") wrap.append(el("p", "cznote", "Now: " + cfg.name + ""));
     // the teams: league, year (today's colours, every look, or the colours a club wore in a given year) and a search
+    const tog = el("button", "segbtn cztog", cz.open ? "Hide team colors" : "Use a team's colors"); tog.type = "button"; tog.setAttribute("aria-expanded", String(cz.open));
+    tog.addEventListener("click", () => { cz.open = !cz.open; renderSettings(); });
+    wrap.append(tog);
+    if (!cz.open) { row("Your colors", CZ_SAY, wrap); return; }
     const tb = el("div", "czteams"), bar = el("div", "czrow"), list = el("div", "czlist");
+    const into = el("select", "czyear"); into.setAttribute("aria-label", "Where a color you tap goes");
+    for (const [head, ks] of CZ_GROUPS) { const g = el("optgroup"); g.label = head; for (const k of ks) { const op = el("option", null, CZ_ROLES.find((r) => r[0] === k)[1]); op.value = k; g.append(op); } into.append(g); }
+    into.value = cz.act; into.addEventListener("change", () => { cz.act = into.value; renderSettings(); });
+    const intoRow = el("div", "czrow"); intoRow.append(el("span", "czlab", "A color you tap goes in"), into, el("span", "czlab", "then on to the next. “Use” takes the whole set."));
+    tb.append(intoRow);
     const ysel = el("select", "czyear"); ysel.setAttribute("aria-label", "Year");
     for (const [v, l] of [["today", "Today's colors"], ["all", "Every look"]]) { const o = el("option", null, l); o.value = v; ysel.append(o); }
     for (let y = new Date().getFullYear(); y >= 1960; y--) { const o = el("option", null, String(y)); o.value = String(y); ysel.append(o); }
@@ -5346,7 +5382,7 @@
     if (!window.DRAFT_TEAMCOLORS) ensureScript("hist/teamcolors.js", () => !!window.DRAFT_TEAMCOLORS);
     draw();
     wrap.append(tb);
-    row("Your colors", "Tap a box, then choose a color or a team's for it. The percentile colors stay red and blue.", wrap);
+    row("Your colors", CZ_SAY, wrap);
   }
   function renderAppearance(box) {
     const T = window.DRAFT_THEMES; box.innerHTML = "";
@@ -5423,7 +5459,7 @@
     const sb = renderSyncBox(), sh = sb.querySelector("h3"), sn = sb.querySelector(":scope > p.note");
     sb.id = "syncbox";
     if (sh) sh.remove(); if (sn) sn.remove();
-    row("Sync across devices", "Fantasy scoring, added positions and old rankings lists, kept the same on every device you connect (a private note on your GitHub). Colors and layout stay each device's own.", sb);
+    row("Sync across devices", "Finished mock drafts and the draft setup, fantasy scoring, added positions and old rankings lists, kept the same on every device you connect (a private note on your GitHub). Colors and layout stay each device's own.", sb);
   }
   // Settings (Sean, 16 Oct 2026: "Make the three dots thing at the end one button dont have it drop the other stuff down and call it settings and
   // have the stat glossary, appearance, color key, and how this page works just be on that page and each be a different button at the top for it"):
@@ -5529,6 +5565,32 @@
     if (L && rows.some(([yy]) => yy !== cur)) wrap.append(el("p", "note", "Past seasons are scored from the official season line: cycles and game-winning RBI aren't in it, so they count zero there; per-start points need game logs, so they're this season only."));
     return wrap;
   }
+  const fantTile = (box, big, small, sub, sub2) => { const t = el("div", "fanttile"); t.append(el("b", null, big), el("span", null, small)); if (sub) t.append(el("i", null, sub)); if (sub2) t.append(el("i", "fpos", sub2)); box.append(t); return t; };
+  // His 2027 as fantasy boxes (Sean, 22 Dec 2026, items 8 and 16 of the review: the draft room's popup should lead "with 2027 projections, $ and ADP instead of
+  // 2026 points", and the Fantasy tab "put 2027 projected points and $ at the top"): where he goes, what your room pays, what he's worth to you, his projected
+  // points with his place among the hitters or pitchers and at his positions, points a game / start / outing, and the projected line under them. The room is
+  // the draft in progress, else the one last set up; pre is the scoring. "wait" while the files load, null when nobody projects him
+  function outlook27(p, pre) {
+    ensureScript("hist/proj-2027.js", () => !!window.DRAFT_PROJ27); ensureScript("hist/adp-2027.js", () => !!window.DRAFT_ADP27); fEnsure(String(DATA.meta.season));
+    if (!mkReady()) return failed.has("hist/proj-2027.js") || failed.has("hist/adp-2027.js") ? null : "wait";
+    const pool = mkPool(), x = mkP(p.type + p.id) || pool.find((q) => q.two && q.id === p.id); if (!x) return null;   // Ohtani the pitcher is his one two-way entry
+    const set = mk ? mk.set : mkSet, auc = set.type === "auction", same = JSON.stringify(pre.w) === JSON.stringify(mkScoring().w), w = same ? null : pre.w;
+    const pts = (q) => (same ? q.mine : fPts(pre.w[q.type], q.line) + (q.two ? q.two.mine : 0)), mine = pts(x), H = x.type === "H";
+    const tiles = el("div", "fanttiles"), list = pool.filter((q) => q.type === x.type).map((q) => [q, pts(q)]);
+    const at = (L) => ordinal(rankOf(L.map((r) => r[1]), mine)), roles = H ? x.elig.filter((e) => e !== "DH" || x.elig.length === 1) : [x.role];
+    fantTile(tiles, String(x.adp), "ADP", "2027 drafts");
+    const worth = mkWorths(set, w).get(x.k), price = auc ? mkDollars(set).get(x.k) || 0 : x.adp;
+    if (auc) fantTile(tiles, price ? `$${price}` : "–", "your room pays", `${set.teams} teams, $${set.budget}`);
+    if (worth != null) { const t = fantTile(tiles, auc ? `$${Math.max(1, worth)}` : String(worth), auc ? "worth to you" : "where he'd go to you", "by your projections"), c = mkDeal(auc, worth, price); if (c) t.classList.add("deal-" + c); }
+    fantTile(tiles, f1(mine), "projected points", `${at(list)} of ${list.length}`, roles.map((r) => `${at(list.filter(([q]) => (H ? q.elig.includes(r) : q.role === r)))} at ${r}`).join(" · "));
+    if (x.gp > 0) fantTile(tiles, f2(mine / x.gp), H ? "points per game" : x.role === "SP" ? "points per start" : "points per outing", `${Math.round(x.gp)} ${H ? "games" : x.role === "SP" ? "starts" : "games"}`);
+    // the line itself: what the points are made of
+    const o = x.line, n = (k) => Math.round(o[k] || 0), ip = (o.OUTS || 0) / 3;
+    const line = H ? [`${n("PA")} PA`, o.AB ? `${fmtX(o.H / o.AB)} AVG` : null, `${n("HR")} HR`, `${n("R")} R`, `${n("RBI")} RBI`, `${n("SB")} SB`, x.two ? `and ${Math.round(x.two.ip)} IP on the mound` : null]
+      : [`${Math.round(ip)} IP`, ip ? `${(9 * o.ER / ip).toFixed(2)} ERA` : null, `${n("K")} K`, `${n("BB")} BB`, `${n("W")} W`, n("SV") ? `${n("SV")} SV` : null, n("HD") ? `${n("HD")} HD` : null];
+    const wrap = el("div", "out27"); wrap.append(tiles, el("p", "outline27", line.filter(Boolean).join(" · ")));
+    return wrap;
+  }
   function renderFantasyTab(p) {
     const box = el("div", "rollbox uerabox fantbox");
     // the card's own MLB season when it has game logs (the last three seasons), else this season (Sean, 30 Sep 2026: also for
@@ -5545,6 +5607,9 @@
     lab.append(el("span", null, "Scoring"), sel); top.append(lab);
     // no "Edit scoring" link (1 Oct 2026): the picker beside it switches presets, and editing lives on the Fantasy page
     box.append(top); ddSelect(sel);
+    if (+DATA.meta.season < FGP_YEAR) { const O = outlook27(p, fpreset());   // next season first, while it's still ahead
+      if (O === "wait") box.append(el("p", "note", "Loading the 2027 projections…"));
+      else if (O) { const h = el("div", "rollhd"); h.append(el("span", "rollname", `${FGP_YEAR} projection`), el("span", "rollsub", fpreset().name)); box.append(h, O); } }
     let o = F ? (grp === "H" ? fHit(F, p.id) : fPit(F, p.id)) : null, fromLine = false;
     if (!o || !o.G || (DS.level === "MLB" && cardY !== y)) {
       ensureScript("hist/fantasy-lines.js", () => !!window.DRAFT_FANTASY_LINES);
@@ -5568,7 +5633,7 @@
     const rows = fromLine || vw ? null : fRows(y, grp);
     const rank = (vals, v) => (vals.length ? `${ordinal(rankOf(vals, v))} of ${vals.length}` : "");
     const tiles = el("div", "fanttiles");
-    const tile = (big, small, sub, sub2) => { const t = el("div", "fanttile"); t.append(el("b", null, big), el("span", null, small)); if (sub) t.append(el("i", null, sub)); if (sub2) t.append(el("i", "fpos", sub2)); tiles.append(t); };
+    const tile = (big, small, sub, sub2) => fantTile(tiles, big, small, sub, sub2);
     const ppg = tot / o.G;
     // and where he ranks at each of his positions (Sean, 27 Nov 2026)
     const posOf = (q) => (grp === "H" ? eligiblePositions(q) : [q.primary === "RP" ? "RP" : q.primary === "SP" ? "SP" : (pitcherRoles(q) || ["SP"])[0]]) || [];   /* a pitcher ranks at the role he had that season: SP or RP (30 Nov 2026) */
@@ -9004,8 +9069,10 @@
     if (st && st.pct) plate.append(summaryBlock(p, st));
     // in the draft room a second band under the Summary carries his fantasy boxes, sliding sideways (Sean, 2 Dec 2026)
     let fantBand = null;
-    if ((state.mode === "mock" || state.mode === "rankings" || state.mode === "draft") && xPop) { const fb = renderFantasyTab(p), t = fb.querySelector(".fanttiles");
-      if (t) { fantBand = el("div", "mplate pbfantband"); const w = el("div", "pbfant"), hd = fb.querySelector(".rollsub"); if (hd) w.append(el("div", "pbfanthd", hd.textContent)); w.append(t); fantBand.append(w); } }
+    if (state.mode === "mock" && xPop) { const pre = mk ? mkScoring() : fpreset(), O = outlook27(p, pre);
+      if (O && O !== "wait") { fantBand = el("div", "mplate pbfantband"); const w = el("div", "pbfant"), t = O.querySelector(".fanttiles"), F = fData(String(DATA.meta.season)), g = p.type === "H" ? "H" : "P", o26 = F ? (g === "H" ? fHit(F, p.id) : fPit(F, p.id)) : null;
+        if (o26 && o26.G) { const v = fPts(pre.w[g] || {}, o26); fantTile(t, f1(v), `${DATA.meta.season} points`, `${f2(v / o26.G)} a game`); }
+        w.append(el("div", "pbfanthd", `${FGP_YEAR} · ${pre.name}`), O); fantBand.append(w); } }
     if (o.entry && !isMulti(o.key)) { const sum = filtersWindow(p, twoWay, inWin); if (!state.cardTools && sum.childNodes.length) plate.append(sum); }
     top.append(plate); if (fantBand) top.append(fantBand);
     return top;
@@ -10741,7 +10808,9 @@
     if (mkPoolCache && mkPoolCache.sig === sig) return mkPoolCache.pool;
     const J = window.DRAFT_PROJ27, pool = [];
     /* players with no MLB line yet (Sean, 6 Dec 2026: "add in teruaki sato"): a stub with his club and positions, his projection in hist/proj-2027.js */
-    const stubs = MK_STUBS.filter((x) => !CUR.players.some((q) => q.type === x.type && String(q.id) === String(x.id)));
+    /* ... and everyone real drafts take who has no line this season (Pepiot, Steele, Westburg ...), from the projections file (22 Dec 2026) */
+    const have = new Set(CUR.players.map((q) => q.type + q.id)), stubs = [...(((J || {}).stubs || []).map((x) => ({ id: x.id, type: x.type, name: x.name, team: x.team, primary: x.primary, stub: x.type === "H" ? [...x.elig, "UTIL"] : x.elig, m: {}, ctx: {} }))), ...MK_STUBS]
+      .filter((x) => !have.has(x.type + x.id) && have.add(x.type + x.id));
     /* a hitter who threw a mop-up inning, or a pitcher who batted once, is one player (22 Dec 2026: 35 hitters carried 50-70 points of a made-up relief
        season and Javier Sanoja sold for $17, and two pitchers were on the board as DHs). Only a real two-way man, 100+ PA and 80+ batters faced, is both */
     const batPA = new Map(), armBF = new Map(); for (const p of CUR.players) (p.type === "H" ? batPA : armBF).set(p.id, (p.type === "H" ? p.pa : p.bf) || 0);
@@ -10801,7 +10870,16 @@
     mkPoolCache = { sig, pool, map: new Map(pool.map((x) => [x.k, x])) };
     return pool;
   }
-  const mkP = (k) => { mkPool(); return mkPoolCache.map.get(k); };
+  // a drafted player who has since left the board (a refreshed projection, a made-up relief season taken out) still has his name, club and position, so a
+  // draft in History or one in progress opens; it used to stop the page
+  function mkGone(k) {
+    if (typeof k !== "string" || !/^[HP]\d+$/.test(k)) return undefined;
+    const id = +k.slice(1), type = k[0], p = CUR.players.find((q) => q.type === type && q.id === id) || CUR.players.find((q) => q.id === id), e = !p && indexReady() ? window.DRAFT_INDEX.players.find((q) => q.id === id) : null;
+    const role = type === "P" ? (p && p.primary === "RP" ? "RP" : "SP") : null, el0 = type === "P" ? [role] : p && p.type === "H" ? eligiblePositions(p) : ["DH"];
+    const x = { k, p: p || { id, type, name: e ? e.name : "Player", team: "", pos: [], m: {}, ctx: {} }, id, type, name: p ? p.name : e ? e.name : "Player " + id, team: p ? p.team : "", line: {}, elig: el0.length ? el0 : ["DH"], role, time: 0, espn: 0, mine: 0, gp: 0, adp: 999, votes: 0, gone: true };
+    mkPoolCache.map.set(k, x); return x;
+  }
+  const mkP = (k) => { mkPool(); return mkPoolCache.map.get(k) || mkGone(k); };
   // which slots a player can fill
   function mkFits(x, slot) {
     if (slot === "BN") return true;
@@ -10888,6 +10966,29 @@
   }
   const mkMarket = (x) => (!mk || !x ? 1 : Math.max(1, mkValues(mk.set).get(x.k) || 1));
   function mkDollars(set) { const out = new Map(); mkValues(set).forEach((v, k) => out.set(k, v ? Math.max(1, Math.round(v)) : 0)); return out; }
+  // what a player is worth to you (Sean, 22 Dec 2026, item 6 of the review: "add what a player is worth to you beside the $, so bargains stand out"): your
+  // n-th best hitter (starter, reliever) by 2027 projected points over replacement in this scoring, at what the room pays its n-th dearest one, or in a
+  // snake the pick that one goes at. On the room's own prices, so the two numbers compare: straight points-over-replacement dollars are far flatter than any
+  // real room ($34 for the best player against $108) and would call every star an overpay. By kind, so hitters and pitchers keep the room's split
+  const mkKind = (x) => (x.type === "H" ? "H" : x.role === "RP" ? "RP" : "SP");
+  let mkWorthCache = null;
+  function mkWorths(set, w) {   // k -> $ (or pick); w: another scoring's weights than the room's
+    const pool = mkPool(), auc = set.type === "auction", sig = JSON.stringify([set.type, set.teams, set.budget, set.roster, w || 0]);
+    if (mkWorthCache && mkWorthCache.pool === pool && mkWorthCache.sig === sig) return mkWorthCache.m;
+    const L0 = w ? pool.map((x) => Object.assign({}, x, { mine: fPts(w[x.type], x.line) + (x.two ? x.two.mine : 0) })) : pool, vor = mkVOR(L0, set.teams, set.roster, "mine"), V = auc ? mkValues(set) : null, m = new Map();
+    for (const g of ["H", "SP", "RP"]) {
+      const L = L0.filter((x) => mkKind(x) === g), at = L.map((x) => (auc ? V.get(x.k) || 0 : x.adp)).sort((a, b) => (auc ? b - a : a - b));
+      L.sort((a, b) => vor.get(b.k) - vor.get(a.k) || b.mine - a.mine).forEach((x, i) => m.set(x.k, Math.round(at[i])));
+    }
+    mkWorthCache = { pool, sig, m }; return m;
+  }
+  const mkWorth = (x) => (mk && x ? mkWorths(mk.set).get(x.k) : null);
+  // "good" when he is worth clearly more than the room's price (or goes clearly later than he should), "bad" the other way
+  function mkDeal(auc, worth, price) {
+    if (worth == null || !price) return "";
+    const d = auc ? worth - price : price - worth, need = auc ? Math.max(3, 0.25 * price) : Math.max(8, 0.2 * price);
+    return d >= need ? "good" : d <= -need ? "bad" : "";
+  }
   // computer teams draft with a style each (stars and scrubs, balanced, bargain hunters, early spenders, pitching- or hitting-heavy),
   // like the teams in a real room
   const MK_STYLES = ["stars", "balanced", "balanced", "value", "spender", "pitching", "hitting", "stars", "balanced"];
@@ -11230,13 +11331,13 @@
     if (mk.set.type === "snake") {
       const ti = mkOnClock(), t = mk.teams[ti];
       if (!t.me) { mk.wait -= dt; if (mk.wait <= 0 || mk.clock <= 0) { const x = mkAiChoice(ti); if (x) mkDraftPick(x.k); return; } }
-      else if (mk.clock <= 0) { const q = mk.autoQ === false ? null : mk.queue.map(mkP).find((x) => x && !mkTaken().has(x.k) && mkCanAdd(t, x, mk.set.roster)); const x = q || mkAiChoice(ti, false); if (x) mkDraftPick(x.k); return; }
+      else if (mk.clock <= 0) { const q = mk.autoQ === false ? null : mk.queue.map(mkP).find((x) => x && !x.gone && !mkTaken().has(x.k) && mkCanAdd(t, x, mk.set.roster)); const x = q || mkAiChoice(ti, false); if (x) mkDraftPick(x.k); return; }
     } else {
       const A = mk.auc;
       if (A.phase === "nom") {
         const t = mk.teams[A.nom];
         if (!t.me) { mk.wait -= dt; if (mk.wait <= 0) { mkAiNominate(A.nom); return; } }
-        else if (mk.clock <= 0) { const q = mk.autoQ === false ? null : mk.queue.map(mkP).find((x) => x && !mkTaken().has(x.k)); if (q) mkNominate(A.nom, q.k, 1); else mkAiNominate(A.nom); return; }
+        else if (mk.clock <= 0) { const q = mk.autoQ === false ? null : mk.queue.map(mkP).find((x) => x && !x.gone && !mkTaken().has(x.k)); if (q) mkNominate(A.nom, q.k, 1); else mkAiNominate(A.nom); return; }
       } else {
         if (mk.clock <= 0) { mkSold(); return; }
         // the computer teams: each tick maybe one raises, more often as the clock runs down, never past its own price for him
@@ -11374,9 +11475,15 @@
   const MKH_LS = "draft2027.mockhist";
   let mkHerr = "";
   let mkHmem = null;   /* the history as this session holds it, so a full or blocked storage still shows the drafts made since opening */
+  // kept small (22 Dec 2026: ~7 KB a draft, was 25): the picks once, as [team, player, price], and each team's roster rebuilt from them when it's read
+  const mkPack = (e) => { const d = e.d; if (!d || !Array.isArray(d.teams) || !Array.isArray(d.log)) return e;
+    const c = Object.assign({}, d, { log: d.log.map((l) => (l.cost ? [l.t, l.k, l.cost] : [l.t, l.k])), teams: d.teams.map((t) => { const u = Object.assign({}, t); delete u.picks; return u; }) }); return Object.assign({}, e, { z: 1, d: c }); };
+  const mkUnpack = (e) => { if (!e.z || !e.d) return e; const d = e.d, teams = d.teams.map((t) => Object.assign({}, t, { picks: [] }));
+    const log = d.log.map(([t, k, cost], i) => { if (teams[t]) teams[t].picks.push({ k, cost: cost || 0 }); return { n: i + 1, t, k, cost: cost || 0 }; });
+    const o = Object.assign({}, e, { d: Object.assign({}, d, { teams, log }) }); delete o.z; return o; };
   function mkHistSave(h) {
     mkHmem = h;
-    const trySet = () => { try { const t = JSON.stringify(h); localStorage.setItem(MKH_LS, t); const back = JSON.parse(localStorage.getItem(MKH_LS) || "null"); if (!Array.isArray(back) || back.length !== h.length) throw new Error("read-back mismatch"); mkHerr = ""; return true; } catch (e) { mkHerr = String(e && e.message || e); return false; } };
+    const trySet = () => { try { const t = JSON.stringify(h.map(mkPack)); localStorage.setItem(MKH_LS, t); const back = JSON.parse(localStorage.getItem(MKH_LS) || "null"); if (!Array.isArray(back) || back.length !== h.length) throw new Error("read-back mismatch"); mkHerr = ""; return true; } catch (e) { mkHerr = String(e && e.message || e); return false; } };
     if (trySet()) return true;
     /* storage is full (an iPhone's web app has ~5 MB for everything): free what's only a backup or a leftover, then drop the oldest unpinned drafts, never the newest */
     try { for (const k of Object.keys(localStorage)) if (/\.corrupt$|\.bak$|^draft2027\.(mocklast|mockpins)$/.test(k)) localStorage.removeItem(k); } catch {}
@@ -11392,7 +11499,7 @@
     return false;
   }
   function mkHist() {
-    let h = load(MKH_LS, null); if (Array.isArray(h)) return h; if (mkHmem) return mkHmem;
+    let h = load(MKH_LS, null); if (Array.isArray(h)) return h.map(mkUnpack); if (mkHmem) return mkHmem;
     h = []; const lm = load("draft2027.mocklast", null);
     if (lm && lm.teams && lm.status === "done") h.push({ id: lm.started || Date.now(), at: lm.started || Date.now(), name: "", pinned: false, d: lm });
     for (const p of mkPins()) if (p && p.d) h.push({ id: (p.d.started || p.at) + 1, at: p.d.started || p.at, name: p.name || "", pinned: true, d: p.d });
@@ -11595,12 +11702,15 @@
       row("Scoring", s, "Your saved scoring settings : the Proj column, the draft order every team follows and the final standings all use it."); }
     const go = el("button", "btn mkgo", "Start draft"); go.type = "button"; go.disabled = !mkSlotList(mkSet.roster).length; go.addEventListener("click", mkStart); w.append(go);
     { const AD = window.DRAFT_ADP27; if (AD) { const s = el("details", "mksrc"); s.append(el("summary", null, "Where the 2027 ADP comes from"));
-      s.append(el("p", "note", "The draft order is the middle of the lists below, one vote each. NFBC and Fantrax drafts are mostly category leagues, so a closer or a base stealer can sit higher than a points league would have him. A player no list names is placed by his projection, behind the listed players."));
+      const espn = (AD.sources || []).some((x) => x.key === "espnadp") && (!AD.only || AD.only.includes("espnadp"));
+      s.append(el("p", "note", `The draft order is the middle of these lists, each its own set of drafts, ${espn ? "with ESPN's counting as much as the others together" : "one vote each"}. NFBC and Fantrax drafts are mostly category leagues, so a closer or a base stealer can sit higher than a points league would have him. A player no list names is placed by his projection, behind the listed players.`));
       const ul = el("ul"); for (const x of AD.sources) { if (AD.only && !AD.only.includes(x.key)) continue; const li = el("li"); const a = el("a", null, x.name); a.href = x.url; a.target = "_blank"; a.rel = "noopener"; li.append(a, ` · ${fmtDate(x.date)}`); ul.append(li); } s.append(ul); w.append(s); }
-      const J = window.DRAFT_PROJ27, s = el("details", "mksrc"); s.append(el("summary", null, "Where the Proj column comes from"));
+      const J = window.DRAFT_PROJ27, s = el("details", "mksrc"); s.append(el("summary", null, "Where the Proj column and “you” come from"));
       const sys = J && J.systems && J.systems.length ? J.systems.map((x) => (x === "zips" ? "ZiPS" : x[0].toUpperCase() + x.slice(1))).join(" and ") : "";   // tools/build_offseason.py (20 Oct 2026)
-      s.append(el("p", "note", (sys ? `A 2027 projection for every player: ${sys} 2027 from FanGraphs for every category ${J.systems.length > 1 ? "they project (averaged per PA and per out)" : "it projects"}, playing time ${J.systems.includes("steamer") ? "Steamer's" : sys + "'s"}; the categories FanGraphs doesn't carry (fielding, ESPN's bonus categories) and the players it doesn't project come from the site's own Marcel projection. Scored with the scoring above and ranked by value over replacement for this room's teams and roster.`
-        : "A 2027 projection for every player (Marcel, the system Steamer and ZiPS are measured against: the last three seasons weighted 5 / 4 / 3, pulled toward the league and aged, with hits, total bases and earned runs moved halfway to what Statcast expected, and playing time that doesn't punish a regular for one injured season), scored with the scoring above and ranked by value over replacement for this room's teams and roster. Steamer and ZiPS 2027 aren't out until November.") + (J ? ` Built ${fmtDate(J.built)}.` : "")));
+      s.append(el("p", "note", "Under each price (or ADP) in the room, “you” is what he's worth to you: your nth-best hitter, starter or reliever by projected points over a replacement, at what the room pays for the nth one. Green is a bargain, red an overpay."));
+      if (window.DRAFT_FGPROJ) s.append(el("p", "note", `Proj shows a hitter's projected wOBA and a pitcher's projected K-BB%, from ${fgOwnNames(window.DRAFT_FGPROJ)}${window.DRAFT_FGPROJ.sys.length > 1 ? ", averaged; systems that only blend others are left out" : ""}.`));
+      s.append(el("p", "note", (sys ? `Projected points: a 2027 projection for every player: ${sys} 2027 from FanGraphs for every category ${J.systems.length > 1 ? "they project (averaged per PA and per out)" : "it projects"}, playing time ${J.systems.includes("steamer") ? "Steamer's" : sys + "'s"}; the categories FanGraphs doesn't carry (fielding, ESPN's bonus categories) and the players it doesn't project come from the site's own Marcel projection. Scored with the scoring above and ranked by value over replacement for this room's teams and roster.`
+        : "Projected points: a 2027 projection for every player (Marcel, the system Steamer and ZiPS are measured against: the last three seasons weighted 5 / 4 / 3, pulled toward the league and aged, with hits, total bases and earned runs moved halfway to what Statcast expected, and playing time that doesn't punish a regular for one injured season), scored with the scoring above and ranked by value over replacement for this room's teams and roster. Steamer and ZiPS 2027 aren't out until November.") + (J ? ` Built ${fmtDate(J.built)}.` : "")));
       w.append(s); }
     box.append(w);
   }
@@ -11652,7 +11762,7 @@
     mkClock();
   }
   // just the parts a bid changes
-  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; document.querySelectorAll(".mktable tr[data-k]").forEach((r) => { const on = mk.auc.phase === "bid" && r.dataset.k === String(mk.auc.k); if (on !== r.classList.contains("mknom")) { r.classList.toggle("mknom", on); if (on && !r.closest(".mkqv")) r.parentNode.prepend(r); } }); const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"), old = document.querySelector(".mktbar .mktt"); if (tt) { const n2 = tt.querySelector(".mktt"); if (old && n2) old.textContent = n2.textContent; tt.remove(); } } { const rm = document.getElementById("mkroom"); if (rm && rm._fixTop && !rm.querySelector(".mkmain.split")) rm._fixTop(); } mkClock(); }
+  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; document.querySelectorAll("#mkroom .mkhb").forEach((h) => { h.hidden = !(mk.auc.phase === "bid" && +h.dataset.t === mk.auc.high); }); document.querySelectorAll(".mktable tr[data-k]").forEach((r) => { const on = mk.auc.phase === "bid" && r.dataset.k === String(mk.auc.k); if (on !== r.classList.contains("mknom")) { r.classList.toggle("mknom", on); if (on && !r.closest(".mkqv")) r.parentNode.prepend(r); } }); const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"), old = document.querySelector(".mktbar .mktt"); if (tt) { const n2 = tt.querySelector(".mktt"); if (old && n2) old.textContent = n2.textContent; tt.remove(); } } { const rm = document.getElementById("mkroom"); if (rm && rm._fixTop && !rm.querySelector(".mkmain.split")) rm._fixTop(); } mkClock(); }
   /* the strip under the header, ESPN's way (Sean, 4 Dec 2026: "I like this a ton"): a snake draft's picks in order, an auction's teams with money
      and spots left; the team on the clock / nominating is outlined, an auction's high bidder gold, yours tinted */
   let mkTickX = 0;
@@ -11668,7 +11778,7 @@
       const total = mkTotal();
       for (let n = 0; n < total; n++) {
         const r = Math.floor(n / T), k = n % T, ti = r % 2 ? T - 1 - k : k, l = mk.log[n], t = mk.teams[ti];
-        const c = card(`R${r + 1} \u00b7 P${k + 1}`, l ? mkP(l.k).name.split(" ").slice(-1)[0] : (t.me ? "You" : t.name), l ? (t.me ? "You" : t.name) : (n === mk.pick ? "On the clock" : ""), (t.me ? "me " : "") + (n === mk.pick && mk.status !== "done" ? "now" : ""));
+        const c = card(`R${r + 1} \u00b7 P${k + 1}`, l ? mkP(l.k).name.replace(/ (Jr\.|Sr\.|II|III|IV)$/, "").split(" ").slice(-1)[0] : (t.me ? "You" : t.name), l ? (t.me ? "You" : t.name) : (n === mk.pick ? "On the clock" : ""), (t.me ? "me " : "") + (n === mk.pick && mk.status !== "done" ? "now" : ""));
         if (n === mk.pick) now = c; box.append(c);
       }
     }
@@ -11730,7 +11840,7 @@
       }
       let line1 = `Waiting for ${mk.teams[A.nom].name} to nominate\u2026`;
       if (!mine && A.last) { const lx = mkP(A.last.k); line1 = `Last: ${lx.name} to ${mk.teams[A.last.t].me ? "You" : mk.teams[A.last.t].name} for $${A.last.bid}`; }
-      if (mine && !pk) line1 = "Your nomination: tap the + beside a player.";
+      if (mine && !pk) line1 = "Your nomination: tap Nominate beside a player.";
       else if (pk) { const val = mkVal(pk.k); line1 = `Nominating ${pk.name} \u00b7 ${pk.team || ""} ${mkPosTag(pk)}${val ? " \u00b7 value $" + val : ""}`; }
       const l1 = el("div", "mkaucn mkaucl1", line1); l1.title = line1; w.append(l1);
       if (!mine || !pk) { w.classList.add("mknomwait"); if (mine) w.classList.add("mkmyturn"); return w; }
@@ -11751,8 +11861,8 @@
     // typing): the amounts, labels and disabled states change, the elements and the typed bid stay; the typed bid also survives a
     // full redraw (mkUI.cust, per lot), and the buttons hold their width whatever the digits
     const x = mkP(A.k); w.dataset.k = String(A.k);
-    const head = el("div", "mkaucp2"); const nb = el("button", "linkbtn mkpname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); { const nm = el("div", "mkaucnm"); nm.append(nb, el("small", null, `${x.team} \u2022 ${mkPosTag(x)}`)); head.append(nm); }
-    const amt = el("span", "mkbamt"), who = el("span", "mkbwho"), bid = el("div", "mkbid"); bid.append(amt, who);
+    const head = el("div", "mkaucp2"); const nb = el("button", "linkbtn mkpname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); { const nm = el("div", "mkaucnm"), wv = mkWorth(x); nm.append(nb, el("small", null, `${x.team} \u2022 ${mkPosTag(x)}${wv ? ` \u2022 worth $${Math.max(1, wv)} to you` : ""}`)); head.append(nm); }
+    const amt = el("b"), who = el("small", "mkbwho"), bid = el("div", "mkbamt mkhigh"); bid.append(amt, who);   // the high bid and whose it is (Sean, 22 Dec 2026, item 5 of the review)
     const ctl = el("div", "mkbctl");
     const can = (v) => A.high !== mk.me && v <= mkMaxBid(me) && mkCanAdd(me, x, mk.set.roster);
     const steps = [1].map((d) => { const b = el("button", "btn mkstep mkpause"); b.type = "button"; b.addEventListener("click", () => mkBid(mk.me, A.bid + d)); ctl.append(b); return [d, b]; });
@@ -11769,13 +11879,13 @@
     /* ESPN's bidding row: just Offer +1 (Sean, 4 Dec 2026) */
     const hist = el("div", "mkhist");
     w._refresh = () => {
-      w.classList.toggle("win", A.high === mk.me); amt.textContent = `$${A.bid}`; who.textContent = mk.teams[A.high].me ? "You're high" : mk.teams[A.high].name;
+      w.classList.toggle("win", A.high === mk.me); amt.textContent = `$${A.bid}`; who.textContent = mk.teams[A.high].me ? "you" : mk.teams[A.high].name; bid.title = mk.teams[A.high].me ? "You have the high bid" : `${mk.teams[A.high].name} has the high bid`;
       for (const [d, b] of steps) { b.textContent = "Offer +1"; b.disabled = !can(A.bid + d) || mk.paused; }
       i.min = A.bid + 1; i.max = mkMaxBid(me); cb.disabled = mk.paused || A.high === mk.me; ff.disabled = mk.paused;
       hist.textContent = A.hist.slice(-4).reverse().map(([t, a]) => `${mk.teams[t].me ? "You" : mk.teams[t].name} $${a}`).join(" · ");
     };
     w._refresh();
-    const kids = [...ctl.children]; ff.textContent = "Skip"; head.append(amt, ...kids, ff); w.append(head);   /* Skip to the right of Offer +1 (Sean, 4 Dec 2026) */   /* the concept's lot bar (Sean, 4 Dec 2026) */
+    const kids = [...ctl.children]; ff.textContent = "Skip"; head.append(bid, ...kids, ff); w.append(head);   /* Skip to the right of Offer +1 (Sean, 4 Dec 2026) */   /* the concept's lot bar (Sean, 4 Dec 2026) */
     return w;
   }
   // a name in the room opens his card over the room and holds the clock while it's up (Sean, 27 Nov 2026: "when i click a player in the room ...
@@ -11785,10 +11895,18 @@
   // the room's Proj column per unit (Sean, 27 Nov 2026: "projected per start for pitchers, per game for hitters, and per appearance for relievers")
   /* Proj = FanGraphs' 2027 projections averaged over every system out (Sean, 16 Dec 2026): a hitter's wOBA, a pitcher's K-BB%; a new system
      in hist/fgproj-2027.js joins the average by itself. Ohtani's two-way entry reads his bat. Falls back to points when no system projects him. */
+  // each system once (22 Dec 2026, item 7 of the review): Depth Charts is Steamer's rates (and ZiPS's once out), ZiPS DC and ATC are blends too, and THE BAT and
+  // THE BAT X share an author, so they'd count the same work twice. A player only a blend projects reads that
+  const FG_BLEND = new Set(["fangraphsdc", "zipsdc", "atc"]);
+  function fgOwn(F, rows, H) {   // the rows of a player's own-model systems
+    const key = (i) => (F.sys[i] || [])[0], all = Object.keys(rows), own = all.filter((i) => !FG_BLEND.has(key(i)) && !(key(i) === (H ? "thebat" : "thebatx") && all.some((j) => key(j) === (H ? "thebatx" : "thebat"))));
+    return (own.length ? own : all).map((i) => rows[i]);
+  }
+  const fgOwnNames = (F) => { const n = F.sys.filter(([k]) => !FG_BLEND.has(k)).map((x) => x[1]); return n.length > 1 ? n.slice(0, -1).join(", ") + " and " + n[n.length - 1] : n[0] || ""; };
   function mkProjRate(x) {
     const F = window.DRAFT_FGPROJ; if (!F) return null;
     const H = x.type === "H", rows = (H ? F.H : F.P)[x.id]; if (!rows) return null;
-    const i = H ? F.hk.indexOf("wOBA") : F.pk.indexOf("K-BB%"), v = Object.values(rows).map((r) => r[i]).filter((n) => n != null && isFinite(n));
+    const i = H ? F.hk.indexOf("wOBA") : F.pk.indexOf("K-BB%"), v = fgOwn(F, rows, H).map((r) => r[i]).filter((n) => n != null && isFinite(n));
     if (!v.length) return null; const m = v.reduce((a, b) => a + b, 0) / v.length;
     return H ? m.toFixed(3).replace(/^0/, "") : m.toFixed(1) + "%";
   }
@@ -11861,9 +11979,9 @@
     let rows = mkPool().filter((x) => (!mkUI.hide || !taken.has(x.k)) && (mkUI.pos === "ALL" || (mkUI.pos === "HIT" ? x.type === "H" : mkUI.pos === "PIT" ? x.type === "P" : mkUI.pos === "2B/SS" ? x.elig.includes("2B") || x.elig.includes("SS") : mkUI.pos === "1B/3B" ? x.elig.includes("1B") || x.elig.includes("3B") : mkUI.pos === "DH" ? x.type === "H" : x.elig.includes(mkUI.pos))) && (!nq || norm(x.name).includes(nq)));
     if (mkUI.sort === "proj") rows.sort((a, b) => b.mine - a.mine); else if (mkUI.sort === "val") rows.sort((a, b) => mkVal(b.k) - mkVal(a.k) || a.adp - b.adp);
     rows = rows.slice(0, 250);
-    if (qv) rows = mk.queue.filter((k) => !taken.has(k)).map((k) => mkP(k)).filter(Boolean);
+    if (qv) rows = mk.queue.filter((k) => !taken.has(k)).map((k) => mkP(k)).filter((x) => x && !x.gone);
     const t = el("table", "sbt brt mktable" + (qv ? " mkqv" : "") + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
-    for (const [h, c] of (qv ? [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ["", "mkqh"], ["", "mkqh"]] : [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], [mkUI.col === "season" ? "Season" : mkUI.col === "adp" ? "ADP" : "Proj", null], ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "FanGraphs 2027 projections averaged over every system out: wOBA for hitters, K-BB% for pitchers"; hr.append(h0); }
+    for (const [h, c] of (qv ? [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ["", "mkqh"], ["", "mkqh"]] : [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], [mkUI.col === "season" ? "Season" : mkUI.col === "adp" ? "ADP" : "Proj", null], ["", null]])) { const h0 = el("th", c, h); if (h === "$" || h === "ADP") h0.title = (h === "$" ? "What this room pays for a player like him" : "Where he goes in 2027 drafts") + "; under it, what he's worth to you: your projections' rank for him in this scoring, " + (h === "$" ? "at this room's prices" : "as a pick"); if (h === "Proj") h0.title = `2027 projection${window.DRAFT_FGPROJ ? ` (${fgOwnNames(window.DRAFT_FGPROJ)}${window.DRAFT_FGPROJ.sys.length > 1 ? ", averaged" : ""})` : ""}: wOBA for hitters, K-BB% for pitchers`; hr.append(h0); }
     th.append(hr); t.append(th); const tb = el("tbody");
     const addRow = (x) => {
       const tr = el("tr"); const gone = taken.has(x.k); if (gone) tr.className = "mkgone";
@@ -11875,10 +11993,11 @@
       if (x.type === "H") { const Lp = luReady() ? luOf(x) : null; if (Lp && Lp.platoon) { const fl = el("span", "mkplat", "PLAT"); fl.title = `Platooned in ${CUR.season}: started ${Math.round(Lp.lsp)}% of games against lefties and ${Math.round(Lp.rsp)}% against righties`; sub.append(fl); } }   /* the playing-time box's platoon flag (Sean, 9 Dec 2026) */
       who.append(nb, who._upb, sub);
       const pj = mkUI.col === "season" ? String(Math.round(x.mine)) : mkUI.col === "adp" ? String(x.adp) : mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
-      if (qv) { const rk = el("td", "rk"); rk.append(auc ? (mkVal(x.k) ? `$${mkVal(x.k)}` : "–") : String(x.adp)); tr.append(rk, who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell); }   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
+      const rk = el("td", "rk"), wv = mkWorth(x), price = auc ? mkVal(x.k) : x.adp; rk.append(auc ? (price ? `$${price}` : "\u2013") : String(x.adp));   /* an auction's $, a snake's ADP (Sean, 4 Dec 2026); under it what he's worth to you */
+      if (wv != null) { const o = el("small", "mkown " + mkDeal(auc, wv, price), auc ? `you $${Math.max(1, wv)}` : `you ${wv}`); o.title = auc ? "What he's worth to you: your projections' rank for him, at this room's prices" : "Where your projections would take him"; rk.append(o); }
+      if (qv) { tr.append(rk, who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell); }   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
       else {
         /* on your turn the ADP cell holds a round + that nominates / drafts him, so the action column keeps only the Queue pill (Sean, 3 Dec 2026) */
-        const rk = el("td", "rk"); rk.append(auc ? (mkVal(x.k) ? `$${mkVal(x.k)}` : "\u2013") : String(x.adp));   /* the $ takes the rank column's place in an auction (Sean, 4 Dec 2026) */
         tr.append(rk, who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell);
       }
       const act = el("td", "mkact"); let qgo = false;
@@ -11989,7 +12108,7 @@
       mk.teams.forEach((t, i) => {
         const tr = el("tr"); if (t.me) tr.classList.add("mkmine");
         const nb = el("button", "linkbtn", t.me ? "Your team" : t.name); nb.type = "button"; nb.addEventListener("click", () => { mkUI.boardTeam = i; if (mobileView()) { mkUI.tab = "teams"; mkUI.teamView = "roster"; } else mkUI.side = "team"; mkDraw(); });
-        const c = el("td", "l nm"); c.append(nb); if (auc && A && A.phase === "bid" && A.high === i) c.append(el("small", null, " · high bid"));
+        const c = el("td", "l nm"); c.append(nb); if (auc) { const hb = el("small", "mkhb", " · high bid"); hb.dataset.t = i; hb.hidden = !(A && A.phase === "bid" && A.high === i); c.append(hb); }
         tr.append(c);
         if (auc) tr.append(el("td", "n", `$${t.budget}`), el("td", "n", mkOpen(t) > 0 ? `$${mkMaxBid(t)}` : "–"));
         tr.append(el("td", "n", String(mkOpen(t))), el("td", "n", String(Math.round(t.picks.reduce((a, q) => a + (mkP(q.k)?.mine || 0), 0)))));
