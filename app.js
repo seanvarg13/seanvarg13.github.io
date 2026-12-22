@@ -694,7 +694,7 @@
     cmp: Object.assign({ type: "H", players: [] }, prefs.cmp || {}),   // Compare page: [{id, ds}]
     cmpCols: prefs.cmpCols || {},              // Compare: chosen stats per type {H: [keys], P: [keys]}; missing = every card stat
     rawMode: prefs.rawMode || "mlb",           // Season by season: "mlb" | "milb" | "all"
-    tbl: Object.assign({ heat: false, band: true, sortHl: true, density: "comfortable", numbers: "auto", breaks: {}, shrink: false }, prefs.tbl || {}),
+    tbl: Object.assign({ heat: false, soft: true, band: true, sortHl: true, density: "comfortable", numbers: "auto", breaks: {}, shrink: false }, prefs.tbl || {}),
     bars: prefs.bars === "classic" ? "classic" : "savant",   // the player card's percentile bars: Savant's charts, or the older meter rows (a table look was tried and taken back, 28 Sep 2026)   // the player card's percentile bars: Savant's charts, or the older meter rows   // Table features; breaks: {"mode:H": [keys with a rule after them]}
     cq: "",
     expanded: null,
@@ -2267,7 +2267,9 @@
     if (colorCache.has(p)) return colorCache.get(p);
     // the percentile bars' own scale, so a heat-mapped cell and a bar at the same percentile are the same colour (Sean,
     // 30 Sep 2026: "the heat maps have the same color levels ... as the percentile bars")
-    const fill = savantStyle(p).bg.match(/\d+/g).map(Number);
+    // past the 95th (and under the 5th) a cell keeps deepening (Sean, 22 Dec 2026): Savant's scale stops there, so .422 and .361 were one red
+    const end = p > 95 ? [140, 13, 27, (p - 95) / 5] : p < 5 ? [28, 58, 120, (5 - p) / 5] : null;
+    const fill = savantStyle(p).bg.match(/\d+/g).map((v, i) => (end ? Math.round(+v + (end[i] - v) * Math.min(1, end[3])) : +v));
     const white = [255, 255, 255], dark = [21, 24, 26];
     // white ink on anything darker than a mid tone (the mid reds from ~70th and the blues from ~30th), dark on the pale ends and the teal
     // middle — by contrast ratio alone dark ink won on the mid reds and Sean couldn't read it (6 Oct 2026: "black on dark red")
@@ -2275,6 +2277,13 @@
     const s = { bg: `rgb(${fill.join(",")})`, fg: `rgb(${ink.join(",")})` };
     colorCache.set(p, s);
     return s;
+  }
+  // a light wash of the same red / blue over whatever the row's ground is, none in the middle fifth (22 Dec 2026): the Leaderboard's columns
+  // beside the sorted one, and the Lineups / Rotations cells. `max` = how strong at the ends
+  function softHeat(node, p, max = 0.4) {
+    if (p == null) return node;
+    const a = Math.max(0, (Math.abs(p - 50) / 50 - 0.2) / 0.8) * max; if (a < 0.02) return node;
+    node.style.setProperty("--soft", `rgba(${p > 50 ? "216,33,41" : "54,97,173"},${a.toFixed(3)})`); node.classList.add("softheat"); return node;
   }
   // the player card's bars use a colour scale matched to the one Savant's bars show (our own code, same stops): #3661AD at the 5th percentile,
   // #b4cfd1 from the 45th to the 55th, #D82129 at the 95th, clamped past them and blended in Lab space (d3's
@@ -2948,7 +2957,7 @@
           // is filled with its percentile colour, the rest plain unless heat is on for all (xwOBA − wOBA was coloured too, until
           // Sean: "dont heat map xwoba - woba")
           const hot = state.sort === m.key;
-          if ((state.tbl.heat || hot) && pct != null) { paint(b, pct); if (hot) b.classList.add("hot"); } }
+          if ((state.tbl.heat || hot) && pct != null) { paint(b, pct); if (hot) b.classList.add("hot"); } else if (state.tbl.soft && pct != null && !m.sign) softHeat(b, pct); }
         if (state.sort === m.key) b.classList.add("sorted");
         if (hasBreak(g, m.key)) b.classList.add("brk");
         if (BR && ends.has(m.key)) b.classList.add("ge");
@@ -4701,33 +4710,40 @@
       const il = ilBadge(x.p); w.append(b); if (il) w.append(" ", il);
       if (x.p && x.p.moved && x.p.moved.tm && x.p.moved.tm === x.team) { const mv = el("span", "dnew", "NEW"); mv.title = moveWords(x.p.moved); w.append(" ", mv); }
       if (sub) w.append(el("small", "dsub", sub)); return w; };
+    // each player's cell is tinted by his projected rate among the clubs' regulars (Sean, 22 Dec 2026): FanGraphs' systems averaged, wOBA for a
+    // bat and ERA for a starter (none of them projects xwOBA or nERA)
+    const rate = (x) => { const F = window.DRAFT_FGPROJ, H = x.type === "H", rows = F && (H ? F.H : F.P)[x.id]; if (!rows) return null;
+      const i = (H ? F.hk : F.pk).indexOf(H ? "wOBA" : "ERA"), v = Object.values(rows).map((r) => r[i]).filter((n) => n != null && isFinite(n)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const sgn = view === "rot" ? -1 : 1, regs = Object.values(D).flatMap((R) => (view === "rot" ? R.sp.slice(0, 5) : R.nine)).map(rate).filter((v) => v != null).map((v) => sgn * v).sort((a, b) => a - b);
+    const rTxt = (v) => (view === "rot" ? v.toFixed(2) + " ERA" : fmtX(v) + " wOBA");
+    const tint = (td, x) => { const v = rate(x); if (v == null || regs.length < 20) return td; const pc = insertPct(regs, sgn * v); td.title = `Projected ${rTxt(v)}: ${ordinal(pc)} percentile among the ${regs.length} projected regulars`; return softHeat(td, pc, 0.45); };
     const platOf = (x) => { const L = luReady() ? luOf(x.p) : null; return L && L.platoon ? L : null; };
     const platChip = (x) => { const L = platOf(x); if (!L) return null; const c = el("span", "mkplat", "PLAT"); c.title = `Platooned in ${CUR.season}: started ${Math.round(L.lsp)}% of games against lefties and ${Math.round(L.rsp)}% against righties`; return c; };
     if (team === "ALL") {
       const heads = view === "rot" ? [["Team", "l f1"], ["1"], ["2"], ["3"], ["4"], ["5"]] : [["Team", "l f1"], ["C"], ["1B"], ["2B"], ["3B"], ["SS"], ["OF"], ["OF"], ["OF"], ["DH"]];
-      const { tb, fin, wrap } = brTable([["", 1], [view === "rot" ? "Rotation · projected starts / IP" : "Lineup by position · projected PA", heads.length - 1]], heads); wrap.querySelector("tr.over th").classList.add("f1");
+      const { tb, fin, wrap } = brTable([["", 1], [view === "rot" ? "Rotation · projected starts and ERA" : "Lineup by position · projected PA and wOBA", heads.length - 1]], heads); wrap.querySelector("tr.over th").classList.add("f1");
       for (const t of codes) {
         const R = D[t]; if (!R) continue; const tr = el("tr"), tc = el("td", "l f1"), tb0 = el("button", "linkbtn", t); tb0.type = "button"; tb0.title = TEAM_NAMES[t]; tb0.addEventListener("click", () => { depthSet.team = t; save(); }); tc.append(tb0); tr.append(tc);
-        if (view === "rot") for (let i = 0; i < 5; i++) { const x = R.sp[i], td = el("td", "dtd"); if (x) td.append(who(x, `${Math.round(x.gp || 0)} GS · ${x.time} IP`)); else td.textContent = "–"; tr.append(td); }
-        else for (const c of [R.pos.C, R.pos["1B"], R.pos["2B"], R.pos["3B"], R.pos.SS, R.pos.OF[0], R.pos.OF[1], R.pos.OF[2], R.pos.DH]) { const td = el("td", "dtd"); if (c) { td.append(who(c, `${c.time} PA`)); const pc = platChip(c); if (pc) td.firstChild.append(" ", pc); } else td.textContent = "–"; tr.append(td); }
+        if (view === "rot") for (let i = 0; i < 5; i++) { const x = R.sp[i], td = el("td", "dtd"); if (x) { const v = rate(x); td.append(who(x, `${Math.round(x.gp || 0)} GS${v == null ? "" : " · " + rTxt(v)}`)); tint(td, x); } else td.textContent = "–"; tr.append(td); }
+        else for (const c of [R.pos.C, R.pos["1B"], R.pos["2B"], R.pos["3B"], R.pos.SS, R.pos.OF[0], R.pos.OF[1], R.pos.OF[2], R.pos.DH]) { const td = el("td", "dtd"); if (c) { const v = rate(c); td.append(who(c, `${c.time} PA${v == null ? "" : " · " + fmtX(v)}`)); tint(td, c); const pc = platChip(c); if (pc) td.firstChild.append(" ", pc); } else td.textContent = "–"; tr.append(td); }
         tb.append(fin(tr));
       }
       page.append(wrap); return;
     }
     const R = D[team]; if (!R) { page.append(el("p", "note", "No projected players for that club yet.")); return; }
     if (view === "rot") {
-      const heads = [["#", "f1"], ["Pitcher", "l"], ["Hand"], ["Proj GS"], ["Proj IP"], ["Pts/GS", "", "Projected fantasy points per start under your scoring"], [`${CUR.season} nERA`]];
+      const heads = [["#", "f1"], ["Pitcher", "l"], ["Hand"], ["Proj GS"], ["Proj IP"], ["Proj ERA", "", "FanGraphs' 2027 projections averaged"], ["Pts/GS", "", "Projected fantasy points per start under your scoring"], [`${CUR.season} nERA`]];
       const { tb, fin, wrap } = brTable(null, heads);
-      R.sp.slice(0, 9).forEach((x, i) => { const tr = el("tr", i === 5 ? "tot first" : null); tr.append(el("td", "f1", i < 5 ? String(i + 1) : "–"), (() => { const c = el("td", "l"); c.append(who(x)); return c; })(), el("td", null, (x.p.throws || x.p.hand || "") ? String(x.p.throws || x.p.hand) : "–"), el("td", null, String(Math.round(x.gp || 0))), el("td", null, String(x.time)), el("td", null, x.gp ? (x.mine / x.gp).toFixed(1) : "–"), el("td", null, x.p.m && x.p.m.nera != null ? x.p.m.nera.toFixed(2) : "–")); tb.append(fin(tr)); });
+      R.sp.slice(0, 9).forEach((x, i) => { const tr = el("tr", i === 5 ? "tot first" : null); tr.append(el("td", "f1", i < 5 ? String(i + 1) : "–"), (() => { const c = el("td", "l"); c.append(who(x)); return c; })(), el("td", null, (x.p.throws || x.p.hand || "") ? String(x.p.throws || x.p.hand) : "–"), el("td", null, String(Math.round(x.gp || 0))), el("td", null, String(x.time)), (() => { const v = rate(x), c = el("td", null, v == null ? "–" : v.toFixed(2)); return tint(c, x); })(), el("td", null, x.gp ? (x.mine / x.gp).toFixed(1) : "–"), el("td", null, x.p.m && x.p.m.nera != null ? x.p.m.nera.toFixed(2) : "–")); tb.append(fin(tr)); });
       page.append(wrap); page.append(el("p", "note", "The five best starters by projected starts are the rotation; the rows after the rule are the depth. Steamer 2027 with Marcel filling the gaps, the winter's signings and trades applied."));
     } else {
       const ord = R.nine.map((x) => { const L = luReady() ? luOf(x.p) : null; return { x, slot: L && L.slot != null ? L.slot : null, L }; });
       const rk = [...ord].sort((a, b) => (b.x.line ? (b.x.mine) : 0) - (a.x.line ? a.x.mine : 0));
       ord.forEach((o) => { o.k = o.slot != null ? o.slot : 5 + 0.01 * rk.indexOf(o); }); ord.sort((a, b) => a.k - b.k);
-      const heads = [["#", "f1"], ["Player", "l"], ["Pos"], ["Proj PA"], [`${CUR.season} slot`, "", "His mean lineup slot when he started last season"], ["xwOBA"], ["Flag"]];
+      const heads = [["#", "f1"], ["Player", "l"], ["Pos"], ["Proj PA"], ["Proj wOBA", "", "FanGraphs' 2027 projections averaged"], [`${CUR.season} slot`, "", "His mean lineup slot when he started last season"], ["xwOBA"], ["Flag"]];
       const { tb, fin, wrap } = brTable(null, heads);
       const add = (x, i, slot, bench) => { const tr = el("tr"), c = el("td", "l"); c.append(who(x)); const L = luReady() ? luOf(x.p) : null, pc = platChip(x), fl = el("td"); if (pc) fl.append(pc);
-        tr.append(el("td", "f1", bench ? "bench" : String(i + 1)), c, el("td", null, bench ? x.elig[0] || "" : x.dpos), el("td", null, String(x.time)), el("td", null, L && L.slot != null ? L.slot.toFixed(1) : "–"), el("td", null, (() => { const m = withWindow(NOWIN, () => withSplit(NONE, () => V(x.p).m)); return m && m.xwd != null ? fmtX(m.xwd) : "–"; })()), fl); tb.append(fin(tr)); };
+        tr.append(el("td", "f1", bench ? "bench" : String(i + 1)), c, el("td", null, bench ? x.elig[0] || "" : x.dpos), el("td", null, String(x.time)), (() => { const v = rate(x), c = el("td", null, v == null ? "–" : fmtX(v)); return tint(c, x); })(), el("td", null, L && L.slot != null ? L.slot.toFixed(1) : "–"), el("td", null, (() => { const m = withWindow(NOWIN, () => withSplit(NONE, () => V(x.p).m)); return m && m.xwd != null ? fmtX(m.xwd) : "–"; })()), fl); tb.append(fin(tr)); };
       ord.forEach((o, i) => add(o.x, i, o.slot, false)); R.bench.forEach((x, i) => add(x, i, null, true));
       page.append(wrap); page.append(el("p", "note", "The nine best bats by projected plate appearances, placed at their 2027 positions and ordered by where each hit last season (a new bat by his projection). PLAT = platooned last season. Steamer 2027 with Marcel filling the gaps, the winter's moves applied."));
     }
@@ -5228,7 +5244,7 @@
     const m = DATA.meta;
     const thr = new Date(m.through + "T12:00:00"); $("stamp").innerHTML = `through <b>${thr.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</b>`; $("stamp").title = `${m.season} Statcast through ${m.through} (built ${m.built})`;
     const notes = $("notes"); notes.innerHTML = "";
-    const scale = el("span", "scale"); [5, 25, 50, 75, 95].forEach((p) => { const i = el("i"); paint(i, p); scale.append(i); });
+    const scale = el("span", "scale"); [1, 25, 50, 75, 99].forEach((p) => { const i = el("i"); paint(i, p); scale.append(i); });
     const l1 = el("div"); l1.append("Percentiles run 0–100 within the pool", scale, "blue is cold, red is hot. O-Swing% and Whiff% (for hitters) are flipped so 100 is always the best. Click a column heading to sort by it; click a player for the full card.");
     // one quiet line under the table (Sean, 28 Sep 2026: the key, the layout switch and two big buttons took a quarter of
     // a phone's screen): the colour scale itself, then the key, the glossary and the page's how-to as links that open in a
@@ -5836,7 +5852,7 @@
     const save = (c, name) => { T.setCustom(Object.assign({}, c, { name: name || c.name || "Custom" })); renderSettings(); };
     const on = cur.scheme === "custom";
     const wrap = el("div", "czbox");
-    if (!on) { const nb = el("p", "cznote", "You're on one of the site's built-in schemes. Pick a colour here or take a team's look to switch to your own; Follow the site default (at the foot) comes back to them."); wrap.append(nb); }
+    if (!on) { const nb = el("p", "cznote", "Changing anything here switches you to your own colours. Follow the site default, at the bottom, undoes it."); wrap.append(nb); }
     const ctl = el("div", "czrow");
     ctl.append(el("span", "czlab", "Look"), segOf("Look", [[false, "Outlines"], [true, "Flat"]], !!cfg.flat, (v) => save(Object.assign({}, cfg, { flat: v }))));
     ctl.append(el("span", "czlab", "References"), segOf("References", [[false, "Regular"], [true, "Bold"]], !!cfg.refBold, (v) => save(Object.assign({}, cfg, { refBold: v }))));
@@ -5925,13 +5941,13 @@
     if (!window.DRAFT_TEAMCOLORS) ensureScript("hist/teamcolors.js", () => !!window.DRAFT_TEAMCOLORS);
     draw();
     wrap.append(tb);
-    row("Your colours", "A colour for every piece: the bands and buttons, the type, the stripe, links, the outlines of buttons and boxes, the tables' thick frame and their thin lines, the page behind the cards, the big bold titles, the sorted column's name in the tables, the bars of filter buttons, the tables' cells, the grey subtitles, and references (links like All hitters →, in bold if you like). Tap a box to pick which piece a team swatch fills (the next one is picked after each tap), use the colour picker, type a hex, or take a team's look with Use. Colours (beside Teams) searches every pro and college team's colours by name or family — cream white, navy, a hex. The percentile colours stay blue cold, red hot. Text that wouldn't read is darkened until it does.", wrap);
+    row("Your colours", "Tap a box, then choose a colour or a team's for it. The percentile colours stay red and blue.", wrap);
   }
   function renderAppearance(box) {
     const T = window.DRAFT_THEMES; box.innerHTML = "";
     if (!T) { box.append(el("p", "xempty", "themes.js didn't load.")); return; }
     const cur = T.current();
-    const head = el("div", "ahd"); head.append(el("h2", "ahead", "Appearance"), el("p", "hublead", "Colours, type and layout. Each device follows the site default until you pick something on it; the phone app and Safari count as separate devices."));
+    const head = el("div", "ahd"); head.append(el("h2", "ahead", "Appearance"), el("p", "hublead", "Changes apply to this device only."));
     box.append(head);
     const row = (title, note, ...ctl) => {
       const r = el("section", "aset"), l = el("div", "alab"), c = el("div", "actl");
@@ -9813,6 +9829,29 @@
     }
     return box;
   }
+  // a pitcher's Workload box beside his Bio, the hitters' Playing time box's twin (Sean, 22 Dec 2026): starts, innings, IP a start, pitches an
+  // inning and a batter for the card's dates and splits, each rate with its percentile, and his last ten pitch counts when the game logs are in
+  function workBox(p, st) {
+    if (DS.level !== "MLB" || DS.multi) return null;
+    const v = V(p), c = v.ctx || {}, m = v.m || {}, pct = (st && st.pct) || {}, sp = c.GS > 0 && c.GS * 2 >= (c.G || 0); if (!v.ip) return null;
+    const pc = (k) => (pct[k] == null ? "" : ordinal(Math.round(pct[k])) + (mobileView() ? "" : " pctl")), n1 = (x, d = 1) => (x == null || !isFinite(x) ? "–" : x.toFixed(d));
+    const view = winIdx() || SPLIT.hand !== "all" || SPLIT.venue !== "all", box = el("section", "pbinfo pbplay"), body = el("div", "pbplbd"), grid = el("div", "plgrid");
+    box.append(el("div", "pbinfohd", `Workload · ${DS.season}${view ? " · " + (winIdx() ? winLabel(p.primary) : SPLIT.hand !== "all" ? `vs ${SPLIT.hand}HB` : SPLIT.venue) : ""}`), body); body.append(grid);
+    const cells = [c.G ? (sp ? ["Starts", String(c.GS), `${c.G} G`, "Games started, of the games he pitched in"] : ["Games", String(c.G), c.GS ? `${c.GS} GS` : "", "Games he pitched in"]) : null, ["Innings", fmtIP(v.ip), "", "Innings pitched"],
+      sp ? ["IP / start", n1(m.ipgs), pc("ipgs"), "Innings per start, and his percentile among the season's pitchers"] : c.G ? ["IP / game", n1(v.ip / c.G), "", "Innings per appearance"] : null,
+      ["Pitches / IP", n1(m.ppi), pc("ppi"), "Pitches per inning: fewer is better, so a high percentile is efficient"], ["Pitches / PA", n1(m.ppa, 2), pc("ppa"), "Pitches per batter faced: fewer is better, so a high percentile is efficient"]].filter(Boolean);
+    grid.style.setProperty("--n", cells.length);
+    for (const [lab, val, sub, tip] of cells) { const x = el("div", "plcell"); x.title = tip; x.append(el("span", "pllab", lab), el("b", "plval", val)); if (sub) x.append(el("small", "plsub", sub)); grid.append(x); }
+    const line = (lab, tip, ...kids) => { const r = el("div", "pllast"); r.title = tip; const s = el("span", "pblast wkpc"); s.append(...kids); r.append(el("span", "pllab", lab), s); body.append(r); };
+    if (c.G && c.Pitches) line(sp && c.GS === c.G ? "A start" : "A game", "Pitches thrown and batters faced each time out", el("b", "on", String(Math.round(c.Pitches / c.G))), el("small", "plsub", "pitches"), ...(c.PAw || p.bf ? [el("b", "on", ((v.pa || c.PAw || p.bf) / c.G).toFixed(1)), el("small", "plsub", "batters")] : []));
+    const F = !view && !DS.kind ? fData(String(DS.season)) : null, f = F && F.pitchers && F.pitchers[p.id], np = F && F.gk ? F.gk.indexOf("NP") : -1;
+    if (f && f.g && np >= 0) {
+      const last = f.g.slice(-10).map((g) => g[np]).filter((x) => x != null), all = f.g.map((g) => g[np] || 0);
+      if (last.length) { line("Most", "His highest pitch count this season", el("b", "on", String(Math.max(...all))), el("small", "plsub", "pitches"));
+        line(`Last ${last.length}`, "Pitch counts in his most recent games, the latest at the right", ...last.map((x) => el("b", "on", String(x)))); }
+    }
+    return box;
+  }
   // In-season arsenal alerts (Sean, 28 Oct 2026, item 10 of the review's picks: "new pitch 5%+ in last 30 days, usage swing 10+, velo +1 on
   // Movers' pitchers and the card"): hist/alerts.js from tools/build_alerts.py — every pitcher's last 30 game days against the season before
   // them: a new pitch (5%+ of his pitches in the window, under 2% before), one dropped, a usage swing of 10+ points, his primary fastball 1.0+
@@ -11197,7 +11236,7 @@
     noteRecent(p);
     if (o.page) {
       const hd = pageHead(p, st, g, o);
-      box.append(...(hd._bar ? [hd._bar] : []), hd, (() => { const r = el("div", "pbboxrow"); r.append(bioBox(p, bio(p.id)), ...(p.type === "H" ? [lineupLine(p)].filter(Boolean) : [])); return r; })(), seasonBlock(p, o), projBlock(p)); requestAnimationFrame(() => { bleedBar(); stickSync(); });   // the filters bar over the band; the filters area came off the same day (pageFilters stays, unused)
+      box.append(...(hd._bar ? [hd._bar] : []), hd, (() => { const r = el("div", "pbboxrow"); r.append(bioBox(p, bio(p.id)), ...[p.type === "H" ? lineupLine(p) : workBox(p, st)].filter(Boolean)); return r; })(), seasonBlock(p, o), projBlock(p)); requestAnimationFrame(() => { bleedBar(); stickSync(); });   // the filters bar over the band; the filters area came off the same day (pageFilters stays, unused)
       const pg = el("div", "ppage pageflow"), B = el("div", "pcol pcolB wide");
       renderPctPanel(p, st, g, ref, B, { entry: o.entry, cur: o.key, goTo: o.pick });
       pg.append(B);
@@ -11827,7 +11866,8 @@
     const apply = () => { savePrefs(); render(); renderTablePanel(); };
     const toggle = (label, hint, key) => { const l = el("label", "toggle trow"); const c = el("input"); c.type = "checkbox"; c.checked = !!T[key]; c.addEventListener("change", () => { T[key] = c.checked; apply(); }); const t = el("span"); t.append(el("b", null, label)); if (hint) t.append(el("small", null, hint)); l.append(c, t); return l; };
     const sec = el("div", "psec"); sec.append(el("h4", null, "Look"));
-    sec.append(toggle("Heat map", "colour every number by its percentile (off = plain numbers, like Savant)", "heat"),
+    sec.append(toggle("Light heat map", "a light tint on every column, red good and blue bad (the sorted column is full strength)", "soft"),
+               toggle("Full heat map", "every column at full strength", "heat"),
                toggle("Banded rows", "alternate row shading", "band"),
                toggle("Highlight the sorted stat", "shade the column the table is sorted by", "sortHl"),
                toggle("Regress small samples", "in a date window or split, pull every rate toward the league average by how little he has played (120 PA or batters faced is the halfway point), so a hot week reads as a lean, not a new player", "shrink"));
@@ -11882,7 +11922,7 @@
     };
     drawOrder(); sec2.append(list); w.insertBefore(sec2, sec);       // the order first: it's what this tab is mostly for
     const row = el("div", "row"); const done = el("button", "btn", "Done"); done.type = "button"; done.addEventListener("click", () => closePanel(false));
-    const reset = el("button", "btn btn-quiet", "Reset to defaults"); reset.type = "button"; reset.addEventListener("click", () => { state.tbl = { heat: false, band: true, sortHl: true, density: "comfortable", numbers: "auto" }; apply(); });
+    const reset = el("button", "btn btn-quiet", "Reset to defaults"); reset.type = "button"; reset.addEventListener("click", () => { state.tbl = { heat: false, soft: true, band: true, sortHl: true, density: "comfortable", numbers: "auto" }; apply(); });
     row.append(done, reset); popFoot(body, w, row);
   }
   $("pop-close").addEventListener("click", () => closePanel(false));
@@ -12704,7 +12744,29 @@
     const tr = el("button", "btn btn-quiet", "Trends"); tr.type = "button"; tr.addEventListener("click", () => { mkHview = "trends"; render(); }); row.append(tr);
     w.append(row);
     /* no picture (Sean, 18 Dec 2026) */
-    box.append(w);
+    box.append(w, mkHomeBoxes());
+  }
+  /* under the buttons (Sean, 22 Dec 2026): his last five drafts and the top of the board */
+  function mkHomeBoxes() {
+    const g = el("div", "mkhomeg"), PH = mobileView(), sec = (t, sub, link, go) => { const s = el("section", "mkhomes"), h = el("div", "mkhomeh"); h.append(el("h3", null, t), el("span", "note", sub)); if (link) { const b = el("button", "linkbtn", link); b.type = "button"; b.addEventListener("click", go); h.append(b); } s.append(h); g.append(s); return s; };
+    const H = mkHist().filter((e) => e.d && e.d.set && e.d.teams && (e.d.log || []).length).sort((a, b) => b.at - a.at), hs = sec("Your last drafts", H.length ? `${H.length} in History` : "", H.length ? "All drafts →" : null, () => { mkHview = "list"; mkHteam = null; render(); });
+    if (!H.length) hs.append(el("p", "note", "None yet. Every mock you finish or end is kept here, with your top buy, your split and where you finished."));
+    else {
+      const { tb, fin, wrap } = brTable(null, [["Draft", "l f1"], ...(PH ? [] : [["Type"]]), ["Top player", "l", "Your most expensive buy, or your first pick in a snake draft"], ["Hitters", "", "Share of your money (or your picks) spent on hitters"], ["Finish", "", "Your place by starters' projected points"]]);
+      for (const e of H.slice(0, 5)) {
+        const d = e.d, auc = d.set.type === "auction", me = d.teams.findIndex((t) => t.me), L = d.log.filter((l) => l.t === me), top = auc ? [...L].sort((a, b) => (b.cost || 0) - (a.cost || 0))[0] : L[0], x = top && mkP(top.k);
+        const w8 = (l) => (auc ? l.cost || 0 : 1), all = L.reduce((s, l) => s + w8(l), 0), hit = L.filter((l) => String(l.k)[0] === "H").reduce((s, l) => s + w8(l), 0);
+        let f = "Ended early"; if (d.status === "done") { f = "–"; try { const i = mkHRows(d).sort((a, b) => b.pts - a.pts).findIndex((z) => z.ti === me); if (i >= 0) f = `${ordinal(i + 1)} of ${d.teams.length}`; } catch { /* a player who left the pool */ } }
+        const tr = el("tr"), c = el("td", "l f1"), b = el("button", "linkbtn pbname", e.name || new Date(e.at).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })); b.type = "button"; b.addEventListener("click", () => { mkHview = e.id; mkHteam = null; render(); }); c.append(b);
+        tr.append(c, ...(PH ? [] : [el("td", null, `${auc ? "Auction" : "Snake"} · ${d.teams.length}`)]), el("td", "l", x ? `${x.name} ${auc ? "$" + (top.cost || 0) : "#" + top.n}` : "–"), el("td", null, all ? Math.round(100 * hit / all) + "%" : "–"), el("td", null, f)); tb.append(fin(tr));
+      }
+      hs.append(wrap);
+    }
+    const auc = mkSet.type !== "snake", dol = auc ? mkDollars(mkSet) : null, bs = sec("Top of the board", `${mkSet.teams} teams${auc ? ` · $${mkSet.budget || 200}` : ""}`);
+    const { tb, fin, wrap } = brTable(null, [["ADP", "f1"], ["Player", "l"], ["Tm"], ["Pos"], ["Proj", "", "FanGraphs' 2027 projections averaged: a hitter's wOBA, a pitcher's K-BB%"], ...(auc ? [["$", "", "What he should cost in your room"]] : [])]);
+    for (const x of mkPool().slice(0, PH ? 10 : 15)) { const tr = el("tr"), c = el("td", "l"), b = el("button", "linkbtn pbname", x.name); b.type = "button"; b.addEventListener("click", () => mkOpenCard(x)); c.append(b);
+      tr.append(el("td", "f1", String(x.adp)), c, el("td", null, x.team || "–"), el("td", null, x.elig.filter((q) => q !== "UTIL").slice(0, 2).join(", ")), el("td", null, mkPer(x)), ...(auc ? [el("td", null, "$" + (dol.get(x.k) || 0))] : [])); tb.append(fin(tr)); }
+    bs.append(wrap); return g;
   }
   /* the window that opens when a draft finishes: keep the date-and-time name or give it one (Sean, 2 Dec 2026) */
   function mkNameFin(nm) {

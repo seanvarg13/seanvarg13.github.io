@@ -1131,6 +1131,14 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Dark mode, the draft room and the Fantasy boxes**: both are drawn on white, so they take the light palette inside (`#mkroom`, `.fanttiles`); their type had been near-white on white.
   - Checked with a contrast scan (every piece of text against its ground) over ~50 page states a size, light and dark: nothing on a bar under 2.6 to 1. What's left under it is white type on the pale middle of the heat map, as before.
 
+* **The design round (Sean, 22 Dec 2026: "Do 2, 3, 4, 5, 6, 7" of seven suggestions; the first, Bio under the season table on a phone, he left out)**:
+  - **Heat map**: `pctStyle` keeps deepening past the 95th (to `rgb(140,13,27)`) and under the 5th (to navy), where Savant's scale stops; the percentile bars and the header's pills stay Savant's. The Leaderboard's other columns take a light wash (`softHeat`, `--soft`, class `softheat`, none in the middle fifth); Table format ▸ **Light heat map** turns it off (`state.tbl.soft`), **Full heat map** is the old switch.
+  - **Mock draft home** (`mkHomeBoxes`): under the buttons, his last five drafts (top player, share spent on hitters, finish) and the top of the board (15, 10 on a phone; $ when his room is an auction). An opened past draft's view buttons were cut in half; fixed.
+  - **Table headers keep a stat's own capitals** (xwOBA, nERA, wRC+, Player): one rule at the end of `styles.css` takes `text-transform` off every `th`, the Mock draft room's too. Type headers in `app.js` the way they should read.
+  - **Lineups / Rotations tinted** by projected wOBA (bats) and ERA (starters), FanGraphs' 2027 systems averaged, against the clubs' projected regulars; no system projects xwOBA or nERA. The one-club tables have the column.
+  - **Pitchers' Workload box** beside Bio (`workBox`, the Playing time box's twin): starts, innings, IP / start, pitches an inning and a batter with percentiles, pitches and batters a start, and the last ten pitch counts when `fantasy.js` is already in (it never fetches it). The season and projections tables run the full width of the boxes above on a desktop.
+  - **Settings ▸ Appearance**: the long paragraphs are a line each.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
