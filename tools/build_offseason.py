@@ -5,6 +5,8 @@ Draft, from the systems themselves once they're out). Repo only; run by hand or 
     python3 tools/build_offseason.py check     # what's out for 2027, changing nothing
     python3 tools/build_offseason.py proj      # FanGraphs' Steamer (+ ZiPS once it's out) -> hist/proj-2027.js
     python3 tools/build_offseason.py nfbc      # NFBC's 2027 ADP (its drafts since 1 Oct 2026) -> the "nfbc" source in hist/adp-2027.js
+    python3 tools/build_offseason.py fantrax   # Fantrax's 2027 ADP, by way of FanRanked's board -> the "fantrax" source
+    python3 tools/build_offseason.py rtsports  # RT Sports' 2027 ADP (points rules) -> the "rtsports" source
     python3 tools/build_offseason.py espn      # ESPN's 2027 ADP (once its 2027 game is open) -> the "espnadp" source in hist/adp-2027.js
     python3 tools/build_offseason.py moves     # the winter's signings, trades and waiver claims since the season's end -> hist/moves.js
 
@@ -32,6 +34,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 YEAR = 2027
 UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
+ASKED = {"831664"}                                             # on the board whatever his ADP: Teruaki Sato (Sean, 6 Dec 2026)
 SINCE = "2026-10-01"                                           # the 2027 draft season's first day
 TEAM_FIX = {"ARZ": "AZ", "ARI": "AZ", "CHW": "CWS", "KCR": "KC", "SDP": "SD", "SFG": "SF", "TBR": "TB", "WSN": "WSH", "WAS": "WSH", "OAK": "ATH", "LV": "ATH"}
 MLB_TEAM = {110: "BAL", 111: "BOS", 147: "NYY", 139: "TB", 141: "TOR", 145: "CWS", 114: "CLE", 116: "DET", 118: "KC", 142: "MIN", 133: "ATH", 117: "HOU", 108: "LAA",
@@ -69,9 +72,17 @@ def norm(s):
 def roster():
     """data.js's players: (type, id) -> name / team, and name -> [(type, id, team)]"""
     d = jsobj("data.js"); by = {}
-    for p in d["players"]:
+    for p in d["players"] + stubs(d):
         by.setdefault(norm(p["name"]), []).append((p["type"], str(p["id"]), p.get("team")))
     return d, by
+
+
+def stubs(d):
+    """the drafted players with no line this season (hist/proj-2027.js "stubs"), less anyone data.js has since picked up"""
+    path = os.path.join(ROOT, f"hist/proj-{YEAR}.js")
+    if not os.path.exists(path): return []
+    have = {(p["type"], str(p["id"])) for p in d["players"]}
+    return [x for x in jsobj(f"hist/proj-{YEAR}.js").get("stubs", []) if (x["type"], str(x["id"])) not in have]
 
 
 def match(by, name, team, want):
@@ -146,6 +157,22 @@ def proj(dry=False, want=("steamer",)):              # Steamer alone (Sean, 1 No
             o.append(round(v, 1))
         return o
 
+    # players real drafts take who have no MLB line this season (hurt all year, or still coming): FanGraphs carries NFBC's ADP on each row, so anyone inside its
+    # top 450 whom data.js doesn't have goes on the board with his projection, club and positions (Sean, 22 Dec 2026: Pepiot, Steele, Pablo López, Westburg, Walcott ...)
+    extra = []
+    for t in ("H", "P"):
+        for pid, r in out[pt][t].items():
+            if (t, pid) in have or not (pid in ASKED or 0 < float(r.get("ADP") or 0) <= 450): continue
+            pos = [x for x in str(r.get("minpos") or "").replace("LF", "OF").replace("CF", "OF").replace("RF", "OF").split("/") if x in ("C", "1B", "2B", "3B", "SS", "OF", "DH")]
+            role = "SP" if num(r, "GS") * 2 >= (num(r, "G") or 1) else "RP"
+            if t == "H" and num(r, "PA") < 50 or t == "P" and num(r, "IP") < 15: continue
+            if t == "P" and ("H", pid) in have or t == "H" and ("P", pid) in have: continue      # a two-way line of someone who is here already
+            extra.append({"id": int(pid), "type": t, "name": r["PlayerName"], "team": TEAM_FIX.get(r.get("Team"), r.get("Team")) or "FA",
+                          "primary": role if t == "P" else (pos or ["DH"])[0], "elig": [role] if t == "P" else list(dict.fromkeys(pos)) or ["DH"], "adp": round(float(r["ADP"]), 1)})
+    have |= {(x["type"], str(x["id"])) for x in extra}
+    extra.sort(key=lambda x: x["adp"])
+    if extra: print("  on the board with no line this season: " + ", ".join(f"{x['name']} {x['adp']:.0f}" for x in extra))
+
     H, P = {}, {}
     for t, dst, marcel in (("H", H, MH), ("P", P, MP)):
         ids = set(marcel) | {pid for s in systems for pid in out[s][t] if (t, pid) in have}
@@ -155,16 +182,28 @@ def proj(dry=False, want=("steamer",)):              # Steamer alone (Sean, 1 No
     doc = {"built": datetime.date.today().isoformat(), "season": YEAR, "systems": systems,
            "note": f"{' + '.join(s.title() if s != 'zips' else 'ZiPS' for s in systems)} {YEAR} (FanGraphs) for every category they project, "
                    f"playing time {pt.title()}'s; Marcel (tools/build_proj27.py) fills the rest and the players they don't project; tools/build_offseason.py",
-           "hk": hk, "pk": pk, "hitters": H, "pitchers": P}
+           "hk": hk, "pk": pk, "hitters": H, "pitchers": P, "stubs": extra}
     write_js(f"hist/proj-{YEAR}.js", "DRAFT_PROJ27", doc)
     print(f"wrote hist/proj-{YEAR}.js from {', '.join(systems)}: {len(H)} hitters, {len(P)} pitchers")
     return True
 
 
 # ---------------------------------------------------------------------------------------------------------------- ADP
+# the lists the Mock draft's board reads ("only" in hist/adp-2027.js; the rest stay in the file unread), each a different set of drafts, one vote each: NFBC's,
+# Fantrax's, RT Sports'. ESPN's own joins them once its game opens and counts as much as the other three together, since that's where Sean drafts
+# (22 Dec 2026, item 7 of the review: FanRanked's list is NFBC and Fantrax averaged, so NFBC had been counted twice)
+BOARD = {"nfbc": 1, "fantrax": 1, "rtsports": 1, "espnadp": 3}
+
+
 def adp_update(key, source, ranks):
     doc = jsobj(f"hist/adp-{YEAR}.js")
-    doc["sources"] = [s for s in doc["sources"] if s["key"] != key] + [source]
+    if key in BOARD: source["weight"] = BOARD[key]
+    doc["sources"] = [s for s in doc["sources"] if s["key"] not in (key, "fanranked")] + [source]
+    for s in doc["sources"]:
+        if s["key"] in BOARD: s["weight"] = BOARD[s["key"]]
+    for r in doc["ranks"].values(): r.pop("fanranked", None)
+    doc["only"] = [k for k in BOARD if any(s["key"] == k for s in doc["sources"])]
+    doc["note"] = "the Mock draft's board: the lists in \"only\", their weighted median; the site's projection places anyone none of them names"
     for r in doc["ranks"].values(): r.pop(key, None)
     for k, v in ranks.items(): doc["ranks"].setdefault(k, {})[key] = v
     doc["ranks"] = {k: v for k, v in doc["ranks"].items() if v}
@@ -172,10 +211,15 @@ def adp_update(key, source, ranks):
     write_js(f"hist/adp-{YEAR}.js", "DRAFT_ADP27", doc)
 
 
-def nfbc(dry=False):
+def nfbc(dry=False, since=None):
+    # its drafts of the last 45 days once there are 30 of them, else everything since 1 October
+    if since is None:
+        recent = (datetime.date.today() - datetime.timedelta(days=45)).isoformat()
+        if recent > SINCE and nfbc(True, recent) and nfbc.n >= 30: return True if dry else nfbc(False, recent)
+        since = SINCE
     to = datetime.date.today().isoformat()
     try:
-        html = get("https://nfc.shgn.com/adp.data.php", data={"team_id": 0, "time_period": "", "from_date": SINCE, "to_date": to, "num_teams": 0,
+        html = get("https://nfc.shgn.com/adp.data.php", data={"team_id": 0, "time_period": "", "from_date": since, "to_date": to, "num_teams": 0,
                    "draft_type": 0, "sport": "baseball", "position": "", "league_teams": 0, "as_board": ""},
                    headers={"X-Requested-With": "XMLHttpRequest", "Referer": "https://nfc.shgn.com/adp/baseball"})
     except Exception as e:
@@ -190,8 +234,8 @@ def nfbc(dry=False):
         adp = re.search(r'sort-value="([\d.]+)"', tr)
         drafts = [int(x) for x in re.findall(r"<td>(\d+)</td>", tr)]
         if adp: rows.append((name.group(1).strip(), team, pos, float(adp.group(1)), max(drafts) if drafts else 0))
-    n = max((r[4] for r in rows), default=0)
-    print(f"NFBC: {len(rows)} players, {n} drafts since {SINCE}")
+    n = nfbc.n = max((r[4] for r in rows), default=0)
+    print(f"NFBC: {len(rows)} players, {n} drafts since {since}")
     if n < 20: print(f"  not enough {YEAR} drafts yet — hist/adp-{YEAR}.js left as it is"); return False
     if dry: return True
     _, by = roster(); ranks = {}; miss = 0
@@ -201,33 +245,36 @@ def nfbc(dry=False):
         m = match(by, nm, team, want)
         if m: ranks[m[0] + m[1]] = i + 1
         else: miss += 1
-    adp_update("nfbc", {"key": "nfbc", "name": f"NFBC · {YEAR} ADP, {n} drafts since {SINCE}", "url": "https://nfc.shgn.com/adp/baseball",
+    adp_update("nfbc", {"key": "nfbc", "name": f"NFBC · {YEAR} ADP, {n} drafts since {since}", "url": "https://nfc.shgn.com/adp/baseball",
                         "date": to, "kind": "overall", "weight": 2}, ranks)
     print(f"  wrote the nfbc source: {len(ranks)} players matched, {miss} not on this season's site (prospects, players who missed {YEAR - 1})")
     return True
 
 
-def fanranked(dry=False):
-    """FanRanked's ADP board (www.fanranked.com/adp): the average of NFBC and Fantrax, last 30 days; rank = his place in that order."""
+def fantrax(dry=False):
+    """Fantrax's own ADP, from FanRanked's board (www.fanranked.com/adp), which carries each site's reading beside its NFBC + Fantrax average."""
     try:
         d = json.loads(get("https://www.fanranked.com/api/adp/board", headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0 Safari/605"}))
     except Exception as e:
-        print(f"FanRanked: couldn't reach it ({type(e).__name__})"); return False
-    rows = [(pl, (pl.get("windows") or {}).get("last30") or (pl.get("windows") or {}).get("all")) for pl in d.get("players", [])]
-    rows = sorted([(pl, w) for pl, w in rows if w and w.get("adp")], key=lambda x: x[1]["adp"])
-    print(f"FanRanked: {len(rows)} players")
+        print(f"Fantrax: couldn't reach FanRanked ({type(e).__name__})"); return False
+    if d.get("season") != YEAR: print(f"Fantrax: FanRanked's board is {d.get('season')}'s"); return False
+    rows = []
+    for pl in d.get("players", []):
+        w = pl.get("windows") or {}
+        r = ((w.get("last30") or w.get("all") or {}).get("readings") or {}).get("fantrax") or {}
+        if r.get("adp"): rows.append((pl, r["adp"]))
+    rows.sort(key=lambda x: x[1])
+    print(f"Fantrax: {len(rows)} players")
     if len(rows) < 100: return False
     if dry: return True
     _, by = roster(); ranks = {}; miss = 0
-    for i, (pl, w) in enumerate(rows):
-        want = "P" if pl.get("side") == "P" else "H"
-        m = match(by, pl["name"], pl.get("team") or "", want)
+    for i, (pl, _) in enumerate(rows):
+        m = match(by, pl["name"], pl.get("team") or "", "P" if pl.get("side") == "P" else "H")
         if m: ranks[m[0] + m[1]] = i + 1
         else: miss += 1
-    to = datetime.date.today().isoformat()
-    adp_update("fanranked", {"key": "fanranked", "name": "FanRanked · 2027 ADP (NFBC + Fantrax average)", "url": "https://www.fanranked.com/adp",
-                             "date": to, "kind": "overall", "weight": 2}, ranks)
-    print(f"  wrote the fanranked source: {len(ranks)} players matched, {miss} not on this season's site")
+    adp_update("fantrax", {"key": "fantrax", "name": f"Fantrax · {YEAR} ADP (by way of FanRanked)", "url": "https://www.fanranked.com/adp",
+                           "date": datetime.date.today().isoformat(), "kind": "overall"}, ranks)
+    print(f"  wrote the fantrax source: {len(ranks)} players matched, {miss} not on this season's site")
     return True
 
 
@@ -412,10 +459,10 @@ def rtsports(dry=False):
 if __name__ == "__main__":
     what = sys.argv[1] if len(sys.argv) > 1 else "check"
     if what == "check":
-        proj(dry=True); nfbc(dry=True); fghitters(dry=True); plhitters(dry=True); fgsp(dry=True); plsp(dry=True); espn(dry=True); moves(dry=True)
+        proj(dry=True); nfbc(dry=True); fantrax(dry=True); rtsports(dry=True); fghitters(dry=True); plhitters(dry=True); fgsp(dry=True); plsp(dry=True); espn(dry=True); moves(dry=True)
     elif what == "proj" and len(sys.argv) > 2:          # proj steamer — only the systems named (Sean, 1 Nov 2026: Steamer alone)
         proj(want=tuple(sys.argv[2:]))
-    elif what in ("proj", "nfbc", "fanranked", "rtsports", "espn", "moves", "fghitters", "plhitters", "fgsp", "plsp"):
+    elif what in ("proj", "nfbc", "fantrax", "rtsports", "espn", "moves", "fghitters", "plhitters", "fgsp", "plsp"):
         globals()[what]()
     else:
         sys.exit(__doc__)

@@ -197,7 +197,7 @@ function minorsId() {
         await pg.keyboard.press("Escape"); await until(() => !!document.querySelector("#mkroom .mkleave .btn-quiet"));
         // simulate the rest (29 Nov 2026): the draft finishes, every team full, and it is kept as the last mock
         await pg.evaluate(() => document.querySelector("#mkroom .mkleave .mkgo").click());
-        await until(() => { const h = JSON.parse(localStorage.getItem("draft2027.mockhist") || "[]"), l = h[0] && h[0].d; return l && l.status === "done" && l.teams.every((t) => t.picks.length > 5); }, 90000);
+        await until(() => { const h = JSON.parse(localStorage.getItem("draft2027.mockhist") || "[]"), l = h[0] && h[0].d; return l && l.status === "done" && l.teams.every((t, i) => l.log.filter((x) => x[0] === i).length > 5); }, 90000);   /* kept packed: [team, player, price] (mkPack) */
         await until(() => (JSON.parse(localStorage.getItem("draft2027.mockhist") || "[]")).length > 0);
         // the finished draft asks for a name (2 Dec 2026): keep the default, land on the home page, open History from it
         await until(() => !!document.querySelector("#mkroom .mkleave input"));
