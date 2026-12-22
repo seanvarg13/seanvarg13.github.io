@@ -64,12 +64,12 @@ window.DRAFT_THEMES = (function () {
       dark: { accent: "#9cc6e8", "accent-2-ink": "#0f213d", "accent-2-dim": "rgba(15, 33, 61, 0.85)", "on-fill-line": "rgba(15, 33, 61, 0.35)", "tab-ink": "#0f213d", "accent-2-text": "#9cc6e8", ink: "#edf3fa", "ink-2": "#b7c5d8", hover: "#1b2b45", "accent-wash": "rgba(123, 175, 212, 0.22)" },
     },
     navywhite: {
-      name: "Navy and white", blurb: "The navy jersey on a white page.",   /* the default since 22 Dec 2026: styles.css's data-scheme="navywhite" block has the rest */
-      light: { "flat-ink": "#1f2a44", phsep: "#1f2a44", accent: "#1f2a44", "accent-2": "#1f2a44", ...onDark(), "accent-2-text": "#1f2a44", pop: "#ffffff", rule: "#1f2a44", "stripe-line": "transparent", "accent-wash": "rgba(31, 42, 68, 0.06)",
+      name: "Navy and white", blurb: "White headers with navy stripes, the navy jersey's type and buttons.",   /* the default since 22 Dec 2026: styles.css's data-scheme="navywhite" block has the rest */
+      light: { "flat-ink": "#1f2a44", phsep: "#ffffff", accent: "#1f2a44", "accent-2": "#1f2a44", ...onDark(), "accent-2-text": "#1f2a44", pop: "#ffffff", rule: "#1f2a44", "stripe-line": "transparent", "accent-wash": "rgba(31, 42, 68, 0.06)",
                ink: "#1f2a44", "ink-2": "#414b62", hover: "#f3f4f7", page: "#ffffff", surface: "#ffffff", "surface-2": "#ffffff", hair: "#cfd4dd", rail: "#aeb6c4", stripe: "#ffffff", band: "#1f2a44", plate: "#cfd4dd", muted: "#5d6679",
                btn: "#ffffff", "btn-ink": "#1f2a44", "btn-line": "#1f2a44", "tab-fill": "#ffffff", "tab-ink": "#1f2a44",
                ground: "#ffffff", "line-soft": "#cfd4dd", frame: "#1f2a44", secrule: "#1f2a44", "accent-ink": "#1f2a44", "band-ink": "#ffffff", svtext: "#1f2a44", svrule: "#cfd4dd", pctrack: "#e6e9ef", outline: "#1f2a44" },
-      dark: { accent: "#ffffff", "accent-2": "#1f2a44", "accent-2-text": "#ffffff", pop: "#ffffff", rule: "#ffffff", ink: "#ffffff", "ink-2": "#d3d9e4", hover: "#2b3858", "accent-wash": "rgba(255, 255, 255, 0.1)",
+      dark: { phsep: "#1f2a44", accent: "#ffffff", "accent-2": "#1f2a44", "accent-2-text": "#ffffff", pop: "#ffffff", rule: "#ffffff", ink: "#ffffff", "ink-2": "#d3d9e4", hover: "#2b3858", "accent-wash": "rgba(255, 255, 255, 0.1)",
               page: "#141c30", surface: "#1f2a44", "surface-2": "#26334f", hair: "#3c4965", rail: "#55627f", stripe: "#1b253d", band: "#1f2a44", plate: "#3c4965", muted: "#aeb8cb",
               btn: "#ffffff", "btn-ink": "#1f2a44", "btn-line": "#ffffff", "tab-fill": "#ffffff", "tab-ink": "#1f2a44", ground: "#141c30", "line-soft": "#3c4965", frame: "#55627f", secrule: "#ffffff", pctrack: "#3c4965", svrule: "#3c4965",
               svtext: "#ffffff", "accent-ink": "#ffffff", "flat-ink": "#ffffff" },
@@ -378,6 +378,7 @@ window.DRAFT_THEMES = (function () {
       else if (k in tokens) root.style.setProperty("--" + k, tokens[k]); else root.style.removeProperty("--" + k);
     }
     root.dataset.scheme = cur.scheme;
+    root.toggleAttribute("data-dk", isDark());   // the page is drawn dark, whoever asked for it: navy and white's headers are white in the light and navy in the dark
     root.toggleAttribute("data-flat", !!sc.flat);   // the Jets look: styles.css takes every outline off under it
     const f = F[cur.font];
     root.style.setProperty("--display", f.display);
@@ -393,7 +394,7 @@ window.DRAFT_THEMES = (function () {
     // colour and all, so the home-screen app no longer draws under it (index.html says the same; was black-translucent from 2 Nov 2026)
     const sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (sb) sb.content = "default";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = root.dataset.view === "mobile" ? (root.style.getPropertyValue("--phsep").trim() || "#c8102e") : (root.style.getPropertyValue("--hdrc").trim() || tokens["accent-2"]);   /* a phone's status area is white (the page surface), 14 Nov 2026 */   // a header theme's own colour when one is on (app.js HDR)
+    if (meta) meta.content = root.dataset.view === "mobile" ? (root.style.getPropertyValue("--phsep").trim() || "#c8102e") : cur.scheme === "navywhite" ? tokens.phsep : (root.style.getPropertyValue("--hdrc").trim() || tokens["accent-2"]);   /* a phone's status area is white (the page surface), 14 Nov 2026 */   // a header theme's own colour when one is on (app.js HDR)
   }
 
   // preview every font at once (the Appearance page only)

@@ -5355,7 +5355,7 @@
         const sw = el("i", "hdrsw"); sw.dataset.v = v; b.append(sw, el("span", null, l));
         b.addEventListener("click", () => { HDR.set(v); renderSettings(); }); grid.append(b);
       }
-      row("Header", "The site header's look, drawn in your own band color.", grid);
+      row("Header", "A pattern for the top bar, and for a phone's bottom bar.", grid);
       // the previews: each tile carries its look as a background
       requestAnimationFrame(() => { for (const sw of grid.querySelectorAll(".hdrsw")) sw.style.background = HDR.preview(sw.dataset.v); });
     }
@@ -9027,7 +9027,7 @@
   // handed over to the bar): it rides under the Summary, then pins under the bar where the scroller puts it — the browser moves it, no script runs
   // in the scroll, so an iPhone's late scroll events can't leave a frame without it. The band's own 3px border + 2px shadow come off (styles.css).
   function pgRule() {
-    const xb = $("xboard"), bar = xb && xb.querySelector(":scope > .pgbar"), ct = xb && xb.querySelector(":scope > .cardtop"), mp = ct && ct.querySelector(".pagehead .mplate");
+    const xb = $("xboard"), bar = xb && xb.querySelector(":scope > .pgbar"), ct = xb && xb.querySelector(":scope > .cardtop"), mp = ct && [...ct.querySelectorAll(".pagehead .mplate")].pop();   /* the last band: in the draft room his 2027 boxes sit under the Summary */
     let r = xb && xb.querySelector(":scope > .pgrule");
     if (!bar || !ct || !mp) { if (r) r.remove(); return; }
     if (!r || r.previousElementSibling !== ct) { if (r) r.remove(); mp.style.removeProperty("border-bottom-width"); mp.style.removeProperty("box-shadow"); const col = getComputedStyle(mp).borderBottomColor; r = document.createElement("div"); r.className = "pgrule"; r.style.background = col; ct.after(r); }
@@ -12154,7 +12154,7 @@
     const bar = document.querySelector("nav.pbar"), bh = bar && bar.offsetHeight;
     if (bh) { de.style.setProperty("--pbar-h", bh + "px"); de.style.setProperty("--appvh", Math.round((window.visualViewport && visualViewport.scale <= 1.01 ? Math.max(innerHeight, visualViewport.height) : innerHeight)) + "px"); }
     else { de.style.removeProperty("--pbar-h"); de.style.removeProperty("--appvh"); } };
-  if (window.ResizeObserver) { const ro = new ResizeObserver(setTb); ro.observe(tb); ro.observe(hd); const pb = document.querySelector("nav.pbar"); if (pb) ro.observe(pb); } else window.addEventListener("resize", setTb);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(setTb); ro.observe(tb); ro.observe(hd, { box: "border-box" }); const pb = document.querySelector("nav.pbar"); if (pb) ro.observe(pb); } else window.addEventListener("resize", setTb);
   window.addEventListener("resize", setTb); window.addEventListener("orientationchange", () => setTimeout(setTb, 300));
   if (window.visualViewport) visualViewport.addEventListener("resize", setTb);
   [300, 1000, 2500].forEach(t => setTimeout(setTb, t));
@@ -12213,33 +12213,36 @@
   // Diamonds, Sunset), or any season's art kept all year. The art is an SVG tile over a gradient, set as --hdrbg with data-hdr on <html>.
   const HDR = (() => {
     const svg = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${body}</svg>`)}") repeat center / ${w}px ${h}px`;
-    const W = "rgba(255, 255, 255, ", band = "var(--band2, var(--accent-2))";
+    /* white lines on the scheme's band; on navy and white's white header (22 Dec 2026) navy lines on white */
+    const art = (v) => { const rt = document.documentElement, wh = rt.dataset.scheme === "navywhite" && !rt.hasAttribute("data-dk");
+    const W = wh ? "rgba(31, 42, 68, " : "rgba(255, 255, 255, ", band = wh ? "#ffffff" : "var(--band2, var(--accent-2))";
     const styles = {
       plain: band,
       pinstripes: `repeating-linear-gradient(90deg, transparent 0 15px, ${W}.22) 15px 16px), ${band}`,
       seams: `${svg(64, 64, `<g fill='none' stroke='${W}.32)' stroke-width='1.4' stroke-linecap='round'><path d='M10 0Q24 32 10 64M54 0Q40 32 54 64'/>${[6, 14, 22, 30, 38, 46, 54, 62].map((y) => `<path d='M${12 + Math.sin(y / 10) * 3} ${y}l5 -2M${12 + Math.sin(y / 10) * 3} ${y}l5 2M${52 - Math.sin(y / 10) * 3} ${y}l-5 -2M${52 - Math.sin(y / 10) * 3} ${y}l-5 2'/>`).join("")}</g>`)}, ${band}`,
       argyle: `${svg(48, 48, `<path d='M24 0L48 24L24 48L0 24Z' fill='${W}.10)'/><path d='M0 0L48 48M48 0L0 48' stroke='${W}.22)' stroke-width='1' stroke-dasharray='3 3'/>`)}, ${band}`,
       diamonds: `${svg(90, 64, `<g fill='none' stroke='${W}.26)' stroke-width='1.3'><path d='M45 6L66 32L45 58L24 32Z'/><circle cx='45' cy='32' r='3' fill='${W}.22)' stroke='none'/></g><g fill='${W}.3)'><rect x='42' y='3' width='6' height='6' transform='rotate(45 45 6)'/><rect x='63' y='29' width='6' height='6' transform='rotate(45 66 32)'/><rect x='21' y='29' width='6' height='6' transform='rotate(45 24 32)'/></g>`)}, ${band}`,
-      sunset: `linear-gradient(100deg, color-mix(in srgb, ${band} 72%, #000) 0%, ${band} 55%, color-mix(in srgb, ${band} 78%, #fff) 100%)`,
+      sunset: wh ? "linear-gradient(100deg, #c3cde0 0%, #ffffff 55%, #e8eff9 100%)" : `linear-gradient(100deg, color-mix(in srgb, ${band} 72%, #000) 0%, ${band} 55%, color-mix(in srgb, ${band} 78%, #fff) 100%)`,
     };
+    return styles[v] || band; };
     /* no seasonal or holiday headers (Sean, 17 Nov 2026: "get rid of ... any holiday or seasonal themes") */
     const LIST = [["plain", "Plain"], ["pinstripes", "Pinstripes"], ["seams", "Seams"], ["argyle", "Argyle"], ["diamonds", "Diamonds"], ["sunset", "Sunset"]];
     const get = () => { try { const v = localStorage.getItem("draft2027.hdr"); return LIST.some((x) => x[0] === v) ? v : "plain"; } catch (e) { return "plain"; } };
     const set = (v) => { try { localStorage.setItem("draft2027.hdr", v); } catch (e) {} sync(); };
     function sync() {
       const v = get(), root = document.documentElement;
-      const bg = styles[v];
-      if (bg && v !== "plain") { root.style.setProperty("--hdrbg", bg); root.dataset.hdr = v; } else { root.style.removeProperty("--hdrbg"); delete root.dataset.hdr; }
+      const bg = art(v);
+      if (v !== "plain") { root.style.setProperty("--hdrbg", bg); root.dataset.hdr = v; } else { root.style.removeProperty("--hdrbg"); delete root.dataset.hdr; }
       if (v === "plain") root.dataset.hdrplain = "1"; else delete root.dataset.hdrplain;
       // the phone's bottom bar wears the header's art too (Sean, 2 Nov 2026: "add the fall leaves theme to the bottom page selection bar")
       const barbg = v === "plain" ? null : bg;
       if (barbg) { root.style.setProperty("--pbarart", barbg); root.dataset.pbarart = "1"; } else { root.style.removeProperty("--pbarart"); delete root.dataset.pbarart; }
       root.style.removeProperty("--hdrc");
       const meta = document.querySelector('meta[name="theme-color"]'), band2 = getComputedStyle(root).getPropertyValue("--band2").trim();   // the iPhone's status bar: the band
-      if (meta && band2) meta.content = root.dataset.view === "mobile" ? (getComputedStyle(root).getPropertyValue("--phsep").trim() || "#c8102e") : band2;
+      if (meta && band2) meta.content = root.dataset.view === "mobile" || root.dataset.scheme === "navywhite" ? (getComputedStyle(root).getPropertyValue("--phsep").trim() || "#c8102e") : band2;
     }
-    const preview = (v) => styles[v] || band;   // a look's background on its own (the Appearance tiles)
-    return { LIST, get, set, sync, preview };
+    new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-scheme", "data-dk"] });   /* light to dark, or another scheme: the art's ground changes */
+    return { LIST, get, set, sync, preview: art };   /* preview: a look's background on its own (the Appearance tiles) */
   })();
   // no credit line under the pages any more: it's at the end of the Stat glossary (minimal pass 5)
   readTokens(); readMode(); ensureSortValid(); render(); setTb(); watchBuild(); registerSW(); lockPortrait(); HDR.sync();

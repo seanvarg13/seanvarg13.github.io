@@ -4418,7 +4418,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* Fantasy's second heading clear of the line above it */
   #xboard .btabbody .fantbox > .rollhd ~ .rollhd { margin-top: 20px !important; }
   /* the popup on a computer has the page's own margins (6% of the window, 96px at most): the name, the season table and the projections had run wider than the rest */
-  :root:not([data-view="mobile"]) #xboard.xpop > :is(section, div):not(.pgbar):not(.pagehead):not(.pbelow2):not(.ppage) { margin-left: calc(min(6vw, 96px) - 20px) !important; margin-right: calc(min(6vw, 96px) - 20px) !important; }
+  :root:not([data-view="mobile"]) #xboard.xpop > :is(section, div):not(.pgbar):not(.pagehead):not(.pbelow2):not(.ppage):not(.pgrule) { margin-left: calc(min(6vw, 96px) - 20px) !important; margin-right: calc(min(6vw, 96px) - 20px) !important; }
   :root:not([data-view="mobile"]) #xboard.xpop > :is(.pgbar, .pbelow2) { padding-left: min(6vw, 96px) !important; padding-right: min(6vw, 96px) !important; }
   /* the reds that mark a loss or bad luck, lighter on a dark page */
   @media (prefers-color-scheme: dark) {
@@ -4545,4 +4545,70 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root body[data-band="off"] :is(#mkroom, .fanttiles) { --rowband: #ffffff !important; }
   /* an opened draft's tables and Trends', the only ones that never had bands */
   :root body #pitchboard .mkhist table.sbt:is(.mkteam, .mkteams, .mkdone, .mktrt) tbody tr:nth-child(even):not(.mkmine):not(.tot) td { background: var(--rowband) !important; }
+}
+/* Appearance's header looks (Pinstripes, Seams …) on a phone too, top bar and bottom: the phone's own header color had covered them */
+@layer now {
+  :root[data-view="mobile"][data-hdr] body header.top { background: var(--hdrbg) !important; }
+  :root[data-view="mobile"][data-hdr] body .phtop { background: transparent !important; }
+  :root[data-view="mobile"][data-pbarart] body .pbar { background: var(--pbarart) !important; }
+}
+/* THE WHITE HELMET (Sean, 22 Dec 2026: "The cowboys uniform had a white helmet ... white headers ... the text and stuff being the navy", then "B and then also do
+   C so make the top and bottom white and also make the headers white"): in the light every header is white with navy type, the top and bottom bars, the player's
+   banner, the menu bars, table heads, box heads and tabs; the helmet's stripe (navy, white, navy) runs under the top bar, over the bottom one and under a table's
+   head. What's picked is navy with white type. A dark page keeps its navy headers (themes.js marks it data-dk); the draft room is drawn light on both */
+@layer now {
+  /* the top bar */
+  :root[data-scheme="navywhite"]:not([data-dk]) body header.top { background: var(--hdrbg, #ffffff) !important; color: #1f2a44 !important; }   /* --hdrbg: a look picked in Appearance ▸ Header */
+  :root[data-scheme="navywhite"]:not([data-dk]) body .phtop { background: transparent !important; color: #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body header.top { border-bottom: 9px double #1f2a44 !important; box-shadow: none !important; }
+  :root[data-scheme="navywhite"]:not([data-dk])[data-view="mobile"] body header.top { border-bottom-width: 6px !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body header.top::before { display: none !important; }
+  /* on a player's page the banner is part of the helmet: a silver line here, the stripe under the banner (.pgrule, which pins with the bar) */
+  :root[data-scheme="navywhite"]:not([data-dk]) body:is([data-mode="player"], .xpopon):not(.psearchon) header.top { border-bottom: 1px solid #cfd4dd !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body header.top .modes > a { color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body header.top .modes > a:hover { box-shadow: inset 0 -3px 0 #b4bbc6 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body header.top .modes > a[aria-current] { color: #1f2a44 !important; box-shadow: inset 0 -5px 0 0 #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body header.top .gsearch input { background: #ffffff !important; color: #1f2a44 !important; border: 1.5px solid #1f2a44 !important; outline: 0 !important; box-shadow: none !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body header.top .pscancel { color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body .phtop :is(.phbtn, .phmark) { color: #1f2a44 !important; filter: none !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body .phtop .phmark img { border-color: #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body .phtop .phthrua span.phthru { background: #ffffff !important; border: 1.5px solid #1f2a44 !important; box-shadow: none !important; }
+  /* the phone's bottom bar */
+  :root[data-scheme="navywhite"]:not([data-dk])[data-view="mobile"] body .pbar { background: var(--pbarart, #ffffff) !important; border-top: 6px double #1f2a44 !important; box-shadow: none !important; }
+  :root[data-scheme="navywhite"]:not([data-dk])[data-view="mobile"] body .pbar > :is(a, button) { color: #5d6679 !important; opacity: 1 !important; text-shadow: none !important; }
+  :root[data-scheme="navywhite"]:not([data-dk])[data-view="mobile"] body .pbar svg { filter: none !important; }
+  :root[data-scheme="navywhite"]:not([data-dk])[data-view="mobile"] body .pbar > :is([aria-current="page"], button[aria-expanded="true"]) { color: #1f2a44 !important; }
+  /* the player's banner, on his page and in the popup */
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard :is(.pgbar, .cardtop, .pagehead, .pagehead .mplate, .pagehead .pbsum, .pbfantband) { background: #ffffff !important; background-image: none !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard :is(.pgbar, .pagehead) :is(.pgbname, .pbline, .pbline *, .pbsl, .pbsh, .pbsv), :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pbfantband :is(.outline27, .pbfanthd) { color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; text-shadow: none !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pagehead :is(.uchip, .uchip *) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar .pgctl, :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar .pgctl * { background: #1f2a44 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid #ffffff !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar .pgx { background: #1f2a44 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; border-color: #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar3 > .pgbrk { background: #cfd4dd !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pbsum, :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pbfantband { border-top-color: #cfd4dd !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pbsrow .sep { border-left-color: #cfd4dd !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard > .pgrule { display: block !important; height: 6px !important; margin-bottom: 0 !important; background: linear-gradient(#1f2a44 0 2px, #ffffff 2px 4px, #1f2a44 4px 6px) !important; }
+  /* his tabs */
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard .btabs .btab { background: #ffffff !important; color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; border: 2px solid #1f2a44 !important; box-shadow: none !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard .btabs .btab:is(.on, [aria-selected="true"]), :root[data-scheme="navywhite"]:not([data-dk]) body #xboard .btabs .btab:is(.on, [aria-selected="true"]) :is(b, span) { background: #1f2a44 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  /* the menu bars */
+  :root[data-scheme="navywhite"]:not([data-dk]) body .sbviews { background: #ffffff !important; border: 2px solid #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body .sbviews :is(.sbview, .pgpick, .pgpick *) { background: transparent !important; color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body .sbviews .sbview:is(.on, [aria-pressed="true"], [aria-current]) { background: #1f2a44 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  /* the boxes' heads */
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard .pbinfo .pbinfohd { background: #ffffff !important; color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; border-bottom: 4px double #1f2a44 !important; }
+  /* table heads: every table on the site, the Leaderboard's own head, and the names a long Game Log repeats each month */
+  :root[data-scheme="navywhite"]:not([data-dk]) body :is(#hub, #xboard, #pitchboard, #pboard, .fxwin, .modal, .pop) table thead :is(th, td):not(.gapc), :root[data-scheme="navywhite"]:not([data-dk]) body table tr.gmhd th:not(.gapc), :root[data-scheme="navywhite"]:not([data-dk]) body :is(#colhead, #colhead .h), :root[data-scheme="navywhite"] body #mkroom table thead :is(th, td) { background: #ffffff !important; color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body :is(#hub, #xboard, #pitchboard, #pboard, .fxwin, .modal, .pop) table thead tr:last-child > :is(th, td):not(.gapc), :root[data-scheme="navywhite"] body #mkroom table thead tr:last-child > :is(th, td) { border-bottom: 4px double #1f2a44 !important; box-shadow: none !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body :is(#hub, #xboard, #pitchboard, #pboard, .fxwin, .modal, .pop) table thead tr:first-child > :is(th, td):not(.gapc), :root[data-scheme="navywhite"] body #mkroom table thead tr:first-child > :is(th, td) { border-top: 2px solid #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body table.sbt thead tr.over th { border-bottom: 1px solid #b4bbc6 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body table.sbt :is(thead, thead tr) { background: transparent !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #colhead { border-top: 2px solid #1f2a44 !important; border-bottom: 4px double #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #colhead button.h[aria-sort], :root[data-scheme="navywhite"]:not([data-dk]) body #hub .hsec table thead tr:not(.over) :is(th.lit, th.sorted) { background: #1f2a44 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; box-shadow: none !important; }
+  /* the page numbers under a list */
+  :root[data-scheme="navywhite"]:not([data-dk]) body #pagerbot { background: #ffffff !important; color: #1f2a44 !important; border-top: 2px solid #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #pagerbot :is(span, label, .pdots) { color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #pagerbot .pbtn { box-shadow: inset 0 0 0 1.5px #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #pagerbot select { border: 1.5px solid #1f2a44 !important; box-shadow: none !important; }
 }
