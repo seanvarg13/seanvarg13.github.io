@@ -4553,9 +4553,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-view="mobile"][data-pbarart] body .pbar { background: var(--pbarart) !important; }
 }
 /* THE WHITE HELMET (Sean, 22 Dec 2026: "The cowboys uniform had a white helmet ... white headers ... the text and stuff being the navy", then "B and then also do
-   C so make the top and bottom white and also make the headers white"): in the light every header is white with navy type, the top and bottom bars, the player's
-   banner, the menu bars, table heads, box heads and tabs; the helmet's stripe (navy, white, navy) runs under the top bar, over the bottom one and under a table's
-   head. What's picked is navy with white type. A dark page keeps its navy headers (themes.js marks it data-dk); the draft room is drawn light on both */
+   C so make the top and bottom white and also make the headers white"): in the light the headers are white with navy type, the top and bottom bars, the player's
+   banner, the menu bars, box heads and tabs; the helmet's stripe (navy, white, navy) runs under the top bar, over the bottom one and under the banner. Table heads
+   stay navy ("can those still be the navy", the same evening). What's picked is navy with white type. A dark page keeps navy headers (themes.js marks it data-dk) */
 @layer now {
   /* the top bar */
   :root[data-scheme="navywhite"]:not([data-dk]) body header.top { background: var(--hdrbg, #ffffff) !important; color: #1f2a44 !important; }   /* --hdrbg: a look picked in Appearance ▸ Header */
@@ -4598,14 +4598,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="navywhite"]:not([data-dk]) body .sbviews .sbview:is(.on, [aria-pressed="true"], [aria-current]) { background: #1f2a44 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   /* the boxes' heads */
   :root[data-scheme="navywhite"]:not([data-dk]) body #xboard .pbinfo .pbinfohd { background: #ffffff !important; color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; border-bottom: 4px double #1f2a44 !important; }
-  /* table heads: every table on the site, the Leaderboard's own head, and the names a long Game Log repeats each month */
-  :root[data-scheme="navywhite"]:not([data-dk]) body :is(#hub, #xboard, #pitchboard, #pboard, .fxwin, .modal, .pop) table thead :is(th, td):not(.gapc), :root[data-scheme="navywhite"]:not([data-dk]) body table tr.gmhd th:not(.gapc), :root[data-scheme="navywhite"]:not([data-dk]) body :is(#colhead, #colhead .h), :root[data-scheme="navywhite"] body #mkroom table thead :is(th, td) { background: #ffffff !important; color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; }
-  :root[data-scheme="navywhite"]:not([data-dk]) body :is(#hub, #xboard, #pitchboard, #pboard, .fxwin, .modal, .pop) table thead tr:last-child > :is(th, td):not(.gapc), :root[data-scheme="navywhite"] body #mkroom table thead tr:last-child > :is(th, td) { border-bottom: 4px double #1f2a44 !important; box-shadow: none !important; }
-  :root[data-scheme="navywhite"]:not([data-dk]) body :is(#hub, #xboard, #pitchboard, #pboard, .fxwin, .modal, .pop) table thead tr:first-child > :is(th, td):not(.gapc), :root[data-scheme="navywhite"] body #mkroom table thead tr:first-child > :is(th, td) { border-top: 2px solid #1f2a44 !important; }
-  :root[data-scheme="navywhite"]:not([data-dk]) body table.sbt thead tr.over th { border-bottom: 1px solid #b4bbc6 !important; }
-  :root[data-scheme="navywhite"]:not([data-dk]) body table.sbt :is(thead, thead tr) { background: transparent !important; }
-  :root[data-scheme="navywhite"]:not([data-dk]) body #colhead { border-top: 2px solid #1f2a44 !important; border-bottom: 4px double #1f2a44 !important; }
-  :root[data-scheme="navywhite"]:not([data-dk]) body #colhead button.h[aria-sort], :root[data-scheme="navywhite"]:not([data-dk]) body #hub .hsec table thead tr:not(.over) :is(th.lit, th.sorted) { background: #1f2a44 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; box-shadow: none !important; }
   /* the page numbers under a list */
   :root[data-scheme="navywhite"]:not([data-dk]) body #pagerbot { background: #ffffff !important; color: #1f2a44 !important; border-top: 2px solid #1f2a44 !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body #pagerbot :is(span, label, .pdots) { color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; }
