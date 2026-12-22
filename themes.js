@@ -64,10 +64,10 @@ window.DRAFT_THEMES = (function () {
       dark: { accent: "#9cc6e8", "accent-2-ink": "#0f213d", "accent-2-dim": "rgba(15, 33, 61, 0.85)", "on-fill-line": "rgba(15, 33, 61, 0.35)", "tab-ink": "#0f213d", "accent-2-text": "#9cc6e8", ink: "#edf3fa", "ink-2": "#b7c5d8", hover: "#1b2b45", "accent-wash": "rgba(123, 175, 212, 0.22)" },
     },
     "unc-navy": {
-      name: "Carolina navy", blurb: "UNC — navy carries the site, Carolina blue is the highlight.",
-      light: { accent: "#13294b", "accent-2": "#13294b", ...onDark(), "accent-2-text": "#4b9cd3", pop: "#7bafd4", rule: "#7bafd4", "stripe-line": "transparent", "accent-wash": "rgba(75, 156, 211, 0.16)", ink: "#13294b", "ink-2": "#3a4a66", hover: "#e9f1f9", band: "#13294b",
+      name: "Carolina navy", blurb: "UNC — navy carries the site, Carolina blue is the highlight.",   /* the default since 22 Dec 2026 (option A of the theme mockups): styles.css's data-scheme="unc-navy" block has its picked states */
+      light: { phsep: "#13294b", accent: "#13294b", "accent-2": "#13294b", ...onDark(), "accent-2-text": "#4b9cd3", pop: "#7bafd4", rule: "#7bafd4", "stripe-line": "transparent", "accent-wash": "rgba(75, 156, 211, 0.16)", ink: "#13294b", "ink-2": "#3a4a66", hover: "#e9f1f9", band: "#13294b",
                btn: "#7bafd4", "btn-ink": "#13294b", "btn-line": "#7bafd4", "tab-fill": "#7bafd4", "tab-ink": "#13294b" },
-      dark: { accent: "#9cc6e8", "accent-2": "#122747", "accent-2-text": "#8dc0ee", pop: "#8dc0ee", rule: "#8dc0ee", ink: "#edf3fa", "ink-2": "#b7c5d8", hover: "#1b2b45", "accent-wash": "rgba(123, 175, 212, 0.2)",
+      dark: { accent: "#9cc6e8", "accent-2": "#13294b", "accent-2-text": "#8dc0ee", pop: "#8dc0ee", rule: "#8dc0ee", ink: "#edf3fa", "ink-2": "#b7c5d8", hover: "#1b2b45", "accent-wash": "rgba(123, 175, 212, 0.2)",
               btn: "#7bafd4", "btn-ink": "#0f213d", "btn-line": "#7bafd4", "tab-fill": "#7bafd4", "tab-ink": "#0f213d" },
     },
     titans: {
@@ -283,8 +283,8 @@ window.DRAFT_THEMES = (function () {
   };
 
   const LS = { scheme: "draft2027.scheme", font: "draft2027.font", theme: "draft2027.theme", view: "draft2027.view" };
-  const DEFAULTS = Object.assign({ scheme: "unc", font: "studio", theme: "system", view: "auto" }, window.DRAFT_DEFAULTS || {});
-  if (!S[DEFAULTS.scheme]) DEFAULTS.scheme = "unc";
+  const DEFAULTS = Object.assign({ scheme: "unc-navy", font: "studio", theme: "system", view: "auto" }, window.DRAFT_DEFAULTS || {});
+  if (!S[DEFAULTS.scheme]) DEFAULTS.scheme = "unc-navy";
   if (!F[DEFAULTS.font]) DEFAULTS.font = "studio";
   const get = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
@@ -295,6 +295,8 @@ window.DRAFT_THEMES = (function () {
   try { if (!localStorage.getItem("draft2027.titans1")) { localStorage.setItem("draft2027.titans1", "1"); localStorage.removeItem(LS.scheme); } } catch { /* private mode */ }
   /* UNC is the default (Sean, 17 Nov 2026): every device moves to it once, as Titans did */
   try { if (!localStorage.getItem("draft2027.unc1")) { localStorage.setItem("draft2027.unc1", "1"); localStorage.removeItem(LS.scheme); } } catch { /* private mode */ }
+  /* navy bars (Sean, 22 Dec 2026: "Do option A"): the same move once more; his own colours stay saved in the customizer */
+  try { if (!localStorage.getItem("draft2027.navy1")) { localStorage.setItem("draft2027.navy1", "1"); localStorage.removeItem(LS.scheme); } } catch { /* private mode */ }
   const current = () => ({
     scheme: S[get(LS.scheme)] ? get(LS.scheme) : DEFAULTS.scheme,
     font: F[get(LS.font)] ? get(LS.font) : DEFAULTS.font,
@@ -330,7 +332,7 @@ window.DRAFT_THEMES = (function () {
     root.style.setProperty("--band2-sel-ink", selInk ? "#ffffff" : inkDay);
     // the rule under the phone's top bar (30 Oct 2026: "a line break or bar or separator between the site header and yordans header"): the red
     // stripe where the scheme has one that shows on its band, else its hairline colour (UNC's Carolina blue under navy), else red or white
-    root.style.setProperty("--phsep", [tokens["stripe-line"], tokens.rule, "#c8102e", "#ffffff"].find((c) => ratio(c, band) >= 1.5) || "#c8102e");
+    root.style.setProperty("--phsep", tokens.phsep || [tokens["stripe-line"], tokens.rule, "#c8102e", "#ffffff"].find((c) => ratio(c, band) >= 1.5) || "#c8102e");
     // black outlines on every scheme with outlines (Sean, 1 Nov 2026: "I want the black outline to be a thing for all the non jets themed themes"):
     // in light mode the frame, rail, button-line and soft-line tokens are black whatever the scheme says; dark mode and the flat (Jets) look keep theirs
     // (the customizer's Lines colour in place of black, and as the tables' lines, --xl, since 1 Nov 2026)

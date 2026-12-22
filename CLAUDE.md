@@ -1122,7 +1122,14 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Dark mode**: the row band was a fixed near-white (10 Dec), so every other row's white names couldn't be read. It is `--rowband` now, with a dark value; use it for any banded row. The Committee chip and the page-size menu were white on white / navy on black.
   - **Phone**: the season table sits 26px under Bio / Playing time (the 16 Dec row wrapper had left 156px), and the Lineups / Rotations tables line up with their bar (12px each side).
   - **Desktop Movers' Δ column was invisible** in every mode: it used `--stripe-line`, which is clear on Carolina blue. It is `--delta-ink`, red, lighter in the dark. Never colour text with `--stripe-line`.
-  - **Theme options mocked up, nothing built**: A navy bars, B today's light blue with navy type on it, C white bars. White type on Carolina blue is 2.4 to 1 contrast (4.5 is the readable minimum); navy on it is about 6. Waiting on his pick.
+  - **Theme options mocked up, A was built, see the next entry**: A navy bars, B today's light blue with navy type on it, C white bars. White type on Carolina blue is 2.4 to 1 contrast (4.5 is the readable minimum); navy on it is about 6.
+
+* **Navy bars: Carolina navy is the default theme (Sean, 22 Dec 2026: "Do option A")**: navy carries every bar, header, table head and the player banner on a phone and a desktop alike; Carolina blue (navy type on it) marks only what's picked — the current page, the sorted column, the page number, Regular Season | Playoffs, the Settings tab, Job safe — and the thin rules on navy.
+  - **Where**: the `unc-navy` scheme in `themes.js` (its `phsep` token keeps the phone's header and the bars' outline navy), with its picked states in the `data-scheme="unc-navy"` block at the end of `styles.css`. A new picked state on a band needs a line there, or it draws navy on navy.
+  - **Every device moves to it once** (`draft2027.navy1`, as the UNC move did); a colour he set in the customizer stays saved there. The light-blue look is still the `unc` scheme: to go back, make it the default in `themes.js` and `defaults.js` with a new one-time flag.
+  - **One name size**: Movers, Bullpens and Depth charts names are 13px like the Leaderboard's and home's (they were 15).
+  - **Dark mode, the draft room and the Fantasy boxes**: both are drawn on white, so they take the light palette inside (`#mkroom`, `.fanttiles`); their type had been near-white on white.
+  - Checked with a contrast scan (every piece of text against its ground) over ~50 page states a size, light and dark: nothing on a bar under 2.6 to 1. What's left under it is white type on the pale middle of the heat map, as before.
 
 ## 9. Things only Sean can do
 
