@@ -20,7 +20,8 @@ const IPHONE = { ...PHONE, viewport: { width: 393, height: 793 } }, STRIP = 34;
 // × has to be there still. → what's wrong, a line each
 const END = (strip) => {
   const cs = getComputedStyle, shown = (e) => e.getClientRects().length > 0 && cs(e).visibility !== "hidden", one = (q) => [...document.querySelectorAll(q)].find(shown), R = (e) => e.getBoundingClientRect(), doc = document.scrollingElement;
-  const win = one(".fxwin"), root = win || one("#xboard.xpop") || one("#mkroom") || document.body, bars = win ? [] : [...document.querySelectorAll(".pbar, #mkroom .mknav")].filter(shown).map((e) => R(e).top).filter((y) => y > innerHeight / 2);
+  const over = (e) => { const r = R(e), q = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(24, r.height / 2)); return !!q && e.contains(q); };   // not covered: his page over the draft room hides the room's own tabs on a computer
+  const win = one(".fxwin"), root = win || one("#xboard.xpop") || one("#mkroom") || document.body, bars = win ? [] : [...document.querySelectorAll(".pbar, #mkroom .mknav")].filter((e) => shown(e) && over(e)).map((e) => R(e).top).filter((y) => y > innerHeight / 2);
   const foot = win ? R(win).bottom : bars.length ? Math.min(...bars) : innerHeight - strip, bad = [], first = root === document.body ? doc : root;
   const folded = (e) => { for (let d = e.closest("details:not([open])"); d; d = d.parentElement.closest("details:not([open])")) if (!(d.firstElementChild && d.firstElementChild.contains(e))) return true; return false; };
   const S = [first, ...root.querySelectorAll("*")].filter((e, i) => !i || (e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(cs(e).overflowY) && shown(e))), was = S.map((x) => x.scrollTop);
@@ -31,6 +32,10 @@ const END = (strip) => {
     if (low > foot + 4) bad.push(`scrolled to the end, "${who}" sits ${Math.round(low - foot)} px under the ${bars.length ? "bottom bar" : win ? "window's edge" : "screen's foot"}`);
     if (x !== first && x.matches(".sbscroll, .brscroll, .pbscroll, .board-scroll, .mklist") && x.clientHeight < 130 && x.scrollHeight > 4 * x.clientHeight) bad.push(`a table's window is ${x.clientHeight} px tall for ${x.scrollHeight} px of rows`); }
   const X = one(".mkhubx, #xboard.xpop .xpopx"); if (X && (R(X).bottom < 4 || R(X).top > innerHeight)) bad.push("the × scrolled away");
+  // a player's page from the top down (22 Dec 2026: in the draft room his 2027 boxes had slid over his tabs, and a gray strip showed under the top bar)
+  const xb = one("#xboard"), card = xb && xb.querySelector(":scope > .cardtop"), tabs = xb && xb.querySelector(":scope > .ptabs"), hd = one("header.top");
+  if (card && tabs && R(tabs).top < R(card).bottom - 2) bad.push(`his tabs start ${Math.round(R(card).bottom - R(tabs).top)} px up inside his banner`);
+  if (card && hd && xb.matches(".xpop") && Math.abs(R(xb).top - R(hd).bottom) > 1) bad.push(`his window starts ${Math.round(R(xb).top - R(hd).bottom)} px from the top bar`);
   S.forEach((x, i) => { x.scrollTop = was[i]; }); return bad;
 };
 
@@ -194,6 +199,7 @@ function minorsId() {
         await pg.evaluate(() => document.querySelector("#mkroom .mklist .pbname").click());
         await until(() => { const x = document.querySelector("#xboard"), b = x && x.getBoundingClientRect(); return x && !x.hidden && x.classList.contains("xpop") && !!x.querySelector(".pgbar") && document.querySelector("#modal").hidden
           && b.height > 200 && x.contains(document.elementFromPoint(innerWidth / 2, (b.top + b.bottom) / 2)); });   /* his page over the room; the clock keeps running (6 Dec 2026) */
+        await count("#xboard.xpop .ptabs .btab", 1, 60000); await foot("his page in the room");
         await pg.keyboard.press("Escape"); await until(() => document.querySelector("#xboard").hidden && !document.querySelector("#mkroom").hidden && !/Paused/.test(document.querySelector("#mkclock").textContent));
         await pg.evaluate((ph) => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Settings/.test(x.textContent)).click(), name.startsWith("phone")); await until(() => !!document.querySelector("#mkroom .mksetpane")); await foot("the room's Settings");
         await pg.evaluate((ph) => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Board/.test(x.textContent)).click(), name.startsWith("phone")); await until(() => !document.querySelector("#mkroom .mksetpane"));
