@@ -1178,6 +1178,7 @@
       if (pkAcc && !parksReady()) ensureParks();   /* a past season's day file comes through ds.load, not ensureDays: ask for the table here too */
       const [ipa, ihr, ihh, ibip, ipu, ifp, ifc, ifo] = ["pa", "hr", "h", "bip", "mxpu", "mxfbp", "mxfbc", "mxfbo"].map((k) => f.indexOf(k));
       let hasEvs = false, hasBk = false, hasDir = false, lo = w.lo, outsS = 0;
+      const sumI = [], acc = []; f.forEach((k, i) => { if (i >= 3 && k !== "gs" && k !== "evs" && k !== "evbk" && k !== "pk") { sumI.push(i); acc.push(0); } });   // plain loops, not a closure per field: every window's rows pass here
       if (w.last) {   // trailing window: the fewest most-recent game days that reach N PA (hitters) / N IP (pitchers)
         const si = f.indexOf(p.type === "P" ? "outs" : "pa"), need = p.type === "P" ? 3 * w.last : w.last, byDay = new Map();
         for (const row of rowsOf(p)) { if (row[0] > w.hi || (hand >= 0 && row[1] !== hand) || (home >= 0 && row[2] !== home) || !roleOK(row)) continue; byDay.set(row[0], (byDay.get(row[0]) || 0) + row[si]); }
@@ -1187,7 +1188,7 @@
       for (const row of rowsOf(p)) {
         if (row[0] < lo || row[0] > w.hi || (hand >= 0 && row[1] !== hand) || (home >= 0 && row[2] !== home) || !roleOK(row)) continue;
         dayset.add(row[0]);
-        f.forEach((k, i) => { if (i >= 3 && k !== "gs" && k !== "evs" && k !== "evbk" && k !== "pk" && row[i] != null) t[k] += row[i]; });   // older files lack trailing fields (or carry null where a later field was padded in)
+        for (let j = 0; j < sumI.length; j++) { const x = row[sumI[j]]; if (x != null) acc[j] += x; }   // older files lack trailing fields (or carry null where a later field was padded in)
         if (pkhi >= 0 && row[pkhi] != null) hasPkS = true;
         if (pkAcc && row[pki] != null && row[pki] >= 0) { const side = p.bats === "S" ? (row[1] ? "L" : "R") : p.bats || "R", key = row[pki] + side; let a = pkAcc.get(key); if (!a) pkAcc.set(key, (a = { code: row[pki], side, pa: 0, fb: 0, nh: 0, nhh: 0 }));
           const hr0 = row[ihr] || 0; a.pa += row[ipa] || 0; a.fb += (row[ipu] || 0) + (row[ifp] || 0) + (row[ifc] || 0) + (row[ifo] || 0); a.nh += (row[ibip] || 0) - hr0; a.nhh += (row[ihh] || 0) - hr0; }
@@ -1198,6 +1199,7 @@
           if (bki >= 0 && Array.isArray(row[bki])) { hasBk = true; row[bki].forEach((b, j) => { if (b >= 0 && row[ei][j] != null) { mxe[b] = (mxe[b] || 0) + row[ei][j]; mxn[b] = (mxn[b] || 0) + 1; } }); } }   // EV by Mix bucket
         if (dni >= 0 && row[dni] !== undefined) hasDir = true;
       }
+      sumI.forEach((i, j) => { t[f[i]] += acc[j]; });
       evs.sort((x, y) => x - y);
       const q90 = hasEvs && evs.length ? (() => { const pos = 0.9 * (evs.length - 1), lo = Math.floor(pos); return Math.round(10 * (evs[lo] + (evs[Math.min(lo + 1, evs.length - 1)] - evs[lo]) * (pos - lo))) / 10; })() : null;
       const games = DS.hist && role < 0 ? (p.ctx.G ?? null) : dayset.size;
@@ -1417,9 +1419,9 @@
       if (o) {
         const st = o.games.filter((g) => g.GS), wk = weeks(o.games);
         const fill = (x, L, games) => { if (!L) return; const t = fPts(w.P, L); out[x + "fpts"] = Math.round(t); out[x + "fpg"] = per(t, o.games.length, 2); out[x + "fpip"] = per(t, o.IP, 2);
-          out[x + "fpgs"] = st.length ? rd(games.filter((g) => g.GS).reduce((a, g) => a + fPts(w.P, g), 0) / st.length, 1) : null; out[x + "fpwk"] = per(t, wk, 1); };
-        fill("", o, o.games);
-        const N = fPLines(o, v, null).N; if (N) fill("x", N, fSpread(o, N, o.games));   // the luck-neutral line spread back over his games for the per-start number
+          out[x + "fpgs"] = st.length ? rd(games.reduce((a, g) => a + fPts(w.P, g), 0) / st.length, 1) : null; out[x + "fpwk"] = per(t, wk, 1); };
+        fill("", o, st);
+        const N = fPLines(o, v, null).N; if (N) fill("x", N, fSpread(o, N, st));   // the luck-neutral line spread back over his games for the per-start number
       }
     }
     v.m = Object.assign({}, v.m, out); v._fg = fantGen;
@@ -4281,7 +4283,9 @@
   const openCard = (p, tab) => openPlayer(p, { tab });   // his page (8 Oct 2026), not a popup
   const whenBuilt = (b) => { const d = b ? new Date(b.replace(" ", "T") + "Z") : null; return d && !isNaN(d) ? d.toLocaleString(undefined, { weekday: "short", hour: "numeric", minute: "2-digit" }) : b || ""; };
   // November 1 to March 15, New York time: no regular-season games, so home turns to next year and the Weekly Planner steps aside
-  function offSeason() { const d = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" })), mo = d.getMonth() + 1, dy = d.getDate(); return mo >= 11 || mo <= 2 || (mo === 3 && dy <= 15); }
+  let offAt = -1, offIs = false;
+  function offSeason() { const now = Math.floor(Date.now() / 6e4); if (now !== offAt) { offAt = now; offIs = offSeasonNow(); } return offIs; }
+  function offSeasonNow() { const d = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" })), mo = d.getMonth() + 1, dy = d.getDate(); return mo >= 11 || mo <= 2 || (mo === 3 && dy <= 15); }
   // Movers (Fixing the flaw until 18 Oct 2026) — the rows for home's card and the page (Sean, 16 Oct 2026: "expand the fixing the flaw table and see the whole table ...
   // its own page"): every 200+ PA hitter's xwOBA build-up pieces on the full season, each swapped alone into the league's set and priced in
   // wOBA points; elite = his two best worth FX.elite together, the flaws = his two worst at FX.flaw or under; each flaw piece re-read over the
@@ -4541,8 +4545,9 @@
     if (side === "H") {
       const by = `by Δ xwOBA ${fxSet.sort === "cred" ? "× credibility" : "if it held"}`;
       title("Hitting Movers", PH ? by : `${by} · elite but for one piece, and that piece moved`);
-      if (!prevMode && !daysReady("H")) { say(daysBad.H ? "Couldn't load the game-by-game data." : "Loading game-by-game data…"); return; }
-      const R = flawRows(fxSet.win), { cand } = R, rows = R.rows.filter((r) => inPos2(r.p)).sort((a, b) => fxSet.sort === "cred" ? b.cgain - a.cgain : b.gain - a.gain);
+      const S = !prevMode && wcur === "30" && !(daysReady("H") && (fxPrevDS() || failed.has(`hist/${fxPrevKey()}.js`))) ? mvStored("H") : null;
+      if (!prevMode && !S && !daysReady("H")) { say(daysBad.H ? "Couldn't load the game-by-game data." : "Loading game-by-game data…"); return; }
+      const R = S || flawRows(fxSet.win), { cand } = R, rows = R.rows.filter((r) => inPos2(r.p)).sort((a, b) => fxSet.sort === "cred" ? b.cgain - a.cgain : b.gain - a.gain);
       if (R.loading) { say(`Loading the ${Y0} season…`); return; }
       const elite = PH ? "" : ` · ${cand} elite with a flaw${prevMode ? ` in ${Y0}` : ""}`;   // a phone's line keeps to the count and the window
       count.textContent = (allPos ? `${rows.length} hitters${elite}` : `${rows.length} at ${pos} · ${R.rows.length} hitters${elite}`) + ` · ${WIN}`;
@@ -4555,8 +4560,8 @@
       const groups = PH ? [["", 2], ["The flaw", 2], [wsLab("xwOBA"), 3]] : [["", 4], ["The flaw", 5], [wsLab("xwOBA"), 3]];
       const { t, tb, fin, wrap } = brTable(groups, heads, "pbt flawt"); pin(t);
       rows.forEach((r, i) => {
-        const tr = el("tr"), who = el("td", "l nm f3"), b = el("button", "linkbtn pbname", r.p.name); b.type = "button"; b.addEventListener("click", () => flawPop(r, fxSet.win)); who.append(b);
-        const held = heatTd(el("td", "c", fw(r.held)), refH.length ? insertPct(refH, r.held) : null), dl = el("td", "c up", "+" + Math.round(wrcOn() ? wrcPts(r.gain / 1000) : r.gain)); dl.style.color = "var(--stripe-line, #c8102e)"; dl.style.fontWeight = "700";
+        const tr = el("tr"), who = el("td", "l nm f3"), b = el("button", "linkbtn pbname", r.p.name); b.type = "button"; b.addEventListener("click", () => (R.stored ? flawPopSoon(r.id, "30") : flawPop(r, fxSet.win))); who.append(b);
+        const held = heatTd(el("td", "c", fw(r.held)), refH.length ? insertPct(refH, r.held) : null), dl = el("td", "c up", "+" + Math.round(wrcOn() ? wrcPts(r.gain / 1000) : r.gain)); dl.style.color = "var(--delta-ink, #c8102e)"; dl.style.fontWeight = "700";
         const cred = heatTd(el("td", "c", Math.round(100 * r.cred) + "%"), Math.round(100 * r.cred)); cred.title = r.witness ? `${Y0}: ${r.flaw.f(r.prior)} — ${r.witness === "for" ? "backs the move" : r.witness === "against" ? "the other way" : "in between"}` : prevMode ? "this season's PA against the piece's reliability" : `no ${Y0} line`;
         tr.append(el("td", "rk f1", String(i + 1)), who);
         if (PH) tr.append(el("td", "c", `${r.flaw.lab} ${noPct(r.flaw.f(r.was))} → ${noPct(r.flaw.f(r.now))}`), cred, el("td", "c", fw(r.xw)), held, dl);
@@ -4572,7 +4577,7 @@
     // hitters' table on nERA's pieces. A name opens his page on that window's Game Logs
     const pby = `by Δ nERA ${fxSet.sort === "cred" ? "× credibility" : "if it held"}`;
     title("Pitching Movers", PH ? pby : `${pby} · a stat that moved, and the nERA it's worth if it held all season`);
-    const M = pitchMovers(wcur);
+    const M = (!prevMode && wcur === "30" && !(daysReady("P") && (fxPrevDS() || failed.has(`hist/${fxPrevKey()}.js`))) && mvStored("P")) || pitchMovers(wcur);
     if (M.loading) { say(`Loading the ${Y0} season…`); return; }
     if (M.wait) { say(daysBad.P ? "Couldn't load the pitchers' game-by-game data." : "Loading the pitchers' game-by-game data…"); return; }
     const prow = M.rows.filter((r) => inPos2(r.p)).sort((a, b) => fxSet.sort === "cred" ? b.cgain - a.cgain : b.gain - a.gain);
@@ -4591,7 +4596,7 @@
       const tr = el("tr"), who = el("td", "l nm f3"), b = el("button", "linkbtn pbname", r.p.name); b.type = "button";
       b.addEventListener("click", () => openPlayer(r.p, { win: prevMode ? null : M.win, tab: "games" })); who.append(b);
       const held = heatTd(el("td", "c", f2(r.held)), refP.length ? insertPct(refP, -r.held) : null);
-      const dl = el("td", "c up", "−" + r.gain.toFixed(2)); dl.style.color = "var(--stripe-line, #c8102e)"; dl.style.fontWeight = "700";
+      const dl = el("td", "c up", "−" + r.gain.toFixed(2)); dl.style.color = "var(--delta-ink, #c8102e)"; dl.style.fontWeight = "700";
       const cred = heatTd(el("td", "c", Math.round(100 * r.cred) + "%"), Math.round(100 * r.cred)); cred.title = r.witness ? `${Y0}: ${r.piece} ${pmF(r.prior)} — ${r.witness === "for" ? "backs the move" : r.witness === "against" ? "the other way" : "in between"}` : prevMode ? "this season's batters faced against the stat's reliability" : `no ${Y0} line`;
       tr.append(el("td", "rk f1", String(i + 1)), who);
       if (PH) tr.append(el("td", "c", `${r.piece} ${noPct(pmF(r.was))} → ${noPct(pmF(r.now))}`), cred, el("td", "c", f2(r.nera)), held, dl);
@@ -4619,17 +4624,17 @@
     const Y = String(DATA.meta.season), F = fData(Y);
     if (!F || !F.pitchers) { fEnsure(Y); return null; }
     const thr = F.through || DATA.meta.through, d0 = new Date(thr + "T12:00:00Z"); if (win !== "all") d0.setUTCDate(d0.getUTCDate() - (+win - 1));
-    const lo = win === "all" ? 0 : d0.getUTCFullYear() * 10000 + (d0.getUTCMonth() + 1) * 100 + d0.getUTCDate(), pk = (k) => F.pk.indexOf(k);
+    const lo = win === "all" ? 0 : d0.getUTCFullYear() * 10000 + (d0.getUTCMonth() + 1) * 100 + d0.getUTCDate(), pk = (k) => F.pk.indexOf(k), gI = Object.fromEntries(F.gk.map((k, i) => [k, i]));
     const teams = new Map();
     withWindow(NOWIN, () => withSplit(NONE, () => {   // the full season's rates and pool whatever the Leaderboard's window
       const pl = pool("RP");
       for (const p of DATA.players) {
         if (p.type !== "P" || !p.team || !TEAM_NAMES[p.team]) continue;
         const e = F.pitchers[p.id]; if (!e || !e.g) continue;
-        const rel = (fGamesOf(F, "P", p.id) || []).filter((x) => !x.GS && x.date >= lo);   // relief outings in the window (the game dates are yyyymmdd)
+        const rel = e.g.filter((r) => !r[gI.GS] && r[gI.date] >= lo);   // relief outings in the window (the game dates are yyyymmdd)
         if (!rel.length) continue;
         const w = { g: rel.length, outs: 0, sv: 0, hd: 0, bs: 0, svo: 0, gf: 0 };
-        for (const x of rel) { w.outs += x.OUTS; w.sv += x.SV; w.hd += x.HD; w.bs += x.BS; w.svo += x.SVO; w.gf += x.GF; }
+        for (const r of rel) { w.outs += r[gI.OUTS] || 0; w.sv += r[gI.SV] || 0; w.hd += r[gI.HD] || 0; w.bs += r[gI.BS] || 0; w.svo += r[gI.SVO] || 0; w.gf += r[gI.GF] || 0; }
         const sl = e.s || [], S = { sv: sl[pk("SV")] || 0, hd: sl[pk("HD")] || 0, bs: sl[pk("BS")] || 0, svo: sl[pk("SVO")] || 0 };
         const st = pl.stats.get("P" + p.id) || rankIn("RP", p);
         const arm = { p, w, S, m: V(p).m, pct: (st && st.pct) || {} };
@@ -4837,6 +4842,19 @@
     out.pmovers = pitchMovers("30").rows.slice(0, 4).map((r) => ({ id: r.p.id, mv: `${r.piece} ${np(pmF(r.was))} → ${np(pmF(r.now))}`, nera: r.nera, held: r.held, gain: r.gain }));   // the stat that moved, the nERA if it held (29 Oct 2026)
     homeMemo = { key, val: out }; return out;
   }
+  // the Movers page's own two tables at its default window (30 days), carried in hist/home.js as well (mv, 22 Dec 2026): a fresh page drew nothing until the
+  // 5 MB day file and last season's file were in. Only what the rows show; the live rows take over the moment both files are here
+  const mvPack = () => { const H = flawRows("30"), P = pitchMovers("30"), pick = (r, ks) => { const o = { id: r.p.id }; for (const k of ks) if (r[k] != null) o[k] = r[k]; return o; };
+    return { H: { cand: H.cand, label: H.label, minPA: H.minPA, rows: H.rows.map((r) => Object.assign(pick(r, ["strengths", "was", "now", "xw", "held", "gain", "pa", "cred", "cgain", "prior", "witness"]), { lab: r.flaw.lab })) },
+             P: { all: P.all, label: P.label, minN: P.minN, win: P.win, rows: P.rows.map((r) => pick(r, ["piece", "k", "was", "now", "nera", "held", "gain", "ip", "cred", "cgain", "prior", "witness"])) } }; };
+  function mvStored(side) {
+    if (!window.DRAFT_HOME && !failed.has("hist/home.js") && (!window.DRAFT_BUILD || window.DRAFT_BUILD["hist/home.js"])) ensureScript("hist/home.js", () => !!window.DRAFT_HOME);
+    const M = window.DRAFT_HOME; if (!M || !M.mv || M.built !== DATA.meta.built || XWN || state.tbl.shrink || DS.key !== CUR.key) return null;
+    const by = new Map(DATA.players.filter((p) => p.type === side).map((p) => [p.id, p])), R = M.mv[side];
+    return Object.assign({ baseDS: DS, stored: true }, R, { rows: R.rows.filter((r) => by.has(r.id)).map((r) => { const f = side === "H" && FX_PCS.find((x) => x[0] === r.lab); return Object.assign({}, r, { p: by.get(r.id) }, f ? { flaw: { lab: f[0], k: f[1], f: f[2] } } : null); }) });
+  }
+  // a name tapped while the stored table is up: his bars need the day rows, so the window opens once they're in
+  function flawPopSoon(id, win) { const t0 = Date.now(); (function go() { if (state.mode !== "flaws" || Date.now() - t0 > 30000) return; const r = daysReady("H") && fxPrevDS() && flawRows(win).rows.find((x) => x.p.id === id); if (r) flawPop(r, win); else setTimeout(go, 200); })(); }
   function homeLists() {
     if (daysReady()) return homeLive();
     const H = window.DRAFT_HOME;
@@ -4846,7 +4864,8 @@
   window.__homeData = () => new Promise((res, rej) => {
     if (XWN || state.tbl.shrink) return rej(new Error("the park-neutral switch or Regress small samples is on — the file holds the defaults"));
     ensureDays(); const t0 = Date.now();
-    (function wait() { if (daysReady()) return res(homeLive()); if (state.daysFailed || Date.now() - t0 > 240000) return rej(new Error("the day rows didn't load")); setTimeout(wait, 250); })();
+    ensureHist(fxPrevKey());   // last season's file: the movers' credibility reads it
+    (function wait() { if (daysReady() && fxPrevDS()) return res(Object.assign({}, homeLive(), { mv: mvPack() })); if (state.daysFailed || Date.now() - t0 > 240000) return rej(new Error("the day rows didn't load")); setTimeout(wait, 250); })();
   });
   function renderHome() {
     const box = $("hub"); box.innerHTML = ""; box.classList.add("home");

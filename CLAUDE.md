@@ -1116,6 +1116,14 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - The day files on the Leaderboard and player pages are the 4-second background warm-up (28 Oct 2026), on purpose — not a page asking for them.
   - `tools/check_site.cjs` takes `VIEW=phone` or `VIEW=desktop`, so the two sizes can run side by side.
 
+* **Movers and Bullpens open faster; dark mode readable again (Sean, 22 Dec 2026: "Ok so 3, what about any formatting and template / theme changes too")**:
+  - **Movers** (~3 s → ~1.3 s on the phone-speed test): `hist/home.js` also carries the page's two tables at its default 30-day window (`mv`, `mvPack` / `mvStored`; 39 KB, ~9 gzipped), drawn until the day file and last season's file are in, then the live rows take over (the same rows). A name tapped before that opens his window once they're in (`flawPopSoon`). The daily build writes it with the rest (`window.__homeData` now also waits for last season's file).
+  - **Bullpens** (~3.5 s → ~2.4 s): outings read straight off the file's rows; expected points per start rebuild only his starts (`fantFill`); `V()` sums a window's rows with plain loops instead of a closure per field, which every date range and Last-N view gains from; `offSeason()` asks the clock once a minute. Checked against the live site: Leaderboard, Recent, Fantasy columns, Movers in four views, Bullpens and three players' every tab, row for row the same.
+  - **Dark mode**: the row band was a fixed near-white (10 Dec), so every other row's white names couldn't be read. It is `--rowband` now, with a dark value; use it for any banded row. The Committee chip and the page-size menu were white on white / navy on black.
+  - **Phone**: the season table sits 26px under Bio / Playing time (the 16 Dec row wrapper had left 156px), and the Lineups / Rotations tables line up with their bar (12px each side).
+  - **Desktop Movers' Δ column was invisible** in every mode: it used `--stripe-line`, which is clear on Carolina blue. It is `--delta-ink`, red, lighter in the dark. Never colour text with `--stripe-line`.
+  - **Theme options mocked up, nothing built**: A navy bars, B today's light blue with navy type on it, C white bars. White type on Carolina blue is 2.4 to 1 contrast (4.5 is the readable minimum); navy on it is about 6. Waiting on his pick.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
