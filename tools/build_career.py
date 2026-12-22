@@ -367,7 +367,7 @@ TW_XHRFB = [{"evfb": 0.345, "brfb": 0.394, "brld": 0.219, "pfb": 0.094}, {"evfb"
 TW_W = {"bb": 0.69, "hbp": 0.72, "s": 0.88, "d": 1.25, "hr": 2.03}
 TW_ACT = 0.5   # share of his actual K% / BB% in the talent pieces (app.js TW.act)
 TW_USE_EV = True   # since 14 Nov 2026 exit velocity alone is the HR piece again, as in app.js (barrels left the build); False puts the 16 Oct barrel fit (TW_XHRFB) back
-TW_PULL_EV = -0.015   # the pull weight falls this much a mph of EV90 over the league (app.js PULL_EV, 22 Dec 2026)
+TW_PULL_EV = (0.06, -0.03)   # the pull weight at the league's EV90, and what it loses a mph over it (app.js PULL_EV, 22 Dec 2026)
 TW_HF = (0.096, {"evfb": 1.364, "ev90": 0.822, "pfb": 0.097})   # the HR piece on exit velocity alone (app.js TW_HF), fitted on park-neutral home runs since 15 Oct 2026; XHRFB the fallback
 # the xwOBA review's fixes (Sean, 12 Nov 2026: "ok do them all"; app.js TW_GB / twRaw / talentLeague — keep the two in step): intentional walks out
 # of the walks and the plate appearances as wOBA has them; the extra-bases piece ("Extra power") re-centred on the season's real bases per non-HR
@@ -497,7 +497,7 @@ def talent_of(i, L, park=False, out=None):
     bx = {"evfb": m.get("evfb"), "brfb": m.get("brfb"), "brld": m.get("brld"), "pfb": i["pfb"], "brl": m.get("brl"), "ev90": m.get("ev90")}
     twh = L.get("twh") or {}
     if TW_USE_EV and all(bx[k] is not None and twh.get(k) is not None for k in TW_HF[1]):
-        xhf = max(0.0, L["hr"]["hrfb"] + TW_HF[0] + sum((max(0.0, v + TW_PULL_EV * (bx["ev90"] - twh["ev90"])) if k == "pfb" else v) * (bx[k] - twh[k]) for k, v in TW_HF[1].items()))
+        xhf = max(0.0, L["hr"]["hrfb"] + TW_HF[0] + sum((max(0.0, TW_PULL_EV[0] + TW_PULL_EV[1] * (bx["ev90"] - twh["ev90"])) if k == "pfb" else v) * (bx[k] - twh[k]) for k, v in TW_HF[1].items()))
         xhf0 = max(0.0, L["hr"]["hrfb"] + TW_HF[0] + sum(v * (bx[k] - twh[k]) for k, v in TW_HF[1].items()))   # Extra power is measured without the pull credit, as in app.js
     else:
         fit = next((f for f in TW_XHRFB if all(bx[k] is not None and L["hr"].get(k) is not None for k in f)), None)

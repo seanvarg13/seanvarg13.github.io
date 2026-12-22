@@ -8805,8 +8805,10 @@
   // wOBA r .425 → .439 (better in 10 of 11 seasons), next season .569 → .576 (8 of 9), 100+ PA .479 → .484, the same season .833 → .828; settings
   // picked on 2015-20 alone beat the old build on 2021-26 too. Soft pull hitters (Paredes) were 2.9 points under next season, now 0.9. EV90 /
   // more exit velocity as a term of its own forecasts better too but puts those hitters 5-7 points under: don't add it
-  const PULL_EV = -0.015;
-  const pullFit = (w, bx, lg) => (w.pfb == null || bx.ev90 == null || !lg || lg.ev90 == null ? w : Object.assign({}, w, { pfb: Math.max(0, w.pfb + PULL_EV * (bx.ev90 - lg.ev90)) }));
+  // Steeper since the same week (Sean: "fix the sluggers who pull a lot being too high"): 0.06 a point at the league's EV90, −0.03 a mph over it,
+  // so nothing from 2 mph over (they leave any part of the park) and more for soft hitters. Next season .576 → .579, second half .439 → .442
+  const PULL_EV = { at: 0.06, mph: -0.03 };
+  const pullFit = (w, bx, lg) => (w.pfb == null || bx.ev90 == null || !lg || lg.ev90 == null ? w : Object.assign({}, w, { pfb: Math.max(0, PULL_EV.at + PULL_EV.mph * (bx.ev90 - lg.ev90)) }));
   const TW_HF = { c: 0.096, w: { evfb: 1.364, ev90: 0.822, pfb: 0.097 } }, TW_USE_EV = true;   // true again since 14 Nov 2026: exit velocity alone is the HR piece and the xHR/FB tab's fit (barrels left it — see the 14 Nov note above)
   // The xwOBA build-up review (Sean, 12 Nov 2026: "ok do them all", the five fixes of the review):
   // TW_WIN — a date window's skills numbers regressed toward the league by PA / (PA + k), the final number only; the pieces stay the window's own,
