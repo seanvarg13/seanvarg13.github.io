@@ -9,16 +9,21 @@ Sources
 
 Output: data.js  (window.DRAFT_DATA = {...}) next to index.html
 """
-import argparse, json, socket, sys, time, io, datetime as dt
+import argparse, json, re, socket, sys, time, io, datetime as dt
 from pathlib import Path
 import numpy as np
 import pandas as pd
 import requests
 import joblib
 import pybaseball as pb
+import season as seasons                 # tools/season.py: which season a day belongs to, and its dates
+import warnings
+warnings.filterwarnings("ignore", category=pd.errors.PerformanceWarning)   # a line per added column, thousands of them, buried the log
 
 HERE = Path(__file__).resolve().parent
-SEASON = 2026
+# the season being built: main() sets it from --end (it was a constant, 2026, until 22 Dec 2026 — 2027's first games would have gone into 2026's
+# numbers); build_history and build_milb set their own
+SEASON = seasons.data_season(HERE) or dt.date.today().year
 SEASON_START = f"{SEASON}-03-01"
 
 # ---- pools & eligibility -------------------------------------------------------------------
@@ -26,7 +31,7 @@ GAME_TYPES = {"R"}           # Statcast game types to keep: R regular season; S 
 API_GAME_TYPE = "R"          # the MLB Stats API game type for official AB / IP / ERA (R, S or P)
 MIN_PA_HITTER = 1            # floor for shipping a hitter in data.js: everyone who played, so a call-up's page is there
 MIN_BF_PITCHER = 1           # (was 20 — a 12-BF debut start left River Ryan off the site); the page applies Min AB / IP
-CONST_MIN_BF = 20            # the league constants are still derived from pitchers with a real sample
+CONST_MIN_BF = 20            # the league constants are still derived from pitchers with a real sample (fewer in a season's first two weeks: main())
 STARTER_SHARE = 0.5          # GS / G at or above this = SP, else RP
 WOBA_SCALE = 1.25            # runs per PA per point of wOBA (FanGraphs' yearly value sits at 1.2-1.3)
 BB_TYPES = ["gb", "ld", "fb", "pu"]   # batted-ball types for the luck-neutral ERA (untyped balls in play use the BIP average)
@@ -363,10 +368,12 @@ def savant_search_days(start: str, end: str, game_types, fresh: bool = False) ->
     cache.mkdir(parents=True, exist_ok=True)
     gt = "".join(f"{t}%7C" for t in sorted(game_types))
     out = []
-    for day in pd.date_range(start, end):
+    # nothing past yesterday, and the last FRESH_DAYS read again every time: Savant posts a day in pieces, and a half-posted one used to be kept
+    last = dt.date.fromisoformat(seasons.yesterday()); recent = str(last - dt.timedelta(days=FRESH_DAYS - 1))
+    for day in pd.date_range(start, min(str(end)[:10], str(last))):
         ds = str(day.date())
         f = cache / f"{ds}-{''.join(sorted(game_types))}.csv.gz"
-        if f.exists() and not fresh:
+        if f.exists() and not fresh and ds < recent:
             d = pd.read_csv(f, low_memory=False)
         else:
             url = ("https://baseballsavant.mlb.com/statcast_search/csv?all=true&hfPT=&hfAB=&hfGT=" + gt +
@@ -399,10 +406,14 @@ def load_statcast(end: str) -> pd.DataFrame:
         log(f"  {len(d):,} pitches, {d.game_date.min() if len(d) else '-'} .. {d.game_date.max() if len(d) else '-'}")
         return d
     pb.cache.enable()
-    edges = [pd.Timestamp(SEASON_START)] + pd.date_range(SEASON_START, end, freq="MS").tolist() + [pd.Timestamp(end)]
-    edges = sorted(set(edges))
+    # The last FRESH_DAYS come straight from Savant every run (below), and pybaseball is only asked for a day once it's older than that: it keeps the
+    # first answer it gets for a year, so a day asked for the next morning — half posted, or before the scorers' corrections, or empty (24 Sep 2026, asked
+    # for at 6:32 am) — would have come back as that copy as soon as it left the fresh window, all season long (22 Dec 2026)
+    lo = str((pd.Timestamp(end) - pd.Timedelta(days=FRESH_DAYS - 1)).date())
+    old = pd.Timestamp(lo) - pd.Timedelta(days=1)
+    edges = sorted({pd.Timestamp(SEASON_START), *pd.date_range(SEASON_START, old, freq="MS"), old}) if old >= pd.Timestamp(SEASON_START) else []
     out = []
-    for a, b in zip(edges[:-1], edges[1:]):
+    for a, b in zip(edges[:-1], edges[1:]) if len(edges) > 1 else [(x, x) for x in edges]:
         b2 = b - pd.Timedelta(days=1) if b != edges[-1] else b
         if b2 < a:
             continue
@@ -422,19 +433,14 @@ def load_statcast(end: str) -> pd.DataFrame:
                     log(f"    skipping {day.date()}: {type(e2).__name__}")
         for d in chunks:
             out.append(d[[c for c in COLS if c in d.columns]])
-    d = pd.concat(out, ignore_index=True)
-    # The last few days come straight from Savant, uncached. pybaseball caches every day it fetches for a year, empty
-    # or not, so a day asked for before Savant posted it stayed empty for good: the cloud's first run (25 Sep 2026, 6:32
-    # am) cached 24 Sep before its games were up, and the site sat at the 23rd. Re-reading the last FRESH_DAYS every run
-    # also picks up Savant's overnight corrections to them.
-    lo = str((pd.Timestamp(end) - pd.Timedelta(days=FRESH_DAYS - 1)).date())
     new = savant_search_days(max(lo, SEASON_START), end, GAME_TYPES, fresh=True)
     if len(new):
-        new = new[[c for c in COLS if c in new.columns]]
-        if pd.api.types.is_datetime64_any_dtype(d["game_date"]):
-            new["game_date"] = pd.to_datetime(new["game_date"])
-        got = set(new["game_date"].astype(str).str[:10])           # only days Savant sent replace the cached ones:
-        d = pd.concat([d[~d["game_date"].astype(str).str[:10].isin(got)], new], ignore_index=True)   # a failed fetch keeps its copy
+        out.append(new[[c for c in COLS if c in new.columns]])
+    if not out:
+        raise SystemExit(f"no {SEASON} pitches through {end}")
+    for x in out:
+        x["game_date"] = pd.to_datetime(x["game_date"])
+    d = pd.concat(out, ignore_index=True)
     d = d[(d["game_date"].astype(str) <= end) & (d["game_type"].isin(GAME_TYPES))]   # regular season by default
     log(f"  {len(d):,} pitches, {d.game_date.min()} .. {d.game_date.max()}")
     return d
@@ -685,12 +691,17 @@ STUFF_YEARS = 2          # prior seasons the models train on besides this one: t
 
 def load_prior_season(year: int) -> pd.DataFrame:
     """A past regular season for the Stuff models' training (pybaseball's cache makes it cheap after the first
-    time). Empty if it can't be had — the models then train on what they have."""
+    time). Empty if it can't be had — the models then train on what they have.
+    Never a day Savant may still be posting: pybaseball keeps every day's answer for a year, an empty one too, so asking for the rest of a season in
+    progress (the minors read theirs as the reference) would have blanked its coming days in data.js as well (22 Dec 2026)"""
     try:
         pb.cache.enable()
         out = []
+        last = pd.Timestamp(min(f"{year}-10-31", str(dt.date.fromisoformat(seasons.yesterday()) - dt.timedelta(days=FRESH_DAYS))))
         for a in pd.date_range(f"{year}-03-01", f"{year}-10-31", freq="MS"):
-            b = a + pd.offsets.MonthEnd(0)
+            b = min(a + pd.offsets.MonthEnd(0), last)
+            if b < a:
+                break
             try:
                 x = pb.statcast(start_dt=str(a.date()), end_dt=str(b.date()), verbose=False)
             except Exception as e:                          # noqa: BLE001 — a bad month costs that month
@@ -745,12 +756,27 @@ def add_stuff(d: pd.DataFrame, prior=None, ref: pd.DataFrame | None = None, seas
             else:
                 train = pd.concat([prior, d[[c for c in STUFF_TRAIN if c in d.columns]]], ignore_index=True) if prior is not None and len(prior) else d
             M = train_stuff_models(train)
-        STUFF = _grade_stuff(M, d, ref) if M else None
+        STUFF = _grade_stuff(M, d, ref, prior_types(season) if ref is None else None) if M else None
     except Exception as e:                                  # noqa: BLE001
         for c in STUFF_OUT:
             d[c] = 0.0
         log(f"  !! stuff skipped: {type(e).__name__}: {e}")
     return d
+
+
+TYPE_MIN = 500              # a pitch type has a baseline of its own from this many pitches in the season
+
+
+def prior_types(season: int | None) -> dict:
+    """Last season's pitch-type baselines (consts.stuff.types in its finished file), for the types this season hasn't thrown TYPE_MIN times yet. The fixed
+    models grade every year on one scale, so they stand in as they are; without them a splitter's first weeks were measured against the league's
+    average pitch and read far above any other's (22 Dec 2026)."""
+    try:
+        with open(HERE / "hist" / f"mlb-{int(season) - 1}.js", encoding="utf-8") as f:
+            m = re.search(r'"types":\s*(\{[^{}]*\})', f.read(60000))
+        return {k: v for k, v in json.loads(m.group(1)).items() if len(v) >= 12 and None not in v} if m else {}
+    except (OSError, ValueError, TypeError):
+        return {}
 
 
 def load_stuff_models(season: int | None = None):
@@ -862,9 +888,9 @@ def seen_loc(loc: pd.DataFrame, m) -> bool:
     return bool(np.isfinite(loc["lz"].to_numpy(dtype=float)[m]).mean() > 0.5)
 
 
-def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None):
+def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None, prior: dict | None = None):
     """Grade a dataset with the models: per-pitch chances into d's st_* columns, the yardstick (this dataset's pitches, or
-    ref's) into STUFF's league / per-type means, and the per-pitcher and per-pitch-type sums for the cards."""
+    ref's; prior_types' for a type not thrown enough yet) into STUFF's league / per-type means, and the per-pitcher and per-pitch-type sums for the cards."""
     t0 = time.time()
     wm, lm, bm, lbm, fm, dm, flm, fwm = M["whiff"], M.get("whiff_loc"), M["bb"], M.get("bb_loc"), M["foul"], M.get("dmg"), M.get("foul_loc"), M.get("foul_sw")
     wcols, bcols, lcols, lbcols = M["wcols"], M["bcols"], M.get("lcols", M["wcols"] + STUFF_LOC), M.get("lbcols", M["bcols"] + STUFF_LOC)
@@ -956,9 +982,13 @@ def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None):
             "la": float(src["bb_type"].eq("line_drive").sum() / max(1, air0.sum())), **swing_rates(src)}
     tm = rdf.groupby("pitch_type").agg(n=("w", "size"), w=("w", "mean"), g=("g", "mean"), p=("p", "mean"), f=("f", "mean"), d=("d", "mean"),
                                        nl=("nl", "sum"), wl=("wl", "sum"), ws=("ws", "sum"), nb=("nb", "sum"), gl=("gl", "sum"), pl=("pl", "sum"), gs=("gs", "sum"), ps=("ps", "sum"))
-    tm = tm[tm.n >= 500]
+    few = {pt: int(n) for pt, n in tm.n.items() if n < TYPE_MIN and pt in (prior or {})}
+    tm = tm[tm.n >= TYPE_MIN]
     for c in ("wl", "ws"): tm[c] = tm[c] / tm.nl.clip(lower=1)           # the type's means over its swings ...
     for c in ("gl", "pl", "gs", "ps"): tm[c] = tm[c] / tm.nb.clip(lower=1)   # ... and over its balls in play
+    for pt in few:                                                        # last season's, in stuff_consts' order: [n, xWhiff%, xGB, xPU, xFoul%, xDamage, wl%, ws%, gl, pl, gs, ps]
+        x = prior[pt]
+        tm.loc[pt, ["w", "g", "p", "f", "d", "wl", "ws", "gl", "pl", "gs", "ps"]] = [x[1] / 100, x[2], x[3], x[4] / 100, x[5], x[6] / 100, x[7] / 100, *x[8:12]]
     for c in ("w", "g", "p", "f", "d"):
         d.loc[has, "st_b" + c] = pts.map(tm[c]).fillna(base[c] if base[c] is not None else 0.0).to_numpy()
     for c in ("wl", "ws"):                                                # on his swung-at pitches only, so the sums line up with st_nl
@@ -981,7 +1011,7 @@ def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None):
                cn=("st_cn", "sum"), cs=("st_cs", "sum"), ck=("st_ck", "sum"), co=("st_co", "sum"), cso=("st_cso", "sum"),
                ci=("st_ci", "sum"), csi=("st_csi", "sum"), cwi=("st_cwi", "sum"), cw=("st_cw", "sum"), stk=("stkx", "sum"), osz=("oszx", "sum"),
                nf=("st_nf", "sum"), fl=("st_fl", "sum"), fs=("st_fs", "sum"), fw=("st_fw", "sum"), fo=("fox", "sum"), cst=("csx", "sum"))
-    res = {"lg": base,
+    res = {"lg": base, "few": {pt: [n, *prior[pt][1:]] for pt, n in few.items()},
            "pt": rdf.groupby("pitch_type")[["n", "w", "g", "p", "f", "d", "nl", "wl", "ws", "nb", "gl", "pl", "gs", "ps"]].sum(),   # the league by pitch type: each pitch is also graded against its own kind
            "p": g.groupby("pitcher").agg(**agg),
            "t": g.groupby(["pitcher", "pitch_type"]).agg(**agg, velo=("velo", "mean"), ivb=("ivb", "mean"), hb=("hb", "mean"),
@@ -1028,7 +1058,8 @@ def stuff_consts(pit: pd.DataFrame, bbw: dict, pa9: float) -> dict | None:
                          round(100 * x.f / x.n, 3), round(x.d / x.n, 4)]
                         + ([round(100 * x.wl / x.nl, 3), round(100 * x.ws / x.nl, 3)] if "nl" in x and x.nl > 0 else [None, None])
                         + ([round(x.gl / x.nb, 4), round(x.pl / x.nb, 4), round(x.gs / x.nb, 4), round(x.ps / x.nb, 4)] if "nb" in x and x.nb > 0 else [None] * 4)
-                    for pt, x in STUFF["pt"].iterrows() if x.n >= 500}
+                    for pt, x in STUFF["pt"].iterrows() if x.n >= TYPE_MIN}
+    out["types"].update(STUFF.get("few") or {})                       # last season's grades for a type this one has hardly thrown
     return out
 
 
@@ -2013,7 +2044,7 @@ def league_constants(pit: pd.DataFrame, people: dict) -> dict:
                     "wbb": round(float(pit.wUBB.sum() / max(1, pit.nUBB.sum())), 3),      # wOBA value of a walk / a hit by pitch
                     "whbp": round(float(pit.wHBP.sum() / max(1, pit.HBP.sum())), 3)})
     if "bbw" in out:                                              # nERA's league shares (27 Nov 2026): every pitcher with 20+ BF
-        q = pit[pit.BF >= 20]
+        q = pit[pit.BF >= CONST_MIN_BF]
         out["nsh"] = nera_league(q, out) if len(q) else None
         if out["nsh"] is None:
             out.pop("nsh")
@@ -2189,6 +2220,22 @@ def build_pitchers(pit: pd.DataFrame, people: dict, days_p: dict, consts: dict) 
     return rows
 
 
+def games_in(d: pd.DataFrame, end: str) -> dict:
+    """{in, of, short}: how many of the season's finished games (MLB's schedule) are in the pitches, and the days the missing ones were played (22 Dec
+    2026). A morning can start before Savant has posted all of last night: the site publishes what there is, and tools/whats_new.py has the day's
+    later runs build it again. A day gone missing further back stops the publish (tools/check_numbers.py)"""
+    try:
+        off = seasons.finals(seasons.dates(SEASON)["start"], end)
+        have = {int(x) for x in d["game_pk"].dropna().unique()}
+        miss = [day for day, pk in off if int(pk) not in have]
+        if miss:
+            log(f"  !! {len(miss)} of {len(off)} finished games aren't on Savant yet: {', '.join(sorted(set(miss))[-5:])}")
+        return {"in": len(off) - len(miss), "of": len(off), "short": sorted(set(miss))[-5:]}   # "short", not "days": build_alerts.py takes the first "days" in the file as the season's
+    except Exception as e:                                  # noqa: BLE001 — MLB's schedule didn't answer: no count, the check skips it
+        log(f"  (games count skipped: {type(e).__name__}: {e})")
+        return {}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--end", default=str(dt.date.today() - dt.timedelta(days=1)))
@@ -2196,9 +2243,15 @@ def main():
     args = ap.parse_args()
 
     t0 = time.time()
+    # the season this day belongs to: the new one's once 15 of its games are final, else the one before, which stops at its own last day
+    global SEASON, SEASON_START
+    SEASON = seasons.season_for(args.end); SEASON_START = f"{SEASON}-03-01"
+    args.end = min(args.end, str(dt.date.fromisoformat(seasons.dates(SEASON)["end"]) + dt.timedelta(days=3)))
+    log(f"season {SEASON}, through {args.end}")
     log("1/4 Statcast")
     d = pd.read_parquet(args.statcast_parquet) if args.statcast_parquet else load_statcast(args.end)
     d = pitch_flags(d)
+    games = games_in(d, args.end)
     if GAME_TYPES == {"R"}:
         d = add_stuff(d, lambda: (log(f"  stuff: loading the {STUFF_YEARS} seasons before to train on"), load_prior_seasons(SEASON))[1], season=SEASON)
     hit = hitter_metrics(d)
@@ -2225,16 +2278,21 @@ def main():
     days = {day: i for i, day in enumerate(days_list)}
     days_h, days_p = daily(d, days)
     hitters = build_hitters(hit, sav, people, days_h, xw, bsp)
+    # the reference bar follows the season (Sean's review, 13 Nov 2026): nobody has 300 PA in April, so the league the percentiles and the
+    # xwOBA build-up measure against would be empty. 300 at 2,430 games, in step with the games before that: 1.85 PA a team game, which every
+    # regular clears (it stopped at 50, so the first two weeks had nobody in the pool and the Leaderboard was blank; 22 Dec 2026)
+    n_games = int(d.game_pk.nunique()) if "game_pk" in d.columns else 2430
+    ref_min_pa = REF_MIN_PA if n_games >= 2430 else max(4, int(round(REF_MIN_PA * n_games / 2430)))
+    if 50 <= ref_min_pa < REF_MIN_PA:
+        ref_min_pa = int(round(ref_min_pa / 10) * 10)
+    global CONST_MIN_BF
+    CONST_MIN_BF = min(CONST_MIN_BF, ref_min_pa)              # ... and the league's rates come from everyone past it: only starters reach 20 batters in the first week
     consts = league_constants(pit[pit.BF >= CONST_MIN_BF], people)
     log(f"  league ERA {consts['lgERA']}, FIP constant {consts['fipC']}, SIERA shift {consts['sieraShift']}")
     pitchers = build_pitchers(pit, people, days_p, consts)
-    # the reference bar follows the season (Sean's review, 13 Nov 2026): nobody has 300 PA in April, so the league the percentiles and the
-    # xwOBA build-up measure against would be empty. The same pro-rating the past seasons use (build_history): 300 at 2,430 games, 50 at the least
-    n_games = int(d.game_pk.nunique()) if "game_pk" in d.columns else 2430
-    ref_min_pa = REF_MIN_PA if n_games >= 2430 else max(50, int(round(REF_MIN_PA * n_games / 2430 / 10) * 10))
     meta = {
         "season": SEASON, "through": str(d.game_date.max())[:10],
-        "built": dt.datetime.now().strftime("%Y-%m-%d %H:%M"),
+        "built": dt.datetime.now().strftime("%Y-%m-%d %H:%M"), "games": games,
         "hitterMetrics": [{"key": k, "label": l, "hib": h, "unit": u} for k, l, _, h, _, u in HITTER_METRICS],
         # pitcher list columns show the value itself, coloured by percentile (the Score column stays a percentile)
         "pitcherMetrics": [{"key": k, "label": l, "hib": h, "unit": u, "showValue": True} for k, l, _, h, _, u in PITCHER_METRICS]

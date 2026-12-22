@@ -15,7 +15,7 @@ const ROOT = path.resolve(__dirname, ".."), OUT = path.join(ROOT, "hist", "home.
     const page = await (await browser.newContext(DESK)).newPage(), errs = [];
     page.on("pageerror", (e) => errs.push(e.message));
     // nothing outside the repo is needed (fonts, MLB's API for a bio): leave it out, so the run is quick and the same every time
-    await page.route(/^https?:\/\//, (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
+    await page.route(/^https?:\/\//, (r) => (r.request().url().startsWith(base) && !/\/build\.json/.test(r.request().url()) ? r.continue() : r.abort()));
     await page.goto(base + "#home", { waitUntil: "load", timeout: 120000 });
     await page.waitForFunction(() => typeof window.__homeData === "function", null, { timeout: 60000 });
     const data = await page.evaluate(() => window.__homeData());

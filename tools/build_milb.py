@@ -15,6 +15,7 @@ import pandas as pd
 import requests
 import build_data as bd
 import build_history as bh
+import season as seasons
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "hist"
@@ -24,7 +25,18 @@ CACHE = HERE / ".cache" / "milb"
 LEVELS = {"aaa": (11, "AAA", "Triple-A", "savant"), "aa": (12, "AA", "Double-A", "feed"),
           "ap": (13, "A+", "High-A", "feed"), "a": (14, "A", "Single-A", "feed")}
 SEASONS = {2021: ("05-04", "09-30"), 2022: ("04-05", "09-30"), 2023: ("03-31", "09-26"), 2024: ("03-29", "09-24"),
-           2025: ("03-28", "09-23"), 2026: ("03-27", "09-22")}
+           2025: ("03-28", "09-23"), 2026: ("03-27", "09-22")}   # a year not here takes MLB's own dates for the level (season.py)
+
+
+def level_bounds(year):
+    """the level's first and last day, never past yesterday (its SPORT set by build_season)"""
+    if year in SEASONS:
+        a, b = f"{year}-{SEASONS[year][0]}", f"{year}-{SEASONS[year][1]}"
+    else:
+        D = seasons.dates(year, SPORT); a, b = D["start"], str(dt.date.fromisoformat(D["end"]) + dt.timedelta(days=5))
+    return a, min(b, seasons.yesterday())
+
+
 SPORT, LEVEL, LEVEL_NAME = 11, "AAA", "Triple-A"        # set per build by build_season()
 API = "https://statsapi.mlb.com/api/v1"
 FEEDS = CACHE / "feeds"
@@ -35,7 +47,10 @@ def savant_day(day: str, tag: str | None = None) -> pd.DataFrame:
     Florida State League parks too, so Single-A reads the same files (tag="aaa") for their pitch tracking."""
     CACHE.mkdir(parents=True, exist_ok=True)
     f = CACHE / f"{(tag or LEVEL).lower()}-{day}.csv"
-    if f.exists():
+    # the last three days are read again every time, and an empty answer for one isn't kept: a day asked for before Savant posted it, or before
+    # it was played, had been written down as "no games" for good, which would have stopped Triple-A at 2027's first morning (22 Dec 2026)
+    recent = day > str(dt.date.fromisoformat(seasons.yesterday()) - dt.timedelta(days=3))
+    if f.exists() and not recent:
         return pd.read_csv(f, low_memory=False) if f.stat().st_size > 5 else pd.DataFrame()
     url = ("https://baseballsavant.mlb.com/statcast-search-minors/csv?all=true&hfGT=R%7C&player_type=batter"
            f"&hfSea={day[:4]}%7C&game_date_gt={day}&game_date_lt={day}&group_by=name&min_pitches=0&min_results=0"
@@ -46,7 +61,8 @@ def savant_day(day: str, tag: str | None = None) -> pd.DataFrame:
             txt = r.text.lstrip("\ufeff")
             ok = txt.startswith('"pitch_type"') or txt.startswith("pitch_type")
             if r.status_code == 200 and (ok or txt.strip() == ""):
-                f.write_text(txt if ok else "")
+                if ok and txt.count("\n") > 1 or not recent:
+                    f.write_text(txt if ok else "")
                 return pd.read_csv(io.StringIO(txt), low_memory=False) if ok and txt.count("\n") > 1 else pd.DataFrame()
             bd.log(f"    {day}: http {r.status_code}, retrying"); time.sleep(3 * (attempt + 1))
         except Exception as e:
@@ -129,7 +145,8 @@ def xwoba_lookup():
                     blk = grid[max(0, e - w):e + w + 1, max(0, a - w):a + w + 1]
                     if np.isfinite(blk).any():
                         filled[e, a] = np.nanmean(blk); break
-    _XW = np.nan_to_num(filled, nan=0.0); np.save(f, _XW)
+    _XW = np.nan_to_num(filled, nan=0.0)
+    if len(d) >= 50000: np.save(f, _XW)                    # a grid off a season's first days isn't kept
     bd.log(f"  xwOBA grid from {len(d):,} Triple-A batted balls")
     return _XW
 
@@ -373,7 +390,11 @@ def add_milb_stuff(d: pd.DataFrame, year: int, start: str, end: str, level: str)
             d = fsl_tracking(d, start, end)
         if not pd.to_numeric(d["pfx_x"], errors="coerce").notna().any():
             return d
-        mlb = [bd.load_prior_season(y) for y in ((year,) if bd.STUFF_MODELS.exists() else (year, year - 1, year - 2))]   # fixed models: the reference season only
+        # the reference is that year's majors; until they're six weeks in, the season before (a pitch type's average off a few days of games is noise)
+        young = seasons.yesterday() < str(dt.date.fromisoformat(seasons.dates(year)["start"]) + dt.timedelta(days=42))
+        back = (1,) if young else (0,)
+        if not bd.STUFF_MODELS.exists(): back = (1, 2, 3) if young else (0, 1, 2)   # no fixed models: trained on the three
+        mlb = [bd.load_prior_season(year - k) for k in back]
         mlb = [x for x in mlb if len(x)]
         if not mlb:
             bd.log("  stuff: no MLB seasons to train on"); return d
@@ -386,7 +407,7 @@ def add_milb_stuff(d: pd.DataFrame, year: int, start: str, end: str, level: str)
 def build_season(year: int, level: str = "aaa"):
     global SPORT, LEVEL, LEVEL_NAME
     SPORT, LEVEL, LEVEL_NAME, source = LEVELS[level]
-    start, end = f"{year}-{SEASONS[year][0]}", f"{year}-{SEASONS[year][1]}"
+    start, end = level_bounds(year)
     bd.SEASON, bd.SEASON_START = year, start
     # no sprint speeds in the minors: the directional models read it as missing, as xBA / xSLG always have here
     # (xwOBA too since 30 Sep 2026 — Sean: "AAA doesnt have xwOBA just xba and xslg"), and the card has no Base Running rows
@@ -405,7 +426,13 @@ def build_season(year: int, level: str = "aaa"):
     daily_h, daily_p = bd.daily(d, days)
     g = d[d["bbt"]].groupby("batter")
     sav = pd.DataFrame({"Air_pct": 100 * g["air"].mean(), "PullAir_pct": 100 * g["pullair"].mean()})
-    floor = getattr(bd, "CONST_MIN_BF", 20)                  # the minors keep a real floor: MLB ships everyone, not them
+    # who counts and the reference bar both follow the season, as MLB's do (22 Dec 2026): two games in, nobody had 20 plate appearances and the level had no hitters
+    n_games = d["game_pk"].nunique()
+    ref_pa = max(4, int(round(bd.REF_MIN_PA * n_games / 2430)))
+    if ref_pa >= 50:
+        ref_pa = int(round(ref_pa / 10) * 10)
+    floor = min(20, ref_pa)                                  # the minors keep a real floor: MLB ships everyone, not them
+    bd.CONST_MIN_BF = floor
     hit_ids = hit[hit.PA >= max(bd.MIN_PA_HITTER, floor)].index
     pit_ids = pit[pit.BF >= max(bd.MIN_BF_PITCHER, floor)].index
     people = milb_people(sorted(set(hit_ids) | set(pit_ids)), year)
@@ -419,8 +446,6 @@ def build_season(year: int, level: str = "aaa"):
     for q in pitchers:
         for r in rows_p.get(q["id"], []):
             r[bd.PITCHER_DAY.index("gs")] = q["ctx"]["GS"]
-    n_games = d["game_pk"].nunique()
-    ref_pa = max(50, int(round(bd.REF_MIN_PA * n_games / 2430 / 10) * 10))
     key = f"{level}-{year}"
     ds = {
         "key": key, "label": f"{year} {LEVEL_NAME}", "season": year, "level": LEVEL, "levelName": LEVEL_NAME,

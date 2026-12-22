@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import build_data as bd
+import season as seasons
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "hist"
@@ -21,8 +22,18 @@ SEASONS = {   # regular-season bounds (Statcast game_type "R" is applied on top)
     2015: ("2015-04-05", "2015-10-05"), 2016: ("2016-04-03", "2016-10-03"), 2017: ("2017-04-02", "2017-10-02"),
     2018: ("2018-03-29", "2018-10-01"), 2019: ("2019-03-20", "2019-09-30"), 2020: ("2020-07-23", "2020-09-28"),
     2021: ("2021-04-01", "2021-10-04"), 2022: ("2022-04-07", "2022-10-06"), 2023: ("2023-03-30", "2023-10-02"),
-    2024: ("2024-03-20", "2024-10-01"), 2025: ("2025-03-18", "2025-09-30"), 2026: ("2026-03-26", "2026-09-27"),
-}
+    2024: ("2024-03-20", "2024-10-01"), 2025: ("2025-03-18", "2025-09-30"), 2026: ("2026-03-25", "2026-09-27"),
+}   # a year not in the table (2027 on) takes MLB's own dates (season.py)
+
+
+def season_bounds(year):
+    """the regular season's first and last day; three days' grace on MLB's planned last one (only its game type is kept anyway)"""
+    if year in SEASONS:
+        return SEASONS[year]
+    D = seasons.dates(year)
+    return D["start"], str(dt.date.fromisoformat(D["end"]) + dt.timedelta(days=3))
+
+
 # the other game types around a season: spring training before opening day, the postseason after the last regular day
 KINDS = {
     "reg":    {"types": {"R"}, "suffix": "", "label": "MLB", "floor": (20, 20)},
@@ -32,11 +43,11 @@ KINDS = {
 
 
 def kind_dates(year, kind):
-    start, end = SEASONS[year]
+    start, end = season_bounds(year)
     if kind == "spring":
         return f"{year}-02-15", str((dt.date.fromisoformat(start) - dt.timedelta(days=1)))
     if kind == "post":
-        return str(dt.date.fromisoformat(end) + dt.timedelta(days=1)), f"{year}-11-10"
+        return str(dt.date.fromisoformat(end) - dt.timedelta(days=0 if year in SEASONS else 3) + dt.timedelta(days=1)), f"{year}-11-10"
     return start, end
 
 
@@ -147,9 +158,13 @@ def build_index():
     for p in cur["players"]:
         add(p["id"], p["name"], p["team"], p["type"], curkey, cur["meta"]["season"],
             p["pa"] if p["type"] == "H" else round(p["ip"], 1), p["primary"])
-    files = [f for f in sorted(OUT.glob("mlb-*.js")) + [f for lv in ("aaa", "aa", "ap", "a") for f in sorted(OUT.glob(f"{lv}-*.js"))] if season_file(f)]   # MLB, then each minor-league level
+    # a finished season can have its own file while data.js still holds it (all winter, until the new one starts): data.js's copy is the one listed
+    files = [f for f in sorted(OUT.glob("mlb-*.js")) if season_file(f) and f.stem != curkey]
+    files += [f for lv in ("aaa", "aa", "ap", "a") for f in sorted(OUT.glob(f"{lv}-*.js")) if season_file(f)]   # MLB, then each minor-league level
+    lg = {curkey: (cur["meta"].get("consts") or {}).get("lgwOBA")}      # each season's league wOBA, for a wRC+ line whose own file isn't loaded
     for f in files:
         raw = f.read_text(); ds = json.loads(raw[raw.index("= {") + 2:].rstrip().rstrip(";"))
+        if not ds.get("kind"): lg[ds["key"]] = (ds.get("consts") or {}).get("lgwOBA")
         for p in ds["players"]:
             add(p["id"], p["name"], p["team"], p["type"], ds["key"], ds["season"],
                 p["pa"] if p["type"] == "H" else round(p["ip"], 1), p["primary"])
@@ -158,10 +173,10 @@ def build_index():
     kind = lambda key: {"post": 1, "spring": 2}.get(key.split("-")[2] if key.count("-") >= 2 else "", 0)
     for e in players.values():
         e["s"].sort(key=lambda x: (-x[1], x[2], lvl(x[0]), kind(x[0])))
-    seasons = [f"mlb-{cur['meta']['season']}"] + sorted((f.stem for f in OUT.glob("mlb-*.js")), key=lambda k: (-int(k.split("-")[1]), kind(k)))
+    keys = [curkey] + sorted((f.stem for f in OUT.glob("mlb-*.js")), key=lambda k: (-int(k.split("-")[1]), kind(k)))
     for lv in ("aaa", "aa", "ap", "a"):
-        seasons += sorted((f.stem for f in OUT.glob(f"{lv}-*.js") if season_file(f)), reverse=True)
-    idx = {"seasons": list(dict.fromkeys(seasons)), "players": sorted(players.values(), key=lambda e: e["name"])}
+        keys += sorted((f.stem for f in OUT.glob(f"{lv}-*.js") if season_file(f)), reverse=True)
+    idx = {"seasons": list(dict.fromkeys(keys)), "lg": {k: round(v, 4) for k, v in lg.items() if v}, "players": sorted(players.values(), key=lambda e: e["name"])}
     (OUT / "index.js").write_text("window.DRAFT_INDEX = " + json.dumps(idx, separators=(",", ":")) + ";\n")
     bd.log(f"index: {len(idx['players'])} players, seasons {idx['seasons']}")
 
@@ -169,7 +184,7 @@ def build_index():
 if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "index"]
     kind = next((a for a in args if a in KINDS), "reg"); args = [a for a in args if a not in KINDS]
-    years = [] if "index" in sys.argv else ([int(a) for a in args] or [y for y in SEASONS if y < 2026 and not (OUT / f"mlb-{y}.js").exists()])
+    years = [] if "index" in sys.argv else ([int(a) for a in args] or [y for y in SEASONS if y < bd.SEASON and not (OUT / f"mlb-{y}.js").exists()])
     for y in years:
         try:
             build_season(y, kind)

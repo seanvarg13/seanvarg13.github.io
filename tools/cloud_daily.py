@@ -22,7 +22,9 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
 os.chdir(ROOT)
-SCRIPTS = ["build_data.py", "build_history.py", "build_milb.py", "build_fantasy.py", "build_career.py", "build_similar.py"]
+SCRIPTS = ["season.py", "build_data.py", "build_history.py", "build_milb.py", "build_fantasy.py", "build_career.py", "build_similar.py"]
+sys.path.insert(0, TOOLS)
+import season
 # what the site serves: the same list publish.py stamps, plus every hist/ file
 TOP = ["index.html", "app.js", "styles.css", "themes.js", "defaults.js", "data.js", "days-h.js", "days-p.js", "fantasy.js", "manifest.json", "sw.js",
        "icons/icon-32.png", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"]
@@ -38,7 +40,7 @@ def say(msg):
 # the old copy and published files the new code had changed (4 Oct: data.js with the old card layout; 7-8 Oct: career.js without the
 # positions or FanGraphs' numbers). Now every step first adopts tools/ as main carries it, and a publish re-runs any step of this run
 # whose script (or a script it imports) changed on main after the step ran, before it pushes.
-DEPS = {"build_history.py": ["build_data.py"], "build_milb.py": ["build_data.py", "build_history.py"]}
+DEPS = {"build_data.py": ["season.py"], "build_history.py": ["build_data.py", "season.py"], "build_milb.py": ["build_data.py", "build_history.py", "season.py"]}
 RAN = []                                                 # [(script, args, {script: sha1 of the copy it ran with})] since the last publish
 
 
@@ -119,6 +121,44 @@ def page_check():
     return code == 0   # a crash (any code but 0) stops the publish too (18 Nov 2026 audit); only a missing Node publishes unchecked
 
 
+def numbers_check():
+    """The numbers check (tools/check_numbers.py; Sean, 22 Dec 2026, item 25 of the review) on the data.js about to be pushed against the one main has:
+    True when they hold together, False when something is off (nothing is published, and the run fails so GitHub writes to him)."""
+    say("$ python tools/check_numbers.py")
+    return subprocess.run([sys.executable, "tools/check_numbers.py"]).returncode == 0
+
+
+def finish(y):
+    """A finished season's own files, so data.js can move on to the next and every card still opens on this one: hist/mlb-<y>.js with its day rows and
+    arsenals, its official lines and game logs (fantasy.js as it stands), its lineups. Built once, in October while the caches are warm (or at the
+    move, if they're still missing). False when the season's file or its lines can't be had."""
+    if not os.path.exists(f"hist/mlb-{y}.js") and not (run("build_history.py", str(y)) and os.path.exists(f"hist/mlb-{y}.js")):
+        say(f"!! season {y}: hist/mlb-{y}.js wasn't built"); return False
+    f = f"hist/fantasy-{y}.js"
+    if not os.path.exists(f):
+        with open("fantasy.js", encoding="utf-8") as src:
+            here = f'window.DRAFT_FANTASY["{y}"]' in src.read(400)
+        if here:
+            shutil.copyfile("fantasy.js", f)
+        elif not run("build_fantasy.py", str(y)):
+            say(f"!! season {y}: {f} wasn't built"); return False
+    if not os.path.exists(f"hist/lineups-{y}.js"):
+        _run("tools/build_lineups.py", str(y))
+    say(f"--- season {y}'s own files are in")
+    return True
+
+
+def official(fantasy=False, index=False, career=False, last=None):
+    """The official lines and game logs, the search index and the career files, in the order they read each other. last: the season just finished, which
+    joins the card's by-season lines."""
+    return ((not fantasy or run("build_fantasy.py"))
+            and (not last or run("build_fantasy.py", "lines", str(last)) or True)
+            and (not index or run("build_history.py", "index"))
+            and (not career or run("build_career.py"))
+            # the season table's league files, from the career files just built (28 Oct 2026)
+            and (not career or node("tools/build_lg.cjs") or True) and (not career or node("tools/build_topxw.cjs") or True))
+
+
 def git(*args, check=True, capture=False):
     r = subprocess.run(["git", *args], check=check, text=True, capture_output=capture)
     return r.stdout.strip() if capture else r.returncode
@@ -190,7 +230,7 @@ def publish(label, end, dry):
     """Commit the build's outputs on top of main as it is now, and push. Returns True when main has them."""
     if dry:
         say(f"--- (dry run) would publish: {label}; build id {restamp()}")
-        if page_check() is False:
+        if not numbers_check() or page_check() is False:
             say("!! the page check failed — a real run would not publish this")
         return True
     # the guard: re-run, with main's scripts, every step of this run built with a copy main has since replaced (twice at most —
@@ -233,6 +273,10 @@ def publish(label, end, dry):
         # the page check (Sean, 20 Oct 2026: "blocks anything that errors"): the site exactly as it's about to be pushed, at a phone's size and a
         # desktop's — a page that throws, draws nothing or misses a file of ours stops the publish, and main keeps what it has. Once per publish
         if attempt == 0:
+            if any(os.path.exists(os.path.join(keep, r)) for r in ("data.js", "days-h.js", "days-p.js")) and not numbers_check():
+                say("!! the numbers check failed — not publishing; main keeps what it has")
+                git("reset", "-q", "--hard", "origin/main")
+                return False
             chk = page_check()
             if chk is False:
                 say("!! the page check failed — not publishing; main keeps what it has")
@@ -329,12 +373,25 @@ def main():
         say("=== nothing new since the last build — no build, no publish")
         sys.exit(0)
     ok = True
+    # the season data.js holds, and the one it should after this run (tools/season.py). Moving on finishes the old one first; a season whose last day has
+    # passed gets its own files on the next run after it. If they can't be built the site stays where it is, whole
+    had, want = season.data_season(ROOT), season.season_for(end)
+    moving = bool(had and want > had and mlb)
+    if had and (moving or end > str(dt.date.fromisoformat(season.dates(had)["end"]) + dt.timedelta(days=3))):
+        ready = finish(had)
+        if moving:
+            if not ready:
+                say(f"!! staying on {had}: its own files aren't all built"); sys.exit(1)
+            say(f"=== the {want} season: data.js moves on from {had}")
     if mlb:
         # hist/home.js (20 Oct 2026): home's
         # day-file lists, computed by the site's own code on the new files — without it home loads the day rows and computes them itself
         ok = (run("build_data.py", "--end", end) and (run("build_similar.py") or True)
+              and (node("tools/build_xngap.cjs", str(want), *([str(had)] if moving else [])) or True)   # the season table's xnERA column, this season's row
               and (node("tools/build_home.cjs") or True) and (_run("tools/build_injuries.py") or True) and (_run("tools/build_lineups.py") or True) and (_run("tools/build_alerts.py") or True)
-              and publish("MLB", end, a.dry))
+              # a new season's first morning: Bullpens, the Fantasy tab and the search list read these two, which would hold the old season until the second publish. The
+              # career files can wait for it (half an hour of old box scores when GitHub has dropped the cache)
+              and (not moving or official(fantasy=True, index=True)) and publish("MLB", end, a.dry))
     parts = []
     # spring training (Sean, 29 Sep 2026: track a pitcher's stuff in spring) — Stuff+ graded against MLB pitch types — and the
     # postseason (30 Sep 2026: MLB PS on the cards); a failure in either costs only its own file
@@ -342,20 +399,19 @@ def main():
         parts.append("spring training")
     if ok and post and run("build_history.py", "post", year):
         parts.append("postseason")
+    mok = True                                               # a minors build that fails costs its own files and marks the run failed; the rest still goes out (22 Dec 2026)
     if ok and levels:
         low = [lv for lv in levels if lv != "aaa"]
-        ok = ("aaa" not in levels or run("build_milb.py", "aaa", year)) and (not low or run("build_milb.py", *low, year))
-        parts.append("minors" if len(levels) == 4 else "minors (" + ", ".join(levels) + ")")
+        mok = ("aaa" not in levels or run("build_milb.py", "aaa", year)) & (not low or run("build_milb.py", *low, year))
+        parts.append(("minors" if len(levels) == 4 else "minors (" + ", ".join(levels) + ")") + ("" if mok else ", not all built"))
+    fantasy = fantasy and not moving                         # they went out with the first publish
     if ok and (fantasy or index or career or parts):
         if not mlb:   # the injured list (hist/injuries.js, 20 Oct 2026) rides with the MLB build, else with whatever this run builds
             _run("tools/build_injuries.py")
-        ok = ((not fantasy or run("build_fantasy.py"))
-              and (not index or run("build_history.py", "index"))
-              and (not career or run("build_career.py"))
-              and (not career or node("tools/build_lg.cjs") or True) and (not career or node("tools/build_topxw.cjs") or True)   # the season table's league files, from the career files just built (28 Oct 2026)
+        ok = (official(fantasy, index, career, last=had if moving else None)
               and publish(", ".join(parts + ["fantasy"] * fantasy + ["index"] * index + ["career"] * career), end, a.dry))
-    say(f"=== {dt.datetime.now(ZoneInfo('America/New_York')):%F %T} {'done' if ok else 'FAILED'}")
-    sys.exit(0 if ok else 1)
+    say(f"=== {dt.datetime.now(ZoneInfo('America/New_York')):%F %T} {'done' if ok and mok else 'FAILED'}")
+    sys.exit(0 if ok and mok else 1)
 
 
 if __name__ == "__main__":

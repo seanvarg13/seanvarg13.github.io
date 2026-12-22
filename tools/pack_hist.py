@@ -37,9 +37,10 @@ def season_of(root=ROOT):
 
 
 def finished(name, season):
-    """True for a day / arsenal file of a season before `season`."""
+    """True for a day / arsenal file of a season before `season`, and for the day file of data.js's own season: that one is only made once the season is
+    over (cloud_daily.finish; in season its day rows are days-h.js / days-p.js)."""
     m = PAT.match(name)
-    return bool(m and season and int(m.group(1)) < season)
+    return bool(m and season and (int(m.group(1)) < season or name == f"days-{season}.js"))
 
 
 def gz_file(src, dst):

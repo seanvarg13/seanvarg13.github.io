@@ -405,7 +405,7 @@ def talent_league(players, ref_pa):
             s += v * wt; w += wt
         return s / w if w else None
     L = {"k": {}}
-    k20 = [q for q in H if (q.get("pa") or 0) >= 20]
+    k20 = [q for q in H if (q.get("pa") or 0) >= min(20, ref_pa)]   # the K-rate league: 20+ PA, fewer in a season's first two weeks (lgMin in app.js)
     for k in ("k", "whf", "zsw", "osw", "strk"):
         L["k"][k] = wavg(k20, lambda q: (q.get("m") or {}).get(k), lambda q: q["pa"])
     ref = [q for q in H if (q.get("pa") or 0) >= ref_pa]
@@ -583,6 +583,8 @@ def season_bb():
         if ds.get("kind"):
             continue                                       # spring / postseason files are not season lines
         y = int(ds["meta"]["season"] if "meta" in ds else ds["season"])
+        if f.name != "data.js" and str(y) in lgs:
+            continue                                       # the finished file of the season data.js still holds: data.js's is the live copy (22 Dec 2026)
         TL = talent_league(ds["players"], ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300)
         if TL.get("woba") is not None: lgs[str(y)] = round(TL["woba"], 4)   # the season's talent league (its 300+ PA hitters' wOBA), what each season's talent is measured against
         for p in ds["players"]:
@@ -705,6 +707,8 @@ def main():
         raw = f.read_text(); ds = json.loads(raw[raw.index("= {") + 2:].rstrip().rstrip(";"))
         if ds.get("kind"):
             continue                                       # spring / postseason files are not season lines
+        if ds["season"] == cur["meta"]["season"]:
+            continue                                       # data.js holds it
         xsc[("mlb", ds["season"])] = dir_scale(ds["players"])
         for p in ds["players"]:
             ours[(p["id"], ds["season"], p["type"])] = p["m"]

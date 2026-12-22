@@ -307,6 +307,13 @@ def lines(years):
     points year by year under any scoring (no game logs, so no per-start points; cycles and game-winning RBI are left
     at zero, grand slams are in). Pitchers carry QS, NH, PG, RW and RL from their game logs after the PK fields."""
     out = {"hk": HK, "pk": PK + ["QS", "NH", "PG", "RW", "RL"], "years": {}}
+    path = HERE / "hist" / "fantasy-lines.js"
+    try:                                               # named years join the file (22 Dec 2026: a season that just ended, without refetching the ten before it)
+        old = load_js(path, "window.DRAFT_FANTASY_LINES = ")
+        if old.get("hk") == out["hk"] and old.get("pk") == out["pk"]:
+            out["years"] = old["years"]
+    except (OSError, ValueError):
+        pass
     for season in years:
         ds = load_js(HERE / "hist" / f"mlb-{season}.js", f'window.DRAFT_HIST["mlb-{season}"] = ')
         hit_ids = sorted({p["id"] for p in ds["players"] if p["type"] == "H"})
@@ -339,7 +346,7 @@ def lines(years):
         out["years"][str(season)] = {"hitters": {k: trimz(v) for k, v in hitters.items()},
                                      "pitchers": {k: trimz(v["s"] + extra.get(k, [0] * 5)) for k, v in pitchers.items()}}
         log(f"  {season}: {len(hitters)} hitters, {len(pitchers)} pitchers")
-    path = HERE / "hist" / "fantasy-lines.js"
+    out["years"] = dict(sorted(out["years"].items()))
     path.write_text("window.DRAFT_FANTASY_LINES = " + json.dumps(out, separators=(",", ":")) + ";\n")
     log(f"OK lines {years[0]}-{years[-1]} -> {path.relative_to(HERE)} ({path.stat().st_size / 1e6:.2f} MB)")
 
