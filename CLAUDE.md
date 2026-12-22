@@ -1141,6 +1141,8 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **One soft shadow on every table (Sean, 22 Dec 2026: "add it to all of them")**: home's tables, the season and projections tables, every table in the player page's tabs and the Mock draft's History / Trends had none; they carry the Leaderboard's `0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08)` beside their own frame lines (block at the end of `styles.css`; a `box-shadow`, never a `filter`). The tab boxes (`.btabbody .rollbox`) no longer clip, which had cut it off at the sides; `.btabbody` still does. The Flat look keeps none.
 
+* **Regular Season | Playoffs is a bar of its own (Sean, 22 Dec 2026: "make the regular season and playoff ... selector separate from the rest of the ... standard stats table")**: `viewBar` with class `sbkind` in `seasonBlock`, just under a hitter's Standard / Batted Ball … bar and over the table's title, in that bar's dress (picked side white). The strip on the table's top edge (`.sbtabs`) and the code that sized it to the table are gone; its old CSS rules match nothing.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
