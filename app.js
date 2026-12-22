@@ -10944,7 +10944,8 @@
       const grp = p.type === "H" ? "H" : "P", role = p.type === "P" ? (o.GS * 2 >= (o.G || 1) || MK_SP.has(String(p.id)) ? "SP" : "RP") : null;
       const espn = fPts(wEspn[grp], o), mine = fPts(wMe[grp], o);
       if (espn <= 20 && mine <= 20) continue;
-      pool.push({ k: p.type + p.id, p, id: p.id, type: p.type, name: p.name, team: p.team, age: (p.age ?? 28) + 1, line: o,
+      /* the board says FA for the unsigned; his 2026 pages keep the club he left (22 Dec 2026) */
+      pool.push({ k: p.type + p.id, p, id: p.id, type: p.type, name: p.name, team: p.moved && !p.moved.tm ? "FA" : p.team, age: (p.age ?? 28) + 1, line: o,
         elig: p.stub ? p.stub : p.type === "H" ? eligiblePositions(p) : (role === "SP" ? ["SP", ...pitcherRoles(p).filter((x) => x === "RP")] : ["RP", ...pitcherRoles(p).filter((x) => x === "SP")]),
         role, time: Math.round(p.type === "H" ? o.PA : o.IP), espn, mine, gp: role === "SP" ? (MK_SP.has(String(p.id)) ? Math.max(o.GS || 0, 27) : o.GS) : o.G });   /* Proj per game / start / appearance (27 Nov 2026) */
     }
@@ -11854,7 +11855,7 @@
     /* the clock and nomination boxes keep the Draft tab's size on every tab (Sean, 19 Dec 2026): set after they are built, below */
     box._fixTop = () => { if (!wd) return; for (const n of box.querySelectorAll(":scope > .mktop.mkc, :scope > .mkauc")) { n.style.setProperty("width", "calc(100% - 20px)", "important"); n.style.setProperty("max-width", "calc(100% - 20px)", "important"); n.style.setProperty("margin-left", "10px", "important"); n.style.setProperty("min-height", n.classList.contains("mktop") ? "96px" : "66px", "important"); n.style.setProperty("margin-right", "10px", "important"); } };
     { const top = mkTop(), ttl = top.querySelector(".mktitle"), tbar = el("div", "mktop mkesp mktbar"); if (ttl && !wd) tbar.append(ttl); if (mk.set.type !== "auction" && !wd) box.append(mkTicker()); if (wd) left.append(top); else left.append(tbar, top);
-      if (wd && mk.set.type !== "auction") { const wh = top.querySelector(".mkwhat"), nb = el("div", "mkauc mknomwait" + (top.classList.contains("mine") ? " mkmyturn" : "")), l1 = el("div", "mkaucn mkaucl1", wh ? wh.textContent : ""); nb.append(l1); if (mk.status === "pre") { const go = el("button", "btn mkpause", "Start now"); go.type = "button"; go.addEventListener("click", () => { mkGo(); }); nb.append(go); } nb.classList.add("mknomsn"); left.append(nb); } }
+      if (wd && mk.set.type !== "auction") { const wh = top.querySelector(".mkwhat"), nb = el("div", "mkauc mknomwait" + (top.classList.contains("mine") ? " mkmyturn" : "")), l1 = el("div", "mkaucn mkaucl1", wh ? wh.textContent : ""); nb.append(l1); nb.classList.add("mknomsn"); left.append(nb); } }
     if (mk.auc && mk.status === "live") left.append(mkAuctionPanel());   /* on every tab (Sean, 6 Dec 2026) */
     if (mob) {
       // the tabs are the room's bottom bar on a phone (Sean, 27 Nov 2026: "once I enter the draft room the bottom bars go away and instead place the
@@ -11910,7 +11911,9 @@
   function mkTop() {
     const top = el("div", "mktop"), T = mk.set.teams;
     let what;
-    if (mk.status === "pre") what = `Draft starts in a minute · you ${mk.set.type === "snake" ? "pick " + (mk.me + 1) + (mk.me === 0 ? "st" : mk.me === 1 ? "nd" : mk.me === 2 ? "rd" : "th") : "nominate " + (mk.me + 1) + (mk.me === 0 ? "st" : mk.me === 1 ? "nd" : mk.me === 2 ? "rd" : "th")} of ${T} · Queue to add a player`;
+    if (mk.status === "pre") { const nth = ordinal(mk.me + 1), sn = mk.set.type === "snake";
+      /* one line on a phone, over the clock: the long one took two and pushed the countdown out of its box (22 Dec 2026) */
+      what = sn && mobileView() && !mkWide() ? `You pick ${nth} of ${T} \u00b7 starts in` : `Draft starts in a minute \u00b7 you ${sn ? "pick" : "nominate"} ${nth} of ${T} \u00b7 Queue to add a player`; }
     else if (mk.set.type === "snake") { const ti = mkOnClock(), r = Math.floor(mk.pick / T) + 1, n = (mk.pick % T) + 1; what = `Round ${r} · Pick ${n} (${mk.pick + 1} of ${mkTotal()}) · ${mk.teams[ti].me ? "You're on the clock" : mk.teams[ti].name + " is picking"}`; }
     // the lot's name only in the auction panel under this row (Sean, 27 Nov 2026: "I see shohei ohtanis name twice I only think we need to see it once")
     else { const A = mk.auc; what = A.phase === "nom" ? (mk.teams[A.nom].me ? "Your nomination" : `${mk.teams[A.nom].name} is nominating`) : "Bidding"; what += ` · ${mk.log.length} of ${mkTotal()} sold`; }
