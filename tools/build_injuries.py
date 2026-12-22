@@ -46,14 +46,15 @@ def main():
     season = today.year if today.month >= 2 else today.year - 1
     teams = [t["id"] for t in get(f"/teams?sportId=1&season={season}")["teams"]]
     with ThreadPoolExecutor(max_workers=8) as ex:
-        rosters = list(ex.map(lambda tid: get(f"/teams/{tid}/roster?rosterType=40Man&season={season}").get("roster", []), teams))
+        rosters = list(ex.map(lambda tid: get(f"/teams/{tid}/roster?rosterType=40Man&season={season}&fields=roster,person,id,status,code,note").get("roster", []), teams))
     hurt = {}
     for roster in rosters:
         for x in roster:
             code, pid = (x.get("status") or {}).get("code"), (x.get("person") or {}).get("id")
             if code in IL and pid:
                 hurt[pid] = [code, (x.get("note") or "").strip()]
-    since = placed_on(get(f"/transactions?sportId=1&startDate={season}-02-01&endDate={today}").get("transactions", []))
+    # only the fields it reads: 0.4 MB by September in place of 7, which had stalled for minutes on a slow line
+    since = placed_on(get(f"/transactions?sportId=1&startDate={season}-02-01&endDate={today}&fields=transactions,person,id,effectiveDate,date,description").get("transactions", []))
     for pid, v in hurt.items():
         v.append(since.get(pid, ""))
     out = {"asOf": str(today), "season": season, "p": {str(k): v for k, v in sorted(hurt.items())}}

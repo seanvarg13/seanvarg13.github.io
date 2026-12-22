@@ -13,6 +13,7 @@ Standard library only: tools/whats_new.py reads it before the workflow has set P
 """
 import datetime as dt
 import functools
+import gzip
 import json
 import os
 import re
@@ -33,8 +34,9 @@ def get(path, tries=3, timeout=30):
     """MLB's Stats API. A connection that stalls is dropped after half a minute and asked again (one had held a morning's build for two minutes)."""
     for n in range(tries):
         try:
-            with urllib.request.urlopen(urllib.request.Request(API + path, headers=UA), timeout=timeout) as r:
-                return json.load(r)
+            with urllib.request.urlopen(urllib.request.Request(API + path, headers={**UA, "Accept-Encoding": "gzip"}), timeout=timeout) as r:
+                b = r.read()
+                return json.loads(gzip.decompress(b) if r.headers.get("Content-Encoding") == "gzip" else b)
         except Exception:                                # noqa: BLE001 — the last try's error is the caller's
             if n == tries - 1:
                 raise
