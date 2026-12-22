@@ -21,8 +21,8 @@ const ROOT = path.resolve(__dirname, ".."), OUT = path.join(ROOT, "hist", "home.
     const data = await page.evaluate(() => window.__homeData());
     if (errs.length) throw new Error("the page threw: " + errs.slice(0, 3).join(" | "));
     if (!data || !data.last || !data.trend || !data.movers) throw new Error("no lists came back");
-    // four decimals are more than any of them shows (xwOBA to three, nERA to two)
-    const json = JSON.stringify(data, (k, v) => (typeof v === "number" ? Math.round(v * 1e4) / 1e4 : v));
+    // seven decimals: four rounded a value sitting on a tie the other way (xwOBA shows three, nERA two)
+    const json = JSON.stringify(data, (k, v) => (typeof v === "number" ? Math.round(v * 1e7) / 1e7 : v));
     fs.writeFileSync(OUT, "window.DRAFT_HOME = " + json + ";\n");
     console.log(`hist/home.js (${(json.length / 1024).toFixed(1)} KB, ${((Date.now() - t0) / 1000).toFixed(0)} s): last game day ${data.day} — ${data.last.hit.length} hitters, ${data.last.pit.length} starts; ` +
                 `trending ${data.trend.hit.length} + ${data.trend.pit.length}; movers ${data.movers.length} hitters, ${(data.pmovers || []).length} pitchers`);
