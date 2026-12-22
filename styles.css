@@ -4344,7 +4344,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .fanttile.deal-good b { color: #1a7f3c !important; }
   .fanttile.deal-bad b { color: #b3261e !important; }
   .pbfantband .outline27, .pbfantband .pbfanthd { color: #fff !important; }
-  :root:not([data-view="mobile"]) .pbfantband > .pbfant { width: 100% !important; max-width: 1144px !important; margin-inline: auto !important; box-sizing: border-box !important; }
+  /* the draft room's 2027 boxes keep the page's own margins, under the Summary (they were centered in the old 1144px column) */
+  :root:not([data-view="mobile"]) .pbfantband { display: block !important; padding-inline: min(6vw, 96px) !important; }
+  :root:not([data-view="mobile"]) .pbfantband > .pbfant { width: 100% !important; max-width: none !important; margin: 0 !important; box-sizing: border-box !important; }
   /* the draft room in the navy theme */
   #mkroom .mktable td.nm .pbname, #mkroom .sbt td .linkbtn, #mkroom .mkbh.me, #mkroom :is(.mkfbtn, .mkfreset, .mkfsearch), #mkroom .mkpanehd .mksel, #mkroom .mkboardsw .segbtn:not([aria-pressed="true"]), #pitchboard .mkhist table.mkhtable td :is(.linkbtn, a) { color: var(--nv, #13294b) !important; -webkit-text-fill-color: var(--nv, #13294b) !important; }
   #mkroom .sbt thead th { background: var(--nv, #13294b) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
@@ -4563,8 +4565,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="navywhite"]:not([data-dk]) body header.top { border-bottom: 9px double #1f2a44 !important; box-shadow: none !important; }
   :root[data-scheme="navywhite"]:not([data-dk])[data-view="mobile"] body header.top { border-bottom-width: 6px !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body header.top::before { display: none !important; }
-  /* on a player's page the banner is part of the helmet: a silver line here, the stripe under the banner (.pgrule, which pins with the bar) */
-  :root[data-scheme="navywhite"]:not([data-dk]) body:is([data-mode="player"], .xpopon):not(.psearchon) header.top { border-bottom: 1px solid #cfd4dd !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body header.top .modes > a { color: #1f2a44 !important; -webkit-text-fill-color: #1f2a44 !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body header.top .modes > a:hover { box-shadow: inset 0 -3px 0 #b4bbc6 !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body header.top .modes > a[aria-current] { color: #1f2a44 !important; box-shadow: inset 0 -5px 0 0 #1f2a44 !important; }
@@ -4585,8 +4585,10 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar .pgctl, :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar .pgctl * { background: #1f2a44 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid #ffffff !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar .pgx { background: #1f2a44 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; border-color: #1f2a44 !important; }
-  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar3 > .pgbrk { background: #cfd4dd !important; }
-  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pbsum, :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pbfantband { border-top-color: #cfd4dd !important; }
+  /* the lines across the banner, under his name, over the Summary and over the draft room's 2027 boxes: the same stripe as .pgrule's under it, which pins with the
+     bar (they were thin and silver for an hour: "The thin grey lines can those be replaced with the double navy one", 22 Dec 2026) */
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar3 > .pgbrk { height: 0 !important; background: none !important; border-top: 6px double #1f2a44 !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard :is(.pbsum, .pbfantband) { border-top: 6px double #1f2a44 !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pbsrow .sep { border-left-color: #cfd4dd !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard > .pgrule { display: block !important; height: 6px !important; margin-bottom: 0 !important; background: linear-gradient(#1f2a44 0 2px, #ffffff 2px 4px, #1f2a44 4px 6px) !important; }
   /* his tabs */
