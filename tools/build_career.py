@@ -360,13 +360,14 @@ TW_XBB = {"osw": -0.413, "zsw": -0.067, "ocon": 0.017, "zcon": -0.047, "zsn": -0
 TW_XBB0 = {"osw": -0.448, "zsw": -0.030, "ocon": 0.034, "zcon": -0.113, "zsn": -0.539, "ev90": 0.056}
 # GB Pull% joined (11 Oct 2026): the share of his grounders pulled, × his grounders' share of his non-HR balls in play like Sprint (app.js XBAB)
 # and by batter side (11 Oct 2026; app.js XBAB_GBP): "gbp" is only the sign, TW_XBAB_GBP the weight for his side, a switch hitter 70% lefty
-TW_XBAB = {"ld": 3.73, "pu": -3.16, "evgb": 2.05, "gbp": -1, "evld": 1.24, "ldp": 0.29, "spd": 14 * 0.83, "oppo": 0.41, "fb": -0.72}
+TW_XBAB = {"ld": 2.24, "pu": -3.16, "evgb": 2.05, "gbp": -1, "evld": 1.24, "ldp": 0.29, "spd": 14 * 0.83, "oppo": 0.41, "fb": -0.72}
 TW_XBAB_GBP = {"R": -0.61, "L": -1.48, "S": 0.3 * -0.61 + 0.7 * -1.48}
 TW_XHRFB = [{"evfb": 0.345, "brfb": 0.394, "brld": 0.219, "pfb": 0.094}, {"evfb": 0.373, "brfb": 0.391, "brld": 0.217},
             {"evfb": 0.779, "brl": 0.738}, {"brl": 1.037, "ev90": 0.499}]
 TW_W = {"bb": 0.69, "hbp": 0.72, "s": 0.88, "d": 1.25, "hr": 2.03}
 TW_ACT = 0.5   # share of his actual K% / BB% in the talent pieces (app.js TW.act)
 TW_USE_EV = True   # since 14 Nov 2026 exit velocity alone is the HR piece again, as in app.js (barrels left the build); False puts the 16 Oct barrel fit (TW_XHRFB) back
+TW_PULL_EV = -0.015   # the pull weight falls this much a mph of EV90 over the league (app.js PULL_EV, 22 Dec 2026)
 TW_HF = (0.096, {"evfb": 1.364, "ev90": 0.822, "pfb": 0.097})   # the HR piece on exit velocity alone (app.js TW_HF), fitted on park-neutral home runs since 15 Oct 2026; XHRFB the fallback
 # the xwOBA review's fixes (Sean, 12 Nov 2026: "ok do them all"; app.js TW_GB / twRaw / talentLeague — keep the two in step): intentional walks out
 # of the walks and the plate appearances as wOBA has them; the extra-bases piece ("Extra power") re-centred on the season's real bases per non-HR
@@ -496,15 +497,17 @@ def talent_of(i, L, park=False, out=None):
     bx = {"evfb": m.get("evfb"), "brfb": m.get("brfb"), "brld": m.get("brld"), "pfb": i["pfb"], "brl": m.get("brl"), "ev90": m.get("ev90")}
     twh = L.get("twh") or {}
     if TW_USE_EV and all(bx[k] is not None and twh.get(k) is not None for k in TW_HF[1]):
-        xhf = max(0.0, L["hr"]["hrfb"] + TW_HF[0] + sum(v * (bx[k] - twh[k]) for k, v in TW_HF[1].items()))
+        xhf = max(0.0, L["hr"]["hrfb"] + TW_HF[0] + sum((max(0.0, v + TW_PULL_EV * (bx["ev90"] - twh["ev90"])) if k == "pfb" else v) * (bx[k] - twh[k]) for k, v in TW_HF[1].items()))
+        xhf0 = max(0.0, L["hr"]["hrfb"] + TW_HF[0] + sum(v * (bx[k] - twh[k]) for k, v in TW_HF[1].items()))   # Extra power is measured without the pull credit, as in app.js
     else:
         fit = next((f for f in TW_XHRFB if all(bx[k] is not None and L["hr"].get(k) is not None for k in f)), None)
         if fit is None: return None
         xhf = max(0.0, L["hr"]["hrfb"] + sum(v * (bx[k] - L["hr"][k]) for k, v in fit.items()))
+    if not (TW_USE_EV and all(bx[k] is not None and twh.get(k) is not None for k in TW_HF[1])): xhf0 = xhf
     hrb = xhf / 100 * i["fbs"]
     xbab = xbab_drivers(i, L)
     if xbab is None: return None
-    bip = max(0.0, 1 - xk / 100 - xbb / 100 - hbp); xhr = hrb * bip * i["pa"]
+    bip = max(0.0, 1 - xk / 100 - xbb / 100 - hbp); xhr = xhf0 / 100 * i["fbs"] * bip * i["pa"]
     tphU = (m["dxslg"] * i["ab"] - 4 * xhr) / max(1.0, m["dxba"] * i["ab"] - xhr)
     tph = min(1.8, max(1.0, L["tphA"] + (tphU - L["tphU"]))) if L.get("tphU") is not None and L.get("tphA") is not None else min(1.7, max(1.0, tphU))
     ibb = m["ibbr"] if m.get("ibbr") is not None and L.get("ibbr") is not None else None
