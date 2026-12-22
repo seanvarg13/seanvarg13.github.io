@@ -4441,6 +4441,44 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* the popup on a phone fills the screen, so it has the page's margins: its own 12px had come on top of theirs */
   :root[data-view="mobile"] #xboard.xpop { padding-left: 0 !important; padding-right: 0 !important; }
   :root[data-view="mobile"] #xboard.xpop > :is(.pgbar, .pagehead, .pbelow2) { margin-left: 0 !important; margin-right: 0 !important; }
+  /* the end of a player's page, whichever tab is open: the room under the last line is the page's own. It had been part of the tabs' section, which used to
+     come last, so once the tabs moved up the phone's bottom bar covered the end of Overview in the popup (Sean, 22 Dec 2026) */
+  body[data-mode="player"] #xboard:not(.xpop)::after, #xboard.xpop::after { content: "" !important; display: block !important; height: 40px !important; }
+  :root[data-view="mobile"] body[data-mode="player"] #xboard:not(.xpop)::after { height: 28px !important; }
+  :root[data-view="mobile"] #xboard.xpop::after { height: calc(28px + var(--pbar-h, 0px)) !important; }
+  #xboard .ptabs ~ .pbelow2 { padding-bottom: 0 !important; }
+  /* Movers' window: the xwOBA build-up under his bars in the dress it has on his page. Those styles hang on the page, so here it had the browser's gray
+     buttons for the steps, rounded cells, no column gaps and no frame */
+  .fxbuild { padding: 0 1px 2px !important; }
+  .fxbuild .rollhd { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; gap: 4px 12px !important; padding-left: 0 !important; }
+  .fxbuild .rollhd .rollname { font: 700 21px/1.1 var(--display) !important; color: var(--ink) !important; margin-right: auto !important; }
+  .fxbuild .rollhd .rollsub { font-size: 13px !important; color: var(--ink-2) !important; margin-left: 0 !important; }
+  .fxbuild .brscroll { width: fit-content !important; max-width: 100% !important; margin: 8px 0 14px !important; border: 0 !important; background: transparent !important; box-shadow: -1px 0 0 0 var(--xl), 1px 0 0 0 var(--xl), 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
+  .fxbuild table.sbt.kbuild { width: auto !important; border-radius: 0 !important; background: transparent !important; font-size: 12.5px !important; }
+  .fxbuild table.sbt.kbuild th { height: 30px !important; padding: 0 5px !important; text-align: center !important; font: 600 12.5px var(--body) !important; }
+  .fxbuild table.sbt.kbuild td { border-radius: 0 !important; font-size: 12.5px !important; }
+  .fxbuild table.sbt.kbuild td.heat { font-weight: 700 !important; }
+  .fxbuild table.sbt.kbuild :is(td, th).gapc { background: transparent !important; }
+  .fxbuild table.sbt.kbuild tr > .gapc + :is(td, th) { border-left: 1px solid var(--xl) !important; }
+  .fxbuild table.sbt.kbuild thead :is(td, th):not(.gapc) { box-shadow: inset 0 1px 0 0 var(--xl), inset 0 -1px 0 0 var(--xl) !important; }
+  .fxbuild .knotebtn { font: inherit !important; color: inherit !important; background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; text-align: left !important; text-decoration: underline dotted !important; text-underline-offset: 3px !important; cursor: pointer !important; }
+  .fxbuild > .rollbox { margin: 0 !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; }
+  .fxbuild table.sbt.kbuild tr.knote td { max-width: 0 !important; height: auto !important; padding: 8px 10px !important; white-space: normal !important; text-align: left !important; font: 400 13px/1.45 var(--body) !important; }
+  /* and on an iPhone it opens under the clock and over the home strip: 8px from the screen's edge had put his name and the × behind the status bar */
+  :root[data-view="mobile"] .phmodal.fxmodal { padding: calc(8px + env(safe-area-inset-top, 0px)) 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
+  :root[data-view="mobile"] .phwin.fxwin { max-height: 100% !important; }
+  .fxbuild table.sbt.kbuild tbody tr:last-child > :is(td, th):not(.gapc) { border-bottom: 0 !important; box-shadow: inset 0 -1px 0 0 var(--xl) !important; }
+  /* the Mock draft's full-screen pages (setup, History, an opened draft, Trends): the × row holds at the top of each. On the setup page it had scrolled away,
+     its box being a scroller of its own that never scrolled; and the last line clears the iPhone's home strip */
+  body.mkhubon .mkxrow { top: 0 !important; }
+  body.mkflow #pitchboard, body.mkflow #pitchboard > .mkset { height: auto !important; max-height: none !important; overflow: visible !important; }
+  :root[data-view="mobile"] body.mkhubon main.wrap { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) !important; }
+  /* Trends on a phone: its tiles and the money chart had left the players' table two rows of the one screen. The page scrolls and the table keeps eleven */
+  :root[data-view="mobile"] body.mkflow #pitchboard .mktrends { display: block !important; }
+  :root[data-view="mobile"] body.mkflow #pitchboard .mktrends .sbscroll { height: 342px !important; max-height: none !important; overflow: auto !important; }
+  /* the Similar line's dots end a line instead of starting the next */
+  .simrow .simname + .simname::before { content: none !important; }
+  .simrow .simname:not(:last-child)::after { content: " ·" !important; color: var(--muted) !important; }
 }
 /* NAVY AND WHITE: the Cowboys' home look: the jersey's navy for every band, everything else pure white */
 @layer now {

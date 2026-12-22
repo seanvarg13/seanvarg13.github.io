@@ -12,6 +12,28 @@ const { serve, launch, PHONE, DESK } = require("./headless.cjs");
 const ROOT = path.resolve(__dirname, ".."), QUICK = process.argv.includes("--quick");
 const OK_404 = /\/api\/status$/;   // serve.py's endpoint (the Mac's local server); a static host answers 404 and the page carries on
 
+// his iPhone's home-screen app (22 Dec 2026): iOS draws its own status bar, so the page has 393 x 793, the last 34 of them the home strip
+const IPHONE = { ...PHONE, viewport: { width: 393, height: 793 } }, STRIP = 34;
+// Whatever scrolls on the open page, taken to its very end and put back (Sean, 22 Dec 2026: "some of the percentile bars are covered by the bottom tab
+// thing" at the end of Overview; no step had ever scrolled that far). The last line there has to clear the phone's bottom bar, or the home strip where
+// there's no bar; a table's own window has to show more than a couple of rows (the Mock draft's Trends had two on his phone); and a full-screen page's
+// × has to be there still. → what's wrong, a line each
+const END = (strip) => {
+  const cs = getComputedStyle, shown = (e) => e.getClientRects().length > 0 && cs(e).visibility !== "hidden", one = (q) => [...document.querySelectorAll(q)].find(shown), R = (e) => e.getBoundingClientRect(), doc = document.scrollingElement;
+  const win = one(".fxwin"), root = win || one("#xboard.xpop") || one("#mkroom") || document.body, bars = win ? [] : [...document.querySelectorAll(".pbar, #mkroom .mknav")].filter(shown).map((e) => R(e).top).filter((y) => y > innerHeight / 2);
+  const foot = win ? R(win).bottom : bars.length ? Math.min(...bars) : innerHeight - strip, bad = [], first = root === document.body ? doc : root;
+  const folded = (e) => { for (let d = e.closest("details:not([open])"); d; d = d.parentElement.closest("details:not([open])")) if (!(d.firstElementChild && d.firstElementChild.contains(e))) return true; return false; };
+  const S = [first, ...root.querySelectorAll("*")].filter((e, i) => !i || (e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(cs(e).overflowY) && shown(e))), was = S.map((x) => x.scrollTop);
+  for (const x of S) { x.scrollTop = 1e7; const box = x === doc ? root : x; let low = 0, who = "";
+    for (const e of box.querySelectorAll("*")) { if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !shown(e) || folded(e) || e.closest(".pbar, .mknav")) continue; const r = R(e); if (r.width < 3 || r.height < 3 || r.bottom <= low) continue;
+      let b = r.bottom, out = false; for (let a = e; a && a !== box && !out; a = a.parentElement) { const q = cs(a); if (q.position === "fixed") out = true; else if (a !== e && q.overflowY !== "visible") { const c = R(a).bottom; if (r.top >= c - 1) out = true; b = Math.min(b, c); } }
+      if (!out && b > low) { low = b; who = e.textContent.trim().slice(0, 28); } }
+    if (low > foot + 4) bad.push(`scrolled to the end, "${who}" sits ${Math.round(low - foot)} px under the ${bars.length ? "bottom bar" : win ? "window's edge" : "screen's foot"}`);
+    if (x !== first && x.matches(".sbscroll, .brscroll, .pbscroll, .board-scroll, .mklist") && x.clientHeight < 130 && x.scrollHeight > 4 * x.clientHeight) bad.push(`a table's window is ${x.clientHeight} px tall for ${x.scrollHeight} px of rows`); }
+  const X = one(".mkhubx, #xboard.xpop .xpopx"); if (X && (R(X).bottom < 4 || R(X).top > innerHeight)) bad.push("the × scrolled away");
+  S.forEach((x, i) => { x.scrollTop = was[i]; }); return bad;
+};
+
 // a minor-league hitter with no MLB line this season, for a minors card
 function minorsId() {
   try {
@@ -31,9 +53,11 @@ function minorsId() {
   try { browser = await launch(); } catch (e) { console.error("check_site: no browser: " + e.message.split("\n")[0]); srv.close(); process.exit(2); }
   const mid = QUICK ? null : minorsId();
   let failed = 0, steps = 0;
-  for (const [name, vp] of [["phone", PHONE], ["desktop", DESK]]) {
+  for (const [name, vp] of [["phone", IPHONE], ["desktop", DESK]]) {
     if (process.env.VIEW && process.env.VIEW !== name) continue;   // VIEW=phone or desktop: one size, so the two can run side by side
     const ctx = await browser.newContext(vp), pg = await ctx.newPage(), errs = [];
+    if (name === "phone") { try { await (await ctx.newCDPSession(pg)).send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 0, topMax: 0, bottom: STRIP, bottomMax: STRIP } }); } catch (e) { /* an older Chrome: no home strip */ } }
+    const foot = async (at) => { const bad = await pg.evaluate(END, name === "phone" ? STRIP : 0); if (bad.length) throw new Error((at ? at + ": " : "") + [...new Set(bad)].slice(0, 2).join("; ")); };
     pg.on("dialog", (d) => d.accept());   // a confirm() (ending a mock draft) is answered yes
     // pictures and fonts from elsewhere aren't the site's to check, and they slow it down; MLB's API (a bio, a game log) stays
     await pg.route(/^https?:\/\//, (r) => { const q = r.request(); return !q.url().startsWith(base) && ["image", "font", "media"].includes(q.resourceType()) ? r.abort() : r.continue(); });
@@ -47,7 +71,7 @@ function minorsId() {
         if (errs.slice(stepAt).some((e) => e.startsWith("script error"))) throw new Error("gave up waiting after the error");
         if (Date.now() - t0 > ms) throw new Error(`timed out after ${ms / 1000} s: ${String(fn).slice(0, 140)}`); await pg.waitForTimeout(250); } };
     const count = (sel, n, ms) => until(([s, k]) => document.querySelectorAll(s).length >= k, [sel, n], ms);
-    const clickAll = async (sel) => { const n = await pg.$$eval(sel, (a) => a.length); for (let i = 0; i < n; i++) { await pg.evaluate(([s, k]) => { const b = document.querySelectorAll(s)[k]; if (b) b.click(); }, [sel, i]); await pg.waitForTimeout(500); } return n; };
+    const clickAll = async (sel, end) => { const n = await pg.$$eval(sel, (a) => a.length); for (let i = 0; i < n; i++) { await pg.evaluate(([s, k]) => { const b = document.querySelectorAll(s)[k]; if (b) b.click(); }, [sel, i]); await pg.waitForTimeout(500); if (end) await foot(end + " " + (i + 1)); } return n; };
     // a Similar name in the Leaderboard's popup opens him in the popup, the × still there (Sean, 21 Oct 2026: under a last-N-PA window it drew his
     // old-style card under the popup, out of sight; with no window it went to his full page, which has no ×)
     const simTap = async () => { await count("#xboard.xpop .simname", 1, 60000);
@@ -57,7 +81,7 @@ function minorsId() {
     const step = async (label, fn) => {
       if (process.env.ONLY && !new RegExp(process.env.ONLY).test(label)) return;
       steps++; const n0 = stepAt = errs.length, t0 = Date.now(); let thrown = null;
-      try { await fn(); } catch (e) { thrown = e.message.split("\n")[0]; }
+      try { await fn(); await foot(); } catch (e) { thrown = e.message.split("\n")[0]; }
       const bad = errs.slice(n0).concat(thrown ? [thrown] : []);
       if (bad.length) failed++;
       console.log(`${bad.length ? "FAIL" : "ok  "} ${name.padEnd(7)} ${label.padEnd(28)} ${((Date.now() - t0) / 1000).toFixed(1)} s${bad.length ? "  — " + [...new Set(bad)].slice(0, 4).join(" | ") : ""}`);
@@ -90,7 +114,8 @@ function minorsId() {
         await count("#xboard table.glbt tbody tr", 3, 90000);
         await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); await prefs({ pos: "ALL", lbDs: null }); });
       await step("a player popup", async () => { await pg.reload({ waitUntil: "load" }); await hash("#leaderboard"); await count("#rows > li.row", 20);
-        await pg.evaluate(() => document.querySelector("#rows > li.row .name, #rows > li.row .who").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
+        await pg.evaluate(() => document.querySelector("#rows > li.row .name, #rows > li.row .who").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000); await count("#xboard.xpop .pctbox .pctrow, #xboard.xpop .pctbox .svrow, #xboard.xpop .pctbox", 1, 60000);
+        await clickAll("#xboard .btabs .btab", "tab"); await pg.evaluate(() => document.querySelector("#xboard .ptabs .btab").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000); await foot("Overview");
         await simTap(); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); });
     }
     // the Leaders bar (29 Oct 2026): the board draws the Leaderboard's bar with the page picker first; a pick (Role → SP) marks its button and
@@ -100,7 +125,7 @@ function minorsId() {
     if (!QUICK) await step("movers", async () => { await hash("#movers"); await until(() => document.querySelectorAll(".flawpage table tbody tr").length > 0 || /Movers starts once/.test((document.querySelector("#pitchboard .flawpage") || {}).innerText || ""), null, 120000);
       if (await pg.evaluate(WAITING)) return;
       await pg.evaluate(() => document.querySelector(".flawpage table tbody tr .pbname").click()); await count(".fxwin", 1);
-      await pg.evaluate(() => { window.dispatchEvent(new Event("hashchange")); if (!document.querySelector(".fxwin")) throw new Error("a redraw closed the window over Movers"); });   // (22 Dec 2026)
+      await pg.evaluate(() => { window.dispatchEvent(new Event("hashchange")); if (!document.querySelector(".fxwin")) throw new Error("a redraw closed the window over Movers"); }); await foot("Movers' window");   // (22 Dec 2026)
       // his name in the flaw popup opens his page as the Leaderboard's popup over Movers, the flaw popup gone (23 Oct 2026)
       await pg.evaluate(() => document.querySelector(".fxwin .fxname").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
       await until(() => !document.querySelector(".fxwin") && !!document.querySelector("#xboard.xpop .xpopx")); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop"));
@@ -162,7 +187,7 @@ function minorsId() {
       // the page offers Enter the draft room; Enter reopens it; Escape leaves again; the draft is cleared so the next run starts clean
       await step("mock draft", async () => { await hash("#mock"); await until(() => !!document.querySelector("#pitchboard .mkset .mkgo"), null, 90000);
         await pg.evaluate(() => document.querySelector("#pitchboard .mkset .mkgo").click());   /* the home's New mock draft (2 Dec 2026) */
-        await until(() => /Start/.test(document.querySelector("#pitchboard .mkset .mkgo")?.textContent || "") && !!document.querySelector("#pitchboard .mkhubx"));
+        await until(() => /Start/.test(document.querySelector("#pitchboard .mkset .mkgo")?.textContent || "") && !!document.querySelector("#pitchboard .mkhubx")); await foot("setup");
         await pg.evaluate(() => document.querySelector("#pitchboard .mkset .mkgo").click());
         await until(() => { const r = document.querySelector("#mkroom"); return r && !r.hidden && !!r.querySelector(".mktop") && !!r.querySelector(".mklist") ; });
         // a name opens his whole page as the popup over the room; Escape closes it (27 Nov 2026)
@@ -170,12 +195,12 @@ function minorsId() {
         await until(() => { const x = document.querySelector("#xboard"), b = x && x.getBoundingClientRect(); return x && !x.hidden && x.classList.contains("xpop") && !!x.querySelector(".pgbar") && document.querySelector("#modal").hidden
           && b.height > 200 && x.contains(document.elementFromPoint(innerWidth / 2, (b.top + b.bottom) / 2)); });   /* his page over the room; the clock keeps running (6 Dec 2026) */
         await pg.keyboard.press("Escape"); await until(() => document.querySelector("#xboard").hidden && !document.querySelector("#mkroom").hidden && !/Paused/.test(document.querySelector("#mkclock").textContent));
-        await pg.evaluate((ph) => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Settings/.test(x.textContent)).click(), name.startsWith("phone")); await until(() => !!document.querySelector("#mkroom .mksetpane"));
+        await pg.evaluate((ph) => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Settings/.test(x.textContent)).click(), name.startsWith("phone")); await until(() => !!document.querySelector("#mkroom .mksetpane")); await foot("the room's Settings");
         await pg.evaluate((ph) => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Board/.test(x.textContent)).click(), name.startsWith("phone")); await until(() => !document.querySelector("#mkroom .mksetpane"));
         // a phone's room is one window (27 Nov 2026): the site's bottom bar hides, the room's tabs are the bar at its foot; My team's head holds still
         if (name.startsWith("phone")) { await until(() => getComputedStyle(document.querySelector("nav.pbar")).visibility === "hidden" && document.querySelectorAll("#mkroom .mknav .mknavb").length === 5);
           await pg.evaluate(() => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Teams/.test(x.textContent)).click());
-          await until(() => !!document.querySelector("#mkroom table.mkteam thead th"));
+          await until(() => !!document.querySelector("#mkroom table.mkteam thead th")); await foot("the room's Teams");
           await pg.evaluate(() => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Players/.test(x.textContent)).click()); await until(() => !!document.querySelector("#mkroom .mklist")); }
         // the × asks (27 Nov 2026): Keep drafting lets the clock run again, Pause draft leaves with the draft paused, the page offers Return to draft,
         // the room comes back paused with a Resume, Escape opens the window again and End draft ends it
@@ -210,24 +235,29 @@ function minorsId() {
         await pg.evaluate(() => [...document.querySelectorAll("#mkroom .mkleave .btn")].find((x) => /Keep default/.test(x.textContent)).click());
         await until(() => document.querySelector("#mkroom").hidden && !!document.querySelector("#pitchboard .mkpagebtns") && /New mock draft/.test(document.querySelector("#pitchboard .mkcard").textContent));
         await pg.evaluate(() => [...document.querySelectorAll("#pitchboard .mkpagebtns .btn")].find((x) => x.textContent === "History").click());
-        await until(() => !!document.querySelector("#pitchboard .mkhtable tbody .mkhname")); await pg.evaluate(() => document.querySelector("#pitchboard .mkhtable tbody .mkhname").click());
-        await until(() => document.querySelectorAll("#pitchboard .mkteam tbody tr").length > 5);   /* One team */
+        await until(() => !!document.querySelector("#pitchboard .mkhtable tbody .mkhname")); await foot("History"); await pg.evaluate(() => document.querySelector("#pitchboard .mkhtable tbody .mkhname").click());
+        await until(() => document.querySelectorAll("#pitchboard .mkteam tbody tr").length > 5); await foot("an opened draft");   /* One team */
         for (const m of [/All rosters/, /order/, /price/i]) await pg.evaluate((src) => [...document.querySelectorAll("#pitchboard .mkhist .seg .segbtn")].find((b) => new RegExp(src.slice(1, src.lastIndexOf("/")), src.slice(src.lastIndexOf("/") + 1)).test(b.textContent)).click(), String(m)).then(() => until(() => document.querySelectorAll("#pitchboard .mkteam tbody tr").length > 20));
+        await foot("an opened draft's last view");
+        await pg.evaluate(() => document.querySelector("#pitchboard .mkhubx").click()); await until(() => [...document.querySelectorAll("#pitchboard .mkpagebtns .btn")].some((x) => x.textContent === "Trends"));
+        await pg.evaluate(() => [...document.querySelectorAll("#pitchboard .mkpagebtns .btn")].find((x) => x.textContent === "Trends").click()); await until(() => !!document.querySelector("#pitchboard .mktrends .mktrbar"));
+        await pg.evaluate(() => { if (document.querySelectorAll("#pitchboard .mktrends tbody tr").length < 6) [...document.querySelectorAll("#pitchboard .mktrbar .sbview")].find((x) => /^Snake/.test(x.textContent)).click(); });   /* the draft just simulated is a snake */
+        await until(() => document.querySelectorAll("#pitchboard .mktrends tbody tr").length > 5); await foot("Trends");
         await pg.evaluate(() => localStorage.removeItem("draft2027.mockhist"));
         await pg.evaluate(() => { localStorage.removeItem("draft2027.mocklast"); const d = JSON.parse(localStorage.getItem("draft2027.mockdraft") || "null"); });
         await pg.evaluate(() => { const x = document.querySelector("#mkroom .mkx"); if (x) x.click(); }); await pg.waitForTimeout(300);
         await pg.evaluate(() => { localStorage.removeItem("draft2027.mockdraft"); localStorage.removeItem("draft2027.mocklast"); }); await pg.reload(); return;
         await pg.evaluate(() => document.querySelector("#mkroom .mkleave .btn-quiet").click()); await until(() => document.querySelector("#mkroom").hidden && !!document.querySelector("#pitchboard .mkset .mkgo") && !document.querySelector("#pitchboard .mkcard"), 20000);
         await pg.evaluate(() => localStorage.removeItem("draft2027.mockdraft")); });
-      await step("settings", async () => { for (const t of ["glossary", "appearance", "key", "how"]) { await hash("#settings/" + t); await count(".stabs .btab", 3); } });
+      await step("settings", async () => { for (const t of ["glossary", "appearance", "key", "how"]) { await hash("#settings/" + t); await count(".stabs .btab", 3); await foot(t); } });
     }
     await step("hitter page", async () => { await hash("#player/592450"); await count("table.sbt tbody tr", 5, 60000);
       // the year list opened while his files are still landing stays open (22 Dec 2026: every late file's redraw took it down)
       await pg.evaluate(() => [...document.querySelectorAll("#xboard .pgctl *")].filter((x) => /^20\d\d/.test(x.textContent.trim())).pop().click()); await count(".ddmenu", 1); await pg.waitForTimeout(1500);
       if (!(await pg.evaluate(() => !!document.querySelector(".ddmenu")))) throw new Error("a redraw closed the year list"); await pg.keyboard.press("Escape"); await until(() => !document.querySelector(".ddmenu"));
-      await clickAll("#xboard .btabs .btab"); await pg.evaluate(() => document.querySelector("#xboard .ptabs .btab").click()); await count("table.sbt tbody tr", 5);   // every tab, then back to Overview
+      await clickAll("#xboard .btabs .btab", "tab"); await pg.evaluate(() => document.querySelector("#xboard .ptabs .btab").click()); await count("table.sbt tbody tr", 5);   // every tab, then back to Overview
       if (!QUICK) { await count(".sbviews .sbview", 5); await clickAll(".sbviews .sbview"); } });   // the five tables, a row of buttons on both layouts again (25 Oct 2026)
-    await step("pitcher page", async () => { await hash("#player/694973"); await count("table.sbt tbody tr", 2, 60000); await clickAll("#xboard .btabs .btab");
+    await step("pitcher page", async () => { await hash("#player/694973"); await count("table.sbt tbody tr", 2, 60000); await clickAll("#xboard .btabs .btab", "tab");
       // Raw / Stuff in the header's control row (2 Nov 2026): Stuff, then back to Raw
       await count("#xboard .pgctl .pgcell", 4);
       for (const k of ["Stuff", "Raw"]) { await pg.evaluate(() => document.querySelector("#xboard .pgctl .pgside").click()); await pg.waitForTimeout(300);
@@ -257,7 +287,7 @@ function minorsId() {
       if (before[0] < 100 || (before[1] >= 0 && before[1] < 50)) throw new Error(`the page didn't scroll first (${before})`);
       if (Math.abs(after[0] - before[0]) > 2 || Math.abs(after[1] - before[1]) > 2 || !after[2]) throw new Error(`the heal moved the page: ${before} → ${after}`);
     });
-    if (mid) await step("a minors card", async () => { await hash("#player/" + mid); await count("table.sbt tbody tr", 1, 90000); await clickAll("#xboard .btabs .btab"); });
+    if (mid) await step("a minors card", async () => { await hash("#player/" + mid); await count("table.sbt tbody tr", 1, 90000); await clickAll("#xboard .btabs .btab", "tab"); });
     await ctx.close();
   }
   await browser.close(); srv.close();
