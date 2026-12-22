@@ -517,10 +517,6 @@ share, ground-ball share of his balls in play and walk share: air −.00155 / +.
 `consts.nsh` prices the raw shares, which is the 23 Oct nERA to the cent; a single Game Logs outing keeps the raw shares too.
 (uERA is nERA *on top of* process-implied K and BB.)
 
-**WSGP** (`wsgpFrom`): the flat average of his Whiff%, Strike%, GB% and Popup% **percentiles** — the four rates a
-pitcher owns before a ball is fielded. Percentiles are against whichever pool is in effect, so a split, a date
-range or a past season re-ranks him within that pool.
-
 **FIP / SIERA.** FIP uses a constant re-derived per dataset so the population averages its own ERA (official
 earned runs over Statcast innings). SIERA is Swartz's 2011 form shifted by `sieraShift` for the same reason.
 
@@ -741,6 +737,16 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **The room in the navy theme**: navy names and table heads, Carolina blue for Offer, the open tab and the pick that's up; it had bright blue names and red lines. The snake strip shows a last name, not "Jr.", and its third line whole.
   - **Links are `#2b6ea6`** (`accent-2-text`; `#4b9cd3` was 2.9 to 1 on white, too pale to read) and the small gray type (`--muted`) is a step darker in the light.
   - **Settings ▸ Appearance**: each group of colors once with its roles together (`CZ_GROUPS`; the headings came up eleven times), one swatch a box, and the team list behind **Use a team's colors** (`cz.open`; its file downloads only then). The picked button and sorted header follow the main color, and the titles the text, until one is set on its own.
+
+* **The review, part 4: home, projections, Bullpens, search (Sean, 22 Dec 2026: "them all", items 10-12, 15, 17 and 18)**:
+  - **Home from November to mid-March** (`offSeason()`): 2027 draft prep (Mock draft, Depth charts, Bullpens), then **Winter moves** where Last game day stands in season: who has a new club and who is still unsigned, by 2027 ADP (`adpRank`: the lists in `hist/adp-2027.js` alone, 15 KB; it matches the Mock draft's board to a pick or two down to about 500, past which it prints –). Last game day comes back by itself in the spring. A phone's home had kept a 1px outline round the page.
+  - **2027 projections** have their own columns (`PJ_COLS`; a starter's, a reliever's and a hitter's): in the season table's, half were dashes, and ERA, saves, holds, quality starts and steals weren't there. `tools/build_fgproj.py` keeps players with 20+ PA or 5+ IP: FanGraphs gives every minor leaguer a line of one plate appearance, which was 1.2 MB of the 1.5 each player page downloaded (397 → 112 KB on the wire). `T` = a reliever's club, `N` = the name of one with no line this season.
+  - **Bullpens opens on next season in the winter** (`penProj`; the Season button has the 2026 windows): FanGraphs' projected saves and holds by club with the winter's moves, Job = Set / Leaning / Open by the closer's share of them (70%, 50%), and the closers still unsigned. The 2026 windows count a man's saves for the club he threw them for (`team0`).
+  - **At risk means it**: under 60% of the club's saves in the window, or an ERA of 6+ with a blown save. On 906 club-months of 2024-26, a closer still pitching had lost the job a month later 37% of the time when at risk, 12% when safe and 58% as a committee's leader; the old rule (two blown saves) gave 25% against 15% and called 20 of 30 at risk or shared. Blown saves alone hardly matter; his share of the saves does.
+  - **Whole tables on the player's page**: the season table with the minors in and the pitchers' Game Logs no longer scroll inside a 470px window (`@layer now`); a log of 40+ outings repeats its column names each month (`tr.gmhd`).
+  - **Search**: names with a word that starts with what's typed, then by playing time (`srchOf`: big-league PA / batters faced, each season worth 60% of the one after it, minors a tenth); it ran A to Z. His club today and his position beside the name.
+  - **Rating, WSGP and u(K-BB%) are off the site**: the columns, picker, sorts, glossary and saved lists. Advanced is xnERA, ERA, FIP, SIERA, xK%, xBB%, x(K-BB)%. The pool's score (`meta.pitcherWeights`) is still computed; nothing prints it. The column picker's Reset goes back to the Standard set.
+  - `tools/check_site.cjs` in four lanes (each size, `ONLY` in halves) takes 40 seconds against four minutes.
 
 ## 9. Things only Sean can do
 
