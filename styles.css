@@ -4537,4 +4537,18 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #pboard .cztog { justify-self: start !important; }
   #pboard .czteam { grid-template-columns: minmax(0, 1fr) auto !important; align-items: center !important; }
   #pboard .czteam .czth { grid-column: 1 / -1 !important; }
+  /* home in the off-season: the winter's moves */
+  .hub.home .hwall { margin: 12px 0 0 !important; font-size: 13.5px !important; }
+  :root:not([data-view="mobile"]) .hub.home .hprepsec .hprep { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  :root[data-view="mobile"] body[data-mode="home"] main.wrap { border: 0 !important; border-radius: 0 !important; }
+  /* the projections and Bullpens tables */
+  table.pjt td.f1 { text-align: left !important; }
+  .bppage table.bpt td.nm, .bppage table.bpt td.nm .pbname { white-space: nowrap !important; }
+  .bppage table.bpt td.nm .pbname { display: inline !important; }
+  .bppage .penout { margin: 10px 0 0 !important; line-height: 1.6 !important; }
+  .bppage .dnew { display: inline-block !important; padding: 0 5px !important; border-radius: 8px !important; background: #13294b !important; color: #fff !important; font: 700 9px/1.5 var(--body) !important; vertical-align: 1px !important; }
+  /* whole tables on the player's page (22 Dec 2026, item 15 of the review): the season table with the minors in and the pitchers' Game Logs scrolled inside a
+     470px window; the page scrolls now. A long log says its columns again at each month */
+  body .sblock .sbscroll, body .gamelogbox .brscroll { max-height: none !important; overflow-y: hidden !important; overscroll-behavior: auto !important; touch-action: pan-x pan-y !important; }
+  .gamelogbox tr.gmhd th:not(.gapc) { background: var(--band, #13294b) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
 }
