@@ -1807,6 +1807,10 @@ is deploy-limited.
   - **Any later xwOBA change must report these two lines** (Paredes by season, and the soft-pull group's next-season bias) beside the forecast r. Tested and refused for failing them: an EV90 term (+.004-.010 r, soft pullers 5-7 points under). Little or worse: other K% / BB% halves, HBP pulled to the league, Extra power scaled, blending in the ball-by-ball model. Hard pull hitters still run ~7 points over next season; no fix found.
   - Regenerated: `hist/career-bb.js`, `hist/c/*`, `hist/lg/*`, `hist/home.js`, `hist/topxw.js`.
 
+* **Pull credit steeper with exit velocity (Sean, 22 Dec 2026: "fix the sluggers who pull a lot being too high")**: `PULL_EV = { at: 0.06, mph: -0.03 }` — the Pull FB% weight in xHR/FB is 0.06 at the league's EV90 and loses 0.03 a mph over it, zero from 2 mph over (was 0.097 − 0.015 a mph). `TW_HF.w.pfb` 0.097 stays only for the plain home runs Extra power is measured against. Tests (scratch `hx/`): next season's wOBA r .576 → .579 (8 of 9 seasons), second half .439 → .442 (10 of 11), 100+ PA .484 → .487 (10 of 11), same season .828 → .828; both 2015-20 and 2021-26 improve.
+  - **Hard pull hitters** (top-third EV90 and Pull FB%, 269 pairs) ran 6.7 points over next season, now 5.2. About 5 of that is ordinary regression any high xwOBA has (next season = 0.73 × this one); beyond it they were 1.8 ± 1.9 over, now 0.8. Pushing the raw number to zero would underrate them for the season they had — don't.
+  - **Paredes** 2022-26: .346 / .364 / .331 / .366 / .360 → .345 / .367 / .334 / .366 / .361; next-season lean −0.2 → −1.5 points, mean miss 22.7 → 23.0 (23.9 before 22 Dec). Soft pull hitters 0.9 → 0.8 under.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
