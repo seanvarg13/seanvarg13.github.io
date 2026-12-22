@@ -10976,7 +10976,7 @@
     const gl = el("button", "linkbtn sblink", "Glossary"); gl.type = "button"; gl.addEventListener("click", (e) => { e.stopPropagation(); state.textModal = { title: "Stat glossary", build: renderGlossary }; render(); });
     const post = sbKind === "post";
     if (!post) hd.append(mi); hd.append(gl);
-    box.append(hd);
+    box.prepend(hd);   // the title first, then the bars, then the table (Sean, 22 Dec 2026)
     if (!post) { const w = careerWait(p); if (w) { box.append(w); return box; } }
     if (sx && !sbxReadyFor(p.id)) { box.append(el("p", "note", "Loading Statcast seasons…")); return box; }
     if (!post && sbMinors) ensureMinors(p.id);
