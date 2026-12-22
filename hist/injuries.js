@@ -1,1 +1,1 @@
-window.DRAFT_IL = {"asOf":"2026-11-13","season":2026,"p":{"663568":["D60","Right flexor strain.","2026-07-19"],"666142":["D60","Left elbow impingement.","2026-06-17"],"672582":["D60","Left forearm tightness.","2026-04-26"],"675911":["D60","Right elbow inflammation.","2026-06-13"],"679883":["D60","Right forearm tightness.","2026-08-02"],"682990":["D60","Right thoracic outlet syndrome","2026-06-06"],"683232":["D60","Right shoulder impingement.","2026-05-28"],"702153":["D60","Left elbow injury","2026-06-06"]}};
+window.DRAFT_IL = {"asOf":"2026-12-22","season":2026,"p":{}};
