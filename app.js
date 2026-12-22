@@ -1,4 +1,4 @@
-/* 2027 Draft Board — rankings + draft mode on one data set. No build step, no dependencies.
+/* Sean's Site — every page on one data set. No build step, no dependencies.
    Percentiles and scores are computed here, within the pool the user's minimum (AB / IP) defines. */
 (function () {
   "use strict";
@@ -7,7 +7,7 @@
 
   const HIT_TABS = ["ALL", "C", "1B", "2B", "3B", "SS", "OF", "DH"];
   const PIT_TABS = ["ALLP", "SP", "RP"];
-  const TAB_LABEL = { EVERY: "All players", ALL: "All hitters", ALLP: "All pitchers" };
+  const TAB_LABEL = { ALL: "All hitters", ALLP: "All pitchers" };
   // a column's label, with the % a rate's cells no longer carry (Sean, 29 Sep 2026)
   const LB_SLIM = { H: ["woba", "ev", "brl", "hh", "osw", "whf", "k", "bb"], P: ["k", "bb", "whf", "strk", "gb", "era", "uera", "suera"] };
   // the Leaderboard's column-set tabs (Sean, 3 Oct 2026, from the redesign prototype); renderLbTabs draws them
@@ -64,7 +64,7 @@
   // against what was last synced: a key changed on one side takes that side; changed on both, the fantasy presets and
   // the keyed lists (stars, ranks …) are merged, anything else keeps this device's. A pull that changes anything here
   // reloads the page once, so every screen reads the new copy.
-  const SYNC_KEYS = [LS.drafted, LS.extra, LS.roles, LS.ranks, LS.tiers, LS.tierNames, LS.sets, LS.extraPos, LS.stars, "draft2027.fantasy", "draft2027.watch", "draft2027.auction", "draft2027.league", "draft2027.notes"];   // the League tab's connections (11 Nov 2026)
+  const SYNC_KEYS = [LS.drafted, LS.extra, LS.roles, LS.ranks, LS.tiers, LS.tierNames, LS.sets, LS.extraPos, LS.stars, "draft2027.fantasy", "draft2027.watch", "draft2027.auction", "draft2027.league", "draft2027.notes"];   /* the rankings, Draft mode and League keys stay in the sync though those pages are gone (22 Dec 2026), so nothing saved is lost */
   const SYNC_LS = "draft2027.sync", GIST_FILE = "sean-site-sync.json", GIST_DESC = "Sean's Site: saved settings (synced by the site)";
   const sync = Object.assign({ token: "", gist: "", base: null, at: "", err: "" }, load(SYNC_LS, {}));
   const syncSave = () => { try { localStorage.setItem(SYNC_LS, JSON.stringify(sync)); } catch {} };
@@ -651,7 +651,7 @@
   const prefs = load(LS.prefs, {});
   if (prefs.v !== 2) { delete prefs.min; prefs.v = 2; }     // hitter minimum switched from AB to PA
   const state = {
-    mode: "rankings",
+    mode: "home",
     setTab: "glossary",                        // the Settings page's open tab (#settings/<tab>; 16 Oct 2026)
     posAlso: Array.isArray(prefs.posAlso) ? prefs.posAlso : [],
     ptab: prefs.ptab || "",
@@ -667,9 +667,6 @@
     panel: null,                               // "stats" | "splits": the open toolbar panel
     cardTools: !!prefs.cardTools,              // the card's splits / dates block shown
     cardSide: prefs.cardSide === "stuff" ? "stuff" : "raw",   // the pitcher card's Raw / Stuff side (4 Oct 2026)
-    stars: load("draft2027.stars", {}),        // the working list's starred players: key -> {note, at}; saved into a list with it
-    starOnly: !!prefs.starOnly,                // Rankings / Draft: show only starred players
-    starOpen: null,                            // the card whose star panel is open
     page: 1, pageSig: "",
     ref: prefs.ref || "own",          // pitcher tabs: rank vs "own" pool, "SP", "RP", or "P" (all pitchers)
     win: { from: "", to: "", last: "" },       // list window (session only): dates, or "last N" PA / IP per player, optionally through a date
@@ -679,10 +676,6 @@
              P: Object.assign({ unit: "ip", ip: 30, days: 30, min: { ip: 10, days: 5 } }, (prefs.trend || {}).P) },
     cardWin: { from: "", to: "", last: "" },   // the open card's own window; a blank side means the season's start / end
     cardDs: null,                                  // the open card's season (dataset key); null = current season
-    editRanks: false,                              // Rankings page: edit mode (rank / tier boxes, drag, tier picker)
-    tierPick: null,                                // tier picker open for the current selection
-    selKeys: [],                                   // edit mode: selected rows (in click order)
-    selAnchor: null,
     flash: "",
     split: { hand: "all", venue: "all" },   // the open card's split (session only, never saved) — hand: all | L | R · venue: all | home | away
     daysLoading: false,
@@ -704,22 +697,11 @@
     tbl: Object.assign({ heat: false, band: true, sortHl: true, density: "comfortable", numbers: "auto", breaks: {}, shrink: false }, prefs.tbl || {}),
     bars: prefs.bars === "classic" ? "classic" : "savant",   // the player card's percentile bars: Savant's charts, or the older meter rows (a table look was tried and taken back, 28 Sep 2026)   // the player card's percentile bars: Savant's charts, or the older meter rows   // Table features; breaks: {"mode:H": [keys with a rule after them]}
     cq: "",
-    showDrafted: !!prefs.showDrafted,
     expanded: null,
-    drafted: load(LS.drafted, []),   // [{id, name, t}]
     extraPos: load(LS.extraPos, {}), // positions you've added to a player's eligibility: {id: ["2B", "SP"]}
-    ranks: load(LS.ranks, {}),       // manual rankings per tab: {ALL: ["H670541", ...], SS: [...], SP: [...]}
-    tiers: load(LS.tiers, {}),       // tier members per tab: {ALL: [["H1", "H2"], ["H5"]]} — independent of the rank order
-    tierView: prefs.tierView || "tiers",
-    poolAll: false,                  // the board's Not tiered pool unfolded (per visit)
     panelTab: prefs.panelTab || "filters",         // which tab the Filters popup opens on
-    rankSort: !!prefs.rankSort,                    // Rankings: a stat sort running inside the tiers
     // a card's comparison: two sides, each with its own season, split and date range
     cmp2: Object.assign({ on: false }, prefs.cmp2 || {}),           // Rankings / Draft: "tiers" groups the list by tier, "list" is the raw order
-    tierNames: load(LS.tierNames, {}),   // optional tier names per tab: {ALL: ["Elite", "Studs"]}
-    rankSets: load(LS.sets, {}),     // saved sets: {name: {ranks, tiers, tierNames, saved}}
-    currentSet: prefs.currentSet || null,          // the saved list the working rankings were opened from (Save writes back to it)
-    draftOrder: prefs.draftOrder || "board",   // Draft page: "board", "mine" (working rankings) or "set:<name>"
 
   };
   // the minimal pass (Sean, 29 Sep 2026): the Leaderboard opens on a handful of core stats, set once over any saved list;
@@ -762,23 +744,14 @@
   { const tc = state.cols.trending; if (tc && tc.P && !tc.suAdded) { if (!tc.P.includes("suera")) tc.P.splice(tc.P.includes("uera") ? tc.P.indexOf("uera") + 1 : tc.P.length, 0, "suera"); tc.suAdded = true; } }   // Stuff uERA on Trending too
   { const tc = state.cols.trending; if (tc && tc.H && !tc.xwdAdded) { if (!tc.H.includes("xwdiff")) tc.H.splice(Math.max(0, tc.H.indexOf("woba") + 1), 0, "xwdiff"); tc.xwdAdded = true; } }
   let poolVersion = 0;               // bumps when eligibility changes, so cached pools rebuild
-  // tiers used to be stored as break ranks ([5, 12]); convert to sizes ([5, 7]) once
-  const breaksToSizes = (t) => { const out = {}; for (const [tab, br] of Object.entries(t || {})) { const b = br.slice().sort((x, y) => x - y); out[tab] = b.map((v, i) => v - (i ? b[i - 1] : 0)); } return out; };
-  (function migrateTiers() {
-    const flag = load("draft2027.tiersFmt", 1);
-    if (flag >= 2) return;
-    state.tiers = breaksToSizes(state.tiers);
-    for (const s of Object.values(state.rankSets)) s.tiers = breaksToSizes(s.tiers);
-    save(LS.tiers, state.tiers); save(LS.sets, state.rankSets); save("draft2027.tiersFmt", 2);
-  })();
+
   (function migrate() {
     const oldExtra = load(LS.extra, null), oldRoles = load(LS.roles, null); let changed = false;
     if (oldExtra) { for (const [id, roles] of Object.entries(oldExtra)) for (const r of roles) { const l = state.extraPos[id] || (state.extraPos[id] = []); if (!l.includes(r)) l.push(r); } changed = true; }
     if (oldRoles) { for (const [id, r] of Object.entries(oldRoles)) { const l = state.extraPos[id] || (state.extraPos[id] = []); if (!l.includes(r)) l.push(r); } changed = true; }
     if (changed) { save(LS.extraPos, state.extraPos); try { localStorage.removeItem(LS.extra); localStorage.removeItem(LS.roles); } catch {} }
   })();
-  function savePrefs() { save(LS.prefs, { v: 2, pos: state.pos, posAlso: state.posAlso, sort: state.sort, dir: state.dir, min: state.min, ref: state.ref, x: state.x, open: state.open, cmp: state.cmp, draftOrder: state.draftOrder, showDrafted: state.showDrafted, tierView: state.tierView, panelTab: state.panelTab, rankSort: state.rankSort, cmp2: state.cmp2, currentSet: state.currentSet, trend: state.trend, lb: state.lb, lbDs: state.lbDs, lbTo: state.lbTo, lbEach: state.lbEach, pre: state.pre, tbFold: state.tbFold, teamF: state.teamF, ptab: state.ptab, rollPA: state.rollPA, pbtab: state.pbtab, pageSize: state.pageSize, cols: state.cols, cardTools: state.cardTools, cardSide: state.cardSide, starOnly: state.starOnly, cmpCols: state.cmpCols, rawMode: state.rawMode, tbl: state.tbl, bars: state.bars }); }
-  const draftedIds = () => new Set(state.drafted.map((d) => d.id));
+  function savePrefs() { save(LS.prefs, { v: 2, pos: state.pos, posAlso: state.posAlso, sort: state.sort, dir: state.dir, min: state.min, ref: state.ref, x: state.x, open: state.open, cmp: state.cmp, panelTab: state.panelTab, cmp2: state.cmp2, trend: state.trend, lb: state.lb, lbDs: state.lbDs, lbTo: state.lbTo, lbEach: state.lbEach, pre: state.pre, tbFold: state.tbFold, teamF: state.teamF, ptab: state.ptab, rollPA: state.rollPA, pbtab: state.pbtab, pageSize: state.pageSize, cols: state.cols, cardTools: state.cardTools, cardSide: state.cardSide, cmpCols: state.cmpCols, rawMode: state.rawMode, tbl: state.tbl, bars: state.bars }); }
   // Expected stats are one model, the directional one: xwOBA over exit velocity, launch angle, spray and pull angle and
   // the batter's sprint speed, summed from the same day-by-day rows so it follows any window or split, and xBA / xSLG
   // from the same recipe (a season not yet rescored for those two shows Statcast's until it is). Statcast's own xwOBA
@@ -857,7 +830,7 @@
   // the Min PA / IP box is a full-season number; spring training and postseason sets (tiny refPA) scale it down
   // Rankings and the Draft board list everyone (Sean, 28 Sep 2026: "you want to see everyone who can get drafted"); the
   // percentiles still rank against the 300+ PA / BF pool (refMin), so nobody's numbers move
-  const noMin = () => state.mode === "rankings" || state.mode === "draft";
+  const noMin = () => state.mode === "draft";
   function effMin(g) { if (noMin()) return 0; return DS.refPA < 100 || (DS.key === CUR.key && DS.refPA < REF_PA) ? Math.max(1, Math.round(state.min[g] * DS.refPA / REF_PA)) : state.min[g] * (DS.minScale || 1); }   // this season early on scales the Min box like the reference bar does (13 Nov 2026)
   const seasonSample = (p) => (p.type === "P" ? p.ip : p.pa);
   // the listing minimum inside a date window (Sean, 3 Oct 2026: one-tap Last 30 days / Last 100 PA on the Leaderboard — a
@@ -1022,13 +995,22 @@
     const js = h[0] === 0x1f && h[1] === 0x8b ? await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).blob() : new Blob([buf]);
     return URL.createObjectURL(new Blob([js], { type: "text/javascript" }));
   }
+  // Files arrive in a bunch (a player's page asks for twenty-odd: a season file for each of his years), and each one used to redraw the whole page —
+  // twenty redraws of 0.4 s on a phone's chip, the page stuttering for ten seconds (22 Dec 2026). The first draws at once, the ones that land
+  // within 0.7 s of a redraw share the next; any other redraw in between (a tap) takes them along (render() clears the wait).
+  let drawT = 0, drawnAt = -1e9;
+  function drawSoon(now) {   // now: a file the page is waiting on (his career, a season, the day rows), not a garnish — drawn the moment it lands
+    if (drawT && !now) return;
+    const go = () => { drawT = 0; render(); if (state.gq) renderGlobalSearch(); drawnAt = performance.now(); }, left = drawnAt + 700 - performance.now();
+    if (now || left <= 0) go(); else drawT = setTimeout(go, left);
+  }
   function ensureScript(src, isReady) {
     if (isReady() || loading.has(src) || failed.has(src)) return;
     loading.add(src);
     // only a file that carries values (day rows, a season or level, an arsenal file, fantasy lines) empties the value and pool caches —
     // the search index, career tables, Similar, trends and the draft lists don't, and each arrival used to throw the pool away and
     // recompute it (~1.2 s on a desktop, 3-4 s on a phone), which read as a list that drew, froze and drew again (Sean, 5 Oct 2026)
-    const arrived = () => { loading.delete(src); if (/\/parks\.js/.test(src)) dropProvisional(); else if (!/\/(?:index|career|career-bb|awards|similar|minors|trends|home|topxw|injuries|adp-\d+|proj-\d+|fgproj-\d+|fantasy-lines|lineups(?:-\d+)?|moves|teamcolors|ids|c\/\d+|m\/\d+|lg\/\d+)\.js/.test(src)) { valCache.clear(); poolCache.clear(); rankCache.clear(); } render(); if (state.gq) renderGlobalSearch(); };   /* the park table only changes what a window computed (its exposure) */
+    const arrived = () => { loading.delete(src); if (/\/parks\.js/.test(src)) dropProvisional(); else if (!/\/(?:index|career|career-bb|awards|similar|minors|trends|home|topxw|injuries|adp-\d+|proj-\d+|fgproj-\d+|fantasy-lines|lineups(?:-\d+)?|moves|teamcolors|ids|c\/\d+|m\/\d+|lg\/\d+)\.js/.test(src)) { valCache.clear(); poolCache.clear(); rankCache.clear(); } drawSoon(!/\/(?:lg\/\d+|lineups(?:-\d+)?|similar|awards|xngap|injuries|moves|teamcolors|fgproj-\d+|topxw)\.js/.test(src)); };   /* the park table only changes what a window computed (its exposure) */
     // a failed download (a phone on a weak signal, a publish mid-deploy) is tried twice more before it's given up on — career.js once failed
     // for the whole visit and the season table said it hadn't been built (Sean's phone, 9 Oct 2026)
     const fail = (sc) => { loading.delete(src); if (sc) sc.remove(); const n = (tries.get(src) || 0) + 1; tries.set(src, n);
@@ -1481,31 +1463,6 @@
     return keys.map((k) => dflt.find((m) => m.key === k) || all.find((m) => m.key === k)).filter(Boolean);
   };
   const sample = (p) => V(p).sample;   // PA for hitters, IP for pitchers
-  // Rankings and Draft mode open in a projection's order (Sean, 20 Oct 2026, from the recommendations: the boards sorted by raw xwOBA and nERA
-  // with no minimum led with 1-, 10- and 11-PA hitters, and the pitchers' with 3-inning starters and position players who threw an inning):
-  // hitters by their xwOBA (the projection that led it is gone, 25 Oct 2026), pitchers by nERA with NREG.k innings at the league's — the 20+ IP pitchers' IP-weighted nERA — added,
-  // fitted on every pitcher-season 2015-25 against his next season's nERA with 40+ IP (3,500 pairs: r .40 raw → .46, error .65; 80 IP best of
-  // 40-130, the prior the league's within .05). A stat picked on the Leaderboard still orders the board as before
-  const NREG = { k: 80, min: 20 };
-  const nregCache = new Map();
-  const neraLeague = () => { const k = DS.key + ":" + viewKey(); if (nregCache.has(k)) return nregCache.get(k);
-    let s = 0, w = 0; for (const q of DS.players) { if (q.type !== "P") continue; const n = V(q).m.nera, ip = sample(q); if (n == null || !(ip >= NREG.min)) continue; s += ip * n; w += ip; }
-    const v = w ? s / w : K().lgERA; nregCache.set(k, v); return v; };
-  const boardProj = (p) => { if (p.type === "H") { const v = V(p).m[wobaHead() ? "woba" : HEAD.key]; return v == null ? null : v; }
-    const n = V(p).m.nera, ip = sample(p) || 0; return n == null ? null : (ip * n + NREG.k * neraLeague()) / (ip + NREG.k); };
-  // Steamer 2027 (Sean, 1 Nov 2026: "incorporate steamer 2027 projections into the rankings too"): once hist/proj-2027.js carries a
-  // FanGraphs system (J.systems), Rankings / Draft mode open in his projected 2027 fantasy points under the current scoring preset —
-  // the same line the Mock draft's Proj column scores. A player Steamer doesn't project sits under the projected ones, in the old order
-  const projOn = () => { const J = window.DRAFT_PROJ27; return !!(J && J.systems && J.systems.length) && DS === CUR; };
-  const projSys = () => { const J = window.DRAFT_PROJ27; return J && J.systems ? J.systems.map((x) => (x === "zips" ? "ZiPS" : x[0].toUpperCase() + x.slice(1))).join(" + ") : ""; };
-  const projPtsCache = new Map();
-  const projPts = (p) => {
-    const J = window.DRAFT_PROJ27; if (!projOn()) return null;
-    const grp = p.type === "H" ? "H" : "P", w = fpreset().w[grp], k = fantGen + ":" + fpreset().id + ":" + p.type + p.id;
-    if (projPtsCache.has(k)) return projPtsCache.get(k);
-    const a = J[grp === "H" ? "hitters" : "pitchers"][p.id]; let v = null;
-    if (a) { const o = {}; (grp === "H" ? J.hk : J.pk).forEach((kk, i) => { o[kk] = a[i] || 0; }); fDerive(o, grp); v = fPts(w, o); }
-    projPtsCache.set(k, v); return v; };
   const addedPos = (p) => (DS.hist ? [] : state.extraPos[p.id] || []);
   const hasExtra = (p, g) => addedPos(p).includes(g);
   function removePos(id, pos) {
@@ -2416,7 +2373,7 @@
     const out = games.filter(([, g]) => g >= Math.max(1, 0.1 * tot)).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k]) => k);
     return out.length ? out.join(", ") : (HIT_TABS.includes(p.primary) ? p.primary : "DH");
   }
-  const posShown = (p) => (["rankings", "draft", "eligibility", "fantasy"].includes(state.mode) ? posLabel(p) : playedLabel(p));
+  const posShown = (p) => playedLabel(p);
   // "2B, 3B, OF" — with the tab you're on listed first
   function posLabel(p) {
     const list = eligiblePositions(p).slice();
@@ -2452,53 +2409,32 @@
     savePrefs(); ensureSortValid(); render();
   }
   function inPos(p, pos) {
-    if (pos === "EVERY" || pos === "ALL" || pos === "ALLP" || PIT_TABS.includes(pos)) return true;   // group already narrowed
+    if (pos === "ALL" || pos === "ALLP" || PIT_TABS.includes(pos)) return true;   // group already narrowed
     return eligiblePositions(p).includes(pos);
   }
-  // "All" in the Rankings room is every player, hitters and pitchers on one board (Sean, 27 Nov 2026: "tier all hitters, and all players ... All be
-  // truly all players, and then a position for hitters where that is all hitters"): the two sides are listed as they always were, then merged by
-  // their projected points and ordered by this tab's own saved order. Only the board shows it; anywhere else it reads as all hitters.
   function visiblePlayers(opts = {}) {
-    if (state.pos !== "EVERY") return visibleCore(opts);
-    if (!boardOn()) { state.pos = "ALL"; return visibleCore(opts); }
-    const keep = state.pos; let A, B;
-    try { state.pos = "ALL"; A = visibleCore(Object.assign({}, opts, { noOrder: true })); state.pos = "ALLP"; B = visibleCore(Object.assign({}, opts, { noOrder: true })); } finally { state.pos = keep; }
-    const pts = (q) => { const v = projPts(q); return v == null ? -1e9 : v; };
-    let out = A.list.concat(B.list).map((q, i) => [q, i]).sort((x, y) => pts(y[0]) - pts(x[0]) || x[1] - y[1]).map((x) => x[0]);
-    const src = orderSource(), order = src ? src.ranks.EVERY : null;
-    if (order && order.length) { const idx = new Map(order.map((k, i) => [k, i])); out = out.map((q, i) => [q, idx.has(q.type + q.id) ? idx.get(q.type + q.id) : order.length + i]).sort((x, y) => x[1] - y[1]).map((x) => x[0]); }
-    return { list: out, stats: new Map([...A.stats, ...B.stats]), g: A.g, ref: A.ref, manual: !!(order && order.length) };
-  }
-  function visibleCore(opts = {}) {
     const g = groupFor(state.pos);
     const { list } = pool(g);
     const ref = refFor(g);
     const q = opts.all ? "" : state.q.trim().toLowerCase();
-    const drafted = draftedIds();
-    const hideDrafted = !opts.all && state.mode === "draft" && !state.showDrafted && !boardOn();   // the board keeps the drafted in place, struck through
-    const src = orderSource(), trending = state.mode === "trending";
+    const trending = state.mode === "trending";
     let out = (trending ? list.concat(pool(g).tail) : list).filter(inPosSel);   // Trending: full-season minimums don't apply
     if (trending) out = out.filter((p) => sample(p) >= trendMin(g));
-    let starF = null;
-    if (state.starOnly && (state.mode === "rankings" || state.mode === "draft") && !opts.all) { const stars = listStars(); starF = (p) => !!stars[p.type + p.id]; out = out.filter(starF); }
-    let tail = src ? pool(g).tail.filter(inPosSel) : [];   // Rankings / Draft-from-rankings: the under-minimum players, at the bottom
-    if (starF) tail = tail.filter(starF);
+    
     const match = (p) => p.name.toLowerCase().includes(q) || p.team.toLowerCase() === q;
-    if (q) { out = out.filter(match); tail = tail.filter(match); }
-    if (state.teamF && !opts.all) { out = out.filter(teamOK); tail = tail.filter(teamOK); }
-    if (lgFilt.v !== "all" && lgOwn && !opts.all) { const o = lgOwnSets(), f = lgFilt.v === "avail" ? (p) => !o.t.has(String(p.id)) && !o.m.has(String(p.id)) : (p) => o.m.has(String(p.id)); out = out.filter(f); tail = tail.filter(f); }   /* My league: Available / My team */
-    if (hideDrafted) { out = out.filter((p) => !drafted.has(p.id)); tail = tail.filter((p) => !drafted.has(p.id)); }
+    if (q) { out = out.filter(match); }
+    if (state.teamF && !opts.all) { out = out.filter(teamOK); }
+    
     const key = state.sort, dir = state.dir === "asc" ? 1 : -1;
-    const proj = key === "score" && boardOn();   // Rankings / Draft mode: the board's own order (Steamer's points, else boardProj)
-    if (boardOn() && !window.DRAFT_PROJ27 && (!window.DRAFT_BUILD || window.DRAFT_BUILD["hist/proj-2027.js"])) ensureScript("hist/proj-2027.js", () => !!window.DRAFT_PROJ27);
-    const stats = new Map(out.concat(tail).map((p) => [p.type + p.id, ref === g ? pool(g).stats.get(p.type + p.id) : rankIn(ref, p)]));   // pool() places every listed player
+    
+    const stats = new Map(out.map((p) => [p.type + p.id, ref === g ? pool(g).stats.get(p.type + p.id) : rankIn(ref, p)]));   // pool() places every listed player
     const st = (p) => stats.get(p.type + p.id);
     const val = (p) => {
       if (wrcOn() && DS.multi) {   /* a span under the wRC+ scale sorts on the converted value: season by season the order is the same, across seasons it isn't */
         const hk = key === "score" && p.type === "H" ? (wobaHead() ? "woba" : HEAD.key) : WS_VAL.has(key) ? key : null;
         if (hk) return wrcRow(p, hk, key === "score" ? st(p).score : V(p).m[key]);
         if (WS_DIF.has(key)) { const v0 = V(p).m[key]; return v0 == null ? null : wrcPts(v0, p.src ? p.src.key : undefined); } }
-      if (proj) { const pp = projPts(p); if (pp != null) return 1e6 + pp; const v = boardProj(p); return v == null ? null : p.type === "P" ? -v : v; }
+      
       if (key === "score") { if (p.type === "P") { const n = V(p).m.nera; return n == null ? null : -n; } return st(p).score; }   // a pitcher's headline sorts by his nERA itself, lowest first on "desc" (6 Oct 2026) — the percentile tied the under-minimum players
       if (key === "rating") return st(p).score;
       if (key === "blend") return st(p).blend;
@@ -2529,232 +2465,9 @@
       if (typeof va === "string") return va.localeCompare(vb) * dir;
       return (va - vb) * dir || st(b).score - st(a).score;
     });
-    out = out.concat(tail);
-    // manual rankings: the saved order for this tab first, then anyone not yet ranked in big-board order
-    const order = src && !opts.noOrder ? src.ranks[state.pos] : null;
-    if (order && order.length) {
-      const idx = new Map(order.map((k, i) => [k, i]));
-      if (!opts.all && statSorted()) {
-        // sorting a ranked tab by a stat: the tiers stay put and the players inside each one follow the stat,
-        // the untiered behind them. `out` is already in stat order, so keeping that order inside each tier is
-        // all it takes — and nobody's rank number moves, because those come from the list above (opts.all).
-        const tIdx = tierIndex(tierLists(state.pos, src)), T = (src.tiers[state.pos] || []).length;
-        const tOf = showTiers() ? (p) => { const k = p.type + p.id; return tIdx.has(k) ? tIdx.get(k) : T; } : () => 0;
-        out = out.map((p, i) => [p, i]).sort((a, b) => tOf(a[0]) - tOf(b[0]) || a[1] - b[1]).map((x) => x[0]);
-      } else out = out.map((p, i) => [p, idx.has(p.type + p.id) ? idx.get(p.type + p.id) : order.length + i]).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
-    }
-    return { list: out, stats, g, ref, manual: !!(order && order.length) };
-  }
-  // drag & drop on the Rankings list: one listener on the list, the indicator moves only when the target changes
-  let dragKey = null, dropMark = null;
-  function clearDropMark() { if (dropMark) { dropMark.el.classList.remove("dragover", "dragover-below"); dropMark = null; } }
-  function dropTarget(e) {
-    const li = e.target.closest && e.target.closest("#rows li.brow, #rows li.tier, #rows > li");   // the board's rows and tiers, or the list's
-    if (!li) return null;
-    if (li.classList.contains("tierhead") || li.classList.contains("tierdrop") || li.classList.contains("tier")) return { el: li, head: true };
-    const r = li.getBoundingClientRect();
-    return { el: li, below: e.clientY > r.top + r.height / 2 };
-  }
-  $("rows").addEventListener("dragover", (e) => {
-    if (state.mode !== "rankings" || !state.editRanks || !dragKey) return;
-    e.preventDefault(); e.dataTransfer.dropEffect = "move";
-    const t = dropTarget(e); if (!t) { clearDropMark(); return; }
-    if (dropMark && dropMark.el === t.el && dropMark.below === t.below) return;
-    clearDropMark(); dropMark = t;
-    t.el.classList.add(t.head || !t.below ? "dragover" : "dragover-below");
-  });
-  $("rows").addEventListener("dragleave", (e) => { if (!$("rows").contains(e.relatedTarget)) clearDropMark(); });
-  $("rows").addEventListener("drop", (e) => {
-    if (state.mode !== "rankings" || !state.editRanks || !dragKey) return;
-    e.preventDefault();
-    const t = dropTarget(e); const k = dragKey; clearDropMark(); dragKey = null;
-    if (!t) return;
-    const tiers = tierLists(), idx = tierIndex(tiers), rest = fullOrder().filter((q) => q !== k);   // the order without him
-    if (t.head && t.el.dataset.tier === "new") { setTier([k], "new", true); render(); return; }   // the board's + Add tier column: a new tier holding him
-    if (t.head) {                                          // tier header / empty-tier box: join that tier, at its top
-      const tier = Number(t.el.dataset.tier);
-      setTier([k], tier < tiers.length ? tier + 1 : 0, true);
-      const after = fullOrder().filter((q) => q !== k), idx2 = tierIndex(tierLists());   // the order with his new tier
-      const first = after.find((q) => (tier < tiers.length ? idx2.get(q) === tier : !idx2.has(q)));
-      if (first) setRank(k, after.indexOf(first) + 1, true);
-      render(); return;
-    }
-    const key = t.el.dataset.key; if (!key || key === k) return;
-    setRank(k, rest.indexOf(key) + (t.below ? 1 : 0) + 1, true);
-    if (tiers.length && showTiers()) setTier([k], idx.has(key) ? idx.get(key) + 1 : 0, true);   // he lands in that player's tier
-    render();
-  });
-  // edit-mode selection: plain click and cmd/ctrl-click toggle a row, shift-click selects the range from the last click
-  function toggleSel(key, e) {
-    const order = [...document.querySelectorAll("#rows li[data-key]")].map((li) => li.dataset.key);   // as displayed (the list's rows or the board's)
-    if (e && e.shiftKey && state.selAnchor && order.includes(state.selAnchor)) {
-      const a = order.indexOf(state.selAnchor), b = order.indexOf(key);
-      const range = order.slice(Math.min(a, b), Math.max(a, b) + 1);
-      for (const k of range) if (!state.selKeys.includes(k)) state.selKeys.push(k);
-    } else {
-      const i = state.selKeys.indexOf(key);
-      if (i >= 0) state.selKeys.splice(i, 1); else state.selKeys.push(key);
-      state.selAnchor = key;
-    }
-    render();
-  }
-  // tiers: per tab, an array of member-key lists — [["H1", "H2"], ["H5"]]. A player is in at most one tier; everyone
-  // else is "Not tiered". Membership is independent of rank: a tier shows its members in rank order with their ranks,
-  // so tier 1 can hold ranks 1, 2, 3, 5 while rank 4 sits at the top of Not tiered.
-  const tierLists = (tab = state.pos, src) => ((src || state).tiers[tab] || []).map((l) => l.slice());
-  const tierIndex = (tiers) => { const m = new Map(); tiers.forEach((l, t) => l.forEach((k) => m.set(k, t))); return m; };
-  const showTiers = () => state.tierView !== "list";
-  // Tier first, rank second. A player's tier decides where he sits on the board; his rank only orders him inside
-  // it. Keeping the stored order in that shape is what makes the rank numbers read 1, 2, 3… straight down the
-  // page: put a player in a tier and his number travels with him.
-  function byTier(order, tiers) {
-    const idx = new Map(); (tiers || []).forEach((l, t) => (l || []).forEach((k) => idx.set(k, t)));
-    if (!idx.size) return order;
-    const seen = new Set(order), extra = [];
-    for (const l of tiers || []) for (const k of l || []) if (!seen.has(k)) { seen.add(k); extra.push(k); }
-    const all = order.concat(extra), at = new Map(all.map((k, i) => [k, i])), T = (tiers || []).length;
-    const tOf = (k) => (idx.has(k) ? idx.get(k) : T);
-    return all.slice().sort((a, b) => tOf(a) - tOf(b) || at.get(a) - at.get(b));
-  }
-  function tierSort(tab = state.pos) {
-    const tiers = state.tiers[tab]; if (!tiers || !tiers.length) return false;
-    const full = fullOrderFor(tab, state.ranks[tab] || []), out = byTier(full, tiers);
-    if (out.length === full.length && out.every((k, i) => k === full[i])) return false;
-    state.ranks[tab] = out; save(LS.ranks, state.ranks); return true;
-  }
-  function saveTiers(tiers) {
-    if (tiers.length) state.tiers[state.pos] = tiers; else delete state.tiers[state.pos];
-    save(LS.tiers, state.tiers); state.flash = "";
-    tierSort(state.pos);                     // a tier change reshuffles the order it belongs to
-  }
-  const fullOrder = () => visiblePlayers({ all: true }).list.map((p) => p.type + p.id);
-  // the rank order for a tab: its saved order first, then everyone else in big-board order
-  function fullOrderFor(tab, ranks) {
-    const keep = { pos: state.pos, mode: state.mode };
-    state.pos = tab; state.mode = "board";
-    let board = []; try { board = fullOrder(); } catch {} finally { state.pos = keep.pos; state.mode = keep.mode; }
-    const seen = new Set(ranks); return ranks.concat(board.filter((k) => !seen.has(k)));
-  }
-  // an empty tier at position t (0 = above tier 1, tiers.length = below the last tier); later tiers and names shift down
-  function insertTier(t) {
-    const tiers = tierLists(); t = Math.max(0, Math.min(tiers.length, t));
-    tiers.splice(t, 0, []);
-    const names = (state.tierNames[state.pos] || []).slice(); if (names.length > t) names.splice(t, 0, "");
-    if (names.length) state.tierNames[state.pos] = names; save(LS.tierNames, state.tierNames);
-    saveTiers(tiers); state.tierView = "tiers"; savePrefs(); render();
-  }
-  const addTier = () => insertTier(tierLists().length);
-  // the bottom-most selected player as displayed (the "Add tier below…" anchor)
-  const selBottom = () => { const s = new Set(state.selKeys); return [...document.querySelectorAll("#rows li[data-key]")].map((li) => li.dataset.key).filter((k) => s.has(k)).pop() || null; };
-  // a tier boundary right below this player: everyone shown above him in his section, through him, becomes a tier
-  function tierBelow(key) {
-    const tiers = tierLists(), idx = tierIndex(tiers), full = fullOrder();
-    const t = idx.has(key) ? idx.get(key) : tiers.length;
-    const section = full.filter((k) => (t < tiers.length ? idx.get(k) === t : !idx.has(k)));
-    const i = section.indexOf(key); if (i < 0) return;
-    const names = (state.tierNames[state.pos] || []).slice();
-    if (t < tiers.length) { tiers.splice(t, 1, section.slice(0, i + 1), section.slice(i + 1)); if (names.length > t + 1) names.splice(t + 1, 0, ""); }
-    else tiers.push(section.slice(0, i + 1));
-    if (names.length) state.tierNames[state.pos] = names; save(LS.tierNames, state.tierNames);
-    saveTiers(tiers); state.tierView = "tiers"; savePrefs(); render();
-  }
-  // tier membership for one or more players: t = 1-based tier, 0 = Not tiered, "new" = a fresh tier holding them
-  function setTier(keys, t, quiet) {
-    const tiers = tierLists();
-    for (const l of tiers) for (const k of keys) { const i = l.indexOf(k); if (i >= 0) l.splice(i, 1); }
-    if (t === "new") { tiers.push([]); t = tiers.length; }
-    if (t >= 1) { if (!tiers.length) tiers.push([]); tiers[Math.min(t, tiers.length) - 1].push(...keys); state.tierView = "tiers"; savePrefs(); }
-    saveTiers(tiers); if (!quiet) render();
-  }
-  const moveToTier = (key, t, quiet) => setTier([key], t, quiet);
-  const selectedInOrder = () => { const s = new Set(state.selKeys); return fullOrder().filter((k) => s.has(k)); };
-  function moveSelectionToTier(t) { setTier(selectedInOrder(), t, true); state.selKeys = []; state.selAnchor = null; render(); }
-  // remove tier t: its players go back to Not tiered (ranks untouched), later tiers shift up
-  function removeTier(t) {
-    const tiers = tierLists(); if (t < 0 || t >= tiers.length) return;
-    tiers.splice(t, 1);
-    const names = (state.tierNames[state.pos] || []).slice(); if (names.length > t) names.splice(t, 1);
-    while (names.length && !names[names.length - 1]) names.pop();
-    if (names.length) state.tierNames[state.pos] = names; else delete state.tierNames[state.pos]; save(LS.tierNames, state.tierNames);
-    saveTiers(tiers); render();
-  }
-  function setTierName(t, name) {
-    const l = (state.tierNames[state.pos] || []).slice();
-    while (l.length <= t) l.push("");
-    l[t] = name;
-    while (l.length && !l[l.length - 1]) l.pop();
-    if (l.length) state.tierNames[state.pos] = l; else delete state.tierNames[state.pos];
-    save(LS.tierNames, state.tierNames); state.flash = ""; render();
-  }
-  // rank only: move a player to rank r (1-based) in this tab's order; his tier doesn't change
-  function setRank(key, rank, quiet) {
-    const full = fullOrder(); const from = full.indexOf(key); if (from < 0) return;
-    full.splice(from, 1);
-    full.splice(Math.max(0, Math.min(full.length, rank - 1)), 0, key);
-    state.ranks[state.pos] = full; save(LS.ranks, state.ranks); state.flash = "";
-    if (!quiet) { tierSort(); render(); }     // quiet = mid-drag: the caller sets his tier next, then sorts
-  }
-  // tiers were stored as sizes over the rank order ([5, 7]); convert to member lists once (needs the pools, so it
-  // runs right before the first render). Also used for imported blocks from older copies of the site.
-  const sizesToMembers = (ranks, tiers) => {
-    const out = {};
-    for (const [tab, v] of Object.entries(tiers || {})) {
-      if (!Array.isArray(v) || !v.length) continue;
-      if (typeof v[0] !== "number") { out[tab] = v; continue; }
-      const full = fullOrderFor(tab, (ranks || {})[tab] || []); let acc = 0;
-      out[tab] = v.map((n) => { const l = full.slice(acc, acc + n); acc += n; return l; });
-    }
-    return out;
-  };
-  // one pass over lists made before the order followed the tiers
-  function migrateTierOrder() {
-    if (load("draft2027.tiersFmt", 1) >= 4) return;
-    let changed = false;
-    for (const tab of Object.keys(state.tiers)) if (tierSort(tab)) changed = true;
-    for (const st of Object.values(state.rankSets)) {
-      for (const tab of Object.keys(st.tiers || {})) {
-        const out = byTier(((st.ranks || {})[tab] || []).slice(), st.tiers[tab]);
-        if (out.length) { st.ranks = st.ranks || {}; st.ranks[tab] = out; changed = true; }
-      }
-    }
-    if (changed) { save(LS.ranks, state.ranks); save(LS.sets, state.rankSets); }
-    save("draft2027.tiersFmt", 4);
-  }
-  function migrateTiersToMembers() {
-    if (load("draft2027.tiersFmt", 1) >= 3) return;
-    state.tiers = sizesToMembers(state.ranks, state.tiers);
-    for (const s of Object.values(state.rankSets)) s.tiers = sizesToMembers(s.ranks, s.tiers);
-    save(LS.tiers, state.tiers); save(LS.sets, state.rankSets); save("draft2027.tiersFmt", 3);
+    return { list: out, stats, g, ref };
   }
 
-  /* ---------- render ---------- */
-  function renderTabs() {
-    const box = $("postabs"); box.innerHTML = "";
-    const drafted = draftedIds();
-    const hide = state.mode === "draft" && !state.showDrafted;
-    const withTail = manualOrder(), trending = state.mode === "trending";
-    const count = (pos) => {
-      const g = groupFor(pos);
-      const n = () => { const pl = pool(g); return pl.list.concat(withTail || trending ? pl.tail : []).filter((p) => inPos(p, pos) && teamOK(p) && !(hide && drafted.has(p.id)) && (!trending || sample(p) >= trendMin(g))).length; };
-      return trending ? withWindow(trendWin(g), n) : n();
-    };
-    // one pill instead of a strip of tabs: the row stays short whatever the position is called
-    const label = (pos) => `${TAB_LABEL[pos] || pos} · ${count(pos)}`;
-    const pill = el("label", "pill postabpill");
-    pill.append(el("span", "pill-text", label(state.pos)));
-    pill.insertAdjacentHTML("beforeend", '<svg class="chev" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>');
-    const sel = el("select"); sel.setAttribute("aria-label", "Position");
-    for (const [name, list] of [["Hitters", HIT_TABS], ["Pitchers", PIT_TABS]]) {
-      const g = el("optgroup"); g.label = name;
-      for (const pos of list) { const o = el("option", null, label(pos)); o.value = pos; g.append(o); }
-      sel.append(g);
-    }
-    sel.value = state.pos;
-    sel.addEventListener("change", (e) => { const pos = e.target.value; if (pos === state.pos) return; state.pos = pos; state.expanded = null; ensureSortValid(); savePrefs(); render(); });
-    queueMicrotask(() => ddSelect(sel));                  // once it's in its pill
-    pill.append(sel);
-    box.append(pill);
-  }
   function ensureSortValid() {
     const keys = new Set(allFor(groupFor(state.pos)).map((m) => m.key));
     if (state.sort === "blend" && isPitcherGroup(groupFor(state.pos))) state.sort = "score";
@@ -2764,7 +2477,7 @@
   function renderSortSelect() {
     const g = groupFor(state.pos);
     const sel = $("sort"); sel.innerHTML = "";
-    const opts = [["score", boardOn() ? (projOn() ? projSys() + " 2027 points" : isPitcherGroup(g) ? "nERA, regressed by innings" : wsLab(wobaHead() ? "wOBA" : HEAD.label)) : isPitcherGroup(g) ? "nERA" : HEAD.label], ...(isPitcherGroup(g) ? [] : [["blend", "Skills blend pctl"]]),   /* the boards open in the projection's order (20 Oct 2026) */
+    const opts = [["score", (isPitcherGroup(g) ? "nERA" : HEAD.label)], ...(isPitcherGroup(g) ? [] : [["blend", "Skills blend pctl"]]),   /* the boards open in the projection's order (20 Oct 2026) */
                   ...(isPitcherGroup(g) ? ALL_P.filter((m) => !RETIRED_P.has(m.key)) : ALL_H.filter((m) => m.key !== HEAD.key && m.key !== HEAD_DUP)).map((m) => [m.key, m.label + " pctl"]),
                   ["sample", isPitcherGroup(g) ? "Innings pitched" : "Plate appearances"], ...(preCols().some((c) => c.key === "year") ? [["year", "Year"]] : []), ["age", "Age"], ["name", "Name"]];
     for (const [v, l] of opts) { const o = el("option", null, l); o.value = v; sel.append(o); }
@@ -2890,7 +2603,7 @@
     const box = inp.closest("label, .field") || inp.parentElement; if (box) box.hidden = noMin();
     inp.step = isPitcherGroup(g) ? 5 : 10;
   }
-  const FROZEN_MODES = ["leaderboard", "trending", "rankings", "draft"];
+  const FROZEN_MODES = ["leaderboard", "trending"];
   function renderColhead() { return inListView(renderColheadIn); }
   // Column sets as tabs over the Leaderboard (Sean, 3 Oct 2026, from the redesign prototype: "I really like the standard advanced
   // batted ball and plate discipline stuff"): Hitters / Pitchers, then Standard · Advanced · Batted ball · Plate discipline (· Stuff
@@ -2982,117 +2695,6 @@
   // a 2px rule where each run of columns ends (brEnds) and after Tm; the sorted column filling its cells; the qualified pool's leader in
   // a column bold italic (brLeaders: MLB-wide, the pool the list ranks against); a Qualified avg band row at the foot
   const brOn = () => onePage();   // the Leaderboard / Recent; Rankings / Draft mode wore it for a day (16 Oct 2026) and are the tier board now (boardOn)
-  // ---- the Rankings tier board (Sean, 16 Oct 2026: "no stats get shown all it is is the player name and their position eligibility ... make
-  // it so I can tier it and see it all on one page"; design A of the Tier Board Mock-ups): one column per tier across the page, each only
-  // as tall as its tier, Not tiered under them in four columns (a phone stacks the tiers and lists the pool in one). A row is rank · name ·
-  // eligibility (posLabel). Edit rankings: a drag handle and a tick on every row, ✎ / × on each tier, a "+ Add tier" column (drop a name on
-  // it for a new tier holding him), the drop targets the list had (a row's top / bottom half, a tier). Draft mode: a tap on a name drafts
-  // him, a tap on a drafted name undoes it, the drafted struck through where they stand so the board keeps its shape (the mock's way — a
-  // Draft button a row, built first, had cut names in the tier columns; his page is a search away while drafting). Replaces the stat table
-  // on Rankings / Draft mode — the Leaderboard keeps every column — and with it the Tiers / List switch, the pages and the Show drafted box.
-  // A phone stacks the tiers and lists the pool in one column (two tiers across and a two-column pool lasted an hour on 16 Oct 2026 — Sean:
-  // "how it looked before was fine you can put it back to that"); a touch can't drag, so a phone's edit rows draw no handle. ol.edit / ol.draft
-  // carry the mode for the stylesheet (a desktop's edit mode holds a tier column to 230px).
-  const boardOn = () => state.mode === "rankings" || state.mode === "draft";
-  const POOL_SHOW = 48;   // Not tiered shows this many before its Show all
-  // Draft mode's queue (Sean, 30 Nov 2026): the players he stars on the board, in his order, per device
-  const DQ = "draft2027.dqueue", dqList = () => { try { const v = load(DQ, []); return Array.isArray(v) ? v : []; } catch { return []; } };
-  const dqHas = (k) => dqList().includes(k);
-  function dqToggle(k) { const q = dqList(), i = q.indexOf(k); if (i < 0) q.push(k); else q.splice(i, 1); save(DQ, q); }
-  function dqBoard(ol) {
-    const drafted = draftedIds(), q = dqList(), by = new Map(DATA.players.map((p) => [p.type + p.id, p]));
-    const li = el("li", "tier pool"), th = el("div", "th"); const left = q.filter((k) => by.get(k) && !drafted.has(by.get(k).id));
-    th.append(el("span", "tname", "Queue"), el("span", "n", `${left.length} player${left.length === 1 ? "" : "s"} · ☆ a player on the board to add him`)); li.append(th);
-    const body = el("ol", "tbody");
-    if (!q.length) body.append(el("li", "tdz", "Nobody queued yet. Tap ☆ beside a player."));
-    q.forEach((k, i) => { const p = by.get(k); if (!p) return; const r = el("li", "brow"); r.dataset.key = k; if (drafted.has(p.id)) r.classList.add("drafted");
-      r.append(el("span", "rk", String(i + 1)), el("span", "nm", p.name), el("span", "pos", posLabel(p)));
-      const mk = (t, f, d) => { const b = el("button", "linkbtn dqstar", t); b.type = "button"; b.disabled = !!d; b.addEventListener("click", (e) => { e.stopPropagation(); f(); }); return b; };
-      r.append(mk("↑", () => { const a = dqList(); [a[i - 1], a[i]] = [a[i], a[i - 1]]; save(DQ, a); renderRows(); }, !i), mk("×", () => { dqToggle(k); renderRows(); }));
-      r.addEventListener("click", () => { if (drafted.has(p.id)) undraft(p.id); else draft(p); }); body.append(r); });
-    li.append(body); ol.append(li);
-  }
-  function renderBoard({ list, g, rankMode, src, tiers, idx, fullRank, rankOf, groups }) {
-    void idx; void fullRank; void g;
-    const ol = $("rows"), draftMode = state.mode === "draft", mobile = document.documentElement.dataset.view === "mobile";
-    ol.className = "rows boardlist" + (rankMode ? " edit" : "") + (draftMode ? " draft" : ""); ol.innerHTML = "";
-    renderPager($("pagertop"), list.length, { start: 0, end: list.length, size: 0, pages: 1, page: 1 });   // Filters, the count, Draft mode's bar — no pages
-    const drafted = draftedIds(), listDs = DS === CUR ? null : DS.key;
-    const names = ((src && src.names) || {})[state.pos] || [], T = tiers.length;
-    const AUC = draftMode && auc.on, AV = AUC ? aucValues() : null;
-    if (draftMode && state.dqView) { dqBoard(ol); return; }
-    const row = (p, i) => {
-      const key = p.type + p.id, li = el("li", "brow"); li.dataset.key = key;
-      if (drafted.has(p.id)) li.classList.add("drafted");
-      if (rankMode) {
-        if (state.selKeys.includes(key)) li.classList.add("selected");
-        if (!mobile) { const h = el("span", "h", "⋮⋮"); h.title = "Drag to reorder, or into a tier"; li.append(h); }   // a touch can't drag: the ticks and Move… do it there
-        const cb = el("input", "selbox"); cb.type = "checkbox"; cb.checked = state.selKeys.includes(key); cb.setAttribute("aria-label", `Select ${p.name}`);
-        cb.addEventListener("click", (e) => { e.stopPropagation(); toggleSel(key, e); }); li.append(cb);
-        li.draggable = true;
-        li.addEventListener("dragstart", (e) => { dragKey = key; li.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", key); } catch {} });
-        li.addEventListener("dragend", () => { dragKey = null; li.classList.remove("dragging"); clearDropMark(); });
-      }
-      li.append(el("span", "rk", String(rankOf(p, i))));
-      const nm = el("span", "nm", p.name); nm.title = `${p.team}${p.type === "P" ? (p.throws ? ` · ${p.throws}HP` : "") : p.bats ? ` · bats ${p.bats}` : ""}`; li.append(nm);
-      { const ib = ilBadge(p); if (ib) li.append(ib); }
-      if (AUC) { const d = drafted.has(p.id) ? state.drafted.find((z) => z.id === p.id) : null, v = d ? null : AV && AV.val(p);   // the price and the team once sold, else his value
-        if (d && d.price != null) li.append(el("span", "aucv sold", `$${d.price} · ${aucName(d.team)}`)); else if (v != null) li.append(el("span", "aucv", "$" + v)); }
-      li.append(el("span", "pos", posLabel(p)));
-      if (draftMode) { const qd = dqHas(key), st = el("button", "linkbtn dqstar", qd ? "★" : "☆"); st.type = "button"; st.title = qd ? "Take out of your queue" : "Add to your queue";
-        st.addEventListener("click", (e) => { e.stopPropagation(); dqToggle(key); renderRows(); }); li.append(st); }
-      if (draftMode) li.title = drafted.has(p.id) ? "Tap to return him to the board" : AUC ? "Tap to record who bought him and for how much" : "Tap to mark him drafted";
-      li.addEventListener("click", (e) => { if (rankMode) { toggleSel(key, e); return; } if (draftMode) { if (drafted.has(p.id)) undraft(p.id); else if (AUC) { aucPick = p; aucSheetSync(); } else draft(p); return; } openPlayer(p, { ds: p.dsKey ? (p.dsKey === CUR.key ? null : p.dsKey) : listDs }); });
-      return li;
-    };
-    const head = (t, untiered) => {
-      const th = el("div", "th");
-      if (!untiered) {
-        th.append(el("span", "t", `Tier ${t + 1}:`));
-        const nm = names[t] || "";
-        const lbl = el("span", "tname" + (nm ? "" : " plain"), nm || (rankMode ? "add a name" : ""));
-        if (rankMode) {
-          lbl.classList.add("editable"); lbl.title = "Click to name this tier";
-          lbl.addEventListener("click", () => {
-            const inp = el("input", "tiername"); inp.value = nm; inp.placeholder = `Name for tier ${t + 1}`; inp.maxLength = 40;
-            const done = () => { setTierName(t, inp.value.trim()); };
-            inp.addEventListener("keydown", (e) => { if (e.key === "Enter") done(); if (e.key === "Escape") render(); });
-            inp.addEventListener("blur", done); inp.addEventListener("click", (e) => e.stopPropagation());
-            lbl.replaceWith(inp); inp.focus();
-          });
-        }
-        th.append(lbl);
-        if (rankMode) {
-          const ed = el("span", "ed");
-          const pen = el("button", "pen", "✎"); pen.type = "button"; pen.title = nm ? "Rename this tier" : "Give this tier a name"; pen.addEventListener("click", () => lbl.click());
-          const x = el("button", "unadd", "×"); x.type = "button"; x.title = "Remove this tier (its players return to Not tiered)"; x.addEventListener("click", () => removeTier(t));
-          ed.append(pen, x); th.append(ed);
-        }
-      } else th.append(el("span", "tname", T ? "Not tiered" : TAB_LABEL[state.pos] || state.pos));
-      const n = groups[t].length;
-      th.append(el("span", "n", `${n} player${n === 1 ? "" : "s"}${untiered && T ? (rankMode ? " · drag one into a tier" : " · the rest of the list") : ""}`));
-      return th;
-    };
-    const frag = document.createDocumentFragment();
-    if (AUC) frag.append(aucTeamsBlock());   // the room's money over the board
-    groups.forEach((rows, t) => {
-      if (t === T) return;   // the pool comes last, under the columns
-      const li = el("li", "tier"); li.dataset.tier = t;
-      li.append(head(t, false));
-      const body = el("ol", "tbody"); rows.forEach(([p, i]) => body.append(row(p, i))); li.append(body);
-      if (rankMode && !rows.length) li.append(el("div", "tdz", "Drop players here"));
-      frag.append(li);
-    });
-    if (rankMode) { const add = el("li", "tier add"); add.dataset.tier = "new"; add.append(el("span", null, "+ Add tier")); add.title = "An empty tier at the end — or drop a name here for a new tier holding him"; add.addEventListener("click", () => addTier()); frag.append(add); }
-    { const rows = groups[T], li = el("li", "tier pool"); li.dataset.tier = T;
-      li.append(head(T, true));
-      const all = state.poolAll || rows.length <= POOL_SHOW + 8;   // a few over the line aren't worth a fold
-      const body = el("ol", "tbody"); (all ? rows : rows.slice(0, POOL_SHOW)).forEach(([p, i]) => body.append(row(p, i))); li.append(body);
-      if (rows.length > POOL_SHOW + 8) { const f = el("button", "foot", all ? "Show fewer ▴" : `Show all ${rows.length} ▾`); f.type = "button"; f.addEventListener("click", () => { state.poolAll = !state.poolAll; renderRows(); }); li.append(f); }
-      frag.append(li); }
-    ol.append(frag);
-    aucSheetSync();
-  }
   function brEnds(ms, g) {
     const keys = ["score", ...ms.map((m) => m.key)], cat = (k) => (RESULT_KEYS.has(k) ? "R" : "P"), out = new Set();
     keys.forEach((k, i) => { if (i < keys.length - 1 && cat(k) !== cat(keys[i + 1])) out.add(k); if (hasBreak(g, k)) out.add(k); });
@@ -3146,34 +2748,32 @@
       // iPhone, Sean 26 Sep 2026). Anywhere the page itself scrolls it sits above the box and sticks to the screen.
       if (FROZEN_MODES.includes(state.mode)) { if (wrapEl.parentNode !== bs) bs.insertBefore(wrapEl, bs.firstChild); }
       else if (wrapEl.parentNode !== board) board.insertBefore(wrapEl, bs); }
-    setStatCols(h, ms); h.style.setProperty("--n", ms.length); h.style.setProperty("--act", state.mode === "draft" ? "78px" : "0px"); h.style.setProperty("--colw", trending || ms.some((m) => m.showValue) ? "72px" : "56px");
-    const editing = state.mode === "rankings" && state.editRanks, hasTiers = editing && (state.tiers[state.pos] || []).length;
+    setStatCols(h, ms); h.style.setProperty("--n", ms.length); h.style.setProperty("--act", "0px"); h.style.setProperty("--colw", trending || ms.some((m) => m.showValue) ? "72px" : "56px");
     const mobile = document.documentElement.dataset.view === "mobile";
-    h.style.setProperty("--rankw", editing ? (mobile ? (hasTiers ? "108px" : "72px") : hasTiers ? "190px" : "134px") : mobile ? "22px" : "44px");
+    h.style.setProperty("--rankw", (mobile ? "22px" : "44px"));
     // no "Rank" over the numbers (minimal pass 5): they say what they are
-    h.append(el("div", "h", editing ? (hasTiers ? "Rank · tier" : "Rk") : brOn() ? "Rk" : ""), el("div", "h left", ref === g ? "Player" : `Player · ranked vs ${POOL_NAME[ref]}`));
+    h.append(el("div", "h", (brOn() ? "Rk" : "")), el("div", "h left", ref === g ? "Player" : `Player · ranked vs ${POOL_NAME[ref]}`));
     const BR = brOn(), ends = BR ? brEnds(ms, g) : null;
     if (BR) h.append(el("div", "h brtm ge", "Tm"));
     // B-Ref's title over the table (Sean, 9 Oct 2026, from the canvas's phone board: "make it so it looks like the first image"):
     // "Standard batting" / "Advanced pitching" … and what it's sorted by, over a red rule, outside the rows' scroller
     { let tt = $("lbtitle"); const bs = $("bscroll");
-      if (!BR && !boardOn()) { if (tt) tt.remove(); }
+      if (!BR) { if (tt) tt.remove(); }
       else { if (!tt) { tt = el("div", "lbtitle"); tt.id = "lbtitle"; } if (bs && tt.nextSibling !== bs) bs.before(tt);
         const P0 = isPitcherGroup(g), sk = state.sort, sm = ms.find((m) => m.key === sk);
-        const by = sk === "score" ? (boardOn() ? (projOn() ? projSys() + " 2027 points" : P0 ? "nERA, regressed by innings" : wsLab(wobaHead() ? "wOBA" : HEAD.label)) : P0 ? "nERA" : wsLab(wobaHead() ? "wOBA" : HEAD.label)) : sm ? colLab(sm) : sk === "name" ? "name" : sk === "age" ? "age" : sk === "year" ? "season" : "";
-        const own = customOrder() && !state.rankSort;   // Rankings / Draft mode (16 Oct 2026)
+        const by = sk === "score" ? ((P0 ? "nERA" : wsLab(wobaHead() ? "wOBA" : HEAD.label))) : sm ? colLab(sm) : sk === "name" ? "name" : sk === "age" ? "age" : sk === "year" ? "season" : "";
         const pn = !P0 && XWN, xwBy = by === wsLab("xwOBA");   /* the switch is on (18 Oct 2026): "by park-neutral xwOBA", or the sort and then the note */
         const od = BR && oneDay() ? (mobileView() ? fmtDate : gameDayName)(seasonDays()[winIdx().lo]) + " · " : "";   /* one game day (23 Oct 2026): "Sun, Sep 27 · by xwOBA" ("Sep 27" on a phone) */
         // the Leaderboard / Recent drop the words "Hitting Leaderboard" and give the line to the count instead (Sean, 25 Oct 2026: "you can
         // get rid of the hitting leaderboard text and put all the rest of the text on that row/level/area") — renderPager moves .pcount in here;
         // Rankings / Draft mode the same since 29 Oct 2026 (the bar's picker names the page), so the bar row above holds the bar alone
         tt.innerHTML = "";
-        tt.append(el("span", null, od + (own ? "your order" : by ? `by ${pn && xwBy ? "park-neutral " : ""}${by}` : "") + (pn && (own || !xwBy) ? " · park-neutral xwOBA" : "")));
+        tt.append(el("span", null, od + ((by ? `by ${pn && xwBy ? "park-neutral " : ""}${by}` : "")) + (pn && (!xwBy) ? " · park-neutral xwOBA" : "")));
         // the Leaderboard's note folds behind "More about these numbers" on this line, as the board's and Movers' do (29 Oct 2026): the paragraph
         // under the table (#notes) had made its frame shorter than theirs
         for (const o of tt.parentElement.querySelectorAll(":scope > .fxnote.lbfold")) o.remove();   // the last draw's (it would stay on, and show, when the board takes the same #board)
         if (onePage()) foldNote({ line: tt }, lbNoteText(), () => lbNoteOpen, (v) => { lbNoteOpen = v; }).classList.add("lbfold"); } }   /* an IP / PA first column in the rank's place lasted an hour (Sean, 6 Oct 2026: "go back to this with the rank") */
-    const head = (key, label, title) => { const h = editing ? Object.assign(el("div", "h", label), { title }) : sortButton(key, label, title); if (/^[a-z]/.test(label)) h.classList.add("lc"); return h; };
+    const head = (key, label, title) => { const h = sortButton(key, label, title); if (/^[a-z]/.test(label)) h.classList.add("lc"); return h; };
     const pre = preCols(), preOn = (k) => pre.some((c) => c.key === k);
     for (const k of ["year", "age"]) h.style.setProperty("--pre" + (k === "year" ? 1 : 2), preOn(k) ? "var(--prew, 64px)" : "0px");
     for (const c of [PRE_COLS.year, PRE_COLS.age]) { const on = preOn(c.key); const hb = on ? head(c.key, c.label, c.key === "year" ? "Season" : "Age that season") : el("div", "h"); hb.classList.add("pre"); if (!on) hb.classList.add("off"); h.append(hb); }
@@ -3188,7 +2788,7 @@
       h.append(hb);
     }
     if (BR) h.append(el("div", "h brpos", "Pos"));
-    if (state.mode === "draft") h.append(el("div", "h act", ""));
+    
     // Result / Process bands over the columns (6 Oct 2026, the proposed layout): outcomes on one side, skills on the other, each
     // contiguous run of columns under one word; the band row is a second grid with the header's own template
     { let band = $("colband"); if (!band) { band = el("div", "colhead grid colband"); band.id = "colband"; }
@@ -3235,16 +2835,16 @@
     setTimeout(() => { const off = (e) => { if (!d.contains(e.target)) { closeHoldPop(); document.removeEventListener("pointerdown", off, true); } }; document.addEventListener("pointerdown", off, true); }, 0);
   }
   function sortButton(key, label, title) {
-    const ranked = customOrder(), on = state.sort === key && (!ranked || state.rankSort);
+    const on = state.sort === key && (true);
     const b = el("button", "h", label); b.type = "button";
-    b.title = ranked ? `${title} — sorts inside each tier; click again to reverse, once more for your own order` : title;
+    b.title = title;
     if (on) b.setAttribute("aria-sort", state.dir === "asc" ? "ascending" : "descending");
     b.addEventListener("click", () => {
       // on a ranked tab the same heading cycles best-first, worst-first, then back to the order you set
-      if (on && ranked && state.dir === "asc") { state.rankSort = false; savePrefs(); render(); return; }
+      
       if (on) state.dir = state.dir === "desc" ? "asc" : "desc";
       else { state.sort = key; state.dir = key === "name" ? "asc" : "desc"; }
-      if (ranked) state.rankSort = true;
+      
       savePrefs(); render();
     });
     return b;
@@ -3260,44 +2860,8 @@
   }
   function renderRows() { return inListView(renderRowsIn); }
   function renderRowsIn() {
-    const { list, stats, g, ref, manual } = visiblePlayers();
-    const rankMode = state.mode === "rankings" && state.editRanks;
-    const src = orderSource();
-    const allTiers = src ? tierLists(state.pos, src) : [], tiers = showTiers() || boardOn() ? allTiers : [];   // the board is always by tier
-    const idx = tierIndex(allTiers);
-    const fullRank = new Map(src ? visiblePlayers({ all: true }).list.map((p, i) => [p.type + p.id, i + 1]) : []);
-    const rankOf = (p, i) => (src ? fullRank.get(p.type + p.id) || i + 1 : i + 1);
-    // group the visible rows by tier (the untiered section is index tiers.length); rows stay in rank order
-    const groups = Array.from({ length: tiers.length + 1 }, () => []);
-    list.forEach((p, i) => { const k = p.type + p.id; groups[tiers.length && idx.has(k) ? idx.get(k) : tiers.length].push([p, i]); });
-    const tierHeader = (t) => {
-      const th = el("li", "tierhead"); const untiered = t === tiers.length;
-      if (untiered) { th.classList.add("untiered"); th.append(el("span", "tierlbl", "Not tiered")); th.append(el("small", null, `${groups[t].length} players${rankMode ? " — tick players and use Move to tier…, or drag them into a tier" : ""}`)); }
-      else {
-        const nm = ((src.names || {})[state.pos] || [])[t] || "";
-        const lbl = el("span", "tierlbl", `Tier ${t + 1}${nm ? " · " + nm : ""}`);
-        if (rankMode) {
-          lbl.classList.add("editable"); lbl.title = "Click to name this tier";
-          lbl.addEventListener("click", () => {
-            const inp = el("input", "tiername"); inp.value = nm; inp.placeholder = `Name for tier ${t + 1}`; inp.maxLength = 40;
-            const done = () => { setTierName(t, inp.value.trim()); };
-            inp.addEventListener("keydown", (e) => { if (e.key === "Enter") done(); if (e.key === "Escape") render(); });
-            inp.addEventListener("blur", done);
-            lbl.replaceWith(inp); inp.focus();
-          });
-        }
-        th.append(lbl);
-        if (rankMode) { const pen = el("button", "pen", "✎"); pen.type = "button"; pen.title = nm ? "Rename this tier" : "Give this tier a nickname"; pen.addEventListener("click", () => lbl.click()); th.append(pen); }
-        const ranks = tiers[t].map((k) => fullRank.get(k)).filter(Boolean);
-        th.append(el("small", null, ranks.length ? `${ranks.length} player${ranks.length === 1 ? "" : "s"} · ranks ${Math.min(...ranks)}–${Math.max(...ranks)}` : "empty"));
-        if (rankMode) { const x = el("button", "unadd", "×"); x.type = "button"; x.title = "Remove this tier (players return to Not tiered)"; x.addEventListener("click", () => removeTier(t)); th.append(x); }
-      }
-      if (rankMode) { const plus = el("button", "pen plus", "+ tier above"); plus.type = "button"; plus.title = untiered ? "Add an empty tier above Not tiered" : `Insert an empty tier above tier ${t + 1}`; plus.addEventListener("click", () => insertTier(t)); th.append(plus); }
-      th.dataset.tier = t;
-      return th;
-    };
+    const { list, stats, g } = visiblePlayers();
     const ms = colsFor(g), trending = state.mode === "trending";
-    const drafted = draftedIds();
     const BR = brOn(), ends = BR ? brEnds(ms, g) : null, LD = BR ? brLeaders(g, ms) : null;
     const ol = $("rows"); ol.innerHTML = ""; ol.className = "rows";
     const empty = $("empty"); empty.hidden = list.length > 0; empty.innerHTML = "";
@@ -3312,74 +2876,38 @@
     if (!pool(g).list.length) {
       empty.append(`No ${isPitcherGroup(g) ? "pitchers" : "hitters"} reach ${listMin(g)} ${sampleLabel(g)} ${DS.kind ? "in these games" : "this season"}${needsDays() ? " with games in this range" : ""}. Lower the minimum.`);
     } else if (!list.length) empty.textContent = "No players match.";
-    if (boardOn()) { renderBoard({ list, g, rankMode, src, tiers, idx, fullRank, rankOf, groups }); return; }   // Rankings / Draft mode: the tier board
     const frag = document.createDocumentFragment();
     const listDs = DS === CUR ? null : DS.key;   // the season this list is drawn from (captured now: click handlers run later)
     const listSplit = state.mode === "leaderboard" ? { hand: SPLIT.hand, venue: SPLIT.venue } : null;
     // pages: a new list (tab, search, sort, window, season…) starts back at page 1
-    const sig = [state.mode, state.pos, state.q, state.sort, state.dir, JSON.stringify(state.min), JSON.stringify(listWin()), listDs, JSON.stringify(listSplit), customOrder(), state.tierView, list.length].join("|");
+    const sig = [state.mode, state.pos, state.q, state.sort, state.dir, JSON.stringify(state.min), JSON.stringify(listWin()), listDs, JSON.stringify(listSplit), list.length].join("|");
     if (sig !== state.pageSig) { state.pageSig = sig; state.page = 1; }
-    // Paging follows the order the rows are actually shown in: grouped by tier, not raw list order — so a
-    // tier's players stay together and a page break lands between tiers.
-    const grouped = !!(src && tiers.length);
-    const at = new Map(); const runs = [];
-    if (grouped) { let seq = 0; for (const rows of groups) { runs.push([seq, seq + rows.length]); for (const [, i] of rows) at.set(i, seq++); } }
-    const pg = pageWindow(list.length, grouped ? runs : null);
-    const onPage = (i) => { const d = grouped ? at.get(i) : i; return d != null && d >= pg.start && d < pg.end; };
+     
+    
+    const pg = pageWindow(list.length);
+    const onPage = (i) => i >= pg.start && i < pg.end;
     renderPager($("pagertop"), list.length, pg);   // no pager under the rows: the card stands still, so the top one is always in view (Sean)
     const pre = preCols(), preOn = (k) => pre.some((c) => c.key === k);
-    const emitRow = (p, i, rows, j) => {          // rows / j: the displayed section and his place in it (▲ ▼ swap with neighbours)
+    const emitRow = (p, i) => {
       const st = stats.get(p.type + p.id);
       WRC_CTX = p.src && p.src.consts ? p.src : null; WRC_ROW = p;   /* an each-season row prints wRC+ against its own season, a combined line part by part (16 Oct 2026) */
       const li = el("li", "row"); li.dataset.key = p.type + p.id;
-      if (drafted.has(p.id)) li.classList.add("drafted");
       const ck = p.type + (p.pid ?? p.id), cds = p.dsKey ? (p.dsKey === CUR.key ? null : p.dsKey) : listDs;   // the card: the real player in his own season
       const exp = state.expanded === ck && (state.cardDs || null) === cds;
       if (exp) li.classList.add("open");
       const main = el("div", "row-main grid");
-      setStatCols(main, ms); main.style.setProperty("--n", ms.length); main.style.setProperty("--act", state.mode === "draft" ? "78px" : "0px"); main.style.setProperty("--colw", trending || ms.some((m) => m.showValue) ? "72px" : "56px");
+      setStatCols(main, ms); main.style.setProperty("--n", ms.length); main.style.setProperty("--act", "0px"); main.style.setProperty("--colw", trending || ms.some((m) => m.showValue) ? "72px" : "56px");
       const mobile = document.documentElement.dataset.view === "mobile";
-      main.style.setProperty("--rankw", rankMode ? (mobile ? (allTiers.length ? "108px" : "72px") : allTiers.length ? "190px" : "134px") : mobile ? "22px" : "44px");
+      main.style.setProperty("--rankw", (mobile ? "22px" : "44px"));
       main.style.setProperty("--pre1", preOn("year") ? "var(--prew, 64px)" : "0px"); main.style.setProperty("--pre2", preOn("age") ? "var(--prew, 64px)" : "0px");
-      if (rankMode) {
-        const key = p.type + p.id;
-        const ctl = el("div", "rankctl");
-        const cb = el("input", "selbox"); cb.type = "checkbox"; cb.checked = state.selKeys.includes(key); cb.setAttribute("aria-label", `Select ${p.name}`);
-        cb.addEventListener("click", (e) => { e.stopPropagation(); toggleSel(key, e); });
-        if (cb.checked) li.classList.add("selected");
-        ctl.append(cb);
-        const drag = el("span", "drag", "⋮⋮"); drag.title = "Drag to reorder"; ctl.append(drag);
-        const inp = el("input"); inp.type = "number"; inp.min = 1; inp.max = fullRank.size || list.length; inp.value = rankOf(p, i); inp.setAttribute("aria-label", `Rank of ${p.name}`); inp.title = "Rank (his tier stays the same)";
-        inp.addEventListener("click", (e) => e.stopPropagation());
-        inp.addEventListener("change", (e) => { e.stopPropagation(); const r = Number(e.target.value); if (r >= 1) setRank(key, r); });
-        inp.addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
-        const arrows = el("div", "arrows");
-        const swap = (n) => { const [q, qi] = rows[n]; setRank(key, rankOf(q, qi)); };
-        const up = el("button", null, "▲"); up.type = "button"; up.title = "Move above the player shown above"; up.addEventListener("click", (e) => { e.stopPropagation(); if (j > 0) swap(j - 1); });
-        const dn = el("button", null, "▼"); dn.type = "button"; dn.title = "Move below the player shown below"; dn.addEventListener("click", (e) => { e.stopPropagation(); if (j < rows.length - 1) swap(j + 1); });
-        arrows.append(up, dn); ctl.append(inp, arrows);
-        if (allTiers.length) {                               // tier box: type a tier number (blank = Not tiered)
-          const ti = el("input", "tierin"); ti.type = "number"; ti.min = 0; ti.max = allTiers.length; ti.placeholder = "T";
-          ti.value = idx.has(key) ? idx.get(key) + 1 : ""; ti.title = "Tier (blank = Not tiered; his rank stays the same)";
-          ti.setAttribute("aria-label", `Tier of ${p.name}`);
-          ti.addEventListener("click", (e) => e.stopPropagation());
-          ti.addEventListener("change", (e) => { e.stopPropagation(); const v = e.target.value === "" ? 0 : Number(e.target.value); moveToTier(key, isNaN(v) ? 0 : v); });
-          ti.addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
-          ctl.append(ti);
-        }
-        main.append(ctl);
-        li.draggable = true; li.dataset.index = i + 1;
-        li.addEventListener("dragstart", (e) => { dragKey = key; li.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", key); } catch {} });
-        li.addEventListener("dragend", () => { dragKey = null; li.classList.remove("dragging"); clearDropMark(); });
-      } else {
-        main.append(el("div", "rank", rankOf(p, i)));
+      {
+        main.append(el("div", "rank", i + 1));
       }
       const who = el("div", "who");
       const nameEl = el("div", "name", p.name);
       // the ★ after a starred name on Rankings / the Draft board is gone with the star feature (Sean, 7 Oct 2026)
       who.append(nameEl);
       { const ib = ilBadge(p); if (ib) { nameEl.textContent = ""; nameEl.classList.add("hasil"); nameEl.append(el("span", "nmtx", p.name), ib); } }
-      { const ow = ownOf(p); if (ow) { if (!nameEl.classList.contains("hasil")) { nameEl.textContent = ""; nameEl.classList.add("hasil"); nameEl.append(el("span", "nmtx", p.name)); } const lb = el("span", "lgb " + ow, ow === "mine" ? "MINE" : "owned"); lb.title = ow === "mine" ? "On your team in " + lgOwn.name : "Taken in " + lgOwn.name; nameEl.append(lb); } }   // the IL badge holds its place; the name ellipsises before it
       // just his positions and playing time under the name (Sean, 29 Sep 2026); team and hand are in the name's tooltip
       nameEl.title = nameEl.title || `${p.team}${p.type === "P" ? (p.throws ? ` · ${p.throws}HP` : "") : p.bats ? ` · bats ${p.bats}` : ""}`;
       const meta = el("div", "meta");
@@ -3402,12 +2930,12 @@
       }
       who.append(meta); main.append(who);
       if (BR) main.append(el("div", "brtm ge", p.team || ""));
-      for (const c of [PRE_COLS.year, PRE_COLS.age]) { const on = preOn(c.key); const b = el("div", "pct pre", on ? preValue(c.key, p) : ""); if (!on) b.classList.add("off"); else { if (state.sort === c.key && !customOrder()) b.classList.add("sorted"); b.prepend(el("span", "lbl", c.label)); } main.append(b); }
+      for (const c of [PRE_COLS.year, PRE_COLS.age]) { const on = preOn(c.key); const b = el("div", "pct pre", on ? preValue(c.key, p) : ""); if (!on) b.classList.add("off"); else { if (state.sort === c.key) b.classList.add("sorted"); b.prepend(el("span", "lbl", c.label)); } main.append(b); }
       if (BR) main.append(el("div", "brpt ge", p.type === "P" ? fmtIP(V(p).ip) : String(V(p).pa)));
       const nv = p.type === "P" ? V(p).m.nera : null, sc = el("div", "score", p.type === "H" ? (wrcOn() && p.parts ? wsRowV(p, wobaHead() ? "woba" : HEAD.key, st.score) : fw(st.score)) : nv == null ? "–" : nv.toFixed(2));
       // a pitcher's headline is his nERA itself (Sean, 6 Oct 2026: "show their actual nERA not their percentile"); the sort is still the
       // percentile, so lowest nERA first. (This comment had swallowed the paint below for a day — the column went unpainted and unmarked.)
-      if (state.tbl.heat || (state.sort === "score" && !customOrder())) { const sp = p.type === "P" && st.pct && st.pct.nera != null ? st.pct.nera : st.scorePct != null ? st.scorePct : p.type === "H" && st.pct ? st.pct[HEAD.key] : null;   /* a pitcher's headline is coloured by nERA's own percentile, not the Rating's (6 Oct 2026) */ if (sp != null) { paint(sc, sp); if (state.sort === "score" && !customOrder()) sc.classList.add("hot", "hero"); } }   /* hero: the value in its percentile colour, no pill under it (Sean, 6 Oct 2026: "dont have like the percentile thing below it") */ if (state.sort === "score" && !customOrder()) sc.classList.add("sorted"); if (hasBreak(g, "score")) sc.classList.add("brk");
+      if (state.tbl.heat || (state.sort === "score")) { const sp = p.type === "P" && st.pct && st.pct.nera != null ? st.pct.nera : st.scorePct != null ? st.scorePct : p.type === "H" && st.pct ? st.pct[HEAD.key] : null;   /* a pitcher's headline is coloured by nERA's own percentile, not the Rating's (6 Oct 2026) */ if (sp != null) { paint(sc, sp); if (state.sort === "score") sc.classList.add("hot", "hero"); } }   /* hero: the value in its percentile colour, no pill under it (Sean, 6 Oct 2026: "dont have like the percentile thing below it") */ if (state.sort === "score") sc.classList.add("sorted"); if (hasBreak(g, "score")) sc.classList.add("brk");
       sc.title = p.type === "H" ? `${wsLab(HEAD.label)} ${fw(st.score)} · ${st.scorePct == null ? "n/a" : ordinal(st.scorePct)} pctl` : `nERA ${nv == null ? "–" : nv.toFixed(2)} · ${st.scorePct == null ? "n/a" : ordinal(st.scorePct)} pctl — luck-neutral ERA: every ball in play at the league's value for its type`; main.append(sc);
       const pcts = el("div", "pcts");
       for (const m of ms) {
@@ -3417,9 +2945,9 @@
           // like the Fantasy tables (Sean, 28 Sep 2026: "give the table this same formatting color wise"): the column you sort by
           // is filled with its percentile colour, the rest plain unless heat is on for all (xwOBA − wOBA was coloured too, until
           // Sean: "dont heat map xwoba - woba")
-          const hot = state.sort === m.key && !customOrder();
+          const hot = state.sort === m.key;
           if ((state.tbl.heat || hot) && pct != null) { paint(b, pct); if (hot) b.classList.add("hot"); } }
-        if (state.sort === m.key && !customOrder()) b.classList.add("sorted");
+        if (state.sort === m.key) b.classList.add("sorted");
         if (hasBreak(g, m.key)) b.classList.add("brk");
         if (BR && ends.has(m.key)) b.classList.add("ge");
         if (BR && LD.ref.has(p.type + p.id) && typeof v === "number" && LD.best[m.key] != null && Math.abs(v - LD.best[m.key]) < 1e-9) { b.classList.add("lead"); b.dataset.lead = "1"; }   // led the qualified pool: bold italic, B-Ref's MLB lead
@@ -3429,33 +2957,15 @@
       }
       main.append(pcts);
       if (BR) { if (ends.has("score")) sc.classList.add("ge"); main.append(el("div", "brpos", posShown(p))); }
-      if (state.mode === "draft") {
-        const act = el("div", "act");
-        const btn = el("button", "draftbtn", drafted.has(p.id) ? "Undo" : "Draft"); btn.type = "button";
-        btn.setAttribute("aria-label", (drafted.has(p.id) ? "Return to board: " : "Mark drafted: ") + p.name);
-        btn.addEventListener("click", (e) => { e.stopPropagation(); drafted.has(p.id) ? undraft(p.id) : draft(p); });
-        act.append(btn); main.append(act);
-      }
+      
       main.addEventListener("click", (e) => {
-        const k = p.type + p.id;
-        if (rankMode) { toggleSel(k, e); return; }                     // edit mode: select (cmd/ctrl adds, shift ranges)
         void exp; void ck; openPlayer(p, { ds: cds, win: listWin(), split: listSplit });   // his page, with the list's window and split (8 Oct 2026)
       });
       li.append(main);
       frag.append(li);
     };
-    if (src && tiers.length) {
-      groups.forEach((rows, t) => {
-        const untiered = t === tiers.length;
-        const here = rows.some(([, i]) => onPage(i));
-        if (!rankMode && !here) return;                        // Draft page / later pages: skip tiers with nothing to show
-        if (rankMode && !here && !(state.page === 1 && !rows.length)) return;   // empty tiers show once, on page 1
-        frag.append(tierHeader(t));
-        rows.forEach(([p, i], j) => { if (onPage(i)) emitRow(p, i, rows, j); }); WRC_CTX = null; WRC_ROW = null;
-        if (rankMode && !untiered && !tiers[t].length) { const dz = el("li", "tierdrop", "Drop players here"); dz.dataset.tier = t; frag.append(dz); }
-      });
-    } else { const rows = list.map((p, i) => [p, i]); rows.forEach(([p, i], j) => { if (onPage(i)) emitRow(p, i, rows, j); }); WRC_CTX = null; WRC_ROW = null; }
-    if (BR && onePage() && list.length && pg.end >= (grouped ? at.size : list.length)) frag.append(...brTotRows(g, ms, stats, ends, preOn));   // the foot of the Leaderboard's last page (not a ranked list's)
+    { list.forEach((p, i) => { if (onPage(i)) emitRow(p, i); }); WRC_CTX = null; WRC_ROW = null; }
+    if (BR && onePage() && list.length && pg.end >= (list.length)) frag.append(...brTotRows(g, ms, stats, ends, preOn));   // the foot of the Leaderboard's last page (not a ranked list's)
     ol.append(frag);
     fitNameCol();
     // a phone draws only the rows near the screen and reserves the rest at a placeholder height (content-visibility, styles.css): that height
@@ -3537,28 +3047,9 @@
   // once was most of a phone's first draw; the row keeps the one-page dress (the six buttons, the Standard pill, the Min box), the page numbers sit on a line of their own under it
   const phonePages = () => onePage();   // and a desktop since 16 Oct 2026 (Sean: "make it so the desktop version also has the pages on leaderboards instead of just one big leaderboard"): the same bar under the table, 50 a page there
   const phSize = () => (state.lb && state.lb.phSize != null ? state.lb.phSize : mobileView() ? 25 : 50);   // the Leaderboard's rows a page (0 = everyone), 25 on a phone / 50 on a desktop; kept apart from Rankings' pageSize
-  function pageWindow(total, runs) {
-    const size = phonePages() ? (phSize()) : state.pageSize || 0;
-    let starts = [0];
-    if (size && runs && runs.length) {
-      starts = []; let filled = 0;
-      for (const [rs, re] of runs) {
-        const n = re - rs;
-        if (!n) continue;
-        // A tier that would fit on a page of its own is never cut in two: it starts a fresh page instead. A tier
-        // longer than a page has to be split wherever it falls, so it just carries on filling the page it's on —
-        // otherwise one short tier would end the page early and leave the rest of it blank.
-        if (starts.length && filled && n <= size && filled + n > size) { starts.push(rs); filled = 0; }
-        if (!starts.length) starts.push(rs);
-        const room = size - filled;
-        if (n <= room) { filled += n; continue; }
-        for (let pos = rs + room; pos < re; pos += size) starts.push(pos);
-        filled = re - starts[starts.length - 1];
-      }
-      if (!starts.length) starts = [0];
-    } else if (size) {
-      for (let s = size; s < total; s += size) starts.push(s);
-    }
+  function pageWindow(total) {
+    const size = phonePages() ? (phSize()) : state.pageSize || 0, starts = [0];
+    if (size) for (let s = size; s < total; s += size) starts.push(s);
     const pages = starts.length;
     if (state.page > pages) state.page = pages; if (state.page < 1) state.page = 1;
     const start = starts[state.page - 1];
@@ -3568,7 +3059,7 @@
   // The Leaderboard's and Trending's Filters button rides in the pager's blue bar (a phone's too, since 30 Sep 2026 evening), and the white card around the
   // list goes (Sean, 30 Sep 2026: "stick the filters button into the blue bar ... make the leaderboard itself bigger"). It is
   // taken back to its toolbar before the bar is redrawn, and stays there on every other page
-  const inBarModes = ["leaderboard", "trending", "rankings", "draft"];
+  const inBarModes = ["leaderboard", "trending"];
   function seatFilters(box, total) {
     const tb = $("tbtns"), home = $("toolrow") && $("toolrow").querySelector(".tools");
     if (!tb || !home) return;
@@ -3601,7 +3092,7 @@
     { const old = box.nextElementSibling; if (old && old.classList.contains("pnavrow")) old.remove(); }   // a phone's page numbers, redrawn below
     const go = (n) => { state.page = Math.min(pg.pages, Math.max(1, n)); (onChange || renderRows)(); const top = box.closest(".board, .fboard") || box; const sb = top.querySelector(".board-scroll, .fscroll"); if (sb) sb.scrollTop = 0; const y = top.getBoundingClientRect().top + window.scrollY - 8; if (window.scrollY > y) window.scrollTo({ top: y }); };
     const setSize = (n) => { state.pageSize = n; state.page = 1; savePrefs(); (onChange || renderRows)(); };
-    const bot = !onChange && box.id === "pagertop" ? $("pagerbot") : null, botOn = !!bot && phonePages() && !(false);   // a phone's page numbers + Per page, under the table
+    const bot = !onChange && box.id === "pagertop" ? $("pagerbot") : null, botOn = !!bot && phonePages();   // a phone's page numbers + Per page, under the table
     if (bot) { bot.innerHTML = ""; bot.hidden = !botOn || !total; bot.classList.toggle("phbot", botOn); }
     if (bot) { const bs = $("bscroll");   // a phone's bar is the table's last row: inside the rows' box, held at its foot (Sean, 11 Oct 2026)
       if (botOn) { if (bot.parentNode !== bs) bs.append(bot); } else if (bot.parentNode === bs) bs.after(bot); }
@@ -3621,8 +3112,7 @@
         if (state.q) bits.push(`“${state.q}”`);
       }
       const who = onePage() ? ` ${pit ? "pitchers" : "hitters"} · ${od ? (mobileView() ? fmtDate(od) : gameDayName(od)) : DS.season}${state.mode === "leaderboard" ? (od ? (mobileView() ? "" : " · everyone who played") : ` · ${listMin(g) || 0}+ ${pit ? "IP" : "PA"}${needsDays() ? " in the window" : ""}`) : ""}${bits.map((b) => " · " + b).join("")}` : "";   /* its own line since 25 Oct 2026, so a phone reads it too */
-      const bc = boardOn() ? (() => { const s = orderSource(), tl = s ? tierLists(state.pos, s) : [], tn = tl.length, tc = tl.reduce((a, l) => a + l.length, 0); return `${tn ? `${tn} tier${tn === 1 ? "" : "s"} · ${tc} tiered · ` : ""}${total} ${state.pos === "EVERY" ? "players" : pit ? "pitchers" : "hitters"}${winIdx() ? ` · ${state.win.days ? `last ${state.win.days} days` : winLabel(pit ? "P" : "H")}` : ""}${state.mode === "draft" ? (auc.on ? " · tap a name to record his sale, tap again to undo" : " · tap to draft, tap again to undo") : ""}`; })() : null;   // the board: tiers · tiered · listed (Draft mode has no buttons)
-      const ct = bc != null ? bc : pg.size && phonePages() ? `${pg.start + 1}–${pg.end} of ${total}${who}` : pg.size ? `${pg.start + 1}–${pg.end} of ${total}` : onePage() ? `${total}${who}` : `${total} players`;
+      const ct = pg.size && phonePages() ? `${pg.start + 1}–${pg.end} of ${total}${who}` : pg.size ? `${pg.start + 1}–${pg.end} of ${total}` : onePage() ? `${total}${who}` : `${total} players`;
       const pc = el("span", "pcount", ct);
       if (onePage() && state.daysLoading) pc.append(" · ", daysNote("loading game-by-game data…"));   // the download's progress, in place (28 Oct 2026)
       // Fantasy's count shares the row with the page numbers, so it holds the width of its widest label (the last page's; the digits are
@@ -3642,11 +3132,11 @@
     if (onChange) box.append(perPageField(setSize));    // the list pages keep theirs in Filters (minimal pass 4); Fantasy here
     // Draft mode's own controls ride in this bar (16 Oct 2026): the drafted count, Draft from, Undo, Show drafted, Exit — the toolbar row they
     // lived in is hidden on the list pages (body.filtbar, 30 Sep 2026), so the Draft board had shown none of them
-    if (!onChange && state.mode === "draft" && box.id === "pagertop") { const dt = $("drafttools"); if (dt) box.append(dt); }
+    
     if (!onChange) { seatFilters(box, total); if (onePage()) renderLbTabs();
       // the count moves down to the title's line, in the place "Hitting Leaderboard" had (Sean, 25 Oct 2026), so the row above is the
       // filter buttons alone; it rides back in the bar if that line isn't drawn. The board's count the same since 29 Oct 2026.
-      if (onePage() || boardOn()) { const tt = $("lbtitle"), pc = box.querySelector(".pcount");
+      if (onePage()) { const tt = $("lbtitle"), pc = box.querySelector(".pcount");
         if (tt && pc) { tt.querySelectorAll(".pcount").forEach((x) => x.remove()); tt.prepend(pc); }
         const nv = box.querySelector(".pnav"); if (nv) box.append(nv); } }   // the count and the Min box on a quiet line under the controls (6 Oct 2026); the Min box moves only when it isn't already last   // the Min PA / IP box rides in the top row (Sean, 3 Oct 2026)   // the column tabs ride in this row on the Leaderboard / Recent
   }
@@ -4279,14 +3769,8 @@
     }
     const ts = typeSeg(p); if (ts) r.append(ts);
     txt.append(r);
-    txt.append(renderStarControl(p));
     plate.append(txt);
-    if (state.mode === "draft") {
-      const drafted = draftedIds().has(p.id);
-      const b = el("button", "draftbtn", drafted ? "Undo draft" : "Draft"); b.type = "button";
-      b.addEventListener("click", () => { drafted ? undraft(p.id) : draft(p); });
-      plate.append(b);
-    }
+    
     return plate;
   }
   // season chips for the popup (from the search index): the same player in another year
@@ -4392,10 +3876,6 @@
   const lbNoteText = () => (state.mode === "leaderboard"
     ? `Everyone over the minimum, a page at a time (the page numbers and Per page are under the table). Each number is coloured by its percentile among the season's qualifiers (hitters with ${REF_PA}+ PA, pitchers ${REF_PA}+ batters faced); click a column name to sort, click a name for his card.`
     : `Who's hot over the span set in Filters ▸ Dates, on one page; each number coloured by its percentile among the season's qualifiers on their numbers in the same span. Click a name for his card over that span.`);
-  let pbNoteOpen = false;   // the board's explanation, folded under the count line like Movers' (29 Oct 2026); the phone's Filters panel of 20 Oct 2026 is gone with the Leaders bar
-  // the board's Games pick (season / spring training), the one button the bar carries while a spring file is still loading
-  const pbGames = (springK) => barPick({ name: "Games", key: "src", opts: [["season", `${DATA.meta.season} season`], ["spring", "Spring training"]], cur: springK ? "spring" : "season", now: springK ? "Spring training" : `${DATA.meta.season} season`,
-    pick: (v) => { pb.src = v; try { localStorage.setItem("draft2027.pitchboard", JSON.stringify(pb)); } catch {} render(); }, set: !!springK });
   // the explanation under a Leaders page's count line, folded the way Fantasy's is: its link at the line's right, the note right under the line
   function foldNote(C, txt, get, set) {
     const PH = mobileView(), lab = () => (get() ? "Less" : PH ? "About" : "More about these numbers");
@@ -4405,122 +3885,6 @@
     return n;
   }
   if (["stuffp", "whfp", "bbp", "xwhf", "xgb", "xpu", "aopt"].includes(pb.sort)) pb.sort = "pitp";   // Pitching+ again (6 Oct 2026); the stuff-only columns left the board   // the location columns left the board (6 Oct 2026: Stuff+ again)   // the stuff-only columns left the board (4 Oct 2026)
-  // spring training (Sean, 29 Sep 2026: "track a pitchers stuff in spring training"): the board can read this spring's dataset
-  // (hist/mlb-<year>-spring.js, graded by the MLB models against MLB pitch types) — next year's spring once it exists, else this one's
-  const springKey = () => { const S = DATA.meta.season, built = indexReady() ? window.DRAFT_INDEX.kinds : null; for (const y of [S + 1, S]) { const k = `mlb-${y}-spring`; if (built ? built.includes(k) : !failed.has(`hist/${k}.js`)) return k; } return null; };
-  function renderPitchBoard() {
-    const box = pitchBoardEl(); box.innerHTML = "";
-    if (pb.src === "spring") {
-      const k = springKey(), ds = k && histDataset(k);
-      if (!ds) {
-        if (k) ensureHist(k);
-        const C = leadersChrome("pitches", [pbGames("spring")]), page = el("div", "flawpage pbpage");
-        C.count.textContent = "Spring training"; page.append(C.row, C.line, el("p", "note", k ? "Loading spring training…" : "No spring training file yet — it's built through February and March.")); box.append(page);
-        return;
-      }
-      return withDataset(ds, () => withWindow(NOWIN, () => pitchBoardBody(box, k)));
-    }
-    return pitchBoardBody(box, null);
-  }
-  function pitchBoardBody(box, springK) {
-    const sc = K().stuff, T = (sc && sc.types) || {}, F = DATA.meta.arsenalFields || ARSENAL;
-    const typeAvg = (pt) => { const x = T[pt]; if (!x || !sc) return null; const [w, b] = typeParts(sc, x); return { w, b, t: w + b - 100 }; };
-    const rows = [], popl = [];   // popl: every pitch the filters let through, whatever the minimum — the League row
-    for (const p of DS.players) {
-      if (p.type !== "P" || !p.ctx || !p.ctx.arsenal) continue;
-      if (pb.hand !== "all" && p.throws !== pb.hand) continue;
-      if (pb.role !== "all" && p.primary !== pb.role) continue;
-      const co = cmdOff(p), R0 = p.ctx.arsenal.map((a) => xAdj(Object.fromEntries(F.map((k, i) => [k, a[i]])), co)), tot = R0.reduce((s, r) => s + r.n, 0);   // the season's level, Location+ shrunk by pitches (7 Oct 2026)
-      const ao = arsenalOpt(R0), aopt = ao ? ao.opt : null;   // the pitcher's, on each of his rows
-      for (const r of R0) {
-        if (pb.pt !== "all" && r.pt !== pb.pt) continue;
-        const A = typeAvg(r.pt), rel = (v, a) => (v == null ? null : A ? v - a + 100 : v);
-        popl.push({ n: r.n, sw: r.sw || 0, bip: r.bip || 0, pitp: rel(r.pitp, A && A.t), whfpl: rel(r.whfpl, A && A.w), bbpl: rel(r.bbpl, A && A.b), locp: r.locp,
-                    xwhfl: r.xwhfl, whf: r.whf, xgbl: r.xgbl, gb: r.gb, xpul: r.xpul, pu: r.pu, xfoul: xFoulOf(r), foul: r.foul });
-        if (r.n < pb.min) continue;
-        rows.push({ p, pt: r.pt, n: r.n, use: 100 * r.n / tot, velo: r.velo, ivb: r.ivb, hb: r.hb, spin: r.spin,
-                    stuffp: rel(r.stuffp, A && A.t), whfp: rel(r.whfp, A && A.w), bbp: rel(r.bbp, A && A.b),
-                    xwhf: r.xwhf, whf: r.whf, xgb: r.xgb, gb: r.gb, xpu: r.xpu, pu: r.pu, xfoul: xFoulOf(r), foul: r.foul, xwhfl: r.xwhfl, xgbl: r.xgbl, xpul: r.xpul, locp: r.locp,
-                    pitp: rel(r.pitp, A && A.t), whfpl: rel(r.whfpl, A && A.w), bbpl: rel(r.bbpl, A && A.b), aopt });
-      }
-    }
-    const key = pb.sort, dir = pb.dir;
-    rows.sort((a, b) => (a[key] == null) - (b[key] == null) || dir * ((a[key] ?? 0) - (b[key] ?? 0)) || b.n - a.n);
-    // filters — the Leaders bar (29 Oct 2026; the pills, and a phone's Filters panel of 20 Oct 2026, are history): a button a pick, the page
-    // picker first, and the count line under it saying what's listed and what it's sorted by, the Leaderboard's way
-    const save = () => { save_(); render(); }, save_ = () => { try { localStorage.setItem("draft2027.pitchboard", JSON.stringify(pb)); } catch {} };
-    const PH = mobileView();
-    const types = [...new Set(DS.players.filter((p) => p.type === "P" && p.ctx && p.ctx.arsenal).flatMap((p) => p.ctx.arsenal.map((a) => a[0])))]
-      .filter((t) => T[t]).sort((a, b) => (T[b][0] || 0) - (T[a][0] || 0));
-    const ptName = pb.pt === "all" ? "All pitches" : PITCH_NAME[pb.pt] || pb.pt, handName = pb.hand === "all" ? "Both hands" : pb.hand === "R" ? "Righties" : "Lefties";
-    const picks = [
-      barPick({ name: "Pitch", key: "pt", opts: [["all", "All pitches"], ...types.map((t) => [t, PITCH_NAME[t] || t])], cur: pb.pt, now: ptName, pick: (v) => { pb.pt = v; save(); }, set: pb.pt !== "all" }),
-      barPick({ name: "Throws", key: "hand", opts: [["all", "Both hands"], ["R", "Righties"], ["L", "Lefties"]], cur: pb.hand, now: handName, pick: (v) => { pb.hand = v; save(); }, set: pb.hand !== "all" }),
-      barPick({ name: "Role", key: "role", opts: [["all", "SP + RP"], ["SP", "SP"], ["RP", "RP"]], cur: pb.role, now: pb.role === "all" ? "SP + RP" : pb.role, pick: (v) => { pb.role = v; save(); }, set: pb.role !== "all" }),
-      barPick({ name: "Minimum", key: "min", opts: [25, 50, 100, 200, 400, 800].map((n) => [String(n), `${n}+ pitches`]), cur: String(pb.min), now: `${pb.min}+ pitches`, pick: (v) => { pb.min = Number(v); save(); }, set: pb.min !== 100 }),
-      barPick({ name: "Colour", key: "heat", opts: [["sorted", "Colour the sorted column"], ["all", "Colour every + column"]], cur: pb.heat === "all" ? "all" : "sorted", now: pb.heat === "all" ? "every + column" : "the sorted column", pick: (v) => { pb.heat = v; save(); }, set: pb.heat === "all" })];
-    // Games: Spring training (back at Sean's ask, 6 Oct 2026, with the card's Spring tab) — next year's spring once it's built, else this one's
-    if (springKey()) picks.push(pbGames(springK));
-    const C = leadersChrome("pitches", picks), page = el("div", "flawpage pbpage"); box.append(page); page.append(C.row, C.line);
-    { const bits = [`${rows.length} pitch${rows.length === 1 ? "" : "es"}`, springK ? DS.label || "spring training" : DATA.meta.season, `${pb.min}+ pitches`];
-      if (pb.pt !== "all") bits.push(ptName.toLowerCase() + "s"); if (pb.hand !== "all") bits.push(pb.hand + "HP"); if (pb.role !== "all") bits.push(pb.role);
-      C.count.textContent = bits.join(" · ");
-      const SORTL = { pitp: "Pitching+", whfpl: "Whiff+", bbpl: "BB+", locp: "Cmd+", xwhfl: "xWhiff%", whf: "Whiff%", xgbl: "xGB%", gb: "GB%", xpul: "xPU%", pu: "PU%", xfoul: "xFoul%", foul: "Foul%", n: "pitches", use: "Use%", velo: "velo", ivb: "IVB", hb: "HB", spin: "spin" };
-      C.by.textContent = `by ${SORTL[pb.sort] || pb.sort}${PH ? "" : " · each pitch against its own type"}`; }
-    // the table, in B-Ref's dress (Sean, 9 Oct 2026, the B-Ref Style Tables canvas: "I want that for everything"): Rk and Pitcher frozen,
-    // Tm / Role / T columns, an over-header naming each group, each expected / actual pair as two columns (Act in grey), the sorted + column
-    // filling its cells, and a League band row under a gap. Every column but the pitcher's facts sorts.
-    const tips = { ivb: "Induced vertical break, inches", hb: "Horizontal break, inches (arm side +)", use: "Share of his pitches",
-                   xwhfl: "The whiff rate per swing the location-aware model expects", xgbl: "The location-aware model's ground-ball rate on contact", xpul: "The location-aware model's popup rate on contact",
-                   xfoul: "The foul model's share of contact that goes foul (the pitch, its spot and the batter's swing)", whf: "Actual whiffs per swing", gb: "Actual ground balls per ball in play", pu: "Actual popups per ball in play", foul: "Actual fouls per contact",
-                   pitp: "Pitching+: the pitch graded with its location, against its type (100 = average for its type)", whfpl: "Pitching+'s whiff half", bbpl: "Pitching+'s batted-ball half", locp: "Location+: Pitching+ − Stuff+ + 100 — what his spots add (100 = an average pitcher's)" };
-    const cols = [["rk", "Rk"], ["who", "Pitcher"], ["tm", "Tm"], ["role", "Role"], ["hand", "T"], ["pt", "Type"], ["n", "#"], ["use", "Use%"], ["velo", "Velo"], ["ivb", "IVB"], ["hb", "HB"], ["spin", "Spin"],
-                  ["pitp", "Pitching+"], ["whfpl", "Whiff+"], ["bbpl", "BB+"], ["locp", "Cmd+"], ["xwhfl", "Exp"], ["whf", "Act"], ["xgbl", "Exp"], ["gb", "Act"], ["xpul", "Exp"], ["pu", "Act"], ["xfoul", "Exp"], ["foul", "Act"]];
-    const FIX = new Set(["rk", "who", "tm", "role", "hand", "pt"]), ACT = new Set(["whf", "gb", "pu", "foul"]);
-    // a phone reads the grade beside the name (Sean, 20 Oct 2026, mock 12): Pitching+ moves up after Pitcher, a rule after it — it had sat off the
-    // right edge. ORD reorders the header, every row and the League row the same way
-    const ORD = PH ? [0, 1, 12, ...cols.map((_, i) => i).filter((i) => i > 1 && i !== 12)] : null, ord = (a) => (ORD ? ORD.map((i) => a[i]) : a);
-    const { t, tb, fin, gap, wrap } = brTable(PH ? [["", 3], ["", 3], ["Pitch", 3], ["Shape", 4], ["Grades vs type", 3], ["Whiff%", 2], ["GB%", 2], ["PU%", 2], ["Foul%", 2]]
-                                                : [["", 5], ["Pitch", 3], ["Shape", 4], ["Grades, 100 = average for the type", 4], ["Whiff%", 2], ["GB%", 2], ["PU%", 2], ["Foul%", 2]],
-      ord(cols).map(([k, l]) => [l, [k === "who" || k === "pt" ? "l" : "", ACT.has(k) ? "xact" : "", k === "rk" ? "f1" : k === "who" ? "f3" : ""].filter(Boolean).join(" "), tips[k]]), "pbt");
-    { const hc = t.querySelector("thead tr:last-child").children;
-      ord(cols).forEach(([k, l], i) => { if (FIX.has(k)) return; const c = hc[i], on = pb.sort === k;
-        const b = el("button", "sortbtn" + (on ? " on" : ""), l); b.type = "button"; c.textContent = ""; c.append(b); if (on) c.classList.add("lit");
-        b.addEventListener("click", () => { if (pb.sort === k) pb.dir = -pb.dir; else { pb.sort = k; pb.dir = -1; } save(); }); }); }
-    const f1 = (x) => (x == null ? "–" : x.toFixed(1)), pct = (x) => (x == null ? "–" : x.toFixed(1) + "%");
-    const heatAll = pb.heat === "all";   // the sorted column alone by default (Sean, 3 Oct 2026: seven coloured columns was the loudest thing on the site)
-    const plus = (v, k) => { const td = el("td", "plus", v == null ? "–" : String(Math.round(v)));
-      if (v != null && (heatAll || pb.sort === k)) { const st = plusStyle(v); if (st) { td.style.background = st.bg; td.style.color = st.fg; td.classList.add("heat"); } }   // the whole cell, as on the season table (9 Oct 2026)
-      return td; };
-    const pair = (x, a) => [el("td", null, pct(x)), el("td", "xact", a == null ? "–" : pct(a))];
-    rows.slice(0, 300).forEach((r, i) => {
-      const tr = el("tr"), who = el("td", "l nm f3"), btn = el("button", "linkbtn pbname", r.p.name); btn.type = "button";
-      btn.addEventListener("click", () => {
-        state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" }; state.pbtab = "pitching"; savePrefs();
-        if (!springK) { openPlayer(r.p, { tab: "pitching" }); return; }   // his page (8 Oct 2026); the spring board still pops the spring card up
-        state.cardDs = springK || null; state.expanded = "P" + r.p.id; render(); });   // off the spring board: his spring card
-      who.append(btn);
-      tr.append(...ord([el("td", "rk f1", String(i + 1)), who, el("td", "c", r.p.team || ""), el("td", "c", r.p.primary || ""), el("td", "c", r.p.throws || ""), el("td", "l", PITCH_NAME[r.pt] || r.pt), el("td", null, String(r.n)), el("td", null, pct(r.use)),
-                el("td", null, f1(r.velo)), el("td", null, f1(r.ivb)), el("td", null, f1(r.hb)), el("td", null, r.spin == null ? "–" : String(r.spin)),
-                plus(r.pitp, "pitp"), plus(r.whfpl, "whfpl"), plus(r.bbpl, "bbpl"), plus(r.locp, "locp"), ...pair(r.xwhfl, r.whf), ...pair(r.xgbl, r.gb), ...pair(r.xpul, r.pu), ...pair(r.xfoul, r.foul)]));
-      tb.append(fin(tr));
-    });
-    // the League row: every pitch the filters let through (whatever the minimum) — grades by pitches, whiffs by swings, grounders and popups by
-    // balls in play, fouls by contact
-    if (rows.length) {
-      const wm = (k, w) => { let a = 0, n = 0; for (const q of popl) { const ww = w(q); if (q[k] != null && ww) { a += q[k] * ww; n += ww; } } return n ? a / n : null; };
-      const byN = (q) => q.n, bySw = (q) => q.sw, byBip = (q) => q.bip, byCon = (q) => q.sw * (1 - (q.whf || 0) / 100);
-      const g0 = (v) => el("td", null, v == null ? "–" : String(Math.round(v))), N = popl.reduce((a, q) => a + q.n, 0);
-      const tr = el("tr", "tot first");
-      tr.append(...ord([el("td", "f1"), el("td", "l f3", pb.pt === "all" ? "League, every pitch" : `League, every ${(PITCH_NAME[pb.pt] || pb.pt).toLowerCase()}`), el("td"), el("td"), el("td"), el("td"), el("td", null, String(N)), el("td"),
-                el("td"), el("td"), el("td"), el("td"), g0(wm("pitp", byN)), g0(wm("whfpl", byN)), g0(wm("bbpl", byN)), g0(wm("locp", byN)),
-                ...pair(wm("xwhfl", bySw), wm("whf", bySw)), ...pair(wm("xgbl", byBip), wm("gb", byBip)), ...pair(wm("xpul", byBip), wm("pu", byBip)), ...pair(wm("xfoul", byCon), wm("foul", byCon))]));
-      tb.append(gap(), fin(tr));
-    }
-    wrap.className = "fscroll pbscroll brscroll"; page.append(wrap);
-    requestAnimationFrame(() => { const rk = t.querySelector("tbody td.f1"), ov = t.querySelector("tr.over"); if (rk) t.style.setProperty("--sbw1", rk.offsetWidth + "px"); if (ov) t.style.setProperty("--overh", ov.offsetHeight + "px"); });   // Pitcher freezes right after Rk
-    foldNote(C, (rows.length > 300 ? "The top 300 shown. " : "") + "Each pitch is graded against the league's pitches of its own type on what the ball does (velocity, spin, movement, release, extension, arm angle, its gap to his fastball, how much he throws it and how deep his arsenal is) and where he throws it — 100 is average for that pitch type; Whiff+ and BB+ are the two halves, Cmd+ his command (the walk side) on top of the stuff. Under each x-rate is what actually happened. Full season; click a name for his card.", () => pbNoteOpen, (v) => { pbNoteOpen = v; });
-  }
   function renderTextModal() {
     const modal = $("modal"), body = $("modal-body"), tm = state.textModal;
     modal.hidden = false; lockPage(true); parkControls(); body.innerHTML = "";
@@ -4555,38 +3919,6 @@
     const c = el("button", "btn btn-quiet", "Close"); c.type = "button"; c.addEventListener("click", close); row.append(c);
     w.append(row); body.append(w);
   }
-  function renderTierPick() {
-    const modal = $("modal"), body = $("modal-body");
-    const full = visiblePlayers({ all: true }).list;
-    const keys = full.map((q) => q.type + q.id).filter((k) => state.selKeys.includes(k));
-    if (!keys.length) { state.tierPick = null; modal.hidden = true; return; }
-    modal.hidden = false; lockPage(true); parkControls(); body.innerHTML = "";
-    const w = el("div", "textmodal tierpick");
-    const who = keys.map((k) => full.find((q) => q.type + q.id === k).name);
-    const h2 = el("h2", null, keys.length === 1 ? `Move ${who[0]} to a tier` : `Move ${keys.length} players to a tier`); h2.id = "modal-title"; w.append(h2);
-    if (keys.length > 1) w.append(el("p", "note", who.slice(0, 12).join(", ") + (who.length > 12 ? ` +${who.length - 12} more` : "")));
-    const tiers = tierLists(), idx = tierIndex(tiers), names = state.tierNames[state.pos] || [];
-    const cur = keys.length === 1 ? (idx.has(keys[0]) ? idx.get(keys[0]) : tiers.length) : -1;
-    const choice = (label, sub, onPick, isCur) => {
-      const b = el("button", "tierchoice"); b.type = "button"; b.setAttribute("aria-pressed", String(isCur));
-      b.append(el("b", null, label)); if (sub) b.append(el("span", null, sub));
-      b.addEventListener("click", () => { state.tierPick = null; onPick(); });
-      w.append(b);
-    };
-    tiers.forEach((l, t) => {
-      const members = full.filter((q) => idx.get(q.type + q.id) === t).map((q) => q.name.split(" ").slice(-1)[0]), n = members.length;
-      const sub = n ? members.slice(0, 8).join(", ") + (n > 8 ? ` +${n - 8} more` : "") : "empty";
-      choice(`Tier ${t + 1}${names[t] ? " · " + names[t] : ""}`, sub, () => moveSelectionToTier(t + 1), t === cur);
-    });
-    choice("Not tiered", `${full.filter((q) => !idx.has(q.type + q.id)).length} players`, () => moveSelectionToTier(0), cur === tiers.length);
-    const row = el("div", "row");
-    const nb = el("button", "btn", keys.length === 1 ? "New tier with him" : `New tier with these ${keys.length}`); nb.type = "button";
-    nb.addEventListener("click", () => { state.tierPick = null; moveSelectionToTier("new"); });
-    row.append(nb);
-    if (keys.length === 1) { const tb = el("button", "btn btn-quiet", `+ Tier below ${who[0].split(" ").slice(-1)[0]}`); tb.type = "button"; tb.title = "New tier boundary right below him: the players below him in his section become the next tier"; tb.addEventListener("click", () => { state.tierPick = null; state.selKeys = []; tierBelow(keys[0]); }); row.append(tb); }
-    const cb = el("button", "btn btn-quiet", "Cancel"); cb.type = "button"; cb.addEventListener("click", () => { state.tierPick = null; render(); });
-    row.append(cb); w.append(row); body.append(w);
-  }
   // body.modal-open pins the page (needed on iOS so the card, not the page, takes the scroll) and the page comes
   // back exactly where it was. The position MUST be read before the class lands: position: fixed collapses
   // scrollY to 0, so anything that looks afterwards (a MutationObserver did) only ever sees the top of the page.
@@ -4609,29 +3941,27 @@
   }
   function renderModal() {
     if (state.textModal) { renderTextModal(); return; }
-    if (state.tierPick && state.mode === "rankings" && state.editRanks && state.selKeys.length) { renderTierPick(); return; }
-    const listNow = ["rankings", "draft", "trending", "leaderboard"].includes(state.mode);
+    
+    const listNow = ["trending", "leaderboard"].includes(state.mode);
     if (!POPPED.has(state.panel)) $("pop").hidden = true;
     else if (state.keepPop && !$("pop").hidden) return;                // typing in the panel's minimum: leave the panel be
     if (state.panel === "positions" && listNow) { renderPositionsPanel(); return; }
-    if (state.panel === "filters" && listNow && onePage()) state.panel = state.panelTab = "dates";   // the Filters tab folded into Dates there (11 Oct 2026)
-    if (state.panel === "filters" && listNow) { renderFilterPanel(); return; }
+    if (state.panel === "filters" && listNow) state.panel = state.panelTab = "dates";   // the Filters tab folded into Dates there (11 Oct 2026)
     if (state.panel === "splits" && listNow && state.mode === "leaderboard") { renderSplitsPanel(); return; }
     if (state.panel === "dates" && listNow) { renderDatesPanel(); return; }
     if (state.panel === "stats" && listNow) { renderColPick(); return; }
     if (state.panel === "table" && listNow) { renderTablePanel(); return; }
     if (state.panel === "team" && listNow) { renderTeamPanel(); return; }
-    if (state.panel === "lists" && state.mode === "rankings") { renderListsPanel(); return; }
+    
     
     if (state.panel === "cmp2" && state.cmp2.on && cardNow) { renderCmpPanel(); return; }
     if (state.panel) { state.panel = null; parkControls(); }
     state.colPick = false;
-    state.tierPick = null;
     const modal = $("modal"), body = $("modal-body");
     modal.classList.remove("pcard"); document.body.classList.remove("cardpop");
     const key = state.expanded;
     // the Mock Draft's names pop the card up over the room too (Sean, 2 Oct 2026), and so does a Similar player's name from inside one
-    const listMode = ["rankings", "draft", "trending", "leaderboard", "fantasy", "pitches", "home", "mock", "claude", "flaws", "bullpens"].includes(state.mode);
+    const listMode = ["trending", "leaderboard", "home", "mock", "flaws", "bullpens"].includes(state.mode);
     if (key && listMode && state.cardDs && !histDataset(state.cardDs)) ensureHist(state.cardDs);   // a past season's card: its file first
     const src = state.cardDs && histDataset(state.cardDs) ? histDataset(state.cardDs).players : DATA.players;
     const p0 = key && listMode ? (src.find((q) => q.type + q.id === key) || DATA.players.find((q) => q.type + q.id === key)
@@ -4664,13 +3994,6 @@
     })));
   }
 
-  /* ---------- draft actions ---------- */
-  function draft(p) {
-    state.drafted.push({ id: p.id, name: p.name, t: Date.now() });
-    save(LS.drafted, state.drafted); if (state.expanded === p.type + p.id && !state.showDrafted) state.expanded = null; render();
-  }
-  function undraft(id) { state.drafted = state.drafted.filter((d) => d.id !== id); save(LS.drafted, state.drafted); render(); }
-  function undoLast() { state.drafted.pop(); save(LS.drafted, state.drafted); render(); }
   // Draft mode for an auction (Sean, 20 Oct 2026, item 7 of the recommendations: "record price and team per pick, every team's money left and max bid,
   // inflation-adjusted values"): with Auction on, a tap on a name opens a sheet at the foot of the screen — who bought him and for how much, prefilled
   // with his value — and the Teams table over the board keeps every team's money, open spots and max bid (money left less $1 for each other open
@@ -4678,80 +4001,6 @@
   // room's inflation — the money left (less $1 a spot) against what the best players left are worth. The picks ride in the drafted list (price, team),
   // so Sync carries them, and Undo takes the last one back; the room's settings are draft2027.auction (synced too)
   const auc = Object.assign({ on: false, teams: 14, budget: 200, names: [], me: 0 }, load("draft2027.auction", {}));
-  const aucSave = () => save("draft2027.auction", auc);
-  const aucName = (i) => auc.names[i] || `Team ${i + 1}`;
-  const aucSpots = () => mkSlotList(mkSet.roster).length;
-  function aucTeams() {
-    const S = aucSpots(), T = Array.from({ length: auc.teams }, (_, i) => ({ i, n: 0, spent: 0 }));
-    for (const d of state.drafted) if (d.team != null && T[d.team]) { T[d.team].n++; T[d.team].spent += d.price || 0; }
-    for (const t of T) { t.left = auc.budget - t.spent; t.open = Math.max(0, S - t.n); t.max = t.open ? Math.max(0, t.left - (t.open - 1)) : 0; }
-    return T;
-  }
-  let aucBase = null;
-  function aucValues() {
-    if (!mkReady()) { mkEnsure(); return null; }
-    mkPool(); const sig = JSON.stringify([auc.teams, auc.budget, mkSet.roster, mkPoolCache && mkPoolCache.sig]);
-    if (!aucBase || aucBase.sig !== sig) aucBase = { sig, m: mkDollars({ teams: auc.teams, budget: auc.budget, roster: mkSet.roster }) };
-    const base = aucBase.m, T = aucTeams(), gone = new Set(state.drafted.map((d) => d.id));
-    const open = T.reduce((a, t) => a + t.open, 0), money = T.reduce((a, t) => a + Math.max(0, t.left), 0) - open;
-    const worth = mkPool().filter((x) => !gone.has(x.id)).slice(0, open).reduce((a, x) => a + Math.max(0, (base.get(x.k) || 0) - 1), 0);
-    const inf = worth > 0 ? Math.max(0.5, Math.min(2, money / worth)) : 1;
-    return { base, inf, T, money: money + open, val: (p) => { const b = base.get(p.type + p.id); return b ? Math.max(1, Math.round(1 + (b - 1) * inf)) : null; } };
-  }
-  let aucPick = null, aucLastTeam = null;
-  function aucSheetSync() {
-    let sh = $("aucsheet");
-    if (!(state.mode === "draft" && auc.on && aucPick)) { if (sh) sh.remove(); return; }
-    if (sh && sh.dataset.k === String(aucPick.id)) return;   // the same player: keep what's been typed
-    if (!sh) { sh = el("div", "aucsheet"); sh.id = "aucsheet"; document.body.append(sh); }
-    sh.innerHTML = ""; sh.dataset.k = String(aucPick.id);
-    const p = aucPick, AV = aucValues(), T = AV ? AV.T : aucTeams(), v = AV ? AV.val(p) : null, b = AV ? AV.base.get(p.type + p.id) : null;
-    const hd = el("div", "auchead"), x = el("button", "pop-close", "×"); x.type = "button"; x.setAttribute("aria-label", "Close");
-    x.addEventListener("click", () => { aucPick = null; aucSheetSync(); });
-    hd.append(el("b", null, p.name), el("span", null, [posLabel(p), p.team].filter(Boolean).join(" · ")), x); sh.append(hd);
-    sh.append(el("p", "aucnote", v == null ? (AV ? "No 2027 value for him" : "Loading the 2027 values…") : `Worth $${b} · the room's inflation ×${AV.inf.toFixed(2)} → $${v}`));
-    const sel = el("select"); T.forEach((t) => { const o = el("option", null, aucName(t.i) + (t.i === auc.me ? " (you)" : "")); o.value = String(t.i); sel.append(o); });
-    sel.value = String(aucLastTeam != null && aucLastTeam < auc.teams ? aucLastTeam : auc.me);
-    const inp = el("input"); inp.type = "number"; inp.inputMode = "numeric"; inp.min = "1"; inp.value = String(v || 1);
-    const go = el("button", "btn", "Sold"); go.type = "button";
-    const info = el("p", "aucnote");
-    const upd = () => { const t = T[+sel.value], pr = Math.round(+inp.value || 0); info.textContent = `${aucName(t.i)}: $${t.left} left · ${t.open} spot${t.open === 1 ? "" : "s"} open · max bid $${t.max}${pr > t.max ? ` — $${pr} is over it` : ""}`; info.classList.toggle("warn", pr > t.max); };
-    const sold = () => { const pr = Math.round(+inp.value || 0); if (pr < 1) { inp.focus(); return; }
-      aucLastTeam = +sel.value; state.drafted.push({ id: p.id, name: p.name, t: Date.now(), price: pr, team: +sel.value }); save(LS.drafted, state.drafted); aucPick = null; render(); };
-    sel.addEventListener("change", upd); inp.addEventListener("input", upd); go.addEventListener("click", sold); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") sold(); });
-    const lab = (t, c) => { const l = el("label", "aucf"); l.append(el("span", null, t), c); return l; };
-    const row = el("div", "aucrow"); row.append(lab("Sold to", sel), lab("for $", inp), go); sh.append(row, info); upd();
-  }
-  // the Teams table over the board: the room's settings, its inflation, and every team's money
-  function aucTeamsBlock() {
-    const li = el("li", "auchd"), AV = aucValues(), T = AV ? AV.T : aucTeams(), S = aucSpots();
-    const set = el("div", "aucset");
-    const nsel = el("select"); for (let n = 4; n <= 20; n++) { const o = el("option", null, String(n)); o.value = String(n); nsel.append(o); } nsel.value = String(auc.teams);
-    nsel.addEventListener("change", () => { auc.teams = +nsel.value; if (auc.me >= auc.teams) auc.me = 0; aucSave(); render(); });
-    const bud = el("input"); bud.type = "number"; bud.inputMode = "numeric"; bud.min = "1"; bud.value = String(auc.budget);
-    bud.addEventListener("change", () => { auc.budget = Math.max(1, Math.round(+bud.value || 200)); aucSave(); render(); });
-    const me = el("select"); for (let i = 0; i < auc.teams; i++) { const o = el("option", null, aucName(i)); o.value = String(i); me.append(o); } me.value = String(auc.me);
-    me.addEventListener("change", () => { auc.me = +me.value; aucSave(); render(); });
-    const lab = (t, c) => { const l = el("label", "aucf"); l.append(el("span", null, t), c); return l; };
-    set.append(lab("Teams", nsel), lab("Budget $", bud), lab("You", me), el("span", "aucinf", AV ? `${S} spots a team · $${AV.money} left in the room · inflation ×${AV.inf.toFixed(2)}` : "Loading the 2027 values…"));
-    li.append(set);
-    // teams across, the money down (five rows whatever the room's size; a phone slides it sideways under the frozen labels), max bid first
-    const { t, tb, wrap } = brTable(null, [["", "l f1"], ...T.map((r) => [aucName(r.i), r.i === auc.me ? "me" : ""])], "auct");
-    T.forEach((r, k) => { const th = t.tHead.rows[0].cells[k + 1], nm = el("button", "linkbtn", aucName(r.i) + (r.i === auc.me ? " (you)" : "")); nm.type = "button"; nm.title = "Rename this team";
-      nm.addEventListener("click", () => ask("Rename the team", "", (v) => { auc.names[r.i] = String(v || "").trim(); aucSave(); render(); }, { value: aucName(r.i), button: "Save" }));
-      th.textContent = ""; th.append(nm); });
-    for (const [lab, f, cls, tip] of [["Max bid", (r) => "$" + r.max, "aucmax", "Money left less $1 for each other open spot"], ["Left", (r) => "$" + r.left], ["Open", (r) => String(r.open), null, `Spots left of ${S}`], ["Players", (r) => String(r.n)], ["Spent", (r) => "$" + r.spent]]) {
-      const tr = el("tr", cls || null), c0 = el("td", "l f1", lab); if (tip) c0.title = tip; tr.append(c0);
-      for (const r of T) tr.append(el("td", r.i === auc.me ? "me" : null, f(r)));
-      tb.append(tr);
-    }
-    wrap.classList.add("aucwrap"); li.append(wrap);
-    return li;
-  }
-  function resetBoard() {
-    if (!state.drafted.length) return;
-    ask("Reset the draft board?", `Returns all ${state.drafted.length} drafted players to the board.`, () => { state.drafted = []; save(LS.drafted, state.drafted); render(); });
-  }
 
   // the Leaderboard's dataset: one season, or the span from the season picked to "to"
   const keyYear = (key) => Number(key.split("-")[1]);
@@ -4880,12 +4129,7 @@
     const n = ["filters", "splits", "dates"].filter(popActive).length, pos = popActive("positions") ? posBtnLabel() + " " : "";
     // Rankings / Draft mode (29 Oct 2026): the Fantasy pages' bar — the page picker, then the one Filters button (its dropdown keeps the tabs),
     // marked when a filter is doing work; the position shows on it as before ("SS Filters")
-    if (state.mode === "rankings" || state.mode === "draft") {
-      const bar = el("div", "sbviews lbviews"), fb = el("button", "sbview" + (grpOpen ? " on" : "") + (n > 0 ? " set" : ""), pos + "Filters");
-      fb.type = "button"; fb.dataset.panel = "grp"; fb.setAttribute("aria-expanded", String(grpOpen)); fb.setAttribute("aria-haspopup", "true");
-      fb.addEventListener("click", (e) => { e.stopPropagation(); if (grpOpen) closePanel(false); else openPanel(grpTabsNow().some(([t]) => t === state.panelTab) ? state.panelTab : "filters"); });
-      bar.append(pagePick("rankings", FANTASY_PAGES), fb); box.append(bar); return;
-    }
+    
     add("grp", pos + "Filters" + (n ? ` · ${n}` : ""), grpOpen, n > 0 || !!pos);
   }
   // the tab row across the top of the Filters dropdown
@@ -4907,7 +4151,7 @@
     if (k === "filters") return !!(state.q || state.teamF || (state.mode === "leaderboard" && lbKey() !== CUR.key));
     if (k === "splits") return state.mode === "leaderboard" && (state.lbSplit.hand !== "all" || state.lbSplit.venue !== "all");
     if (k === "dates") return state.mode === "trending" || winRequested();
-    if (k === "stats") return !customOrder() && state.sort !== "score";
+    if (k === "stats") return state.sort !== "score";
     return false;
   }
   function popBody() {
@@ -4950,11 +4194,9 @@
     const w = el("div", "textmodal colpick");
     const h2 = el("h2", null, `Included stats · ${pit ? "pitchers" : "hitters"}`); h2.id = "modal-title"; w.append(h2);
     // sort by: the same select the header clicks drive
-    const sortRow = el("div", "prow"), sf = $("sortfield"); sf.hidden = customOrder(); sortRow.append(sf); w.append(sortRow);
-    if (customOrder()) w.append(el("p", "note", statSorted()
-      ? `This tab has an order of its own. Sorting by ${(allFor(g).find((m) => m.key === state.sort) || { label: state.sort }).label} is reading it a different way: the tiers stay put, the players inside each one follow the stat, and nobody's rank number moves. Click that column heading twice more for your own order back.`
-      : "This tab has an order of its own, so the order is the order. Click any column heading to read it by that stat instead — the tiers stay put and the players inside them reorder, with their rank numbers unchanged."));
-    w.append(el("p", "note", `Tick the stats to show on ${{ rankings: "Rankings", draft: "the Draft board", trending: "Trending", leaderboard: "the Leaderboard" }[state.mode] || "this page"}${state.mode === "leaderboard" ? "; the value shows in each cell, coloured by its percentile" : ""}. Clicking a column heading on the board also sorts by it.`));
+    const sortRow = el("div", "prow"), sf = $("sortfield"); sf.hidden = false; sortRow.append(sf); w.append(sortRow);
+    
+    w.append(el("p", "note", `Tick the stats to show on ${state.mode === "trending" ? "Trending" : "the Leaderboard"}${state.mode === "leaderboard" ? "; the value shows in each cell, coloured by its percentile" : ""}. Clicking a column heading on the board also sorts by it.`));
     const drawOrder = () => {};                       // the column order lives in the Table panel
     const groups = (pit ? CARD_P : CARD).map((grp) => ({ group: grp.group, metrics: grp.metrics.flatMap((m) => [...(m.key === HEAD_DUP ? [] : [m]), ...((pit ? SUB_P : SUB)[m.key] || [])]) }));
     // the columns that aren't on the card (LB_EXTRA_*) get a place here too, beside their closest relatives
@@ -5030,395 +4272,6 @@
     $("trendchip").textContent = pit ? "Score = Whiff% + Strike% pctl" : `Hot bats · by ${HEAD.label}`;
     const w = winIdx();
     $("trendnote").textContent = state.daysLoading ? "Loading game-by-game data…" : w ? (w.last ? `each player's ${winLabel()}` : `${winLabel()} · ${w.hi - w.lo + 1} game day${w.hi === w.lo ? "" : "s"}`) : "full season";
-  }
-  // the rankings live only in this browser unless Sync is on (Sean's phone lost every list on 17 Oct 2026 when the home-screen app was added
-  // again): while this device holds a list and Sync is off — or on and failing — a line over the board says so, with the fix (Settings ▸
-  // Appearance ▸ Sync across devices) and Export; Not now hides it for 30 days on this device (20 Oct 2026, from the recommendations)
-  const NUDGE_LS = "draft2027.syncNudge", NUDGE_DAYS = 30;
-  function renderSyncNudge() {
-    let n = $("syncnudge"); const bs = $("bscroll");
-    let quiet = 0; try { quiet = Number(localStorage.getItem(NUDGE_LS)) || 0; } catch {}
-    const show = state.mode === "rankings" && bs && (!noSets(state.rankSets) || hasWorking()) && (sync.token ? !!sync.err : Date.now() - quiet > NUDGE_DAYS * 864e5);
-    if (!show) { if (n) n.remove(); return; }
-    if (!n) { n = el("div", "syncnudge"); n.id = "syncnudge"; n.setAttribute("role", "note"); }
-    const tt = $("lbtitle"), at = tt && tt.parentElement === bs.parentElement ? tt : bs; if (n.nextSibling !== at) at.before(n);
-    n.innerHTML = "";
-    const go = el("button", "linkbtn", sync.token ? "Fix it in Settings" : "Turn on Sync across devices"); go.type = "button";
-    go.addEventListener("click", () => { state.goSync = true; location.hash = "#settings/appearance"; });
-    if (sync.token) { n.append(el("b", null, "Sync isn't working"), ` (${sync.err}), so your rankings aren't backed up. `, go); return; }
-    const ex = el("button", "linkbtn", "Export"); ex.type = "button"; ex.addEventListener("click", exportSets);
-    const nn = el("button", "linkbtn quiet", "Not now"); nn.type = "button";
-    nn.addEventListener("click", () => { try { localStorage.setItem(NUDGE_LS, String(Date.now())); } catch {} n.remove(); });
-    n.append(el("b", null, "Your rankings are saved only in this browser."), " Removing the home-screen app or clearing the site's data erases them. ", go,
-      " keeps a copy on your GitHub, or ", ex, " one. ", nn);
-  }
-  // Rankings as a room of its own (Sean, 27 Nov 2026: "an area that is its own window that I have to enter like the mock draft ... select the
-  // rankings preset either saved or a new one ... the up top box will say the rankings preset I am using/updating and have the x button to
-  // leave and save ... I also do want a draft mode"): #rankings / #draft show a landing until a preset is entered; the room is the same board
-  // as a window over the page, its top box naming the preset, with Rankings | Draft mode, Save and ×.
-  let rankRoom = false, rankPick = null;
-  function rankLoadSet(name, then) {
-    const s = state.rankSets[name]; if (!s) return;
-    const go = () => { state.ranks = deep(s.ranks || {}); state.tiers = deep(s.tiers || {}); state.tierNames = deep(s.tierNames || {}); state.stars = deep(s.stars || {});
-      save(LS.ranks, state.ranks); save(LS.tiers, state.tiers); save(LS.tierNames, state.tierNames); save(LS.stars, state.stars); state.currentSet = name; savePrefs(); then(); };
-    const cur = currentSetName();
-    if (cur === name) return then();
-    if (!(cur ? setDirty() : hasWorking())) return go();
-    ask(`Open “${name}”?`, cur ? `Unsaved changes to “${cur}” will be lost.` : "Your working rankings aren't saved under a name and will be replaced.", go);
-  }
-  function rankEnter(draft) {
-    rankRoom = true; state.editRanks = !draft; if (draft) { state.draftOrder = "mine"; savePrefs(); }
-    const h = draft ? "#draft" : "#rankings"; if (location.hash === h) render(); else location.hash = h;
-  }
-  function rankLeave() {
-    const done = () => { rankRoom = false; if (state.pos === "EVERY") state.pos = "ALL"; state.editRanks = false; state.selKeys = []; if (location.hash !== "#rankings") location.hash = "#rankings"; else render(); };
-    if (currentSetName()) { if (setDirty()) { const c = currentSetName(); state.rankSets[c] = snapshot(); save(LS.sets, state.rankSets); } done(); }
-    else if (hasWorking()) ask("Save these rankings", "Give them a name so you can open them again.", (name) => { state.rankSets[name] = snapshot(); save(LS.sets, state.rankSets); state.currentSet = name; savePrefs(); done(); }, { value: `Rankings ${new Date().toISOString().slice(0, 10)}`, placeholder: "Preset name", button: "Save and leave" });
-    else done();
-  }
-  function renderRankLanding() {
-    const box = pitchBoardEl(); box.innerHTML = "";
-    const page = el("div", "flawpage rlpage"); box.append(page);
-    { const C = leadersChrome("rankings", [], FANTASY_PAGES); C.row.classList.add("rlbar"); page.append(C.row); }   // the page picker, as the Mock draft page has
-    const names = Object.keys(state.rankSets).sort((a, b) => ((state.rankSets[b] || {}).saved || "").localeCompare((state.rankSets[a] || {}).saved || ""));
-    const cur = currentSetName(), working = !cur && hasWorking();
-    if (rankPick == null || (rankPick !== "__work" && !state.rankSets[rankPick])) rankPick = cur || (working ? "__work" : names[0] || null);
-    page.append(el("h2", "rltitle", "Rankings"), el("p", "muted rlnote", "Pick the preset you'll rank and tier, or start a new one. Everything you change is saved to it when you leave."));
-    const list = el("div", "rllist");
-    const item = (key, label, sub) => { const b = el("button", "rlitem" + (rankPick === key ? " on" : "")); b.type = "button"; b.append(el("b", null, label), el("span", null, sub)); b.addEventListener("click", () => { rankPick = key; renderRankLanding(); }); list.append(b); };
-    if (working) item("__work", "Working rankings", "not saved under a name yet");
-    for (const n of names) { const st = state.rankSets[n], tn = Object.values(st.tiers || {}).reduce((a, l) => a + (l || []).length, 0), rn = Object.values(st.ranks || {}).reduce((a, l) => a + (l || []).length, 0);
-      item(n, n, `${rn ? rn + " ranked" : "model order"}${tn ? " · " + tn + " tiered" : ""}${n === cur ? " · open now" : ""}`); }
-    const nw = el("button", "rlitem rlnew"); nw.type = "button"; nw.append(el("b", null, "+ New rankings"), el("span", null, "start from the model's order"));
-    nw.addEventListener("click", () => ask("New rankings", "Name this preset. Its order, tiers and tier names are saved under it.", (name) => {
-      if (!name) return; if (state.rankSets[name]) { flash(`“${name}” already exists`); return; }
-      state.ranks = {}; state.tiers = {}; state.tierNames = {}; state.stars = {}; save(LS.ranks, state.ranks); save(LS.tiers, state.tiers); save(LS.tierNames, state.tierNames); save(LS.stars, state.stars);
-      state.rankSets[name] = snapshot(); save(LS.sets, state.rankSets); state.currentSet = name; rankPick = name; savePrefs(); rankEnter(false);
-    }, { value: `Rankings ${new Date().toISOString().slice(0, 10)}`, placeholder: "Preset name", button: "Create and enter" }));
-    list.append(nw); page.append(list);
-    const acts = el("div", "rlacts"), can = rankPick != null;
-    const go = (draft) => { if (rankPick === "__work" || rankPick == null) return rankEnter(draft); rankLoadSet(rankPick, () => rankEnter(draft)); };
-    const e1 = el("button", "btn rlenter", "Enter rankings"), e2 = el("button", "btn btn-quiet rldraft", "Draft mode");
-    for (const b of [e1, e2]) { b.type = "button"; b.disabled = !can; }
-    e1.addEventListener("click", () => go(false)); e2.addEventListener("click", () => go(true)); acts.append(e1, e2); page.append(acts);
-  }
-  // the room's Settings window (the Mock draft's has the clocks and End draft): Draft mode / back to Rankings, Save, Save as, Reset this tab
-  function rankSettings() {
-    document.querySelectorAll(".rrwinbg, .rrwin").forEach((e) => e.remove());
-    const close = () => document.querySelectorAll(".rrwinbg, .rrwin").forEach((e) => e.remove());
-    const bg = el("div", "rrwinbg"); bg.addEventListener("click", close);
-    const w = el("div", "rrwin"); w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Rankings settings");
-    const hd = el("div", "rrwinhd"), xb = el("button", "pop-close", "\u00d7"); xb.type = "button"; xb.addEventListener("click", close); hd.append(el("b", null, "Settings"), xb);
-    const inDraft = state.mode === "draft", btn = (label, fn, quiet) => { const b = el("button", "btn" + (quiet ? " btn-quiet" : ""), label); b.type = "button"; b.addEventListener("click", () => { close(); fn(); }); return b; };
-    const col = el("div", "rrwinbtns");
-    col.append(btn(inDraft ? "Back to Rankings" : "Draft mode", () => { if (inDraft) { state.editRanks = true; location.hash = "#rankings"; } else { state.draftOrder = "mine"; state.editRanks = false; savePrefs(); location.hash = "#draft"; } }));
-    col.append(el("p", "muted", inDraft ? "Rank and tier players again." : "Tick players off as they go, from these rankings."));
-    col.append(btn("Save", saveCurrent, true), btn("Save a copy as…", saveAs, true), btn("Leave and save", rankLeave, true));
-    w.append(hd, col); document.body.append(bg, w);
-  }
-  function rankRoomSync() {
-    let bg = document.getElementById("rankbg"), top = document.getElementById("rankroomtop");
-    const on = document.body.classList.contains("rankroom");
-    if (!on) { const tb = document.querySelector(".toolbar:not(.xtoolbar)"), dt = $("drafttools"), box = document.getElementById("rrtools"); if (box && dt && box.contains(dt) && tb) tb.append(dt); { const rt = $("ranktools"), tr = $("toolrow") || tb; if (box && rt && box.contains(rt) && tr) tr.append(rt); }
-      const bar0 = document.getElementById("rrfind"); if (bar0) bar0.remove(); if (box) box.remove(); if (bg) bg.remove(); if (top) top.remove(); return; }
-    if (!top) { top = el("div", "rrtop"); top.id = "rankroomtop"; const wrap = document.querySelector("main.wrap"); wrap.prepend(top); }
-    const old1 = top.querySelector(".rrrow1"); if (old1) old1.remove();
-    let tools = document.getElementById("rrtools"); if (!tools) { tools = el("div", "rrbox"); tools.id = "rrtools"; top.after(tools); }   // the editing buttons' box, under the name box
-    const cur = currentSetName(), dirty = cur && setDirty();
-    const nm = el("div", "rrname"); nm.append(el("small", null, state.mode === "draft" ? "Drafting from" : "Ranking"), el("b", null, cur || "Working rankings" ), dirty ? el("i", null, " · unsaved") : "");
-    const sv = el("button", "btn btn-quiet rrsave", "Settings"); sv.type = "button"; sv.addEventListener("click", rankSettings);
-    const x = el("button", "rrx", "×"); x.type = "button"; x.title = "Save and leave"; x.setAttribute("aria-label", "Save and leave"); x.addEventListener("click", rankLeave);
-    const r1 = el("div", "rrrow1"); r1.append(nm, sv, x);
-    // the Mock draft's search and position pills, right above the board inside its frame (Sean, 27 Nov 2026)
-    const bar = el("div", "rrfind"), q = el("input"); bar.id = "rrfind"; q.type = "search"; q.placeholder = "Find a player"; q.value = state.q || ""; q.setAttribute("aria-label", "Find a player");
-    q.addEventListener("input", () => { state.q = q.value; state.keepPop = true; renderRows(); renderToolSummary(); });
-    const pills = el("div", "rrpills");
-    for (const pos of ["EVERY", ...HIT_TABS, ...PIT_TABS]) {
-      const b = el("button", "rrpill" + (state.pos === pos ? " on" : ""), pos === "EVERY" ? "All" : pos === "ALL" ? "Hitters" : pos === "ALLP" ? "Pitchers" : pos); b.type = "button";
-      b.addEventListener("click", () => { if (state.pos === pos) return; state.pos = pos; state.expanded = null; state.selKeys = []; ensureSortValid(); savePrefs(); render(); }); pills.append(b);
-    }
-    if (state.mode === "draft") { const b = el("button", "rrpill" + (state.dqView ? " on" : ""), "★ Queue"); b.type = "button"; b.addEventListener("click", () => { state.dqView = !state.dqView; render(); }); pills.append(b); }
-    bar.append(q, pills);
-    top.prepend(r1);
-    const board = $("board"), prev = document.getElementById("rrfind"); if (prev) prev.remove(); bar.classList.add("rrbox"); tools.after(bar);   // search and positions: a box of their own above the board
-    { const dt = $("drafttools"); if (state.mode === "draft" && dt && !tools.contains(dt)) tools.append(dt); } void board;
-  }
-  function renderRankTools() {
-    const on = state.mode === "rankings";
-    renderSyncNudge();
-    $("ranktools").hidden = !on;
-    if (!on) return;
-    // Draft mode (Sean, 16 Oct 2026: "with rankings to go into draft mode you hit draft mode"): the Draft board, drafting from these rankings
-    { let b = $("rankdraft"); if (!b) { b = el("button", "btn rankdraft", "Draft mode"); b.id = "rankdraft"; b.type = "button"; b.title = "Draft from these rankings: tick players off as they go";
-        b.addEventListener("click", () => { if (hasWorking() || currentSetName()) state.draftOrder = "mine"; location.hash = "#draft"; }); $("ranktools").append(b); } }
-    const n = (state.ranks[state.pos] || []).length, tn = (state.tiers[state.pos] || []).length;
-    const tabLabel = TAB_LABEL[state.pos] || state.pos;
-    $("rankcount").textContent = tabLabel;                    // the tab, nothing else — the row is short on room
-    $("rankcount").title = n || tn ? `${tabLabel}${tn ? ` · ${tn} tier${tn === 1 ? "" : "s"}` : ""} · your own order` : `${tabLabel} · the model's order`;
-    $("rankedit").textContent = state.editRanks ? "Done editing" : "Edit rankings";
-    $("rankstars").hidden = true; state.starOnly = false;   // the star feature is off the site (Sean, 7 Oct 2026)
-    $("rankedit").classList.toggle("btn-quiet", state.editRanks);
-    $("rankaddtier").hidden = !state.editRanks; $("rankreset").hidden = !state.editRanks;
-    const bottom = state.editRanks && selBottom(), bp = bottom && DATA.players.find((q) => q.type + q.id === bottom);
-    $("rankaddtier").textContent = bp ? "+ Tier below" : "+ Add tier";
-    $("rankaddtier").title = bp ? `New tier boundary right below ${bp.name}: he and everyone above him in his section stay together, the players below him become the next tier` : "Add an empty tier at the bottom";
-    const ns = state.selKeys.length;
-    $("rankmove").hidden = !state.editRanks; $("rankmove").disabled = !ns; $("rankmove").textContent = ns ? `Move ${ns}…` : "Move…";
-    $("rankmove").title = ns ? `Put the ${ns} ticked player${ns === 1 ? "" : "s"} in a tier, or in a new one` : "Tick players first, then put them in a tier";
-    $("rankclear").hidden = !state.editRanks || !ns;
-    const idx = tierIndex(tierLists());
-    $("rankuntier").hidden = !state.editRanks; $("rankuntier").disabled = !state.selKeys.some((k) => idx.has(k));
-    renderViewSeg("rankview", tn > 0 && !boardOn());
-    $("rankreset").disabled = !(n || tn);
-    const sc = $("ranksortclear"), byStat = statSorted();
-    sc.hidden = !byStat;
-    if (byStat) {
-      const m = allFor(groupFor(state.pos)).find((x) => x.key === state.sort);
-      sc.textContent = `By ${SHORT[state.sort] || (m && m.label) || state.sort}${state.dir === "asc" ? " ↑" : ""} ×`;
-      sc.title = "Back to your own order inside each tier";
-    }
-  }
-  /* saved sets: the working rankings can be opened from a set, edited, and saved back to it without renaming */
-  const deep = (o) => JSON.parse(JSON.stringify(o));
-  const currentSetName = () => (state.currentSet && state.rankSets[state.currentSet] ? state.currentSet : null);
-  const hasWorking = () => !!(Object.keys(state.ranks).length || Object.keys(state.tiers).length || Object.keys(state.stars).length);
-  // ---- stars: a player starred on a rankings list, with a note explaining the call ----
-  // "" = the list that's open (or the unsaved working list); a saved list's name writes straight into that list
-  const starsOf = (name) => (name ? ((state.rankSets[name] || {}).stars || {}) : state.stars);
-  function setStar(name, key, note) {
-    if (name) { const sset = state.rankSets[name]; if (!sset) return; sset.stars = sset.stars || {}; if (note == null) delete sset.stars[key]; else sset.stars[key] = { note, at: new Date().toISOString() }; save(LS.sets, state.rankSets); }
-    else { if (note == null) delete state.stars[key]; else state.stars[key] = { note, at: new Date().toISOString() }; save(LS.stars, state.stars); }
-  }
-  // every list this player is starred on: [[listName or "", star]]
-  const starredOn = (key) => [["", state.stars[key]], ...Object.keys(state.rankSets).sort().map((n) => [n, starsOf(n)[key]])].filter(([, v]) => v);
-  const listLabel = (name) => (name ? name : currentSetName() ? `${currentSetName()} (open)` : "Working list (unsaved)");
-  // the stars the list on screen uses: the working list's, or the saved list the Draft page draws from
-  function listStars() { const src = orderSource(); if (!src) return state.stars; return src.live ? state.stars : (state.draftOrder.startsWith("set:") ? starsOf(state.draftOrder.slice(4)) : state.stars); }
-  function renderStarControl(p) {
-    const key = p.type + p.id, box = el("div", "starbox");
-    const on = starredOn(key), here = state.stars[key];
-    const b = el("button", "starbtn" + (on.length ? " on" : ""), (on.length ? "★ " : "☆ ") + (on.length ? `Starred${on.length > 1 ? " ×" + on.length : ""}` : "Star")); b.type = "button";
-    b.title = on.length ? on.map(([n, v]) => `${listLabel(n)}: ${v.note || "(no note)"}`).join("\n") : "Star this player on a rankings list, with a note";
-    b.addEventListener("click", (e) => { e.stopPropagation(); state.starOpen = state.starOpen === key ? null : key; render(); });
-    box.append(b);
-    if (here && here.note && state.starOpen !== key) box.append(el("span", "starnote", here.note));
-    if (state.starOpen === key) {
-      const panel = el("div", "starpanel"); panel.addEventListener("click", (e) => e.stopPropagation());
-      const sel = el("select"); const names = Object.keys(state.rankSets).sort();
-      for (const [v, l] of [["", listLabel("")], ...names.filter((n) => n !== currentSetName()).map((n) => [n, n])]) { const o = el("option", null, l + (starsOf(v)[key] ? " ★" : "")); o.value = v; sel.append(o); }
-      sel.value = state.starList && (state.starList === "" || state.rankSets[state.starList]) ? state.starList : "";
-      const ta = el("textarea"); ta.rows = 3; ta.placeholder = "Why he's here — the note shows on the Rankings page";
-      const fill = () => { const st = starsOf(sel.value)[key]; ta.value = st ? st.note || "" : ""; };
-      fill(); sel.addEventListener("change", () => { state.starList = sel.value; fill(); });
-      const row = el("div", "fbtns");
-      const sv = el("button", "btn", "Save star"); sv.type = "button"; sv.addEventListener("click", () => { setStar(sel.value, key, ta.value.trim()); state.starOpen = null; render(); });
-      const rm = el("button", "btn btn-quiet", "Remove star"); rm.type = "button"; rm.disabled = !starsOf(sel.value)[key]; rm.addEventListener("click", () => { setStar(sel.value, key, null); state.starOpen = null; render(); });
-      const cx = el("button", "btn btn-quiet", "Cancel"); cx.type = "button"; cx.addEventListener("click", () => { state.starOpen = null; render(); });
-      row.append(sv, rm, cx);
-      const lbl = el("label", "field"); lbl.append(el("span", null, "On list"), sel); ddSelect(sel);
-      panel.append(lbl, ta, row);
-      box.append(panel);
-    }
-    return box;
-  }
-  const canon = (o) => JSON.stringify(Object.keys(o || {}).sort().filter((k) => o[k] && (!Array.isArray(o[k]) || o[k].length)).map((k) => [k, o[k]]));
-  const snapshot = () => ({ ranks: deep(state.ranks), tiers: deep(state.tiers), tierNames: deep(state.tierNames), stars: deep(state.stars), saved: new Date().toISOString() });
-  function setDirty() {
-    const s = state.rankSets[currentSetName()]; if (!s) return false;
-    return canon(state.ranks) !== canon(s.ranks) || canon(state.tiers) !== canon(s.tiers) || canon(state.tierNames) !== canon(s.tierNames) || canon(state.stars) !== canon(s.stars || {});
-  }
-  let flashTimer;
-  function flash(msg) { state.flash = msg; render(); clearTimeout(flashTimer); flashTimer = setTimeout(() => { state.flash = ""; render(); }, 4000); }
-  function saveCurrent() {
-    const cur = currentSetName(); if (!cur) return saveAs();
-    state.rankSets[cur] = snapshot(); save(LS.sets, state.rankSets); flash(`Saved “${cur}”`);
-  }
-  function saveAs() {
-    const cur = currentSetName();
-    ask(cur ? "Save a copy as…" : "Save these rankings", "Every tab's order, tiers and tier names, under one name. You'll find it under Saved rankings here and under Draft from on the Draft page.", (name) => {
-      const write = () => { state.rankSets[name] = snapshot(); save(LS.sets, state.rankSets); state.currentSet = name; savePrefs(); flash(`Saved “${name}”`); };
-      if (state.rankSets[name] && name !== cur) ask(`Replace “${name}”?`, "A saved set already has that name; its rankings will be overwritten.", write); else write();
-    }, { value: cur ? `${cur} copy` : `Rankings ${new Date().toISOString().slice(0, 10)}`, placeholder: "Set name", button: "Save" });
-  }
-  function openSet(name) {
-    const s = state.rankSets[name]; if (!s) return;
-    const go = () => {
-      state.ranks = deep(s.ranks || {}); state.tiers = deep(s.tiers || {}); state.tierNames = deep(s.tierNames || {}); state.stars = deep(s.stars || {});
-      save(LS.ranks, state.ranks); save(LS.tiers, state.tiers); save(LS.tierNames, state.tierNames); save(LS.stars, state.stars);
-      state.currentSet = name; savePrefs(); flash(`Opened “${name}”`);
-    };
-    const cur = currentSetName();
-    if (cur === name && !setDirty()) { render(); return; }
-    const unsaved = cur ? setDirty() : hasWorking();
-    if (!unsaved) return go();
-    ask(`Open “${name}”?`, cur ? `Unsaved changes to “${cur}” will be lost — Cancel and press Save to keep them.` : "Your working rankings aren't saved under a name and will be replaced — Cancel and use Save… to keep them.", go);
-  }
-  function renameSet(old) {
-    ask(`Rename “${old}”`, "", (name) => {
-      if (name === old) { render(); return; }
-      if (state.rankSets[name]) { flash(`“${name}” already exists`); return; }
-      state.rankSets[name] = state.rankSets[old]; delete state.rankSets[old]; save(LS.sets, state.rankSets);
-      if (state.currentSet === old) state.currentSet = name;
-      if (state.draftOrder === "set:" + old) state.draftOrder = "set:" + name;
-      savePrefs(); flash(`Renamed to “${name}”`);
-    }, { value: old, placeholder: "Set name", button: "Rename" });
-  }
-  function deleteSet(name) {
-    ask(`Delete “${name}”?`, "The saved set is removed; your working rankings stay as they are.", () => {
-      delete state.rankSets[name]; save(LS.sets, state.rankSets, { allowEmpty: true });
-      if (state.currentSet === name) state.currentSet = null;
-      if (state.draftOrder === "set:" + name) state.draftOrder = "board";
-      savePrefs(); flash(`Deleted “${name}”`);
-    });
-  }
-  // the list bar: which saved list is open (a picker), whether it's saved, and Save / Save as / New / Rename / Delete
-  function renderSetBar() {
-    const bar = $("setbar"); bar.hidden = state.mode !== "rankings";
-    $("setrow").hidden = bar.hidden;
-    // the row rides in the board right under the bar on Rankings (Sean, 29 Oct 2026: the bar "does not move no matter which portion of ...
-    // fantasy is selected" — in the toolbar above the board it had pushed Rankings' bar a row down); back in the toolbar off the page
-    { const row = $("setrow"), pt = $("pagertop"), tb = document.querySelector(".toolbar:not(.xtoolbar)");
-      if (!bar.hidden) { if (pt && row.previousElementSibling !== pt) pt.after(row); } else if (tb && row.parentNode !== tb) tb.prepend(row); }
-    const tools = $("ranktools"), roomTop = document.body.classList.contains("rankroom") && document.getElementById("rrtools"), toolHome = roomTop || (bar.hidden ? $("toolrow") : bar);     // editing belongs on the bar that stays
-    if (!toolHome) return;
-    if (tools.parentNode !== toolHome) toolHome.append(tools);
-    bar.classList.toggle("editing", !!state.editRanks);     // editing needs a second line; reading it doesn't
-    if (bar.hidden) return;
-    const cur = currentSetName(), dirty = cur ? setDirty() : false, working = hasWorking();
-    const names = Object.keys(state.rankSets).sort((x, y) => x.localeCompare(y));
-    const sel = $("setpick"); sel.innerHTML = "";
-    const o0 = el("option", null, cur ? "＋ New list…" : working ? "New list (not saved yet)" : "New list"); o0.value = "new"; sel.append(o0);
-    if (names.length) { const grp = el("optgroup"); grp.label = "Saved lists"; for (const n of names) { const o = el("option", null, n); o.value = "set:" + n; grp.append(o); } sel.append(grp); }
-    sel.value = cur ? "set:" + cur : "new";
-    sel.title = cur ? `Editing “${cur}” — pick another saved list, or start a new one` : names.length ? "Pick a saved list to edit it" : "Save this list to see it here";
-    const st = $("setstatus"); st.className = "setstatus";
-    if (state.flash) { st.textContent = state.flash; st.classList.add("ok"); }
-    else if (cur && dirty) { st.textContent = `Unsaved changes to “${cur}”`; st.classList.add("dirty"); }
-    else if (cur) { const s = state.rankSets[cur]; st.textContent = `Saved${s.saved ? " " + fmtDate(s.saved.slice(0, 10)) : ""} — every tab's order and tiers`; st.classList.add("ok"); }
-    else if (working) { st.textContent = "Not saved yet — Save… keeps this list under a name"; st.classList.add("dirty"); }
-    else st.textContent = "Order a tab, then Save… to keep it as a list";
-    const sv = $("setsave");
-    sv.textContent = cur ? "Save" : "Save…";
-    sv.disabled = cur ? !dirty : !working;
-    sv.classList.toggle("on", cur ? dirty : working);
-    sv.title = cur ? (dirty ? `Save your changes to “${cur}”` : `“${cur}” is up to date`)
-                   : working ? "Keep this list under a name" : "Order a tab first, then this keeps it as a named list";
-    if (saveErr) { st.textContent = "This browser wouldn't store the change — use Export to keep a copy"; st.className = "setstatus dirty"; }
-    $("ranksave").textContent = cur ? "Save" : "Save…"; $("ranksave").disabled = cur ? !dirty : !working;
-    $("ranksave").title = cur ? (dirty ? `Save changes to “${cur}”` : `“${cur}” is up to date`) : working ? "Save this list under a name" : "Nothing to save yet";
-    $("ranksaveas").hidden = !cur; $("rankrename").hidden = !cur; $("rankdelete").hidden = !cur;
-    $("ranknew").disabled = !cur && !working; $("ranknew").title = cur ? `Close “${cur}” and start a fresh, empty list` : "Clear the working list and start over";
-    $("listsbtn").textContent = state.editRanks ? (cur || (working ? "Unsaved list" : "Rankings lists"))
-      : cur ? `Rankings list: ${cur}` : working ? "Rankings list: unsaved" : "Rankings lists";
-    $("listsbtn").title = cur ? `“${cur}” — open, rename, save a copy or start another` : "Your saved rankings lists";
-    // editing needs the whole row: the list name and Save step aside so the tier buttons never wrap to a
-    // second line (the list is still there when you press Done editing, and nothing is lost meanwhile)
-    st.hidden = state.editRanks && !state.flash;
-    $("listsbtn").hidden = state.editRanks;
-    sv.hidden = state.editRanks;
-    $("listsbtn").classList.toggle("on", !!cur);
-  }
-  // Rankings reach the phone through the site itself: on the computer "Send to my phone" writes shared.json
-  // beside the site files and publishes, and any device loads it from the lists panel. No account, and nothing
-  // that can write to your lists without you pressing Load.
-  // the lists popup: pick a saved list, or save / rename / delete / export the one that's open
-  function renderListsPanel() {
-    parkControls();
-    const modal = $("modal"), body = $("modal-body"); modal.hidden = false; lockPage(true); body.innerHTML = "";
-    const cur = currentSetName(), dirty = cur ? setDirty() : false, working = hasWorking();
-    const names = Object.keys(state.rankSets).sort((x, y) => x.localeCompare(y));
-    const w = el("div", "textmodal panel lists");
-    const h2 = el("h2", null, "Rankings lists"); h2.id = "modal-title"; w.append(h2);
-    w.append(el("p", "note", cur ? (dirty ? `Editing “${cur}” — it has unsaved changes.` : `Editing “${cur}”.`) : working ? "The working list isn't saved yet — Save… keeps it under a name." : "Order a tab, then Save… to keep it as a list. A list holds every tab's order and tiers."));
-    const sec = el("div", "psec"); sec.append(el("h4", null, "Saved lists"));
-    if (!names.length) sec.append(el("p", "note", "No saved lists yet."));
-    const ul = el("div", "listrows");
-    for (const n of names) {
-      const b = el("button", "listrow", n); b.type = "button"; if (n === cur) { b.setAttribute("aria-current", "true"); b.append(el("small", null, dirty ? " · open, unsaved changes" : " · open")); }
-      else { const sv = state.rankSets[n]; if (sv && sv.saved) b.append(el("small", null, ` · saved ${fmtDate(sv.saved.slice(0, 10))}`)); }
-      b.addEventListener("click", () => { if (n !== cur) openSet(n); closePanel(); });
-      ul.append(b);
-    }
-    const bak = load(BAK, {}), lost = Object.keys(bak).filter((n) => !state.rankSets[n]);
-    if (lost.length) {
-      const p = el("p", "note");
-      const b = el("button", "linkbtn", `Restore ${lost.length} list${lost.length > 1 ? "s" : ""}`); b.type = "button";
-      b.addEventListener("click", () => { for (const n of lost) state.rankSets[n] = bak[n]; save(LS.sets, state.rankSets); flash(`Restored ${lost.join(", ")}`); renderListsPanel(); });
-      p.append(b, ` from this browser's backup: ${lost.join(", ")}`);
-      sec.append(p);
-    }
-    sec.append(ul); w.append(sec);
-    const back = () => { if (!state.textModal) renderListsPanel(); };     // a question is up: leave its dialog alone
-    const act = el("div", "psec"); act.append(el("h4", null, cur ? `“${cur}”` : "This list"));
-    const row = el("div", "fbtns");
-    // a question (Save as…, Rename, Delete) puts its own dialog up — redrawing the panel here would wipe it
-    const mk = (label, fn, quiet, dis) => { const b = el("button", quiet ? "btn btn-quiet" : "btn", label); b.type = "button"; b.disabled = !!dis; b.addEventListener("click", () => { fn(); }); return b; };
-    row.append(mk(cur ? "Save" : "Save…", () => { saveCurrent(); back(); }, false, cur ? !dirty : !working));
-    if (cur) row.append(mk("Save as…", () => { saveAs(); back(); }, true), mk("Rename", () => { renameSet(cur); back(); }, true), mk("Delete", () => { deleteSet(cur); back(); }, true));
-    row.append(mk("New list", () => { newList(); closePanel(); }, true, !cur && !working));
-    act.append(row);
-    const io = el("p", "note"); const ex = el("button", "linkbtn", "Export"); ex.type = "button"; ex.addEventListener("click", exportSets);
-    const im = el("button", "linkbtn", "Import"); im.type = "button"; im.addEventListener("click", () => { importSets(); back(); });
-    io.append(ex, " every list as text for another device · ", im, " text exported elsewhere"); act.append(io);
-    w.append(act);
-    const done = el("div", "row"); const d = el("button", "btn", "Done"); d.type = "button"; d.addEventListener("click", () => closePanel()); done.append(d); w.append(done);
-    body.append(w);
-  }
-  // close the open list and start over with the model's order on every tab
-  function newList() {
-    const cur = currentSetName(), unsaved = cur ? setDirty() : hasWorking();
-    const go = () => { state.ranks = {}; state.tiers = {}; state.tierNames = {}; state.stars = {}; save(LS.ranks, state.ranks); save(LS.tiers, state.tiers); save(LS.tierNames, state.tierNames); save(LS.stars, state.stars); state.currentSet = null; state.selKeys = []; state.selAnchor = null; savePrefs(); flash("New list — every tab is back to the model's order"); };
-    if (!unsaved) return go();
-    ask("Start a new list?", cur ? `Unsaved changes to “${cur}” will be lost — Cancel and press Save to keep them.` : "This list isn't saved under a name and will be cleared — Cancel and use Save… to keep it.", go);
-  }
-  function exportSets() {
-    const payload = { v: 3, working: { ranks: state.ranks, tiers: state.tiers, tierNames: state.tierNames }, sets: state.rankSets, extraPos: state.extraPos, exported: new Date().toISOString() };
-    openTextModal("Export rankings", JSON.stringify(payload), "Copy this text and paste it into Import on another copy of the site.");
-  }
-  function importSets() {
-    openTextModal("Import rankings", "", "Paste an exported rankings block, then Import. Saved sets are added to yours; the boxes choose what else comes along.", (txt, o) => {
-      let d; try { d = JSON.parse(txt); } catch { state.textModal.hint = "That isn't a rankings export — paste the whole block from Export."; render(); return; }
-      if (d.sets) { for (const s of Object.values(d.sets)) s.tiers = sizesToMembers(s.ranks, s.tiers); Object.assign(state.rankSets, d.sets); }
-      if (d.working && o.working) { state.ranks = d.working.ranks || {}; state.tiers = sizesToMembers(state.ranks, d.working.tiers); state.tierNames = d.working.tierNames || {}; state.currentSet = null; savePrefs(); }
-      if (d.extraPos && o.extraPos) { Object.assign(state.extraPos, d.extraPos); poolsChanged(); }
-      save(LS.sets, state.rankSets); save(LS.ranks, state.ranks); save(LS.tiers, state.tiers); save(LS.tierNames, state.tierNames); save(LS.extraPos, state.extraPos);
-      if (state.mode === "draft" && d.sets) { const first = Object.keys(d.sets)[0]; if (first) state.draftOrder = "set:" + first; savePrefs(); }
-      state.textModal = null; render();
-    }, { working: "Also replace my working rankings and tiers", extraPos: "Import added positions" });
-  }
-  function openTextModal(title, text, hint, onSubmit, opts) { state.textModal = { title, text, hint, onSubmit, opts }; render(); }
-  // yes/no or single-line-input dialogs drawn in the page
-  function ask(title, message, onYes, input) { state.textModal = { title, hint: message, ask: true, input, onSubmit: onYes }; render(); }
-  function renderDraftTools() {
-    { const ns0 = 0; const b = $("draftstars"); b.hidden = true; b.textContent = state.starOnly ? `★ Starred only (${ns0})` : `☆ Starred (${ns0})`; b.classList.toggle("on", state.starOnly); }
-    const on = state.mode === "draft";
-    $("drafttools").hidden = !on;
-    lgDraftChip();   // linked to a league's draft (the League tab, 11 Nov 2026)
-    if (!on) return;
-    { let b = $("draftexit"); if (!b) { b = el("button", "btn btn-quiet draftexit", "Exit draft mode"); b.id = "draftexit"; b.type = "button"; b.title = "Back to the rankings"; b.addEventListener("click", () => { location.hash = "#rankings"; }); $("drafttools").append(b); } }   // 16 Oct 2026
-    { let sg = $("draftkind"); if (!sg) { sg = el("div", "seg draftkind"); sg.id = "draftkind"; sg.setAttribute("role", "group"); sg.setAttribute("aria-label", "Snake or auction"); $("drafttools").prepend(sg); }   // 20 Oct 2026
-      sg.innerHTML = ""; for (const [v, l] of [[false, "Snake"], [true, "Auction"]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String(!!auc.on === v)); b.addEventListener("click", () => { if (!!auc.on === v) return; auc.on = v; aucPick = null; aucSave(); render(); }); sg.append(b); } }
-    const dsel = $("draftorder"); dsel.innerHTML = "";
-    const cur = currentSetName(), names = Object.keys(state.rankSets).sort((x, y) => x.localeCompare(y));
-    for (const [v, l] of [["board", "Big board order"], ["mine", cur ? `My rankings (working copy of “${cur}”)` : "My rankings (working)"], ...names.map((n) => ["set:" + n, "Saved: " + n])]) { const o = el("option", null, l); o.value = v; dsel.append(o); }
-    dsel.title = names.length ? "Big board, your working rankings, or any set you saved on the Rankings page" : "Save a set on the Rankings page and it appears here";
-    if (![...dsel.options].some((o) => o.value === state.draftOrder)) state.draftOrder = "board";
-    dsel.value = state.draftOrder;
-    const n = state.drafted.length;
-    $("draftcount").textContent = `${n} drafted`;
-    $("undo").disabled = n === 0;
-    $("undo").textContent = n ? `Undo ${state.drafted[n - 1].name.split(" ").slice(-1)[0]}` : "Undo last";
-    $("showdrafted").checked = state.showDrafted;
-    const src = orderSource(); renderViewSeg("draftview", !!(src && (src.tiers[state.pos] || []).length) && !boardOn());
-    { const lab = $("showdrafted").closest("label"); if (lab) lab.hidden = boardOn(); }   // the board shows the drafted struck through
-  }
-  // Tiers / List switch (Rankings and Draft): group by tier, or the raw rank order
-  function renderViewSeg(id, show) {
-    const seg = $(id); seg.hidden = !show; seg.innerHTML = ""; if (!show) return;
-    for (const [v, l] of [["tiers", "Tiers"], ["list", "List"]]) {
-      const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String(showTiers() === (v === "tiers")));
-      b.addEventListener("click", () => { state.tierView = v; savePrefs(); render(); }); seg.append(b);
-    }
   }
   // The home page (Sean, 28 Sep 2026: "a legit home page … an actual home page"): a dashboard rather than a list of links —
   // when the data runs through, a search, the pages you use most, your starred players and the season's leaders, then
@@ -5802,29 +4655,6 @@
     }
     return { rows: out, lo, thr, win };
   }
-  // Notes (Sean, 27 Nov 2026: "a notes and reminders tab where I can log notes and they just show up as like sticky notes"): drawn in the
-  // Bullpens page's frame at #notes; kept in draft2027.notes and synced like the rankings
-  const NOTE_COLS = ["#fff3a8", "#ffd1dc", "#c9f0d6", "#cfe3ff", "#ffe0b8"];
-  function renderNotes() {
-    const box = pitchBoardEl(); box.innerHTML = "";
-    const page = el("div", "flawpage notepage"); box.append(page);
-    let N = []; try { N = JSON.parse(localStorage.getItem("draft2027.notes") || "[]"); } catch {}
-    const save = () => { try { localStorage.setItem("draft2027.notes", JSON.stringify(N)); } catch {} };
-    const C = leadersChrome("notes", [], FANTASY_PAGES); page.append(C.row, C.line); C.count.textContent = `${N.length} note${N.length === 1 ? "" : "s"}`;
-    const add = el("form", "noteadd"), ta = el("textarea"); ta.placeholder = "Write a note or a reminder…"; ta.rows = 2;
-    const go = el("button", "btn", "Add note"); go.type = "submit"; add.append(ta, go);
-    add.addEventListener("submit", (e) => { e.preventDefault(); const t = ta.value.trim(); if (!t) return; N.unshift({ t, d: Date.now(), c: N.length % NOTE_COLS.length }); save(); renderNotes(); });
-    page.append(add);
-    const wall = el("div", "notewall");
-    N.forEach((n, i) => { const c = el("div", "notecard"); c.style.background = NOTE_COLS[n.c || 0];
-      const tx = el("div", "notetext", n.t); tx.contentEditable = "true"; tx.addEventListener("blur", () => { const v = tx.textContent.trim(); if (v && v !== n.t) { n.t = v; save(); } });
-      const ft = el("div", "notefoot"); ft.append(el("span", null, new Date(n.d).toLocaleDateString("en-US", { month: "short", day: "numeric" })));
-      const cl = el("button", "notec", "●"); cl.type = "button"; cl.title = "Colour"; cl.addEventListener("click", () => { n.c = ((n.c || 0) + 1) % NOTE_COLS.length; save(); renderNotes(); });
-      const x = el("button", "notex", "×"); x.type = "button"; x.title = "Delete"; x.addEventListener("click", () => { N.splice(i, 1); save(); renderNotes(); });
-      ft.append(cl, x); c.append(tx, ft); wall.append(c); });
-    if (!N.length) wall.append(el("p", "muted", "No notes yet."));
-    page.append(wall);
-  }
   /* Depth charts (Sean, 9 Dec 2026: "a new page to fantasy for projected rotations and projected lineups"): Fantasy ▸ Depth charts (#depth, drawn by the Bullpens'
      mode and chrome). Every club's projected rotation (its five best starters by projected 2027 starts, then the depth) and lineup (the nine best bats by projected PA placed
      at their positions, then the bench, ordered by where each hit last season), from the Mock draft's 2027 pool — the Steamer / Marcel projections with the winter's moves
@@ -5898,7 +4728,6 @@
     }
   }
   function renderBullpens() {
-    if (/^#notes/.test(location.hash)) return renderNotes();
     if (/^#depth/.test(location.hash)) return renderDepth();
     const box = pitchBoardEl(); box.innerHTML = "";
     const page = el("div", "flawpage bppage"), PH = mobileView(); box.append(page);
@@ -6032,7 +4861,7 @@
       // like 2026 leaders below it has"): a red-ruled section header, the two links square boxes with the tables' shadow
       const ds = el("section", "hsec hprepsec"), dh = el("div", "hsech"); dh.append(el("h2", null, `${m.season + 1} draft prep`), el("span", null, "off-season"));
       const row = el("div", "hprep");
-      for (const [h, l, sub] of [["#rankings", "Rankings", "your order for next year"], ["#draft", "Draft mode", "tick players off as they go"], ["#bullpens", "Bullpens", "closers, setup men, who is next up"]]) {
+      for (const [h, l, sub] of [["#mock", "Mock draft", "auction or snake, against the room"], ["#bullpens", "Bullpens", "closers, setup men, who is next up"]]) {
         const a = el("a", "hpreplink"); a.href = h; a.append(el("b", null, l), el("span", null, sub)); row.append(a);
       }
       ds.append(dh, row); box.insertBefore(ds, grid);
@@ -6084,12 +4913,6 @@
     const loading = (b) => { const n = el("p", "hnote"); if (state.daysFailed) n.textContent = "Couldn't load the game-by-game data."; else n.append(daysNote()); b.append(n); };
     /* Your players (Sean's recommendation, 12 Nov 2026): the players he watches and the ones on his connected league team, with their injury status and
        where their numbers stand — the page's daily-actions seed; empty until he watches someone or connects a league */
-    { const mineIds = lgOwn ? new Set(lgOwn.mine) : new Set(), rows = [];
-      for (const p of DATA.players) { const wk = p.type + p.id, mine = mineIds.has(String(p.id)); if (!watchSet[wk] && !mine) continue;
-        const v = inWin(NOWIN, () => V(p)), il = ilOf(p), isH = p.type === "H", val = isH ? v.m.xwd : puOf(p);
-        rows.push({ p, mine, il, isH, val, pc: pcOf(isH ? refH : refP, val, !isH) }); }
-      rows.sort((a, b) => (b.mine - a.mine) || ((b.il ? 1 : 0) - (a.il ? 1 : 0)) || ((b.pc || 0) - (a.pc || 0)));
-       }
     const NB = PH ? 4 : 5, NH = 4, NP = 4;   // four a list (Sean, 7 Oct 2026: "the top 4 for each")
     const nm = (p, tab, win) => ({ p, tab, win });
     // the lists: hist/home.js until the day rows are in (homeLists); a file that's missing, stale or off the defaults asks for the day rows instead,
@@ -6319,13 +5142,13 @@
       [g + "woba", `wOBA against ${d}: his wOBA on the plate appearances that ended on one — a plate appearance counts toward the pitch that ended it, as Savant's splits do. "–" under 10 such plate appearances. Follows the card's dates and splits.`],
       [g + "xw", `xwOBA against ${d}: the batted-ball model's xwOBA on the plate appearances that ended on one — each ball in play priced by its speed, angle and direction, strikeouts and walks at their value (the skills build the site's xwOBA is made of can't be split by pitch). A hitter whose xwOBA against fastballs 95+ sits well under his xwOBA on everything can't hit velocity; one whose doesn't, doesn't care. "–" under 10 plate appearances.`],
       [g + "whf", `Whiff% against ${d}: his whiffs per swing at them. Lower is better. "–" under 20 swings.`]])),
-    fpts: "Fantasy points for the season under your current scoring settings (Fantasy ▸ Scoring settings), from the official box scores. Full season only.",
-    fpg: "Fantasy points per game played, under your current scoring settings. Full season only.",
-    fppa: "Fantasy points per plate appearance, under your current scoring settings — rate value that doesn't depend on playing time. Full season only.",
-    fpab: "Fantasy points per at-bat, under your current scoring settings. Full season only.",
-    fpwk: "Fantasy points per week played — the Monday-to-Sunday weeks with at least one game — under your current scoring settings. Full season only.",
-    fpip: "Fantasy points per inning pitched, under your current scoring settings. Full season only.",
-    fpgs: "Fantasy points per start (his starts only), under your current scoring settings. Full season only.",
+    fpts: "Fantasy points for the season under your current scoring preset, from the official box scores. Full season only.",
+    fpg: "Fantasy points per game played, under your current scoring preset. Full season only.",
+    fppa: "Fantasy points per plate appearance, under your current scoring preset — rate value that doesn't depend on playing time. Full season only.",
+    fpab: "Fantasy points per at-bat, under your current scoring preset. Full season only.",
+    fpwk: "Fantasy points per week played — the Monday-to-Sunday weeks with at least one game — under your current scoring preset. Full season only.",
+    fpip: "Fantasy points per inning pitched, under your current scoring preset. Full season only.",
+    fpgs: "Fantasy points per start (his starts only), under your current scoring preset. Full season only.",
     xfpts: "Expected fantasy points: the season's line with the luck taken out. A hitter's hits at his directional xBA and total bases at his xSLG (built from his skills, as the xSLG tab shows) over the same at bats (the extra-base mix scaled to hit both), his runs and RBI moved by his xwOBA ÷ wOBA, walks, strikeouts and steals as they happened. A pitcher's earned runs at his nERA and his hits, homers and total bases allowed at the league's value for the balls in play he gave up, strikeouts, walks, wins, saves and holds as they happened. Under your current scoring settings, full season only.",
     xfpg: "Expected fantasy points per game played (see xPts). Full season only.",
     xfppa: "Expected fantasy points per plate appearance (see xPts). Full season only.",
@@ -6382,7 +5205,7 @@
         else a.removeAttribute("aria-current");
       }
     }
-    document.title = { pitches: "Sean's Site · Stuff+", bullpens: "Sean's Site · Bullpens", draft: "Sean's Site · Draft mode", player: "Sean's Site · Player", rankings: "Sean's Site · Rankings", compare: "Sean's Site · Compare", eligibility: "Sean's Site · Eligibility", trending: "Sean's Site · Trending", leaderboard: "Sean's Site · Leaderboard", draftmode: "Sean's Site · Draft Mode", home: "Sean's Site", league: "Sean's Site · League", settings: "Sean's Site · Settings", fantasy: "Sean's Site · Fantasy", flaws: "Sean's Site · Movers" }[state.mode] || "Sean's Site";
+    document.title = { bullpens: "Sean's Site · Bullpens", player: "Sean's Site · Player", trending: "Sean's Site · Trending", leaderboard: "Sean's Site · Leaderboard", mock: "Sean's Site · Mock draft", settings: "Sean's Site · Settings", flaws: "Sean's Site · Movers" }[state.mode] || "Sean's Site";
     const m = DATA.meta;
     const thr = new Date(m.through + "T12:00:00"); $("stamp").innerHTML = `through <b>${thr.toLocaleDateString("en-US", { month: "short", day: "numeric" })}</b>`; $("stamp").title = `${m.season} Statcast through ${m.through} (built ${m.built})`;
     const notes = $("notes"); notes.innerHTML = "";
@@ -6400,12 +5223,9 @@
     prose.push(Object.assign(el("div"), { innerHTML: `<b>xwOBA</b> — the directional model, and only that: every ball in play scored on its exit velocity, launch angle, spray and pull angle and the batter's sprint speed, so where he hit the ball counts too, with strikeouts, walks and hit-by-pitches counting as themselves. It is summed from the same day-by-day rows, so windows and splits follow it, re-anchored each season so the league's average is its real wOBA, and blank in the minors, which have no xwOBA model (wOBA heads the lists there). <b>xBA</b> and <b>xSLG</b> are the same recipe's — a past MLB season not yet rescored for them shows Statcast's until it is. <b>Batted-ball definitions</b> follow Savant's leaderboards: BBE is every ball in play, Avg EV / 90th% / max EV skip bunts, Barrel%, Hard-Hit% and Sweet-Spot% are per ball in play. Seasons before 2020 have a few percent of untracked balls that Savant's public feed fills with placeholder values, so an Avg EV there can sit a tenth or two off the leaderboard.` }));
     prose.push(Object.assign(el("div"), { innerHTML: `<b>Splits</b> — open a player and pick vs LHP / RHP (vs LHB / RHB for pitchers) and home / away at the top of his card. His card is redrawn from those plate appearances and ranked against the season's qualifiers on their numbers in the same split; the list itself stays unsplit. Pitcher IP in a handedness split is the outs recorded against that side. <b>Dates</b> — type a from and/or to date (a blank side means the season's start or end) and every stat and percentile is recomputed from those games only. Who qualifies never changes: the comparison group is always the players who meet the season bar (hitters ${REF_PA}+ PA, pitchers ${REF_PA}+ batters faced), each measured on his own numbers in that range — even a very short one. Past seasons work the same once their day-by-day file loads. Inside a window, Air% and Pull Air% come from Statcast batted-ball data (pull = spray angle beyond ${m.pullLine}°, which tracks Savant within about half a point); the full-season view uses Savant's published numbers.` }));
     prose.push(Object.assign(el("div"), { innerHTML: `<b>Hitters</b> rank by ${m.scoreNote.H}; the colour is its percentile in the pool. <b>Skills blend</b> (in the Sort menu and on each card) is the ${m.scoreNote.blend}. <b>Pitcher score</b> — ${m.scoreNote.P}.` }));
-    prose.push(Object.assign(el("div"), { innerHTML: `<b>Position for 2027</b> — on a pitcher's card, switch SP / RP to move him to the other list and pool (a reliever expected to start next year, say). It's remembered in this browser and shows on his row as "SP (was RP)".` }));
     prose.push(Object.assign(el("div"), { innerHTML: `Air% and Pull Air% use Baseball Savant's batted-ball direction; everything else is computed from pitch-level Statcast. AB and IP are official MLB totals. Built ${m.built}.` }));
-    prose.push(Object.assign(el("div"), { innerHTML: `<b>Rankings</b> — the model's order until you touch a tab (sort by any column, or pick a sort up top), then your own order, one list per tab, plus tiers that are separate from the order: a tier holds whoever you put in it and lists them by rank, so tier 1 can be ranks 1, 2, 3, 5 while rank 4 sits at the top of <b>Not tiered</b>. <b>Tiers / List</b> switches between the tiered view and the raw order. Press <b>Edit rankings</b> to change anything: tick players (click, Cmd/Ctrl-click, Shift-click for a range), then <b>Move…</b> puts them in a tier (or a new one) and <b>Untier</b> sends them back to Not tiered. The rank box, ▲ ▼ and dragging change the order; dragging into another tier's section also moves him there. <b>Add tier</b> adds an empty tier at the bottom; with a player ticked it becomes <b>+ Tier below</b> — a boundary right under him, splitting his tier (or cutting a tier off the top of Not tiered). <b>+ tier above</b> on any tier header slots an empty tier in there. ✎ gives a tier a nickname; × removes it. Outside edit mode, clicking a player opens his card. Players you haven't touched follow the big board beneath the ones you have; everyone under the Min PA / IP box is listed after them (most playing time first, PA in amber) so nobody is missing but small samples never push a qualifier around. The bar at the top says which list you're editing: pick a saved list from the menu to open it, <b>Save</b> writes your changes back to it, <b>Save as…</b> keeps a copy under a new name, and <b>New list</b> closes it and starts fresh from the model's order. Rename and Delete act on the open list; Export / Import move lists between browsers as text. The Draft page can draft from your working rankings or any saved set (Draft from).` }));
     prose.push(Object.assign(el("div"), { innerHTML: `<b>Leaderboard</b> — every hitter or pitcher over the Min PA / IP box, for any season and level you pick (MLB from 2015, the minors from 2021), with the stats you choose (<b>Columns…</b>). The vs-L / R and home / away toggles redraw every number and percentile from those plate appearances only (the comparison group stays the season's qualifiers on their numbers in the same split); ERA needs full games, so it's blank in a handedness split. Each cell shows the number, coloured by where it ranks among the season's qualifiers; click a heading to sort, click it again to flip. Dates and Last-N work here too, and the position tabs narrow the list.` }));
     prose.push(Object.assign(el("div"), { innerHTML: `<b>Trending</b> — who's hot right now. The position tabs use the same eligibility as everywhere else (${ESPN.posGames}+ games at a position this season, plus anything you've added). Hitters are ordered by ${HEAD.label} over each player's last N plate appearances (or the last N days); pitchers by the average of their Whiff% and Strike% percentiles over their last N innings (or days), with K%, BB%, ERA, SIERA and GB% for that span alongside. Full-season minimums don't apply here — <b>at least</b> sets how much playing time a player needs inside the span to be listed. The chips show the actual number, coloured by where it ranks among the season's qualifiers on their numbers in the same span. Click a player for his card over that span.` }));
-    prose.push(Object.assign(el("div"), { innerHTML: `<b>Draft mode</b> — press <b>Draft mode</b> on the Rankings page. <b>Draft from</b> picks the order: the big board, your working rankings, or any set you saved on the Rankings page (tiers included). Drafted players are saved in this browser, so you can close the tab and come back mid-draft. “Show drafted” keeps them on the board, dimmed; <b>Exit draft mode</b> goes back to the rankings.` }));
     chromeBits = { key: l1, prose };
   }
 
@@ -6471,6 +5291,7 @@
   const listScrollers = () => [...document.querySelectorAll("main.wrap .board-scroll, #fboard .fscroll, .pbscroll")];
   const noteList = () => { listAt = { mode: state.mode, y: window.scrollY, s: listScrollers().map((e) => [e.scrollTop, e.scrollLeft]) }; };
   function render() {
+    if (drawT) { clearTimeout(drawT); drawT = 0; drawnAt = window.performance.now(); }   // what drawSoon was waiting to draw is in this one
     document.querySelectorAll(".phmodal").forEach((x) => x.remove());   // the card's Filters window is rebuilt by playerHead; a closed card leaves none
     const cardKey = () => (state.mode === "player" ? "x" + state.x.id : state.expanded);   // his page is a card too
     const keep = keepScroll(), mb = cardSc(), open = !$("modal").hidden ? cardKey() : null, mtop = mb ? mb.scrollTop : 0;
@@ -6550,30 +5371,25 @@
     if (!window.DRAFT_IL && window.DRAFT_BUILD && window.DRAFT_BUILD["hist/injuries.js"]) ensureScript("hist/injuries.js", () => !!window.DRAFT_IL);   // ~10 KB: the IL badges
     if (!window.DRAFT_MOVES && window.DRAFT_BUILD && window.DRAFT_BUILD["hist/moves.js"]) ensureScript("hist/moves.js", () => !!window.DRAFT_MOVES);   // the winter's moves (28 Oct 2026)
     applyMoves();
-    if (state.mode !== "draft" && $("aucsheet")) { aucPick = null; $("aucsheet").remove(); }   // the auction sheet is Draft mode's
     if (state.mode !== "mock") { mkRoom = false; document.body.classList.remove("mkhubon"); mkRoomSync(); } else mkCardSync();   // the draft room is the Mock draft page's (29 Oct 2026)
     $("modal").classList.remove("pcard", "pagecard", "pagebg"); document.body.classList.remove("cardpop");   // set again below if a player card is up
-    const rankGate = (state.mode === "rankings" || state.mode === "draft"); if (!rankGate) { rankRoom = false; if (state.pos === "EVERY") state.pos = "ALL"; }
-    const rankLand = rankGate && !rankRoom;
-    document.body.classList.toggle("rankroom", rankGate && rankRoom); rankRoomSync();
-    const player = state.mode === "player", compare = state.mode === "compare", elig = state.mode === "eligibility", home = state.mode === "home", league = state.mode === "league", hub = home || league, appear = state.mode === "settings", fant = state.mode === "fantasy", pitches = rankLand || state.mode === "pitches" || state.mode === "trends" || state.mode === "callups" || state.mode === "planner" || state.mode === "mock" || state.mode === "claude" || state.mode === "flaws" || state.mode === "bullpens", other = pitches || player || compare || elig || hub || appear || fant;
+    if (state.pos === "EVERY") state.pos = "ALL";   /* a saved "All players" (the rankings room's) reads as all hitters */
+    const player = state.mode === "player", compare = state.mode === "compare", elig = state.mode === "eligibility", home = state.mode === "home", league = state.mode === "league", hub = home || league, appear = state.mode === "settings", fant = state.mode === "fantasy", pitches = state.mode === "mock" || state.mode === "claude" || state.mode === "flaws" || state.mode === "bullpens", other = pitches || player || compare || elig || hub || appear || fant;
     if (xPop && !POP_MODES.includes(state.mode)) xPop = false;   // another page: the popup goes with the list it came from
     if (xPop) state.expanded = null;   // never an old-style card under the popup, where it can't be seen (Sean's recording, 21 Oct 2026)
     $("xboard").hidden = !player && !xPop; $("xboard").classList.toggle("xpop", xPop); document.body.classList.toggle("xpopon", xPop); xPopBg().hidden = !xPop; $("hub").hidden = !hub; $("pboard").hidden = !appear; $("fboard").hidden = !fant;
     document.body.dataset.mode = state.mode;
     document.body.classList.toggle("brlb", brOn());   // the Leaderboard / Recent in B-Ref's dress (9 Oct 2026)
-    document.body.classList.toggle("boardon", boardOn());   // Rankings / Draft mode: the tier board (16 Oct 2026)
     const T = state.tbl; document.body.dataset.heat = T.heat ? "on" : "off"; document.body.dataset.band = T.band ? "on" : "off"; document.body.dataset.sorthl = T.sortHl ? "on" : "off"; document.body.dataset.density = T.density;
     $("ctoolbar").hidden = !compare; $("cboard").hidden = !compare;
     $("eboard").hidden = !elig; pitchBoardEl().hidden = !pitches;
     document.querySelector(".toolbar:not(.xtoolbar)").hidden = other; $("board").hidden = other; $("drafttools").hidden = true; $("ranktools").hidden = true; $("setbar").hidden = true; $("lbtools").hidden = true;
     renderChrome();
     if (state.textModal) { renderTextModal(); } else if (other) { $("modal").hidden = true; lockPage(false); parkControls(); $("modal-body").innerHTML = ""; }
-    lgPollSync();   // a live draft's poll runs only on the League page or a linked Draft mode
-    if (league) { $("hub").classList.add("home", "league"); renderLeague(); renderModal(); if (xPop) renderExplore(); return; }   // the League tab (11 Nov 2026)
-    if (hub) { $("hub").classList.remove("league"); $("hub").classList.toggle("home", home); renderHome(); renderModal(); if (xPop) renderExplore(); return; }
+       // the League tab (11 Nov 2026)
+    if (hub) { $("hub").classList.toggle("home", home); renderHome(); renderModal(); if (xPop) renderExplore(); return; }
     if (appear) { renderSettings(); if (xPop) renderExplore(); return; }
-    if (fant) { renderFantasy(); renderModal(); if (xPop) renderExplore(); return; }
+    
     if (player) {                                        // his page is a card of its own (showPageCard); a settings panel takes its place, over the pattern
       renderExplore();
       if (state.panel === "cmp2" && state.cmp2.on && cardNow) { $("modal").classList.remove("pcard", "pagecard"); renderCmpPanel(); }
@@ -6584,17 +5400,16 @@
     
     
     
-    if (rankLand) { renderRankLanding(); renderModal(); if (xPop) renderExplore(); return; }
+    
     if (state.mode === "mock") { renderMock(); renderModal(); if (xPop) renderExplore(); return; }   // his page over the draft room (27 Nov 2026)
     
     if (state.mode === "bullpens") { renderBullpens(); renderModal(); if (xPop) renderExplore(); return; }   // Bullpens (28 Oct 2026)
     if (state.mode === "flaws") { renderFlaws(); renderModal(); if (xPop) renderExplore(); return; }
-    if (pitches) { renderPitchBoard(); renderModal(); if (xPop) renderExplore(); return; }
     const listRender = () => {
       ensureView(sideOf(groupFor(state.pos)));
       if (state.mode === "trending" && !TREND_TABS.includes(state.pos)) state.pos = "ALL";
-      renderTabs(); renderSortSelect(); renderDates(); renderMin(); renderRef(); renderColhead(); renderRows(); renderRankTools(); renderSetBar(); renderDraftTools(); renderTrendTools(); renderLbTools();
-      const sf = $("sortfield"); if (sf) sf.hidden = customOrder();
+      renderSortSelect(); renderDates(); renderMin(); renderRef(); renderColhead(); renderRows(); renderTrendTools(); renderLbTools();
+      const sf = $("sortfield"); if (sf) sf.hidden = false;
       renderToolSummary();
     };
     if (state.mode === "leaderboard") {
@@ -6647,7 +5462,6 @@
   };
   const ESPN_PRESET = { id: "espn", name: "ESPN standard", builtin: true, teams: 10,
                         w: { H: { TB: 1, R: 1, RBI: 1, SB: 1, BB: 1, K: -1 }, P: { IP: 3, W: 2, L: -2, HD: 2, SV: 5, ER: -2, H: -1, K: 1, BB: -1 } } };
-  const FSLOTS = { C: 1, "1B": 1, "2B": 1, "3B": 1, SS: 1, OF: 3, DH: 1 };              // ESPN default lineup (UTIL counted at DH)
   const FLS = "draft2027.fantasy";
   const fstore = Object.assign({ presets: [], current: "espn", ui: {} }, load(FLS, {}));
   const fsave = () => { fantGen++; poolCache.clear(); rankCache.clear(); save(FLS, fstore); };   // re-scores the points columns
@@ -6690,9 +5504,7 @@
     return o;
   }
   const fPts = (w, o) => Object.entries(w || {}).reduce((s, [k, v]) => s + (Number(v) || 0) * (o[k] || 0), 0);
-  const div = (a, b) => (b ? a / b : null);
-  const f1 = (x) => (x == null ? "–" : x.toFixed(1)), f2 = (x) => (x == null ? "–" : x.toFixed(2)), f0 = (x) => (x == null ? "–" : String(Math.round(x)));
-  const fDelta = (x) => (x == null ? "–" : (x >= 0 ? "+" : "") + x.toFixed(1));
+  const f1 = (x) => (x == null ? "–" : x.toFixed(1)), f2 = (x) => (x == null ? "–" : x.toFixed(2));
 
   // rows for a season: every player of the group with fantasy stats, plus the preset's points
   function fRows(y, grp) {
@@ -6711,48 +5523,10 @@
     }
     return out;
   }
-  const fPos = (p) => (p.type === "H" ? eligiblePositions(p) : pitcherRoles(p));
-  const fInPos = (p, pos) => pos === "ALL" || pos === "ALLP" || fPos(p).includes(pos);
   const fMinOK = (r) => (r.p.type === "H" ? r.o.PA >= state.f.minH : r.o.IP >= state.f.minP);
 
-  // luck-neutral lines. Pitchers: K and BB from his underlying rates (uK% and uBB% = the strikeout and walk rates his whiff, strike, zone and swing rates have historically come with),
-  // ER from luck-neutral ERA, hits allowed from Savant xBA (there is no directional model for pitchers). Hitters: hits and
-  // total bases from the directional xBA / xSLG (Savant's for a season not yet rescored), with the
-  // extra-base mix scaled to hit both; everything else (R, RBI, SB, BB, K) as it happened.
-  function fNeutralP(F, p, o, pl) {
-    const st = pl.stats.get("P" + p.id), pv = V(p), xp = F.xp[p.id];
-    const n = Object.assign({}, o), why = {};
-    if (st && st.ukbb) { n.K = o.BF * st.ukbb.k / 100; n.BB = o.BF * st.ukbb.bb / 100; why.uk = st.ukbb.k; why.ubb = st.ukbb.bb; }
-    if (pv.m.nera != null && o.IP) { n.ER = pv.m.nera * o.IP / 9; n.R = o.R + (n.ER - o.ER); why.nera = pv.m.nera; }
-    if (xp && xp[0] != null) { n.H = xp[0] * o.AB; why.xba = xp[0]; }
-    const f = (k) => (o[k] ? n[k] / o[k] : 1);
-    n.games = o.games.map((g) => Object.assign({}, g, { K: g.K * f("K"), BB: g.BB * f("BB"), ER: g.ER * f("ER"), H: g.H * f("H"), R: g.R + g.ER * (f("ER") - 1) }));
-    n.why = why;
-    return n;
-  }
-  function fNeutralH(F, p, o) {
-    const sx = F.xh[p.id] || [], d = p.m || {};
-    const x = [d.dxba ?? sx[0], d.dxslg ?? sx[1]];                 // the directional xBA / xSLG; Savant's for a season not yet rescored
-    if (x[0] == null || x[1] == null || !o.AB) return null;
-    const xH = x[0] * o.AB, xTB = x[1] * o.AB;
-    const s1 = o["1B"], xb = o.XBH, tbx = 2 * o["2B"] + 3 * o["3B"] + 4 * o.HR;
-    let f = tbx !== xb ? (xTB - xH) / (tbx - xb) : 1, g = s1 ? (xH - f * xb) / s1 : 1;
-    f = Math.max(0, f); g = Math.max(0, g);
-    return Object.assign({}, o, { H: xH, TB: xTB, "1B": g * s1, "2B": f * o["2B"], "3B": f * o["3B"], HR: f * o.HR, XBH: f * xb, OUT: o.AB - xH, why: { xba: x[0], xslg: x[1] } });
-  }
-  // starters at a position: the top (teams × slots) hitters by PA who are eligible there
-  function fStarters(rows, pos, teams) {
-    const el0 = rows.filter((r) => fInPos(r.p, pos)).sort((a, b) => b.o.PA - a.o.PA).slice(0, Math.max(1, teams * (FSLOTS[pos] || 1)));
-    return { n: el0.length, pa: el0.reduce((s, r) => s + r.o.PA, 0) / el0.length, pag: el0.reduce((s, r) => s + div(r.o.PA, r.o.G), 0) / el0.length };
-  }
   const rankOf = (vals, v, higher = true) => vals.filter((x) => x != null && (higher ? x > v : x < v)).length + 1;
 
-  // ----- Leaderboard and Trending: any date range, vs LHP / RHP, home / away; per game, AB, start, week; expected points -----
-  // Everything is summed from the official game logs (fantasy.js), so a range is the real box-score line. Home / away is
-  // on every game. Handedness isn't — a game has both — so each game's line is shared out by that day's Statcast rows
-  // against each hand: hits by his hits vs that side, total bases by total bases, runs and RBI by his wOBA production,
-  // steals by times on base, the rest by plate appearances (pitchers: batters faced). The two sides add back to the whole.
-  const isoOf = (n) => { const s = String(n); return `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}`; };
   const ymdOf = (iso) => (iso ? Number(iso.replace(/-/g, "")) : 0);
   const weekOf = (n) => Math.floor((Date.UTC(Math.floor(n / 1e4), Math.floor(n / 100) % 100 - 1, n % 100) / 864e5 + 3) / 7);   // Monday to Sunday
   const FSH = { H: { PA: "pa", AB: "ab", H: "h", TB: "tb", HR: "hr", "2B": "xb", "3B": "xb", R: "wnum", RBI: "wnum", GWRBI: "wnum", BB: "bb", IBB: "bb", K: "k", SB: "ob", CS: "ob" },
@@ -6895,407 +5669,18 @@
     }
     return { N, U };
   }
-  const fSpec = () => {
-    const f = state.f, tr = f.view === "trending", t = tr ? f.tr[f.grp] : null;
-    return { lo: tr ? 0 : ymdOf(f.win.from), hi: tr ? 0 : ymdOf(f.win.to), hand: f.hand, venue: f.venue,
-             last: tr && t.unit !== "days" ? Math.max(1, Math.round(Number(t.n) || 1)) : 0, days: tr && t.unit === "days" ? Math.max(1, Math.round(Number(t.n) || 1)) : 0 };
-  };
-  const fFiltered = (spec) => !!(spec.lo || spec.hi || spec.last || spec.days || spec.hand !== "all" || spec.venue !== "all");
-  const fLeadCache = new Map();
-  // every player's line for the Leaderboard / Trending view in effect: {rows} or {wait: "why"}
-  function fLeadRows(y, grp) {
-    const F = fData(y), ds = histDataset(fDsKey(y)); if (!F || !ds) return { wait: "Loading…" };
-    const spec = fSpec(), filt = fFiltered(spec), P = fpreset(), w = P.w[grp];
-    if (grp === "H" && !F.hg) return { wait: `The ${y} fantasy file predates game logs — it is rebuilt by the next fantasy build.` };
-    if (grp === "P" && !F.gk.includes("HOME")) return { wait: `The ${y} fantasy file predates home / away game logs — it is rebuilt by the next fantasy build.` };
-    if (spec.days) { const end = ds.days ? ds.days[ds.days.length - 1] : String(F.through).slice(0, 10); spec.lo = ymdOf(addDays(/^\d{4}-/.test(end) ? end : `${y}-11-30`, 1 - spec.days)); }
-    if (filt && ds.days) { const ready = withDataset(ds, () => withWindow({ from: ds.days[0], to: "", last: "" }, () => ds.ready(grp))); if (!ready) { withDataset(ds, () => withWindow({ from: ds.days[0], to: "", last: "" }, () => ds.load(grp))); return { wait: "Loading the game-by-game file…" }; } }
-    const sig = [y, grp, JSON.stringify(spec), JSON.stringify(w), state.f.view, ds.key, CUR.ready(grp)].join("|");
-    if (fLeadCache.has(sig)) return fLeadCache.get(sig);
-    const out = [];
-    withDataset(ds, () => {
-      const plS = grp === "P" ? withWindow(NOWIN, () => withSplit(NONE, () => pool("P"))) : null;
-      const common = { from: spec.lo ? isoOf(spec.lo) : "", to: spec.hi ? isoOf(spec.hi) : "", last: "" };
-      for (const p of ds.players) {
-        if (p.type !== grp) continue;
-        const S = grp === "H" ? fHit(F, p.id) : fPit(F, p.id), all = fGamesOf(F, grp, p.id);
-        if (!S || !all) continue;
-        const games = filt ? fWindow(all, grp, spec, spec.hand !== "all" ? fDayShares(ds, p, spec.hand) : null) : all;
-        if (!games.length) continue;
-        let o;
-        if (!filt) o = Object.assign({}, S);
-        else {                                                   // season-only categories (grand slams; older files' extras) pro-rated
-          o = fSum(games, grp);
-          const base = grp === "H" ? "PA" : "OUTS";
-          for (const k in S) if (o[k] === undefined && typeof S[k] === "number") { const b = k === "GSHR" ? "HR" : base; o[k] = S[b] ? S[k] * (o[b] || 0) / S[b] : 0; }
-          fDerive(o, grp);
-          if (grp === "P") { o.QS = sum(games, "QS"); o.RW = sum(games, "RW"); o.RL = sum(games, "RL"); o.NH = sum(games, "NH"); o.PG = sum(games, "PG"); }
-        }
-        const r = { p, o, S, games, weeks: new Set(games.map((g) => weekOf(g.date))).size, pts: fPts(w, o) };
-        if (spec.last || spec.days) { r.szn = S.G ? fPts(w, S) / S.G : null; }
-        // his Statcast line over the same games, for the expected numbers
-        const win = spec.last || spec.days ? { from: isoOf(games[0].date), to: "", last: "" } : common;
-        const sp = { hand: spec.hand, venue: spec.venue };
-        const pv = withWindow(filt ? win : NOWIN, () => withSplit(filt ? sp : NONE, () => V(p)));
-        if (grp === "H") {
-          const x = fXLine(o, pv); r.x = x ? { o: x, pts: fPts(w, x) } : null;
-        } else {
-          r.starts = games.filter((g) => g.GS); r.relief = games.filter((g) => !g.GS);
-          r.ptsS = r.starts.reduce((s, g) => s + fPts(w, g), 0); r.ptsR = r.relief.reduce((s, g) => s + fPts(w, g), 0);
-          let u = null;
-          if (!filt) { const st = plS.stats.get("P" + p.id); if (st) u = { ukbb: st.ukbb, uera: st.uera }; }
-          else if (pv.m.strk != null && plS.sorted.strk) { const ik = impliedKBB(pv, insertPct(plS.sorted.strk, pv.m.strk), plS.sorted); u = { ukbb: ik, uera: underlyingERA(pv, ik, plS.sorted) }; }
-          const { N, U } = fPLines(o, pv, u);
-          for (const [key, L] of [["n", N], ["u", U]]) {
-            if (!L) { r[key] = null; continue; }
-            const gs = fSpread(o, L, games), st = gs.filter((g) => g.GS);
-            r[key] = { o: L, pts: fPts(w, L), ptsS: st.reduce((s, g) => s + fPts(w, g), 0) };
-          }
-        }
-        out.push(r);
-      }
-    });
-    const res = { rows: out, spec };
-    fLeadCache.set(sig, res);
-    if (fLeadCache.size > 12) fLeadCache.delete(fLeadCache.keys().next().value);
-    return res;
-  }
-  // the Fantasy Leaderboard's columns (Sean, 16 Oct 2026: "get rid of a lot of the stats and keep the ones that matter which are the points per
-  // unit of measurement and expected points per unit of measurement ... per start, per game, per IP, per PA, per at bat, per week and then also
-  // add expected of those"): three groups over the column names — Points, Expected points (a hitter's xPts: the directional xBA / xSLG line;
-  // a pitcher's: the luck-neutral line, earned runs at his nERA, shown as xPts too) and Playing time. Trending keeps the season rate and the
-  // Trend inside Points. The Actual / Expected / Both and Luck-neutral / Underlying bases are gone (fLeadRows still builds the underlying line)
-  function fLeadCols(grp, trending) {
-    const num = (get, fmt, opts = {}) => Object.assign({ get, fmt, num: true }, opts);
-    const f3 = (x) => (x == null ? "–" : x.toFixed(3));
-    const o = (k, fmt = f0) => num((r) => r.o[k], fmt);
-    const ln = (r, b) => (b ? r[b] : r);                         // the actual line, or an expected one
-    const pre = { "": "", x: "x", n: "x" };                      // a pitcher's expected family is the luck-neutral line
-    const fw = (x) => (x == null ? "–" : Math.abs(x - Math.round(x)) < 0.05 ? String(Math.round(x)) : x.toFixed(1));   // 542, not 542.0 (Sean, 20 Oct 2026); a preset with halves keeps its tenth
-    const tot = (b) => [`${pre[b]}Pts`, num((r) => (ln(r, b) ? ln(r, b).pts : null), b ? f1 : fw, { paint: true, title: b ? "Expected points" : "Points" })];
-    const perG = (b) => [`${pre[b]}Pts/G`, num((r) => (ln(r, b) ? div(ln(r, b).pts, r.o.G) : null), f2, { paint: true, title: grp === "P" ? "Points per appearance" : "Points per game" })];
-    const perAB = (b) => [`${pre[b]}Pts/AB`, num((r) => (ln(r, b) ? div(ln(r, b).pts, r.o.AB) : null), f3, { paint: true })];
-    const perPA = (b) => [`${pre[b]}Pts/PA`, num((r) => (ln(r, b) ? div(ln(r, b).pts, r.o.PA) : null), f3, { paint: true })];
-    const perWk = (b) => [`${pre[b]}Pts/Wk`, num((r) => (ln(r, b) ? div(ln(r, b).pts, r.weeks) : null), f1, { paint: true, title: "Points per week he played (Monday to Sunday weeks with at least one game)" })];
-    const perGS = (b) => [`${pre[b]}Pts/GS`, num((r) => (ln(r, b) && r.starts.length ? ln(r, b).ptsS / r.starts.length : null), f2, { paint: true, title: "Points per start" })];
-    const perIP = (b) => [`${pre[b]}Pts/IP`, num((r) => (ln(r, b) ? div(ln(r, b).pts, r.o.IP) : null), f2, { paint: true })];
-    const wk = ["Wks", num((r) => r.weeks, f0, { title: "Weeks with at least one game" })];
-    const G = (name, list) => list.map(([label, c]) => Object.assign({ label, grp: name }, c));
-    const cols = grp === "H"
-      ? [...G("Points", [tot(""), perG(""), perPA(""), perAB(""), perWk("")]), ...G("Expected points", [tot("x"), perG("x"), perPA("x"), perAB("x"), perWk("x")]),
-         ...G("Playing time", [["G", o("G")], ["PA", o("PA")], ["AB", o("AB")], wk])]
-      : [...G("Points", [tot(""), perG(""), perGS(""), perIP(""), perWk("")]), ...G("Expected points", [tot("n"), perG("n"), perGS("n"), perIP("n"), perWk("n")]),
-         ...G("Playing time", [["G", o("G")], ["GS", o("GS")], ["IP", num((r) => r.o.IP, (x) => fmtIP(x))], wk])];
-    if (trending) cols.splice(2, 0, ...G("Points", [["Szn Pts/G", num((r) => r.szn, f2, { title: "Points per game over his whole season" })],
-      ["Trend", num((r) => (r.szn == null ? null : div(r.pts, r.o.G) - r.szn), (x) => (x == null ? "–" : (x >= 0 ? "+" : "") + x.toFixed(2)), { paint: true, title: "Points per game in the window minus his season rate" })]]));
-    return cols;
-  }
 
-  // ----- page -----
-  function renderFantasy() {
-    const box = $("fboard"); box.innerHTML = "";
-    const f = state.f, y = f.year;
-    fEnsure(y);
-    // the Fantasy pages' bar (Sean, 29 Oct 2026: "with the fantasy page do kind of the same thing. Add one bar up top to that which allows you to
-    // switch between the different fantasy pages and options"): the page picker first — Rankings · Fantasy leaderboard · Bullpens · Mock draft ·
-    // Scoring settings — then this page's picks as buttons: Position (the hitters' positions and the pitchers' roles, as Movers'), Scoring, Season,
-    // Window (the full season or recent games: the Season / Recent switch) and Filters, which still folds the dates, hand, home / away, the name
-    // search and the minimum under the bar. The page pill, the switch and the Filters ▾ button that rode in the pager's bar are history.
-    const tr = f.view === "trending";
-    const chrome = (picks) => leadersChrome(f.view === "settings" ? "fsettings" : "fantasy", picks, FANTASY_PAGES);
-    if (f.view === "settings") { box.append(chrome([]).row); renderFSettings(box); return; }
-    const posOpts = [[null, "Hitters"], ...HIT_TABS.map((k) => [k, TAB_LABEL[k] || k]), [null, "Pitchers"], ...PIT_TABS.map((k) => [k, TAB_LABEL[k] || k])];
-    const fActive = !!(f.hand !== "all" || f.venue !== "all" || f.q || (!tr && (f.win.from || f.win.to)));
-    const fb = el("button", "sbview" + (f.fopen ? " on" : "") + (fActive ? " set" : ""), "Filters"); fb.type = "button"; fb.dataset.pick = "filters"; fb.setAttribute("aria-expanded", String(!!f.fopen));
-    fb.addEventListener("click", (e) => { e.stopPropagation(); f.fopen = !f.fopen; renderFantasy(); });
-    box.append(chrome([
-      barPick({ name: "Position", key: "pos", opts: posOpts, cur: f.pos, now: TAB_LABEL[f.pos] || f.pos, pick: (v) => { f.grp = PIT_TABS.includes(v) ? "P" : "H"; f.pos = v; f.sort = null; fUi(); renderFantasy(); }, set: !(f.pos === "ALL" || f.pos === "ALLP") }),
-      barPick({ name: "Scoring", key: "scoring", opts: fpresets().map((x) => [x.id, x.name]), cur: fpreset().id, now: fpreset().name, pick: (v) => { fstore.current = v; fsave(); renderFantasy(); }, set: false }),
-      barPick({ name: "Season", key: "year", opts: FYEARS.map((yy) => [yy, yy]), cur: y, now: y, pick: (yy) => { f.year = yy; fUi(); renderFantasy(); }, set: String(y) !== FYEARS[0] }),
-      barPick({ name: "Window", key: "win", opts: [["leaders", "Full season"], ["trending", "Recent games"]], cur: tr ? "trending" : "leaders", now: tr ? "Recent games" : "Full season", pick: (v) => { if (f.view !== v) location.hash = `#fantasy/${v}`; }, set: tr }),
-      fb]).row);
-    const q = el("input"); q.type = "search"; q.placeholder = "Search name or team"; q.value = f.q; q.className = "fq";
-    q.addEventListener("input", () => { f.q = q.value; renderFTable(box); });
-    const mn = el("label", "field"); mn.append(el("span", null, f.grp === "H" ? "Min PA" : "Min IP"));
-    const mi = el("input"); mi.type = "number"; mi.min = 0; mi.step = f.grp === "H" ? (tr ? 5 : 10) : tr ? 1 : 5; mi.value = tr ? f.tmin[f.grp] : f.grp === "H" ? f.minH : f.minP; mi.inputMode = "numeric";
-    mi.addEventListener("change", () => { const v = Math.max(0, Number(mi.value) || 0); if (tr) f.tmin[f.grp] = v; else if (f.grp === "H") f.minH = v; else f.minP = v; fUi(); renderFTable(box); });
-    mn.append(mi);
-    box._fbar = null;   // nothing rides in the pager's bar now
-    // the fold: the name search, the dates (or the recent window), hand, home / away and the minimum, under the bar while Filters is open
-    if (f.fopen) { const fr = fFilterBar(box); const top = el("div", "fbar fsetup"); top.append(q); fr.prepend(top); fr.append(mn); box.append(fr); }
-    box.append(el("div", "ftable-wrap"));
-    const note = el("p", "note fnote" + (f.noteOpen ? " open" : "")); box.append(note);
-    const more = el("button", "linkbtn fnotemore", f.noteOpen ? "Less" : "More about these numbers"); more.type = "button";
-    more.addEventListener("click", () => { f.noteOpen = !f.noteOpen; note.classList.toggle("open", f.noteOpen); more.textContent = f.noteOpen ? "Less" : "More about these numbers"; });
-    box.append(more);
-    renderFTable(box);
-  }
-  const fUi = () => { const f = state.f; fstore.ui = { view: f.view, grp: f.grp, pos: f.pos, year: f.year, minH: f.minH, minP: f.minP, win: f.win, hand: f.hand, venue: f.venue, basis: f.basis, tr: f.tr, tmin: f.tmin }; fsave(); };
-  // the Leaderboard / Trending filter row: dates (or the trailing window), vs LHP / RHP, home / away, actual or expected
-  function fFilterBar(box) {
-    const f = state.f, pit = f.grp === "P", row = el("div", "fbar ffilters");
-    const redo = () => { f.sort = null; fUi(); renderFantasy(); };
-    const seg = (aria, opts, cur, set) => {
-      const s = el("div", "seg"); s.setAttribute("role", "group"); s.setAttribute("aria-label", aria);
-      for (const [v, l] of opts) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String(v === cur)); b.addEventListener("click", () => { if (v !== cur) { set(v); redo(); } }); s.append(b); }
-      return s;
-    };
-    if (f.view === "trending") {
-      const t = f.tr[f.grp];
-      row.append(seg("Window", pit ? [["ip", "Last N IP"], ["days", "Last N days"]] : [["pa", "Last N PA"], ["days", "Last N days"]], t.unit, (v) => { t.unit = v; t.n = v === "days" ? 14 : pit ? 30 : 100; }));
-      const lab = el("label", "field"); lab.append(el("span", null, t.unit === "days" ? "Days" : pit ? "IP" : "PA"));
-      const ni = el("input"); ni.type = "number"; ni.min = 1; ni.inputMode = "numeric"; ni.value = t.n;
-      ni.addEventListener("change", () => { t.n = Math.max(1, Math.round(Number(ni.value) || 1)); fUi(); renderFTable(box); });
-      lab.append(ni); row.append(lab);
-    } else {
-      const ds = histDataset(fDsKey(f.year)), days = ds && ds.days;
-      for (const [k, l] of [["from", "From"], ["to", "To"]]) {
-        const lab = el("label", "field fdate"); lab.append(el("span", null, l));
-        const i = el("input"); i.type = "date"; i.value = f.win[k] || ""; i.min = days ? days[0] : `${f.year}-03-01`; i.max = days ? days[days.length - 1] : `${f.year}-11-30`;
-        i.addEventListener("change", () => { f.win[k] = i.value || ""; fUi(); renderFTable(box); });
-        lab.append(i); row.append(lab);
-      }
-      if (f.win.from || f.win.to) { const c = el("button", "linkbtn", "Full season"); c.type = "button"; c.addEventListener("click", () => { f.win = { from: "", to: "", last: "" }; redo(); }); row.append(c); }
-    }
-    row.append(seg("Handedness", [["all", "All"], ["L", pit ? "vs LHB" : "vs LHP"], ["R", pit ? "vs RHB" : "vs RHP"]], f.hand, (v) => { f.hand = v; }));
-    row.append(seg("Venue", [["all", "All"], ["home", "Home"], ["away", "Away"]], f.venue, (v) => { f.venue = v; }));
-    return row;
-  }
-  function fLeadNote(P, wtxt, y, F, spec, n) {
-    const f = state.f, pit = f.grp === "P", fmtN = (d) => fmtDate(isoOf(d));
-    const win = spec.last ? `each ${pit ? "pitcher" : "hitter"}'s last ${spec.last} ${pit ? "IP" : "PA"}` : spec.days ? `the last ${spec.days} days (since ${fmtN(spec.lo)})`
-      : spec.lo || spec.hi ? `${spec.lo ? fmtN(spec.lo) : "opening day"} – ${spec.hi ? fmtN(spec.hi) : "the latest game"}` : "the full season";
-    const split = [spec.hand !== "all" ? `vs ${spec.hand}H${pit ? "B" : "P"}` : "", spec.venue !== "all" ? spec.venue : ""].filter(Boolean).join(", ");
-    const parts = [`${P.name}: ${wtxt || "no categories scored"}.`,
-      `${y} official game logs through ${F.through}, ${win}${split ? ", " + split : ""}; ${n} ${pit ? "pitchers" : "hitters"} with ${f.view === "trending" ? `${f.tmin[f.grp]}+ ${pit ? "IP" : "PA"} in it` : `${pit ? f.minP : f.minH}+ ${pit ? "IP" : "PA"} on the season`}.`,
-      "Per week = points over the Monday-to-Sunday weeks he played in (at least one game)."];
-    if (spec.hand !== "all") parts.push(`Handedness isn't in a box score, so each game's line is shared out by that day's Statcast plate appearances against each side (hits by hits, total bases by total bases, runs and RBI by wOBA production, steals by times on base, the rest by ${pit ? "batters faced" : "plate appearances"}); per game counts the games he faced that side.`);
-    parts.push(pit ? "Expected (xPts): strikeouts and walks as they happened, earned runs at his luck-neutral ERA (nERA), hits / homers / total bases moved by what his balls in play were worth at league value for their type against what they produced; wins, saves, holds and quality starts as they happened; per start spreads each category over his starts by the same ratios."
-      : "Expected (xPts): hits at his directional xBA and total bases at his xSLG (built from his skills) over the same at bats, the extra-base mix scaled to hit both; runs and RBI moved by his xwOBA ÷ wOBA (production drives both, and the model can't place runners); walks, strikeouts and steals as they happened.");
-    if (f.view === "trending") parts.push("Trend = points per game in the window minus his season rate.");
-    return parts.join(" ");
-  }
 
-  function fColumns(view, grp) {
-    const P = fpreset(), teams = P.teams || 10;
-    const num = (get, fmt, opts = {}) => Object.assign({ get, fmt, num: true }, opts);
-    const cols = [];
-    if (grp === "H") {
-      const o = (k, fmt = f0) => num((r) => r.o[k], fmt);
-      cols.push(
-        ["Pts", num((r) => r.pts, f1)], ["xPts", num((r) => r.npts, f1, { paint: true, title: "Points with hits and total bases at his expected (xBA / xSLG) rates, same PA" })], ["Δ", num((r) => (r.npts == null ? null : r.npts - r.pts), fDelta, { paint: true })],
-        ["Pts/PA", num((r) => div(r.pts, r.o.PA), (x) => (x == null ? "–" : x.toFixed(3)))], ["xPts/PA", num((r) => div(r.npts, r.o.PA), (x) => (x == null ? "–" : x.toFixed(3)), { paint: true })],
-        ["Pts/G", num((r) => div(r.pts, r.o.G), f2)], ["xPts/G at starter PA", num((r) => r.xpg, f2, { paint: true, title: `Expected points per game if he got the plate appearances per game of a starter at his position (top ${teams} × lineup slots by PA)` })],
-        ["xPts at starter PA", num((r) => r.xfull, f0, { paint: true, title: "Expected points over a full starter's plate appearances at his position" })],
-        ["Rank", num((r) => r.rank, f0, { title: "Rank at the position by actual points", low: true })], ["What-if rank", num((r) => r.xrank, f0, { title: "Rank at the position by expected points at a starter's plate appearances", low: true })],
-        ["H → xH", { get: (r) => `${r.o.H} → ${r.n ? f0(r.n.H) : "–"}` }], ["TB → xTB", { get: (r) => `${r.o.TB} → ${r.n ? f0(r.n.TB) : "–"}` }],
-        ["xBA", num((r) => (r.n ? r.n.why.xba : null), (x) => fmtX(x))], ["xSLG", num((r) => (r.n ? r.n.why.xslg : null), (x) => fmtX(x))], ["PA", o("PA")], ["G", o("G")]);
-    } else {
-      const o = (k, fmt = f0) => num((r) => r.o[k], fmt);
-      cols.push(
-        ["Pts", num((r) => r.pts, f1)], ["uPts", num((r) => r.npts, f1, { paint: true, title: "Points with K and BB at his underlying rates, ER at his luck-neutral ERA and hits allowed at his xBA" })], ["Δ", num((r) => (r.npts == null ? null : r.npts - r.pts), fDelta, { paint: true })],
-        ["Rank", num((r) => r.rank, f0, { title: "Rank at the role by actual points", low: true })], ["What-if rank", num((r) => r.xrank, f0, { title: "Rank at the role by underlying points", low: true })],
-        ["Pts/start", num((r) => div(r.ptsS, r.starts.length), f2)], ["uPts/start", num((r) => (r.n ? div(r.n.ptsS, r.starts.length) : null), f2, { paint: true })],
-        ["Pts/IP", num((r) => div(r.pts, r.o.IP), f2)], ["uPts/IP", num((r) => div(r.npts, r.o.IP), f2, { paint: true })],
-        ["K → uK", { get: (r) => `${r.o.K} → ${r.n ? f0(r.n.K) : "–"}` }], ["BB → uBB", { get: (r) => `${r.o.BB} → ${r.n ? f0(r.n.BB) : "–"}` }],
-        ["H → xH", { get: (r) => `${r.o.H} → ${r.n ? f0(r.n.H) : "–"}` }], ["ER → nER", { get: (r) => `${r.o.ER} → ${r.n ? f0(r.n.ER) : "–"}` }],
-        ["uK%", num((r) => (r.n ? r.n.why.uk : null), f1)], ["uBB%", num((r) => (r.n ? r.n.why.ubb : null), f1, { low: true })], ["nERA", num((r) => (r.n ? r.n.why.nera : null), f2, { low: true })],
-        ["IP", num((r) => r.o.IP, (x) => fmtIP(x))], ["GS", o("GS")]);
-    }
-    return cols.map(([label, c]) => Object.assign({ label }, c));
-  }
 
-  function renderFTable(box) {
-    const f = state.f, y = f.year, wrap = box.querySelector(".ftable-wrap"), note = box.querySelector(".fnote");
-    if (!wrap) return;
-    wrap.innerHTML = "";
-    const F = fData(y), ds = histDataset(fDsKey(y));
-    if (!F || !ds) { wrap.append(el("p", "xempty", failed.has(fFile(y)) ? `No fantasy data for ${y} yet — run python3 build_fantasy.py ${y}.` : "Loading…")); return; }
-    const P = fpreset(), teams = P.teams || 10;
-    const lead = f.view === "leaders" || f.view === "trending";
-    let rows, spec = null;
-    if (lead) { const res = fLeadRows(y, f.grp); if (res.wait) { wrap.append(el("p", "xempty", res.wait)); note.textContent = ""; return; } rows = res.rows; spec = res.spec; }
-    else rows = fRows(y, f.grp);
-    // what-if numbers need the season's pool (underlying K / BB) and starters at each position
-    if (f.view === "whatif") withDataset(ds, () => withWindow(NOWIN, () => {
-      if (f.grp === "P") {
-        const pl = pool("P");
-        for (const r of rows) { r.n = fNeutralP(F, r.p, r.o, pl); r.npts = fPts(P.w.P, r.n); r.n.ptsS = r.n.games.filter((g) => g.GS).reduce((s, g) => s + fPts(P.w.P, g), 0); }
-      } else {
-        const st = {}; for (const pos of HIT_TABS.slice(1)) st[pos] = fStarters(rows, pos, teams);
-        for (const r of rows) {
-          r.n = fNeutralH(F, r.p, r.o); r.npts = r.n ? fPts(P.w.H, r.n) : null;
-          const pos = f.pos === "ALL" ? (r.p.primary || fPos(r.p)[0] || "DH") : f.pos, s = st[pos] || st.DH;
-          const rate = r.o.PA && r.npts != null ? r.npts / r.o.PA : null;
-          r.xpg = rate == null ? null : rate * s.pag; r.xfull = rate == null ? null : rate * s.pa;
-        }
-      }
-    }));
-    // ranks at the position / role (among everyone over the minimum), before search narrows the table
-    // Leaderboard: the minimum is the full season's, as on the site's own leaderboard (a range or split changes the numbers,
-    // not who is listed); Trending: playing time inside the window
-    const minOK = !lead ? fMinOK : f.view === "trending" ? (r) => (f.grp === "H" ? r.o.PA : r.o.IP) >= f.tmin[f.grp] : (r) => (f.grp === "H" ? r.S.PA : r.S.IP) >= (f.grp === "H" ? f.minH : f.minP);
-    const inPos = rows.filter((r) => fInPos(r.p, f.pos) && minOK(r));
-    if (f.view === "whatif") {
-      const act = inPos.map((r) => r.pts), what = inPos.map((r) => (f.grp === "P" ? r.npts : r.xfull));
-      for (const r of inPos) { r.rank = rankOf(act, r.pts); r.xrank = (f.grp === "P" ? r.npts : r.xfull) == null ? null : rankOf(what, f.grp === "P" ? r.npts : r.xfull); }
-    }
-    const qq = f.q.trim().toLowerCase();
-    let shown = inPos.filter((r) => !qq || r.p.name.toLowerCase().includes(qq) || (r.p.team || "").toLowerCase().includes(qq));
-    const cols = lead ? fLeadCols(f.grp, f.view === "trending") : fColumns(f.view, f.grp);
-    const sortKey = f.sort && cols.some((c) => c.label === f.sort) ? f.sort : cols[0].label;
-    const sc = cols.find((c) => c.label === sortKey);
-    const dir = f.dir === "asc" ? 1 : -1;
-    shown.sort((a, b) => { const x = sc.get(a), z = sc.get(b); if (x == null && z == null) return 0; if (x == null) return 1; if (z == null) return -1; return typeof x === "number" ? dir * (x - z) : dir * String(x).localeCompare(String(z)); });
-    // colour the rate columns by percentile within what is shown
-    const pcts = {};
-    for (const c of cols) if (c.paint) { const vals = shown.map((r) => c.get(r)); const oriented = vals.map((v) => (v == null ? null : c.low ? -v : v)); pcts[c.label] = percentiles(oriented); }
-    const fsig = ["f", f.view, f.grp, f.pos, f.year, f.q, sortKey, f.dir, f.minH, f.minP, fpreset().id, shown.length, JSON.stringify(spec)].join("|");
-    if (fsig !== state.pageSig) { state.pageSig = fsig; state.page = 1; }
-    const pg = pageWindow(shown.length);
-    const pagerTop = el("div", "pager"), PH = mobileView();
-    const redraw = () => renderFTable(box);
-    // a phone (Sean, 20 Oct 2026, mock 13): the top keeps the control row alone and the page numbers and Per page are the table's last row, the
-    // Leaderboard's grey bar — they had taken two rows over the table and a pager under it
-    if (!PH) renderPager(pagerTop, shown.length, pg, redraw);
-    if (pagerTop.childNodes.length) wrap.append(pagerTop);   // a phone's pager is the table's last row; the page's controls are the bar over the page (29 Oct 2026)
-    // B-Ref's table (Sean, 11 Oct 2026: "make all of the fantasy tables be the baseball reference table design"): Rk and Player frozen,
-    // Tm and Pos their own columns, the column names on the band with the sorted one lit, the sorted column (and Trend / Δ) filling its cells
-    const table = el("table", "sbt brt fbt"), thead = el("thead"), tr = el("tr");
-    // the over-header (16 Oct 2026): Points · Expected points · Playing time over the column names where the columns carry a group, a red rule
-    // where one ends (brTable's tr.over, by hand here since the header's cells are sort buttons)
-    const ends = new Set();
-    if (cols.some((c) => c.grp)) {
-      const over = el("tr", "over"), lead = el("th", "ge", ""); lead.colSpan = 4; over.append(lead);
-      for (let i = 0; i < cols.length;) { let j = i; while (j + 1 < cols.length && cols[j + 1].grp === cols[i].grp) j++;
-        const c = el("th", null, cols[i].grp || ""); if (j > i) c.colSpan = j - i + 1; if (j < cols.length - 1) { c.classList.add("ge"); ends.add(j); } over.append(c); i = j + 1; }
-      thead.append(over);
-    }
-    tr.append(el("th", "f1", "Rk"), el("th", "l f3", "Player"), el("th", null, "Tm"), el("th", "ge", "Pos"));
-    cols.forEach((c, j) => {
-      const th = el("th", ends.has(j) ? "ge" : null), on = c.label === sortKey, b = el("button", "h sortbtn" + (on ? " on" : ""), c.label); b.type = "button"; if (c.title) b.title = c.title;
-      if (on) { th.setAttribute("aria-sort", f.dir === "asc" ? "ascending" : "descending"); th.classList.add("lit"); }
-      b.addEventListener("click", () => { if (f.sort === c.label) f.dir = f.dir === "asc" ? "desc" : "asc"; else { f.sort = c.label; f.dir = c.low ? "asc" : "desc"; } renderFTable(box); });
-      th.append(b); tr.append(th);
-    });
-    thead.append(tr); table.append(thead);
-    const tbody = el("tbody");
-    shown.slice(pg.start, pg.end).forEach((r, k) => {
-      const i = pg.start + k;
-      const trr = el("tr"); trr.tabIndex = 0;
-      const who = el("td", "l nm f3"); who.append(el("span", "pbname", r.p.name)); { const ib = ilBadge(r.p, +y === +DATA.meta.season); if (ib) who.append(ib); }
-      trr.append(el("td", "rk f1", String(i + 1)), who, el("td", "c", r.p.team || ""), el("td", "c ge", fPos(r.p).join(", ") || r.p.primary || ""));
-      cols.forEach((c, j) => {
-        const v = c.get(r), td = el("td", c.num ? null : "c", c.fmt ? c.fmt(v) : String(v ?? "–"));
-        if (ends.has(j)) td.classList.add("ge");
-        // colour only what you're sorting by, plus the signed Trend / Δ — the whole cell, as on every B-Ref table
-        if (c.paint && v != null && (c.label === sortKey || c.label === "Trend" || c.label === "Δ")) { const pct = pcts[c.label][i]; if (pct != null) heatTd(td, pct); }
-        trr.append(td);
-      });
-      // the table's place is noted first: its card opens without a full render, and closing one redraws the table from the top
-      const open = () => openPlayer(r.p, { ds: fDsKey(y) === CUR.key ? null : fDsKey(y) });
-      trr.addEventListener("click", open); trr.addEventListener("keydown", (e) => { if (e.key === "Enter") open(); });
-      tbody.append(trr);
-    });
-    table.append(tbody);
-    const scroll = el("div", "fscroll brscroll"); scroll.append(table); wrap.append(scroll);
-    if (PH && shown.length) {
-      const go = (n) => { state.page = Math.min(pg.pages, Math.max(1, n)); redraw(); const y = wrap.getBoundingClientRect().top + window.scrollY - 8; if (window.scrollY > y) window.scrollTo({ top: y }); };
-      const bar = el("div", "fphbot"); if (pg.pages > 1) bar.append(pageNav(pg, go));
-      bar.append(perPageField((n) => { state.pageSize = n; state.page = 1; savePrefs(); redraw(); })); scroll.append(bar);
-    }
-    requestAnimationFrame(() => { const rk = table.querySelector("td.f1") || table.querySelector("th.f1"); if (rk) table.style.setProperty("--sbw1", rk.offsetWidth + "px");
-      const ov = table.querySelector("tr.over"); if (ov) table.style.setProperty("--overh", ov.offsetHeight + "px"); });   // Player freezes right after Rk; the column names pin under the over row
-    fFloatHead(wrap, scroll, table);
-    if (!shown.length) wrap.append(el("p", "xempty", "No players match."));
-    const wtxt = Object.entries(P.w[f.grp]).filter(([, v]) => Number(v)).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v}`).join(", ");
-    if (lead) { note.textContent = fLeadNote(P, wtxt, y, F, spec, shown.length); return; }
-    note.textContent = `${P.name}: ${wtxt || "no categories scored"}. ${y} official season stats through ${F.through}; ${shown.length} ${f.grp === "H" ? "hitters" : "pitchers"} with ${f.grp === "H" ? state.f.minH + "+ PA" : state.f.minP + "+ IP"}` +
-      (f.view === "whatif" ? (f.grp === "P" ? ". uPts: strikeouts and walks at his underlying rates (uK% and uBB% = the strikeout and walk rates his whiff, strike, zone and swing rates have historically come with), earned runs at his luck-neutral ERA, hits allowed at his Savant xBA; wins, saves, holds and quality starts as they happened. Per-start numbers scale each start by the same ratios."
-        : `. xPts: hits at his xBA (the directional model) and total bases at his xSLG (built from his skills; extra-base mix scaled to hit both) over his actual plate appearances; runs, RBI, walks, strikeouts and steals as they happened. Starter workload = the top ${teams} × lineup slots at the position by PA (OF 3), their average PA and PA per game.`) : ".");
-  }
 
-  // phone: a copy of the header row that sticks to the top of the screen while the page scrolls (it overlays the real
-  // header exactly while the table top is in view), kept aligned with the columns as the table is dragged sideways
-  function fFloatHead(wrap, scroll, table) {
-    const head = el("div", "fhead"), clip = el("div", "fhead-clip"), t2 = el("table", "sbt brt fbt fhead-table");
-    t2.append(table.tHead.cloneNode(true)); clip.append(t2); head.append(clip);
-    wrap.insertBefore(head, scroll);
-    const size = () => {
-      const src = table.tHead.querySelectorAll("th"), dst = t2.querySelectorAll("th");
-      src.forEach((th, i) => { const w = th.getBoundingClientRect().width + "px"; dst[i].style.width = w; dst[i].style.minWidth = w; dst[i].style.maxWidth = w; });
-      { const names = table.tHead.rows[table.tHead.rows.length - 1].cells; let cg = t2.querySelector("colgroup"); if (!cg) { cg = el("colgroup"); t2.insertBefore(cg, t2.firstChild); } cg.innerHTML = "";
-        for (const th of names) { const c = el("col"); c.style.width = th.getBoundingClientRect().width + "px"; cg.append(c); } }   // a fixed-layout table sizes its columns from the first row, and since the over-header (16 Oct 2026) that row is four colspans — the copy's name columns came out equal and sat off the real ones on a phone
-      t2.style.width = table.getBoundingClientRect().width + "px"; clip.style.width = scroll.clientWidth + "px";
-      const rk = table.querySelector("td.f1") || table.querySelector("th.f1"); if (rk) { table.style.setProperty("--sbw1", rk.offsetWidth + "px"); t2.style.setProperty("--sbw1", rk.offsetWidth + "px"); }   // Player freezes right after Rk in the copy too
-      clip.scrollLeft = scroll.scrollLeft;
-    };
-    requestAnimationFrame(size); setTimeout(size, 300);
-    scroll.addEventListener("scroll", () => { clip.scrollLeft = scroll.scrollLeft; }, { passive: true });
-    clip.addEventListener("scroll", () => { scroll.scrollLeft = clip.scrollLeft; }, { passive: true });
-    t2.addEventListener("click", (e) => { const b = e.target.closest("button.h"); if (!b) return; const i = [...t2.querySelectorAll("button.h")].indexOf(b); const real = table.tHead.querySelectorAll("button.h")[i]; if (real) real.click(); });
-  }
 
-  // ----- scoring settings: presets and the editor -----
-  function renderFSettings(box) {
-    const f = state.f;
-    const head = el("div", "fsethead"); head.append(el("h2", "ahead", "Scoring settings"));
-    box.append(head);
-    box.append(el("p", "hublead", "Any of ESPN's categories, any point values. The preset in use drives every fantasy page. Presets are saved in this browser."));
-    const list = el("div", "fpresets");
-    for (const p of fpresets()) {
-      const card = el("div", "fpreset"); if (p.id === fpreset().id) card.classList.add("inuse");
-      card.append(el("h3", null, p.name + (p.builtin ? " (built in)" : "")));
-      const summary = (g) => Object.entries(p.w[g] || {}).filter(([, v]) => Number(v)).map(([k, v]) => `${k} ${v > 0 ? "+" : ""}${v}`).join(", ") || "nothing";
-      card.append(el("p", null, `Hitting: ${summary("H")}`), el("p", null, `Pitching: ${summary("P")}`), el("p", "note", `${p.teams || 10}-team league`));
-      const btns = el("div", "fbtns");
-      const use = el("button", "btn", p.id === fpreset().id ? "In use" : "Use"); use.type = "button"; use.disabled = p.id === fpreset().id;
-      use.addEventListener("click", () => { fstore.current = p.id; fsave(); renderFantasy(); }); btns.append(use);
-      if (!p.builtin) { const ed = el("button", "btn btn-quiet", "Edit"); ed.type = "button"; ed.addEventListener("click", () => { f.edit = JSON.parse(JSON.stringify(p)); renderFantasy(); }); btns.append(ed); }
-      const dup = el("button", "btn btn-quiet", "Duplicate"); dup.type = "button";
-      dup.addEventListener("click", () => { f.edit = { id: "p" + Date.now().toString(36), name: p.name + " copy", teams: p.teams || 10, w: JSON.parse(JSON.stringify(p.w)) }; renderFantasy(); }); btns.append(dup);
-      if (!p.builtin) { const del = el("button", "btn btn-quiet", "Delete"); del.type = "button"; del.addEventListener("click", () => { if (!confirm(`Delete "${p.name}"?`)) return; fstore.presets = fstore.presets.filter((x) => x.id !== p.id); if (fstore.current === p.id) fstore.current = "espn"; fsave(); renderFantasy(); }); btns.append(del); }
-      card.append(btns); list.append(card);
-    }
-    const nw = el("button", "btn", "+ New preset"); nw.type = "button";
-    nw.addEventListener("click", () => { f.edit = { id: "p" + Date.now().toString(36), name: "My league", teams: 10, w: { H: {}, P: {} } }; renderFantasy(); });
-    box.append(list, nw);
-    if (f.edit) box.append(renderFEditor());
-  }
-  function renderFEditor() {
-    const f = state.f, e = f.edit;
-    const form = el("form", "feditor"); form.addEventListener("submit", (ev) => ev.preventDefault());
-    form.append(el("h3", null, fstore.presets.some((p) => p.id === e.id) ? "Edit preset" : "New preset"));
-    const top = el("div", "frow");
-    const nm = el("label", "field"); nm.append(el("span", null, "Name")); const ni = el("input"); ni.value = e.name; ni.addEventListener("input", () => { e.name = ni.value; }); nm.append(ni);
-    const tm = el("label", "field"); tm.append(el("span", null, "Teams")); const ti = el("input"); ti.type = "number"; ti.min = 2; ti.max = 30; ti.value = e.teams || 10; ti.addEventListener("change", () => { e.teams = Math.max(2, Number(ti.value) || 10); }); tm.append(ti);
-    top.append(nm, tm); form.append(top);
-    const grid = el("div", "fgrid");
-    for (const [g, title] of [["H", "Hitting"], ["P", "Pitching"]]) {
-      const col = el("div", "fcol"); col.append(el("h4", null, title));
-      for (const [k, label] of FCATS[g]) {
-        const row = el("label", "fcat"); row.append(el("span", "k", k), el("span", "l", label));
-        const inp = el("input"); inp.type = "number"; inp.step = "0.25"; inp.placeholder = "0"; inp.inputMode = "decimal"; inp.value = e.w[g] && e.w[g][k] != null && e.w[g][k] !== 0 ? e.w[g][k] : "";
-        inp.addEventListener("input", () => { e.w[g] = e.w[g] || {}; const v = Number(inp.value); if (inp.value === "" || !v) delete e.w[g][k]; else e.w[g][k] = v; });
-        row.append(inp); col.append(row);
-      }
-      grid.append(col);
-    }
-    form.append(grid);
-    const btns = el("div", "fbtns");
-    const sv = el("button", "btn", "Save preset"); sv.type = "submit";
-    sv.addEventListener("click", () => { e.name = (e.name || "").trim() || "My league"; const i = fstore.presets.findIndex((p) => p.id === e.id); if (i >= 0) fstore.presets[i] = e; else fstore.presets.push(e); fstore.current = e.id; f.edit = null; fsave(); poolsChanged(); renderFantasy(); });
-    const cx = el("button", "btn btn-quiet", "Cancel"); cx.type = "button"; cx.addEventListener("click", () => { f.edit = null; renderFantasy(); });
-    btns.append(sv, cx); form.append(btns);
-    return form;
-  }
 
   /* ---------- Appearance: colour scheme, type, light / dark ---------- */
   // Appearance ▸ Sync: connect this device to the gist with a key made once on GitHub (gist access only)
   function renderSyncBox() {
     const wrap = el("section", "syncbox");
     wrap.append(el("h3", "asub", "Sync across devices"));
-    wrap.append(el("p", "note", "Your fantasy scoring presets, stars, draft board and rankings, kept the same on every device you connect. They're saved in a private note on your GitHub. Colours and layout stay each device's own."));
+    wrap.append(el("p", "note", "Your fantasy scoring, added positions and old rankings lists, kept the same on every device you connect. They're saved in a private note on your GitHub. Colours and layout stay each device's own."));
     if (!sync.token) {
       const ol = el("ol", "syncsteps");
       const a = el("a", null, "Make a key on GitHub"); a.href = "https://github.com/settings/tokens/new?scopes=gist&description=Sean%27s%20Site%20sync"; a.target = "_blank"; a.rel = "noopener";
@@ -7598,7 +5983,7 @@
     const sb = renderSyncBox(), sh = sb.querySelector("h3"), sn = sb.querySelector(":scope > p.note");
     sb.id = "syncbox";
     if (sh) sh.remove(); if (sn) sn.remove();
-    row("Sync across devices", "Fantasy scoring, stars, the draft board and rankings, kept the same on every device you connect (a private note on your GitHub). Colours and layout stay each device's own.", sb);
+    row("Sync across devices", "Fantasy scoring, added positions and old rankings lists, kept the same on every device you connect (a private note on your GitHub). Colours and layout stay each device's own.", sb);
   }
   // Settings (Sean, 16 Oct 2026: "Make the three dots thing at the end one button dont have it drop the other stuff down and call it settings and
   // have the stat glossary, appearance, color key, and how this page works just be on that page and each be a different button at the top for it"):
@@ -11469,12 +9854,11 @@
   // page (renderExplore into #xboard), shown as a fixed window over the list with a backdrop, closed by ×, the backdrop or Escape
   // Movers too (Sean, 23 Oct 2026, Sheehan's page off Movers: "Can this be the same x in the top right below the filter like on the leaderboard"):
   // a pitcher's row, or a hitter's name in the flaw popup, opens the same popup over Movers in place of his page with "‹ Back to movers"
-  const POP_MODES = ["leaderboard", "trending", "flaws", "bullpens", "league", "home", "rankings", "draft", "pitches", "fantasy", "claude", "planner", "eligibility", "settings", "mock"];   // every page but the search (Sean, 19 Nov 2026); the Mock draft room too (27 Nov 2026)
+  const POP_MODES = ["leaderboard", "trending", "flaws", "bullpens", "home", "settings", "mock"];   // every page but the search (Sean, 19 Nov 2026); the Mock draft room too (27 Nov 2026)
   let xPop = false, xPopNew = false, xPopList = null;
   const pageNow = () => state.mode === "player" || xPop;   // where a page was opened from: the list page, its scroll and its rows' box; the page last drawn
-  const BACK_LABEL = { leaderboard: "leaderboard", trending: "leaderboard", rankings: "rankings", draft: "draft board", pitches: "Pitching+", fantasy: "fantasy", home: "home",
-                       claude: "Claude rankings", planner: "planner", eligibility: "eligibility", callups: "Call-up Watch", compare: "compare", mock: "mock draft", trends: "League Trends", settings: "settings", flaws: "movers", bullpens: "bullpens" };
-  const BACK_MODES = ["leaderboard", "trending", "rankings", "draft", "pitches", "fantasy", "flaws", "bullpens"];   // the list pages Back returns to
+  const BACK_LABEL = { leaderboard: "leaderboard", trending: "leaderboard", home: "home", mock: "mock draft", settings: "settings", flaws: "movers", bullpens: "bullpens" };
+  const BACK_MODES = ["leaderboard", "trending", "flaws", "bullpens"];   // the list pages Back returns to
   function markBack() {
     if (state.mode === "player") return;                      // from one page to another: the first list is still where Back goes
     if (!BACK_MODES.includes(state.mode)) { backAt = null; return; }   // home and the search give no Back (Sean, 8 Oct 2026: "get rid of the home button")
@@ -11689,9 +10073,6 @@
     if (p.type === "P") { const side = stuffSide() ? "stuff" : "raw", sb = el("button", "pgside", side === "stuff" ? "Stuff" : "Raw"); sb.type = "button"; sb.setAttribute("aria-label", "Raw or stuff");
       cellOf(ddList(sb, [["raw", "Raw"], ["stuff", "Stuff"]], side, (k) => { state.cardSide = k; savePrefs(); render(); }, "side")); }
     if (o.entry && !isMulti(o.key)) { const fb = filtersTog(p, true).querySelector(".phfilt"); fb.textContent = "Filters"; cellOf(fb); }
-    { const wk = p.type + p.id, wb = el("button", "segbtn small pgwatch", watchSet[wk] ? "★ Watching" : "☆ Watch"); wb.type = "button"; wb.title = "Track him on Home with his injury status and numbers";
-      wb.addEventListener("click", (e) => { e.stopPropagation(); if (watchSet[wk]) delete watchSet[wk]; else watchSet[wk] = 1; save(WATCH_LS, watchSet); wb.textContent = watchSet[wk] ? "★ Watching" : "☆ Watch"; });
-      inWin.push(["Watch list", wb]); }   // in the Filters window, not the control row (Sean, 17 Nov 2026)
     for (const b of crow.querySelectorAll("button:not(:disabled)")) b.append(el("span", "pgchev", "▾"));
     // the popup's × on a strip of its own across the bar's top, so the headshot, name, bio and Filters / Raw sit exactly as they do without it, just
     // lower (Sean, 13 Oct 2026: "the player head shot name and bio are in the same position in comparison to the filters and raw vs stuff button when
@@ -13189,7 +11570,7 @@
   function renderToolSummary() {
     const g = groupFor(state.pos), pit = isPitcherGroup(g), unit = pit ? "IP" : "PA";
     const sortSel = $("sort"), opt = sortSel.options[sortSel.selectedIndex];
-    const stats = [customOrder() ? "my order" : opt ? `by ${opt.textContent.replace(/ pctl$/, "")}` : "", boardOn() ? "" : `${colsFor(g).length} stats`].filter(Boolean).join(" · ");   // the board shows no stats
+    const stats = [(opt ? `by ${opt.textContent.replace(/ pctl$/, "")}` : ""), `${colsFor(g).length} stats`].filter(Boolean).join(" · ");   // the board shows no stats
     const bits = [];
     if (state.mode === "leaderboard") { if (state.lbSplit.hand !== "all") bits.push(`vs ${state.lbSplit.hand}H${pit ? "B" : "P"}`); if (state.lbSplit.venue !== "all") bits.push(state.lbSplit.venue); }
     if (state.mode === "trending") { const t = trendCfg(); bits.push(t.unit === "days" ? `last ${t.days} days` : `last ${t[t.unit]} ${unit}`); bits.push(`${trendMin()}+ ${unit} in span`); }
@@ -13197,7 +11578,7 @@
     if (state.mode === "leaderboard" && lbKey() !== CUR.key) { const ds = histDataset(lbKey()); if (ds && (ds.refPA < 100 || ds.minScale > 1)) bits.push(`(${withDataset(ds, () => effMin(g))}+ ${ds.multi && !ds.each ? "over the span" : "here"})`); }
     // editing ranks: the row belongs to the tier tools; the Leaderboard and Trending show no summary at all since the minimal
     // pass 4 (Sean, 30 Sep 2026) — the Filters count and the column header already say it
-    $("tsum").hidden = state.editRanks || state.mode === "leaderboard" || state.mode === "trending";
+    $("tsum").hidden = state.mode === "leaderboard" || state.mode === "trending";
     $("teambtn").textContent = teamLabel(state.teamF); $("teambtn").classList.toggle("on", !!state.teamF); $("teamclear").hidden = !state.teamF;
     // the one visible line: the tab, the season if it isn't this one, the team filter, then everything in effect
     const tab = TAB_LABEL[state.pos] || state.pos;
@@ -13313,17 +11694,10 @@
     const w = el("div", "textmodal panel");
     const h2 = el("h2", null, "Position"); h2.id = "modal-title"; w.append(h2);
     const sel = new Set(posSel());
-    if (lgOwn) {   /* the connected league's filter: all players, only the available, or only mine */
-      const lw = el("div", "psec lgfilt"); lw.append(el("h4", null, "My league · " + (lgOwn.name || "connected")));
-      const sg = el("div", "seg");
-      for (const [v, lab] of [["all", "Everyone"], ["avail", "Available"], ["mine", "My team"]]) { const b = el("button", "segbtn" + (lgFilt.v === v ? " on" : ""), lab); b.type = "button"; b.addEventListener("click", () => { lgFilt.v = v; save(LGF_LS, v); render(); }); sg.append(b); }
-      lw.append(sg, el("p", "note", "From the league as it was last read (open the League tab to refresh). Taken players are marked \"owned\" on the list.")); w.append(lw);
-    }
-    const drafted = draftedIds(), hide = state.mode === "draft" && !state.showDrafted;
-    const withTail = manualOrder(), trending = state.mode === "trending";
+    const trending = state.mode === "trending";
     const count = (pos) => {
       const g = groupFor(pos);
-      const n = () => pool(g).list.concat(withTail || trending ? pool(g).tail : []).filter((p) => inPos(p, pos) && teamOK(p) && !(hide && drafted.has(p.id))).length;
+      const n = () => pool(g).list.concat(trending ? pool(g).tail : []).filter((p) => inPos(p, pos) && teamOK(p)).length;
       return trending ? withWindow(trendWin(g), n) : n();
     };
     for (const [name, list] of [["Hitters", HIT_TABS], ["Pitchers", PIT_TABS]]) {
@@ -13345,35 +11719,6 @@
     }
     w.append(el("p", "note", "Tick as many as you like — the list is everyone eligible at any of them, and the percentiles come from the first one's pool. Hitters and pitchers can't be mixed, and picking both starters and relievers just gives you all pitchers."));
     body.append(w);
-  }
-  function renderFilterPanel() {
-    parkControls();
-    const body = panelOpen();
-    const g = groupFor(state.pos), pit = isPitcherGroup(g);
-    const w = el("div", "textmodal panel");
-    const h2 = el("h2", null, "Filters"); h2.id = "modal-title"; w.append(h2);
-    const sec = (title, ...nodes) => { const b = el("div", "psec"); b.append(el("h4", null, title)); const r = el("div", "prow"); r.append(...nodes); b.append(r); return b; };
-    w.append(sec("Player", $("searchbox"), $("teamctl")));
-    if (state.mode === "leaderboard") w.append(sec("Season and level", $("lbseason")));
-    // the minimum sits beside Sort by (Sean, 30 Sep 2026: "the PA qualification ... next to the sort by option"); Trending's is
-    // playing time inside its span, Rankings and the Draft board list everyone
-    const sf = $("sortfield"), sorting = !customOrder(), trending = state.mode === "trending";
-    const minNode = trending ? $("trendminfield") : noMin() ? null : $("minfield");   // the Min box is back in the panel (Sean, 6 Oct 2026: "in the area where the order by was put the min IP filter in there")
-    if (sorting || pit || minNode) {
-      const b = el("div", "psec"); b.append(el("h4", null, onePage() ? "Minimum" : "Order and minimum"));
-      const r = el("div", "prow"); if (sorting && !onePage()) r.append(sf); if (minNode) r.append(minNode);   // no Sort by on the Leaderboard — the column tapped sorts (Sean, 6 Oct 2026) if (pit) r.append($("reffield"));
-      if (!onePage()) r.append(perPageField((n) => { state.pageSize = n; state.page = 1; savePrefs(); renderRows(); }));   // the Leaderboard's Per page is in the bar under its table
-      b.append(r);
-      if (minNode && !trending) b.append(el("p", "note", lbMulti() ? "The minimum is per season; a combined span multiplies it by the seasons in it." : `The minimum is who is listed; percentiles are always against ${pit ? "pitchers with 300+ batters faced" : "hitters with 300+ PA"} on the season.`));
-      if (pit) b.append(el("p", "note", "Rank vs sets the pool a pitcher's percentiles are measured against — his own (starters or relievers) or all pitchers."));
-      w.append(b);
-    }
-    const row = el("div", "row");
-    const done = el("button", "btn", "Done"); done.type = "button"; done.addEventListener("click", () => closePanel(false));
-    const clear = el("button", "btn btn-quiet", "Clear"); clear.type = "button"; clear.title = "Name and team";
-    clear.addEventListener("click", () => { state.q = ""; $("search").value = ""; state.teamF = null; state.expanded = null; savePrefs(); render(); });
-    row.append(done, clear); popFoot(body, w, row);
-    renderTabs(); renderSortSelect(); renderRef(); renderMin(); renderLbTools(); renderTrendTools();
   }
   // the buttons under a tab: pinned under the scrolling part in the Filters dropdown, so they never move either
   // In the Filters dropdown changes apply as they're made, so its foot is one small "Clear" link (minimal pass 8, Sean, 30 Sep
@@ -13521,7 +11866,6 @@
     const reset = el("button", "btn btn-quiet", "Reset to defaults"); reset.type = "button"; reset.addEventListener("click", () => { state.tbl = { heat: false, band: true, sortHl: true, density: "comfortable", numbers: "auto" }; apply(); });
     row.append(done, reset); popFoot(body, w, row);
   }
-  $("ranksortclear").addEventListener("click", () => { state.rankSort = false; savePrefs(); render(); });
   $("pop-close").addEventListener("click", () => closePanel(false));
   document.addEventListener("click", (e) => {            // clicking away from a dropdown applies it and puts it away
     if (!POPPED.has(state.panel)) return;
@@ -13532,7 +11876,6 @@
   });
   window.addEventListener("resize", placePop);
   window.addEventListener("scroll", placePop, true);
-  $("listsbtn").addEventListener("click", () => openPanel("lists"));
   $("ddays").addEventListener("change", (e) => { const n = Math.max(0, Math.round(Number(e.target.value) || 0)); state.win = n ? { from: daysBack(n), to: "", last: "", days: n } : { from: "", to: "", last: "" }; state.expanded = null; render(); });
   $("ddays").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
 
@@ -13550,7 +11893,7 @@
      replacement, averaged with the early 2027 lists published so far (hist/adp-2027.js: ESPN's and Yahoo's top 50 / 25, CBS's
      position ranks, RotoWire's first 2027 draft by position — the position lists are placed where that position's n-th player
      falls in the projection). Auction dollars are the same value over replacement priced for the room's teams, roster and cap.
-     The "Proj" column is the projection under your own scoring (Fantasy ▸ Scoring settings). Settings and a draft in progress
+     The "Proj" column is the projection under your own scoring . Settings and a draft in progress
      are kept on this device (draft2027.mock / draft2027.mockdraft); leaving the page pauses the clock. */
   const MK_SLOTS = [["C", "C"], ["1B", "1B"], ["2B", "2B"], ["3B", "3B"], ["SS", "SS"], ["MI", "2B/SS"], ["CI", "1B/3B"], ["OF", "OF"], ["UTIL", "UTIL"],
                     ["SP", "SP"], ["RP", "RP"], ["P", "P"], ["BN", "Bench"]];
@@ -14605,7 +12948,7 @@
     w.append(rs);
     { const s = el("select", "mksel"); for (const p of fpresets()) { const o = el("option", null, p.name); o.value = p.id; o.selected = p.id === mkScoring().id; s.append(o); }
       s.addEventListener("change", () => { mkSet.scoring = s.value; mkSaveSet(); });
-      row("Scoring", s, "Your saved scoring settings (Fantasy ▸ Scoring settings): the Proj column, the draft order every team follows and the final standings all use it."); }
+      row("Scoring", s, "Your saved scoring settings : the Proj column, the draft order every team follows and the final standings all use it."); }
     const go = el("button", "btn mkgo", "Start draft"); go.type = "button"; go.disabled = !mkSlotList(mkSet.roster).length; go.addEventListener("click", mkStart); w.append(go);
     { const AD = window.DRAFT_ADP27; if (AD) { const s = el("details", "mksrc"); s.append(el("summary", null, "Where the 2027 ADP comes from"));
       s.append(el("p", "note", "The draft order is the median of the 2027 rankings published so far, weighted: ESPN's points-league top 300 (30 Oct) counts double, a July list half. The rest are category-league rankings, so a closer or a base stealer can sit differently from a points league's view — Proj is this site's own projection under your scoring. A player no list names is placed by the projection, behind the listed players at his rank."));
@@ -15078,873 +13421,6 @@
     const pk = el("details", "mksrc"); pk.append(el("summary", null, "Every pick · rewind from any of them")); pk.append(mkSidePane("log"));
     w.append(brd, pk, pin, again); box.append(w);
   }
-  /* ---------- League (Sean, 11 Nov 2026: "Can you add in an ability to connect to fantasy leagues on like whatever site and do it similar to this
-     site https://kaizenschanz.github.io/papa-board/ I want to be able to have it as a separate tab", then "Add it to the baseball site for now") ----------
-     A tab of its own (#league: the header and the phone's bottom bar). Connect a league by its link or ID and the page reads it from the platform in
-     the browser — nothing is built for it. ESPN first: its league API (lm-api-reads.fantasy.espn.com) answers a page on any site for a league that is
-     viewable to the public; a private one answers 401, and the page asks once more with the browser's own ESPN sign-in (credentials: include — a
-     computer signed in to ESPN that allows the cookie gets in, an iPhone doesn't), then says how the League Manager opens it up. Yahoo needs a sign-in
-     a static site can't hold; Fantrax's and Sleeper's APIs are open too and can follow. The league's players come as ESPN ids: hist/ids.js
-     (tools/build_ids.py, Smart Fantasy Baseball's player-ID map) turns them into MLB ids, and a name-and-club match covers the rest.
-     Four views: My team (his roster with the site's numbers and the 2027 projection under the league's scoring, the best pickups on the wire), League
-     (standings with all-play luck, category standings, this period's matchups, 2027 on paper), Free agents (the site's players no team has, best
-     first) and Draft (the league's board; Send to Draft mode copies the room — teams, budget, picks — into Draft mode, and a live draft keeps it in
-     step every 5 s, as the reference board polls its draft). The connections are draft2027.league (in SYNC_KEYS, so they follow him); what he's
-     looking at is draft2027.leagueui, per device. */
-  const LG_LS = "draft2027.league", LGU_LS = "draft2027.leagueui";
-  /* League-aware lists (Sean's recommendation, 12 Nov 2026): whenever a connected league is read, who owns whom is kept (per device) so every list can mark
-     his players, grey out the taken and filter to the available. The cache is MLB ids; a player ESPN lists that the crosswalk can't place isn't in it. */
-  const WATCH_LS = "draft2027.watch"; const watchSet = load(WATCH_LS, {});
-  const LGO_LS = "draft2027.lgown", LGF_LS = "draft2027.lgf";
-  let lgOwn = load(LGO_LS, null); const lgFilt = { v: load(LGF_LS, "all") };
-  function lgCacheOwn(L, c) {
-    try {
-      const mine = lgMine(L, c), mset = new Set(); if (mine) for (const r of mine.roster) { const m = lgMatch(r); if (m.mlb) mset.add(String(m.mlb)); }
-      const taken = [...lgTaken(L)].map(String);
-      lgOwn = { taken, mine: [...mset], name: L.name || (c && c.name) || "", at: Date.now() }; save(LGO_LS, lgOwn);
-    } catch (e) { console.warn("league cache", e); }
-  }
-  function lgCacheSoon(L, c) { lgIdsEnsure(); let n = 0; const go = () => { if (window.DRAFT_IDS || ++n > 40) lgCacheOwn(L, c); else setTimeout(go, 250); }; go(); }   /* once the id crosswalk is in */
-  const ownOf = (p) => { if (!lgOwn || !p || !p.id) return null; const k = String(p.id); return lgOwn.mine.includes(k) ? "mine" : lgOwn.taken.includes(k) ? "taken" : null; };
-  const lgOwnSets = () => { if (!lgOwn) return null; if (!lgOwn._s) Object.defineProperty(lgOwn, "_s", { value: { m: new Set(lgOwn.mine), t: new Set(lgOwn.taken) }, enumerable: false }); return lgOwn._s; };
-  const lgStore = Object.assign({ list: [], cur: 0 }, load(LG_LS, {}));
-  if (!Array.isArray(lgStore.list)) lgStore.list = [];
-  const lgUI = Object.assign({ view: "team", faPos: "H", faSort: "proj", dTeam: "all", feed: false, faN: 50 }, load(LGU_LS, {}));
-  const privateKey = "draft2027.localESPN";
-  const localLeague = load(privateKey, null);
-  if (localLeague?.privateRead) {
-    lgStore.list.push(localLeague);
-    if (localLeague.selected) lgStore.cur = lgStore.list.length-1;
-  }
-  const lgSave = () => {
-    const selected = lgStore.list[lgStore.cur];
-    const list = lgStore.list.filter(x => !x.privateRead);
-    const priv = lgStore.list.find(x => x.privateRead);
-    save(privateKey, priv ? {...priv, selected:priv===selected} : null);
-    if (list.length || load(LG_LS,null)) save(LG_LS, {list,cur:Math.max(0,list.indexOf(selected))});
-  }, lgUISave = () => save(LGU_LS, lgUI);
-  const LG_TABS = [["team", "My team"], ["league", "League"], ["history", "League history"], ["fa", "Free agents"], ["trade", "Trade"], ["draft", "Draft"]];
-  const lgConn = () => lgStore.list[lgStore.cur] || lgStore.list[0] || null;
-  // ESPN's numbers for its lineup slots, positions and clubs (the espn-api project's maps, checked against live leagues)
-  const ESPN_SLOT = { 0: "C", 1: "1B", 2: "2B", 3: "3B", 4: "SS", 5: "OF", 6: "2B/SS", 7: "1B/3B", 8: "LF", 9: "CF", 10: "RF", 11: "DH", 12: "UTIL", 13: "P", 14: "SP", 15: "RP", 16: "BE", 17: "IL", 19: "IF" };
-  const ESPN_POS = { 1: "SP", 2: "C", 3: "1B", 4: "2B", 5: "3B", 6: "SS", 7: "OF", 8: "OF", 9: "OF", 10: "DH", 11: "RP" };
-  const ESPN_TEAM = [null, "BAL", "BOS", "LAA", "CWS", "CLE", "DET", "KC", "MIL", "MIN", "NYY", "ATH", "SEA", "TEX", "TOR", "ATL", "CHC", "CIN", "HOU", "LAD", "WSH", "NYM", "PHI", "PIT", "STL", "SD", "SF", "COL", "MIA", "AZ", "TB"];
-  const ESPN_INJ = { SEVEN_DAY_DL: "IL7", TEN_DAY_DL: "IL10", FIFTEEN_DAY_DL: "IL15", SIXTY_DAY_DL: "IL60", DAY_TO_DAY: "DTD", OUT: "OUT", SUSPENSION: "SUSP", BEREAVEMENT: "BRV", PATERNITY: "PAT", INJURY_RESERVE: "IL" };
-  // ESPN's stat ids → the site's scoring categories (FCATS), for a points league's scoring; and every id's short name, for a categories league
-  const ESPN_STAT = { H: { 0: "AB", 1: "H", 3: "2B", 4: "3B", 5: "HR", 6: "XBH", 7: "1B", 8: "TB", 10: "BB", 11: "IBB", 12: "HBP", 13: "SF", 14: "SH", 16: "PA", 20: "R", 21: "RBI", 23: "SB", 24: "CS", 25: "SBN", 26: "GIDP", 27: "K", 31: "CYC", 68: "PO", 69: "A", 70: "OFA", 72: "E", 73: "DPT", 81: "G" },
-                      P: { 32: "G", 33: "GS", 34: "OUT", 35: "BF", 36: "NP", 37: "H", 39: "BB", 40: "IBB", 42: "HBP", 44: "R", 45: "ER", 46: "HR", 48: "K", 50: "WP", 51: "BK", 52: "PK", 53: "W", 54: "L", 56: "SVO", 57: "SV", 58: "BS", 60: "HD", 62: "CG", 63: "QS", 65: "NH", 66: "PG", 83: "SVHD" } };
-  const ESPN_STAT_NAME = { 0: "AB", 1: "H", 2: "AVG", 3: "2B", 4: "3B", 5: "HR", 6: "XBH", 7: "1B", 8: "TB", 9: "SLG", 10: "BB", 11: "IBB", 12: "HBP", 13: "SF", 14: "SH", 16: "PA", 17: "OBP", 18: "OPS", 20: "R", 21: "RBI", 23: "SB", 24: "CS", 25: "NSB", 26: "GIDP", 27: "K", 31: "CYC",
-                           32: "G", 33: "GS", 34: "IP", 35: "BF", 36: "Pitches", 37: "H", 38: "OBA", 39: "BB", 40: "IBB", 41: "WHIP", 42: "HBP", 44: "R", 45: "ER", 46: "HR", 47: "ERA", 48: "K", 49: "K/9", 50: "WP", 51: "BK", 52: "PK", 53: "W", 54: "L", 55: "W%", 56: "SVO", 57: "SV",
-                           58: "BS", 59: "SV%", 60: "HD", 62: "CG", 63: "QS", 65: "NH", 66: "PG", 67: "TC", 68: "PO", 69: "A", 70: "OFA", 71: "FPCT", 72: "E", 73: "DP", 81: "G", 82: "K/BB", 83: "SV+HD" };
-  const ESPN_RATE3 = new Set([2, 9, 17, 18, 38, 55, 59, 71]), ESPN_RATE2 = new Set([41, 47, 49, 82]);
-  // The extension only accepts a fixed read of the league approved in its popup.
-  const LG_EXT = "imjlamkfnnokpkdngfjpjikogngjdcdn";
-  function privateRead(id) {
-    return new Promise((resolve, reject) => {
-      const fail = code => reject({status:0, privateError:code});
-      if (!window.chrome?.runtime?.sendMessage) return fail("missing");
-      const timer = setTimeout(() => fail("network"), 20000);
-      try {
-        window.chrome.runtime.sendMessage(LG_EXT, {type:"league.read", id:id || ""}, response => {
-          clearTimeout(timer);
-          if (window.chrome.runtime.lastError || !response) return fail("missing");
-          if (!response.data) return fail(response.error || "format");
-          resolve(response.data);
-        });
-      } catch { clearTimeout(timer); fail("missing"); }
-    });
-  }
-  function privateError(code) {
-    if (code === "missing") return "Install or enable League Sync in this Chrome profile, then reload this tab.";
-    if (code === "permission") return "Open your ESPN baseball league and click the League Sync extension to authorize this league.";
-    if (code === "401" || code === "403") return "ESPN denied access. Sign in and open the league in this Chrome profile, then reconnect from the extension. Your league can stay private.";
-    if (code === "404") return "ESPN couldn’t find this season. Reconnect from the extension and check the season.";
-    if (code === "format") return "ESPN returned an incomplete league. Check the season and that your teams are listed on ESPN.";
-    if (code === "network") return "ESPN didn’t return league data. Check your connection and ESPN sign-in, then retry.";
-    return "ESPN responded with " + code + ". Please try again later.";
-  }
-  async function privateConnect() {
-    if (lgForm.busy) return;
-    lgAdding = true;
-    lgFormReset();
-    const form = lgForm;
-    form.busy = true;
-    render();
-    try {
-      const L = espnNorm(await privateRead());
-      L.privateRead = true;
-      form.found = {L};
-    } catch (e) {
-      form.err = true;
-      form.msg = privateError(e.privateError || "format");
-    }
-    form.busy = false;
-    if (lgForm === form) render();
-  }
-  const ESPN_API = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/flb/seasons/";
-  const LG_Q = ["mSettings", "mTeam", "mRoster", "mMatchupScore", "mStandings", "mDraftDetail", "mStatus"].map((v) => "view=" + v).join("&");
-  // one request; a 401 is asked once more with the browser's ESPN cookies (a page on another site may send them where the browser allows it)
-  async function espnGet(id, y, q, cred) {
-    let r;
-    try { r = await fetch(`${ESPN_API}${y}/segments/0/leagues/${encodeURIComponent(id)}?${q}`, { cache: "no-cache", credentials: cred ? "include" : "omit", ...(window.AbortSignal?.timeout ? {signal: AbortSignal.timeout(15000)} : {}) }); }
-    catch (e) { return { ok: false, status: cred ? 401 : 0 }; }   // a refused credentialed retry is still "private"
-    if (r.status === 401 && !cred) return espnGet(id, y, q, true);
-    if (!r.ok) return { ok: false, status: r.status };
-    try { return { ok: true, status: 200, json: await r.json() }; } catch (e) { return { ok: false, status: 0 }; }
-  }
-  // the league's newest season: next year's once ESPN renews it (late winter), else this one's
-  async function espnLeague(id) {
-    const tried = [];
-    for (const y of [DATA.meta.season + 1, DATA.meta.season]) {
-      const r = await espnGet(id, y, LG_Q); tried.push(y);
-      if (r.ok) return r.json;
-      if (r.status !== 404) throw { status: r.status, tried };
-    }
-    throw { status: 404, tried };
-  }
-  const lgErrText = (e, id) => e.privateError ? privateError(e.privateError) : (e.status === 401 ? `ESPN restricted access to league ${id}. For a private league, open the league in Chrome and connect through League Sync.`
-    : e.status === 404 ? `ESPN has no baseball league ${id} for ${(e.tried || []).join(" or ")}. Check the ID in your league's address: fantasy.espn.com/baseball/league?leagueId=…`
-    : e.status ? `ESPN answered ${e.status} for league ${id}. Try again in a minute.` : "Couldn't reach ESPN. Check the connection and try again.");
-  // the league as the page uses it, whatever the platform
-  function espnNorm(d) {
-    const s = d.settings || {}, sc = s.scoringSettings || {}, dr = s.draftSettings || {}, rs = s.rosterSettings || {}, sch = s.scheduleSettings || {}, st = d.status || {}, dd = d.draftDetail || {};
-    const type = sc.scoringType || "", points = /POINTS/.test(type);
-    const slots = {}; for (const [k, n] of Object.entries(rs.lineupSlotCounts || {})) { const lab = ESPN_SLOT[k]; if (n > 0 && lab) slots[lab] = (slots[lab] || 0) + n; }
-    const who = new Map();
-    const teams = (d.teams || []).map((t) => {
-      const o = (t.record || {}).overall || {};
-      const roster = ((t.roster || {}).entries || []).map((e) => {
-        const pl = (e.playerPoolEntry || {}).player || {}, inj = pl.injuryStatus && pl.injuryStatus !== "ACTIVE" ? pl.injuryStatus : null;
-        const r = { eid: e.playerId, name: pl.fullName || "", slot: ESPN_SLOT[e.lineupSlotId] || "BE", tm: ESPN_TEAM[pl.proTeamId] || "FA", pos: ESPN_POS[pl.defaultPositionId] || "",
-                    elig: [...new Set((pl.eligibleSlots || []).map((x) => ({ 8: "OF", 9: "OF", 10: "OF" }[x] || ESPN_SLOT[x])).filter((x) => ["C", "1B", "2B", "3B", "SS", "OF", "DH", "SP", "RP"].includes(x)))],
-                    inj: ESPN_INJ[inj] || (inj ? "IL" : null), injFull: inj, acq: e.acquisitionType || "", team: t.id };
-        who.set(r.eid, r); return r;
-      });
-      return { id: t.id, name: (t.name || [t.location, t.nickname].filter(Boolean).join(" ") || `Team ${t.id}`).trim(), abbrev: t.abbrev || "",
-               w: o.wins || 0, l: o.losses || 0, t: o.ties || 0, pf: o.pointsFor || 0, pa: o.pointsAgainst || 0, gb: o.gamesBack || 0,
-               seed: t.playoffSeed || 0, fin: t.rankCalculatedFinal || t.rankFinal || 0, vals: t.valuesByStat || {}, roster };
-    });
-    const side = (x) => (x ? { id: x.teamId, pts: x.totalPoints || 0, cw: (x.cumulativeScore || {}).wins || 0, cl: (x.cumulativeScore || {}).losses || 0, ct: (x.cumulativeScore || {}).ties || 0 } : null);
-    const games = (d.schedule || []).map((m) => ({ per: m.matchupPeriodId, tier: m.playoffTierType || "NONE", win: m.winner || "UNDECIDED", h: side(m.home), a: side(m.away) }));
-    const picks = (dd.picks || []).filter((p) => p.playerId > 0).map((p) => ({ n: p.overallPickNumber, rd: p.roundId, rp: p.roundPickNumber, team: p.teamId, eid: p.playerId, price: p.bidAmount || 0, keeper: !!p.keeper }));
-    return { pf: "espn", id: String(d.id), season: d.seasonId, name: s.name || `League ${d.id}`, size: s.size || teams.length, type, points,
-             items: (sc.scoringItems || []).map((x) => ({ id: x.statId, pts: x.points || 0, rev: !!x.isReverseItem })),
-             slots, teams, games, who, per: st.currentMatchupPeriod || 0, regPer: sch.matchupPeriodCount || 0, playoffTeams: sch.playoffTeamCount || 0,
-             over: (st.latestScoringPeriod || 0) > (st.finalScoringPeriod || 1e9),
-             draft: { type: dr.type || "", budget: dr.auctionBudget || 0, date: dr.date || 0, done: !!dd.drafted, live: !!dd.inProgress, picks } };
-  }
-  const lgTypeWord = (L) => ({ H2H_POINTS: "H2H points", H2H_CATEGORY: "H2H categories", H2H_MOST_CATEGORIES: "H2H most categories", ROTO: "Rotisserie", TOTAL_POINTS: "Season points" }[L.type] || L.type.toLowerCase().replace(/_/g, " "));
-  // the league in view: {key, L, at, err, busy}; a refresh keeps the last copy on screen
-  let lgData = null, lgTimer = null;
-  const lgKeyOf = (c) => (c ? `${c.privateRead ? "local" : c.pf}:${c.id}` : "");
-  // Only this browser retains the two historical snapshots. They are never in SYNC_KEYS.
-  const LG_YEARS = [2025, 2026];
-  const lgYearKey = (id, year) => "draft2027.espnHistory." + id + "." + year;
-  let lgArchiveView = null, lgHistoryWarning = "";
-  function lgForgetYears(id) {
-    try {localStorage.removeItem(lgRecordKey({id,privateRead:true}));} catch {}
-    lgArchiveView = null;
-    for (const y of LG_YEARS) try { localStorage.removeItem(lgYearKey(id,y)); } catch {}
-  }
-  function lgYear(c, y) {
-    if (!c?.privateRead) return null;
-    const item = load(lgYearKey(c.id,y), null);
-    if (!item || item.L?.id !== c.id || +item.L.season !== y || !Array.isArray(item.L.teams) || !Array.isArray(item.L.draft?.picks)) return null;
-    item.L.who = new Map(item.L.teams.flatMap(t => t.roster.map(r => [r.eid,r])));
-    return item;
-  }
-  // Keep a small standings archive independent of the two full draft snapshots.
-  const lgRecordKey=c=>"draft2027.standings."+lgKeyOf(c);
-  let lgRecordFilter={key:"",year:0};
-  function lgChampion(L){
-    const games=L.games.filter(g=>g.tier==="WINNERS_BRACKET");
-    const last=Math.max(0,...games.map(g=>g.per));
-    const finals=games.filter(g=>g.per===last && g.h?.id && g.a?.id);
-    const lost=new Set(games.filter(g=>g.per<last).map(g=>g.win==="HOME"?g.a?.id:g.win==="AWAY"?g.h?.id:null));
-    const title=finals.filter(g=>!lost.has(g.h.id)&&!lost.has(g.a.id));
-    const ranked=L.teams.filter(t=>t.fin===1);
-    const finished=L.over || +L.season<new Date().getFullYear();
-    const completeBracket=L.regPer && L.playoffTeams>=2 && last>=L.regPer+Math.ceil(Math.log2(L.playoffTeams));
-    if(finals.some(g=>!["HOME","AWAY"].includes(g.win)) && title.length!==1) return null;
-    if(title.length===1){
-      const g=title[0], winner=g.win==="HOME"?g.h.id:g.win==="AWAY"?g.a.id:null;
-      if(!winner) return null;
-      // A truncated schedule can end on a semifinal.
-      if(completeBracket || (finished && ranked.length===1 && ranked[0].id===winner)) return winner;
-      if(!finished) return null;
-    }
-    if(!finished || ranked.length!==1 || !L.teams.some(t=>t.w+t.l+t.t)) return null;
-    return ranked[0].id;
-  }
-  function lgRecordSeason(L){
-    return {year:+L.season,champ:lgChampion(L),points:L.points,
-      teams:L.teams.map(({id,name,w,l,t,pf,pa,seed})=>({id,name,w,l,t,pf,pa,seed}))};
-  }
-  function lgKeepRecords(c,L){
-    if(!L.season || !L.teams.length || c.id!==L.id) return;
-    const key=lgRecordKey(c), records=load(key,{});
-    const next=lgRecordSeason(L), old=records[L.season];
-    if(old && (old.teams.length>next.teams.length || (old.champ && !next.champ))) return;
-    records[L.season]=next;
-    try {localStorage.setItem(key,JSON.stringify(records));} catch {lgHistoryWarning="Browser storage is full. Standings may not persist.";}
-  }
-  function lgRecords(box,c,L){
-    const key=lgRecordKey(c), records=load(key,{});
-    for(const y of LG_YEARS){
-      const saved=lgYear(c,y)?.L;
-      if(saved && !records[y]) records[y]=lgRecordSeason(saved);
-    }
-    if(L && !records[L.season]) records[L.season]=lgRecordSeason(L);
-    const years=Object.keys(records).map(Number).sort((a,b)=>a-b);
-    if(!years.length) return;
-    if(lgRecordFilter.key!==key || !records[lgRecordFilter.from] || !records[lgRecordFilter.to]) lgRecordFilter={key};
-    const all=!lgRecordFilter.from;
-    const from=lgRecordFilter.from||years[0], to=lgRecordFilter.to||years[years.length-1];
-    const selected=years.filter(y=>y>=from&&y<=to), year=all||from!==to?0:from;
-    const controls=el("div","lgbtns");
-    controls.style.flexWrap="wrap";
-    controls.setAttribute("role","group"); controls.setAttribute("aria-label","League history period");
-    function period(label,active,filter){
-      const b=el("button","btn"+(active?"":" btn-quiet"),label);
-      b.type="button"; b.setAttribute("aria-pressed",String(active));
-      b.onclick=()=>{lgRecordFilter={key,...filter};render();};controls.append(b);
-    }
-    period("All-time",all,{});
-    for(const y of years) period(String(y),year===y,{from:y,to:y});
-    if(years.length>2){
-      for(const start of [true,false]){
-        const label=el("label",null,start?"From ":"Through "), sel=el("select","btn btn-quiet");
-        for(const y of years) sel.add(new Option(y,y));
-        sel.value=String(start?from:to);
-        sel.onchange=()=>{
-          const y=Number(sel.value);
-          lgRecordFilter=start?{key,from:y,to:Math.max(y,to)}:{key,from:Math.min(y,from),to:y};
-          render();
-        };
-        label.append(sel);controls.append(label);
-      }
-    }
-    box.append(controls);
-    const teams=new Map(), unknown=[];
-    for(const y of selected){
-      const s=records[y];
-      if(!s.teams.some(t=>t.id===s.champ)) unknown.push(y);
-      for(const t of s.teams){
-        const a=teams.get(t.id)||{id:t.id,w:0,l:0,t:0,pf:0,pa:0,n:0,titles:0,aliases:new Set()};
-        a.name=t.name;a.aliases.add(t.name);a.seed=t.seed;a.n++;
-        for(const k of ["w","l","t","pf","pa"]) a[k]+=t[k];
-        if(t.id===s.champ) a.titles++;
-        teams.set(t.id,a);
-      }
-    }
-    const pct=a=>a.w+a.l+a.t?(a.w+a.t/2)/(a.w+a.l+a.t):-1;
-    const rows=[...teams.values()].sort((a,b)=>(year?((a.seed||999)-(b.seed||999)):0)||pct(b)-pct(a)||b.pf-a.pf||a.pa-b.pa||a.id-b.id);
-    const ties=rows.some(a=>a.t), pts=selected.every(y=>records[y].points);
-    const section=lgSection(box,all?"All-time standings":(year||from+"–"+to)+" standings",year?"Regular season":selected.join(" · "));
-    const heads=[["Rk","f1"],["Team","l f3"],...(!year?[["Years"]]:[]),[ties?"W–L–T":"W–L"],["Pct"],["PF","","Points for"],["PA","","Points against"],["Titles","","Championships won"]];
-    const fmt=n=>n.toLocaleString("en-US",{maximumFractionDigits:2});
-    lgTable(section,heads,rows.map((a,i)=>({cls:a.id===c.team?"lgme":null,cells:[
-      i+1,{v:a.name,cls:"l nmt",tip:[...a.aliases].join(" / ")},...(!year?[a.n]:[]),
-      [a.w,a.l,...(ties?[a.t]:[])].join("–"),pct(a)<0?"–":pct(a).toFixed(3).replace(/^0/,""),
-      pts?fmt(a.pf):"–",pts?fmt(a.pa):"–",unknown.length===selected.length?"–":a.titles
-    ]})));
-    section.append(el("p","note","PF = points for · PA = points against · Titles = championships won. "+(year?"ESPN regular-season standings.":"Regular-season records ranked by winning percentage, then points for. Teams follow ESPN team IDs across name changes.")));
-    if(unknown.length) section.append(el("p","note","Championship unconfirmed for "+unknown.join(", ")+". Only confirmed titles count."));
-    const missing=Array.from({length:Math.max(2026,...years)-Math.min(2025,...years)+1},(_,i)=>Math.min(2025,...years)+i).filter(y=>!records[y]);
-    if(c.privateRead && missing.length) section.append(el("p","note","Missing "+missing.join(" and ")+". Select that season in League Sync and connect it to include its standings."));
-    if(c.privateRead) section.append(el("p","note","All-time combines every season synced in this browser. Connect another season with League Sync to add it."));
-    const champions=lgSection(box,"Champions","By season");
-    lgTable(champions,[["Year","f1"],["Champion","l f3"],["Regular season"]],selected.slice().reverse().map(y=>{
-      const s=records[y], t=s.teams.find(a=>a.id===s.champ);
-      return {cls:t?.id===c.team?"lgme":null,cells:[y,t?t.name:"Unconfirmed",t?[t.w,t.l,...(t.t?[t.t]:[])].join("–"):"–"]};
-    }));
-    if(lgHistoryWarning) box.append(el("p","note lgwarn",lgHistoryWarning));
-  }
-  function lgSaveYear(c,L) {
-    lgKeepRecords(c,L);
-    if (!c.privateRead || L.id !== c.id || !LG_YEARS.includes(+L.season)) return;
-    lgHistoryWarning = "";
-    const old = lgYear(c,+L.season);
-    if (old && mkSales(old.L) && !mkSales(L)) {
-      lgHistoryWarning = "The latest response lacked a complete auction. Kept the previous " + L.season + " snapshot.";
-      return;
-    }
-    try {
-      localStorage.setItem(lgYearKey(c.id,L.season), JSON.stringify({L:{...L,who:undefined}, team:c.team, at:Date.now()}));
-    } catch { lgHistoryWarning = "Could not save league history. Check browser storage space."; }
-  }
-  // ESPN supplies final prices, not losing bids. Keep the order of the actual sales.
-  function mkSales(L) {
-    const D = L?.draft;
-    if (!D?.done || D.live || !["AUCTION","SALARY_CAP"].includes(D.type)) return null;
-    const teams = new Map(L.teams.map(t=>[t.id,0]));
-    const slots = Object.entries(L.slots).reduce((n,[k,v])=>n+(k==="IL"?0:Number(v)),0);
-    const all = D.picks.slice().sort((a,b)=>a.n-b.n);
-    if (teams.size < 2 || !slots || all.length !== teams.size*slots ||
-        new Set(all.map(p=>p.eid)).size !== all.length) return null;
-    for (const [i,p] of all.entries()) {
-      if (p.n !== i+1 || !teams.has(p.team) || !Number.isInteger(p.price) || p.price < (p.keeper?0:1)) return null;
-      teams.set(p.team, teams.get(p.team)+1);
-    }
-    if ([...teams.values()].some(n=>n!==slots)) return null;
-    const prices = all.filter(p=>!p.keeper).map(p=>p.price);
-    return prices.length>=teams.size && prices.some(p=>p>1) ? prices : null;
-  }
-  function mkHistoryInfo(c=lgConn()) {
-    const years = LG_YEARS.map(y=>lgYear(c,y)?.L);
-    const sales = years.map(mkSales);
-    const summary = years.map((L,i)=>LG_YEARS[i]+" · "+(sales[i] ? sales[i].length+" sales"+(L.draft.budget?" ($"+L.draft.budget+" per team)":" (budget estimated from spend)") : L ? "no complete auction" : "not saved")).join("   /   ");
-    return {summary};
-  }
-  function lgHistoryPanel(box,c,d,view) {
-    const info = mkHistoryInfo(c), panel = el("div","lgbtns");
-    const current = +d.L.season;
-    const selected = lgArchiveView?.id===c.id ? lgArchiveView.year : current;
-    const saved = selected!==current ? lgYear(c,selected) : null;
-    for (const year of [...new Set([...LG_YEARS,current])]) {
-      const btn = el("button","btn btn-quiet",String(year));
-      btn.type="button"; btn.disabled = year!==current && !lgYear(c,year);
-      btn.setAttribute("aria-pressed",String(year===(saved?selected:current)));
-      if (year===(saved?selected:current)) btn.textContent+=" ✓";
-      btn.onclick=()=>{ lgArchiveView=year===current?null:{id:c.id,year}; lgUI.dTeam="all"; render(); };
-      panel.append(btn);
-    }
-    box.append(panel,el("p","note",info.summary+" · Saved for league history. Mock auctions already include the 2025 and 2026 drafts."));
-    if (lgHistoryWarning) box.append(el("p","note lgwarn",lgHistoryWarning));
-    if (saved) box.append(el("p","note","Viewing "+selected+" saved "+new Date(saved.at).toLocaleDateString()+". Player stats and projections use the current site data. Sync League refreshes the extension’s selected year."));
-    return saved;
-  }
-  function lgFetch(c, force) {
-    if (!c) return null;
-    const k = lgKeyOf(c), old = lgData && lgData.key === k ? lgData : null;
-    if (old && (old.busy || (!force && old.L && Date.now() - old.at < 120000) || (!force && old.err && !old.L))) return old;
-    const d = lgData = { key: k, L: old ? old.L : null, at: old ? old.at : 0, err: null, busy: true };
-    (c.privateRead ? privateRead(c.id) : espnLeague(c.id)).then((raw) => { if (lgData !== d) return; d.L = espnNorm(raw); lgSaveYear(c,d.L); d.at = Date.now(); d.busy = false; lgCacheSoon(d.L, c); if (c.name !== d.L.name) { c.name = d.L.name; lgSave(); } if (lgUI.feed && !d.L.draft.done) lgFeedDraft(d.L); }).catch(
-      (e) => { d.err = e && e.status != null ? e : { status: 0 }; d.busy = false; })
-      .then(() => { if (lgData === d && (state.mode === "league" || state.mode === "draft")) render(); });
-    return d;
-  }
-  // ESPN players → the site's: the crosswalk first (hist/ids.js), then his name with his club to settle a tie, then his side of the ball
-  const lgIdsEnsure = () => ensureScript("hist/ids.js", () => !!window.DRAFT_IDS);
-  const lgNorm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, "").replace(/[^a-z]/g, "");
-  let lgIx = null;
-  function lgIndex() {
-    if (lgIx && lgIx.n === DATA.players.length) return lgIx;
-    const byId = new Map(), byName = new Map();
-    for (const p of DATA.players) { if (!byId.has(p.id)) byId.set(p.id, []); byId.get(p.id).push(p); const k = lgNorm(p.name); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(p); }
-    return (lgIx = { n: DATA.players.length, byId, byName });
-  }
-  const lgMemo = new Map();
-  function lgMatch(r) {   // r: {eid, name, tm, pos}
-    const ids = window.DRAFT_IDS && window.DRAFT_IDS.espn, key = r.eid + (ids ? "" : ":n");
-    if (lgMemo.has(key)) return lgMemo.get(key);
-    const I = lgIndex(); let mlb = ids ? ids[r.eid] || null : null, c = mlb ? I.byId.get(mlb) || [] : [];
-    if (!mlb && r.name) {
-      let n = I.byName.get(lgNorm(r.name)) || [];
-      if (new Set(n.map((p) => p.id)).size > 1 && r.tm) { const t = n.filter((p) => p.team === r.tm); if (t.length) n = t; }
-      if (new Set(n.map((p) => p.id)).size > 1) { const want = r.pos === "SP" || r.pos === "RP" ? "P" : "H", t = n.filter((p) => p.type === want); if (t.length) n = t; }
-      if (new Set(n.map((p) => p.id)).size === 1) { c = n; mlb = n[0].id; }
-    }
-    const out = { mlb, h: c.find((p) => p.type === "H") || null, p: c.find((p) => p.type === "P") || null, pit: r.pos === "SP" || r.pos === "RP" };
-    lgMemo.set(key, out); return out;
-  }
-  // a roster entry or a pick's player: what ESPN says, else the site's name for him
-  const lgWho = (L, eid) => L.who.get(eid) || { eid, name: "", tm: "", pos: "" };
-  function lgName(L, eid) {
-    const r = lgWho(L, eid); if (r.name) return r.name;
-    const m = lgMatch(r), q = m.h || m.p; if (q) return q.name;
-    const ix = m.mlb && indexReady() ? window.DRAFT_INDEX.players.find((e) => e.id === m.mlb) : null;
-    return ix ? ix.n || ix.name || `ESPN #${eid}` : `ESPN #${eid}`;
-  }
-  // his page, as the popup over the League page (POP_MODES); a player with no line this season opens on his latest season from the search index
-  function lgOpen(m, pit) {
-    const p = pit ? m.p || m.h : m.h || m.p;
-    if (p) { openPlayer(p, {}); return; }
-    if (!m.mlb || !indexReady()) return;
-    const e = window.DRAFT_INDEX.players.find((x) => x.id === m.mlb); if (!e) return;
-    const t = primaryType(e), first = e.s.find((sv) => sv[2] === t); if (first) openPlayer({ id: m.mlb, type: t }, { ds: first[0] });
-  }
-  // the site's full-season numbers (whatever window or split the lists are on) and their place among the season's qualifiers, as home colours them
-  const lgM = (p) => withWindow(NOWIN, () => withSplit(NONE, () => V(p).m));
-  let lgRef = null;
-  function lgRefs() {
-    const k = DS.key + ":" + (XWN ? 1 : 0); if (lgRef && lgRef.k === k) return lgRef;
-    const r = { k, xwd: [], woba: [], nera: [], kbb: [], pitch: [] };
-    for (const p of DATA.players) { const m = lgM(p);
-      if (p.type === "H" && (p.pa || 0) >= 300) { if (m.xwd != null) r.xwd.push(m.xwd); if (m.woba != null) r.woba.push(m.woba); }
-      if (p.type === "P" && (p.ip || 0) >= 100) { if (m.nera != null) r.nera.push(-m.nera); if (m.kbb != null) r.kbb.push(m.kbb); if (m.pitch != null) r.pitch.push(m.pitch); } }
-    for (const a of ["xwd", "woba", "nera", "kbb", "pitch"]) r[a].sort((x, y) => x - y);
-    return (lgRef = r);
-  }
-  const lgPc = (k, v) => { const r = lgRefs()[k]; return v == null || !r.length ? null : insertPct(r, k === "nera" ? -v : v); };
-  // the 2027 projection (hist/proj-2027.js: Steamer where it has him, the site's Marcel otherwise) scored under the league's own points, or ESPN's
-  // standard points for a categories league — the same line the Mock draft and Rankings score
-  function lgWeights(L) {
-    if (!L.points) return { w: ESPN_PRESET.w, std: true, miss: [] };
-    const w = { H: {}, P: {} }, miss = [];
-    for (const it of L.items) { const h = ESPN_STAT.H[it.id], q = ESPN_STAT.P[it.id];
-      if (h) w.H[h] = (w.H[h] || 0) + it.pts; else if (q) w.P[q] = (w.P[q] || 0) + it.pts; else if (it.pts) miss.push(ESPN_STAT_NAME[it.id] || "stat " + it.id); }
-    return { w, std: false, miss };
-  }
-  const lgProjCache = new Map();
-  function lgProj(L, p) {
-    const J = window.DRAFT_PROJ27; if (!J || !p) return null;
-    const grp = p.type === "H" ? "H" : "P", k = L.pf + L.id + ":" + p.type + p.id;
-    if (lgProjCache.has(k)) return lgProjCache.get(k);
-    const a = J[grp === "H" ? "hitters" : "pitchers"][p.id]; let v = null;
-    if (a) { const o = {}; (grp === "H" ? J.hk : J.pk).forEach((kk, i) => { o[kk] = a[i] || 0; }); fDerive(o, grp); v = fPts(lgWeights(L).w[grp], o); }
-    lgProjCache.set(k, v); return v;
-  }
-  const lgProjEnsure = () => { if (!window.DRAFT_PROJ27 && (!window.DRAFT_BUILD || window.DRAFT_BUILD["hist/proj-2027.js"])) ensureScript("hist/proj-2027.js", () => !!window.DRAFT_PROJ27); };
-  // a roster player as the lineup filler wants him (mkAssign / mkFits): his side, the positions he can play, his projection — Ohtani once, both halves summed
-  function lgItem(L, r) {
-    const m = lgMatch(r), two = m.h && m.p, pit = !two && (r.pos === "SP" || r.pos === "RP" || (!m.h && m.p));
-    const ph = m.h ? lgProj(L, m.h) : null, pp = m.p ? lgProj(L, m.p) : null;
-    const espn = (two ? (ph || 0) + (pp || 0) : pit ? pp : ph) || 0;
-    const elig = r.elig && r.elig.length ? r.elig.filter((x) => (pit ? ["SP", "RP"] : ["C", "1B", "2B", "3B", "SS", "OF", "DH"]).includes(x)) : [];
-    return { type: pit ? "P" : "H", elig: elig.length ? elig : pit ? ["SP"] : ["DH"], espn, r, m };
-  }
-  const lgFaItem = (L, p) => ({ type: p.type, elig: eligiblePositions(p), espn: lgProj(L, p) || 0, p });
-  function lgRoster(L) {   // ESPN's lineup slots in the Mock draft's terms (an IF slot counts as UTIL, LF / CF / RF as OF; IL slots hold no one)
-    const r = { C: 0, "1B": 0, "2B": 0, "3B": 0, SS: 0, MI: 0, CI: 0, OF: 0, UTIL: 0, SP: 0, RP: 0, P: 0, BN: 0 };
-    for (const [s, n] of Object.entries(L.slots)) { const k = { "2B/SS": "MI", "1B/3B": "CI", LF: "OF", CF: "OF", RF: "OF", DH: "UTIL", IF: "UTIL", BE: "BN" }[s] || s; if (k in r) r[k] += n; }
-    return r;
-  }
-  const lgMine = (L, c) => L.teams.find((t) => c && t.id === c.team) || null;
-  // the free agents: the site's players no team in the league has
-  function lgTaken(L) { const s = new Set(); for (const t of L.teams) for (const r of t.roster) { const m = lgMatch(r); if (m.mlb) s.add(m.mlb); } return s; }
-  // a live draft: the board polls ESPN's draft every 5 s while the League page (or Draft mode, when it's linked) is open and the tab is in view
-  function lgPollSync() {
-    const c = lgConn(), d = lgData;
-    if (c && lgUI.feed && state.mode === "draft" && (!d || d.key !== lgKeyOf(c))) lgFetch(c);
-    const want = !!(c && !c.privateRead && d && d.key === lgKeyOf(c) && d.L && d.L.draft.live && !document.hidden && (state.mode === "league" || (state.mode === "draft" && lgUI.feed)));
-    if (want && !lgTimer) lgTimer = setInterval(lgPollDraft, 5000);
-    if (!want && lgTimer) { clearInterval(lgTimer); lgTimer = null; }
-  }
-  document.addEventListener("visibilitychange", () => { lgPollSync(); if (!document.hidden && lgTimer) lgPollDraft(); });
-  async function lgPollDraft() {
-    const c = lgConn(), d = lgData; if (!c || c.privateRead || !d || !d.L || d.pbusy) return;
-    d.pbusy = true; const r = await espnGet(c.id, d.L.season, "view=mDraftDetail&view=mStatus"); d.pbusy = false;
-    if (!r.ok) { d.perr = r.status || 0; return; }
-    const dd = r.json.draftDetail || {}, before = d.L.draft.picks.length, was = d.L.draft.live;
-    d.L.draft.picks = (dd.picks || []).filter((p) => p.playerId > 0).map((p) => ({ n: p.overallPickNumber, rd: p.roundId, rp: p.roundPickNumber, team: p.teamId, eid: p.playerId, price: p.bidAmount || 0, keeper: !!p.keeper }));
-    d.L.draft.live = !!dd.inProgress; d.L.draft.done = !!dd.drafted; d.perr = 0; d.at = Date.now();
-    if (lgUI.feed) lgFeedDraft(d.L);
-    if (d.L.draft.picks.length !== before || d.L.draft.live !== was) { if (!d.L.draft.live) lgFetch(c, true); render(); }
-    else if (state.mode === "league" && lgUI.view === "draft") { const s = document.querySelector("#hub .lglive"); if (s) s.textContent = lgLiveWords(d); }
-  }
-  const lgLiveWords = (d) => `Live · updated ${Math.max(0, Math.round((Date.now() - d.at) / 1000))} s ago`;
-  // Draft mode in step with the league's draft: its picks in the drafted list (tagged lg, so his own marks stay his), the auction room's teams,
-  // budget and his seat from the league
-  const lgTeamIdx = (L) => new Map(L.teams.map((t, i) => [t.id, i]));
-  function lgFeedDraft(L) {
-    const idx = lgTeamIdx(L), mine = state.drafted.filter((x) => !x.lg), seen = new Set(mine.map((x) => x.id)), add = [];
-    for (const pk of L.draft.picks.slice().sort((a, b) => a.n - b.n)) {
-      const m = lgMatch(lgWho(L, pk.eid)); if (!m.mlb || seen.has(m.mlb)) continue; seen.add(m.mlb);
-      const o = { id: m.mlb, name: lgName(L, pk.eid), t: pk.n, lg: 1, team: idx.get(pk.team) }; if (L.draft.type === "AUCTION") o.price = pk.price;
-      add.push(o);
-    }
-    const next = add.concat(mine), same = next.length === state.drafted.length && next.every((x, i) => x.id === state.drafted[i].id && x.team === state.drafted[i].team && x.price === state.drafted[i].price);
-    if (!same) { state.drafted = next; save(LS.drafted, state.drafted); }
-  }
-  function lgToDraftMode(L, c) {
-    if (L.draft.type === "AUCTION") { auc.on = true; auc.teams = Math.max(4, Math.min(20, L.teams.length)); auc.budget = L.draft.budget || auc.budget; auc.names = L.teams.map((t) => t.name); const i = L.teams.findIndex((t) => c && t.id === c.team); auc.me = i >= 0 ? i : 0; aucSave(); }
-    else { auc.on = false; aucSave(); }
-    lgUI.feed = true; lgUISave(); lgFeedDraft(L); location.hash = "#draft";
-  }
-  // Draft mode's line about it: in step with which league, and a way out
-  function lgDraftChip() {
-    let ch = $("draftlg"); const c = lgConn(), on = state.mode === "draft" && lgUI.feed && c;
-    if (!on) { if (ch) ch.remove(); return; }
-    if (!ch) { ch = el("span", "chip lgchip"); ch.id = "draftlg"; $("draftcount").after(ch); }
-    const d = lgData && lgData.key === lgKeyOf(c) ? lgData : null, live = d && d.L && d.L.draft.live;
-    ch.innerHTML = ""; ch.append(el("span", null, `${live ? "Live from" : "Linked to"} ${c.name || "your league"}`));
-    const x = el("button", "linkbtn", "Unlink"); x.type = "button"; x.title = "Stop filling Draft mode from the league's draft (the picks already in stay)";
-    x.addEventListener("click", () => { lgUI.feed = false; lgUISave(); render(); }); ch.append(" ", x);
-  }
-  // his points-league scoring as one of the site's presets (Fantasy ▸ Scoring settings), so every points column reads his league's rules
-  function lgImportScoring(L) {
-    const { w, miss } = lgWeights(L), id = `lg-${L.pf}-${L.id}`;
-    const pre = { id, name: L.name, teams: L.size, w };
-    const i = fstore.presets.findIndex((p) => p.id === id); if (i >= 0) fstore.presets[i] = pre; else fstore.presets.push(pre);
-    fstore.current = id; fsave(); lgProjCache.clear();
-    return miss;
-  }
-  /* the page */
-  let lgAdding = false, lgForm = { v: "", busy: false, msg: "", err: false, found: null };
-  const lgFormReset = () => { lgForm = { v: "", busy: false, msg: "", err: false, found: null }; };
-  const lgAgo = (t) => { const s = Math.max(0, Math.round((Date.now() - t) / 1000)); return s < 60 ? `${s} s ago` : s < 3600 ? `${Math.round(s / 60)} min ago` : `${Math.round(s / 3600)} h ago`; };
-  const lgDate = (ms) => (ms ? new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) : "");
-  const LG_SLOT_ORDER = ["C", "1B", "2B", "3B", "SS", "2B/SS", "1B/3B", "IF", "OF", "LF", "CF", "RF", "DH", "UTIL", "SP", "RP", "P", "BE", "IL"];
-  // a section in home's dress: the title, a grey note and links over the red rule, then its body
-  function lgSection(box, title, sub, links) {
-    const s = el("section", "hsec"), hd = el("div", "hsech"); hd.append(el("h2", null, title)); if (sub) hd.append(el("span", null, sub));
-    for (const [lab, fn, tip] of links || []) { const b = el("button", "linkbtn hmore", lab); b.type = "button"; if (tip) b.title = tip; b.addEventListener("click", fn); hd.append(b); }
-    s.append(hd); const body = el("div", "hsecb"); s.append(body); box.append(s); return body;
-  }
-  // one table in the B-Ref dress; a cell is a string, {v, pc (percentile → heat), cls, tip}, or {pl: [match, pit], v: name, inj}
-  function lgTable(body, heads, rows, o = {}) {
-    const { t, tb, fin, wrap } = brTable(o.groups || null, heads, "lgt" + (o.cls ? " " + o.cls : ""));
-    for (const r of rows) {
-      const tr = el("tr", r.cls || null);
-      r.cells.forEach((v, i) => {
-        const [, hc] = heads[i], td = el("td", [hc && hc.includes("l") ? "l" : "c", hc && hc.includes("f1") ? "f1" : "", hc && hc.includes("f3") ? "f3 nm" : ""].filter(Boolean).join(" "));
-        if (v && v.pl) {
-          const [m, pit] = v.pl, can = m && (m.h || m.p || (m.mlb && indexReady() && window.DRAFT_INDEX.players.some((e) => e.id === m.mlb)));
-          if (can) { const b = el("button", "pbname", v.v); b.type = "button"; b.title = v.v; b.addEventListener("click", () => lgOpen(m, pit)); td.append(b); } else td.append(el("span", "lgnm", v.v));
-          if (v.inj) { const ib = el("span", "ilb", v.inj); if (v.injTip) ib.title = v.injTip; td.append(" ", ib); }
-          if (v.tag) td.append(" ", el("span", "lgtag", v.tag));
-        } else if (v && typeof v === "object") { td.textContent = v.v == null ? "–" : String(v.v); if (v.pc != null) heatTd(td, v.pc); if (v.st) { td.style.background = v.st.bg; td.style.color = v.st.fg; td.classList.add("heat"); } if (v.cls) td.classList.add(...v.cls.split(" ")); if (v.tip) td.title = v.tip; }
-        else td.textContent = v == null || v === "" ? "–" : String(v);
-        tr.append(td);
-      });
-      tb.append(fin(tr));
-    }
-    wrap.classList.add("hwrap", "lgwrap"); body.append(wrap);
-    requestAnimationFrame(() => { const f = t.querySelector("tbody td.f1"); if (f) t.style.setProperty("--sbw1", f.offsetWidth + "px"); });
-    return t;
-  }
-  const lgSign = (v, full) => { const t = Math.min(1, Math.abs(v) / full), mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * t)); const c = mix([214, 212, 206], v > 0 ? [216, 33, 41] : [54, 97, 173]); return { bg: `rgb(${c.join(",")})`, fg: t > (v > 0 ? 0.25 : 0.45) ? "#fff" : "var(--ink)" }; };
-  const lgF3 = (x) => (x == null ? "–" : fmtX(x)), lgF2 = (x) => (x == null ? "–" : x.toFixed(2)), lgF1 = (x) => (x == null ? "–" : x.toFixed(1)), lgF0 = (x) => (x == null ? "–" : String(Math.round(x)));
-  const lgProjHead = (L) => { const sys = projSys() || "Marcel"; return ["2027", "", `${sys} 2027, scored under ${L.points ? "the league's points" : "ESPN's standard points (a categories league)"}`]; };
-
-  function renderLeague() {
-    const box = $("hub"); box.innerHTML = ""; box.classList.add("home", "league");
-    lgIdsEnsure(); lgProjEnsure(); ensureIndex();
-    const PH = mobileView(), c = lgConn();
-    if (location.hash === "#league/private") {
-      history.replaceState(history.state, "", "#league");
-      lgAdding = true;
-      queueMicrotask(privateConnect);
-    }
-    if (!c || lgAdding) { lgConnectPage(box); lgPollSync(); return; }
-    const d = lgFetch(c), view = LG_TABS.some(([k]) => k === lgUI.view) ? lgUI.view : "team";
-    // the bar, in the Fantasy pages' dress: the league (a pick, with Add a league), then the four views, then the view's own picks
-    const row = el("div", "lgrow"), bar = el("div", "sbviews lbviews"); row.append(bar);
-    const pick = el("button", "sbview pgpick lgpick"); pick.type = "button";
-    const nm = el("span", "pgname"); nm.append(el("span", "pgcur", c.name || `League ${c.id}`)); pick.append(nm); pick.insertAdjacentHTML("beforeend", CHEV);
-    pick.setAttribute("aria-label", `League: ${c.name || c.id}`); pick.setAttribute("aria-haspopup", "listbox"); pick.setAttribute("aria-expanded", "false");
-    pick.addEventListener("click", (e) => { e.stopPropagation();
-      const opts = lgStore.list.map((x, i) => [String(i), `${x.name || "League " + x.id} · ESPN`]); opts.push(["add", "Add a league…"]);
-      ddOpenOn(pick, opts, String(lgStore.cur), (v) => { if (v === "add") { lgAdding = true; lgFormReset(); render(); return; } lgStore.cur = +v; lgSave(); render(); }, { keyboard: e.detail === 0 }); });
-    bar.append(pagePick("league", FANTASY_PAGES), pick);
-    for (const [k, lab] of LG_TABS) { const b = el("button", "sbview" + (view === k ? " on" : ""), lab); b.type = "button"; b.setAttribute("aria-pressed", String(view === k));
-      b.addEventListener("click", (e) => { e.stopPropagation(); if (location.hash !== "#league/" + k) location.hash = "#league/" + k; }); bar.append(b); }
-    const line = el("div", "lgline"), count = el("span", "pcount"), by = el("span", "pgby"), act = el("span", "lgact"); line.append(count, by, act);
-    box.append(row, line);
-    requestAnimationFrame(() => { const on = bar.querySelector(".sbview.on"); if (!on || !bar.isConnected || bar.scrollWidth <= bar.clientWidth + 1) return;   // a phone's bar scrolls: bring the view in sight
-      const r = on.getBoundingClientRect(), br = bar.getBoundingClientRect(); bar.scrollLeft += r.left - br.left - (br.width - r.width) / 2; });
-    const past = view!=="history" && d?.L && c.privateRead ? lgHistoryPanel(box,c,d,view) : null;
-    const L = past?.L || (d && d.L);
-    const viewing = past ? {...c,team:past.team,archive:true} : c;
-    count.textContent = (L && L.name) || c.name || `ESPN league ${c.id}`;
-    if (!L) {
-      if(view==="history") lgRecords(box,c,null);
-      if (d && d.err) lgErrBox(box, d.err, c); else box.append(el("p", "note lgwait", "Reading the league from ESPN…"));
-      lgPollSync(); return;
-    }
-    by.textContent = view==="history" ? "League history" : `${L.season} · ${L.teams.length} teams · ${lgTypeWord(L)}${["AUCTION","SALARY_CAP"].includes(L.draft.type) ? ` · $${L.draft.budget} auction` : ""}`;
-    const rf = el("button", "linkbtn", d.busy ? "Refreshing…" : c.privateRead ? "Sync League" : "Refresh"); rf.type = "button"; rf.title = `Read the league again from ESPN (last read ${lgAgo(d.at)})`;
-    rf.addEventListener("click", () => { lgArchiveView=null; lgFetch(c, true); render(); }); act.append(rf);
-    if (c.privateRead && view!=="history") box.append(el("p","note","Private league · 2025 and 2026 snapshots stay in this browser. Last successful read " + new Date(d.at).toLocaleString() + " · Use Sync League for changes, including draft picks."));
-    if (d.err) box.append(el("p", "note lgwarn", "Couldn't refresh — " + lgErrText(d.err, c.id)));
-    if(view==="history") lgRecords(box,c,L);
-    else if (view === "team") lgTeamView(box, L, viewing, PH);
-    else if (view === "league") lgLeagueView(box, L, viewing, PH);
-    else if (view === "fa") lgFaView(box, L, viewing, PH, bar);
-    else if (view === "trade") lgTradeView(box, L, viewing, PH);
-    else lgDraftView(box, L, viewing, PH, bar, d);
-    lgPollSync();
-  }
-  function lgErrBox(box, err, c) {
-    const b = lgSection(box, "Couldn't read the league", null);
-    b.append(el("p", "lgp", lgErrText(err, c.id)));
-    const row = el("div", "lgbtns"), again = el("button", "btn", "Try again"), rm = el("button", "btn btn-quiet", "Remove this league");
-    again.type = rm.type = "button"; again.addEventListener("click", () => { lgFetch(c, true); render(); }); rm.addEventListener("click", () => lgRemove(c));
-    row.append(again, rm); b.append(row);
-  }
-  function lgRemove(c) {
-    ask("Remove this league?", c.privateRead ? "Remove the local connection and both saved league seasons? To revoke access, also click Disconnect in the extension." : `${c.name || "ESPN league " + c.id} comes off the League tab on every device that syncs. Nothing changes on ESPN.`, () => {
-      try {localStorage.removeItem(lgRecordKey(c));} catch {}
-      if (c.privateRead) { lgForgetYears(c.id); lgOwn = null; save(LGO_LS, null); }
-      lgStore.list = lgStore.list.filter((x) => x !== c); lgStore.cur = 0; lgSave(); lgData = null; if (!lgStore.list.length) lgUI.feed = false; lgUISave(); render(); });
-  }
-  // connecting: the link or ID, then which team is his
-  function lgConnectPage(box) {
-    const found = lgForm.found && lgForm.found.L;
-    const links = lgStore.list.length ? [["Cancel", () => { lgAdding = false; lgFormReset(); render(); }]] : [];
-    { const row = el("div", "lgrow"), bar = el("div", "sbviews lbviews"); bar.append(pagePick("league", FANTASY_PAGES)); row.append(bar); box.append(row); }   /* the Fantasy pages' picker, so a phone can leave (14 Nov 2026) */
-    const body = lgSection(box, found ? "Which team is yours?" : "Connect a league", found ? found.name : "ESPN", links);
-    if (found) { lgTeamPick(body, found, (tid) => lgAdd(found, tid)); return; }
-    body.append(el("p", "lgp", "Paste your league's link or its ID. ESPN shows the ID in the address of any page of the league: fantasy.espn.com/baseball/league?leagueId=12345678."));
-    const f = el("form", "lgform"), inp = el("input"); inp.type = "text"; inp.inputMode = "url"; inp.placeholder = "League link or ID"; inp.value = lgForm.v;
-    inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("autocapitalize", "off"); inp.setAttribute("aria-label", "ESPN league link or ID");
-    const go = el("button", "btn", lgForm.busy ? "Connecting…" : "Connect"); go.type = "submit"; go.disabled = lgForm.busy;
-    f.append(inp, go); body.append(f);
-    f.addEventListener("submit", (e) => { e.preventDefault(); lgConnect(inp.value); });
-    inp.addEventListener("input", () => { lgForm.v = inp.value; });
-    if (lgForm.msg) body.append(el("p", "lgmsg" + (lgForm.err ? " err" : ""), lgForm.msg));
-    const priv = el("button","btn btn-quiet","Sync private league");
-    priv.type = "button"; priv.disabled = lgForm.busy;
-    priv.addEventListener("click", privateConnect);
-    body.append(el("p","note","Private league? In desktop Chrome, open your ESPN league and click League Sync to authorize it. Use this button to reconnect after authorization. The private league selection stays in this browser."),priv);
-  }
-  async function lgConnect(raw) {
-    const s = String(raw || "").trim(), m = s.match(/leagueId=(\d+)/i) || s.match(/^#?(\d{3,12})$/);
-    if (!m) { lgForm.msg = "That doesn't look like an ESPN league link or ID — the ID is the number after leagueId= in the league's address."; lgForm.err = true; render(); return; }
-    const id = m[1]; lgForm.v = s; lgForm.busy = true; lgForm.msg = ""; lgForm.err = false; render();
-    try { lgForm.found = { L: espnNorm(await espnLeague(id)) }; }
-    catch (e) { lgForm.err = true; lgForm.msg = lgErrText(e && e.status != null ? e : { status: 0 }, id); }
-    lgForm.busy = false; render();
-  }
-  function lgTeamPick(body, L, onPick) {
-    const g = el("div", "lgteams");
-    for (const t of L.teams.slice().sort((a, b) => a.name.localeCompare(b.name))) {
-      const b = el("button", "lgteam"); b.type = "button"; b.append(el("b", null, t.name), el("span", null, `${t.abbrev ? t.abbrev + " · " : ""}${t.w}–${t.l}${t.t ? "–" + t.t : ""}`));
-      b.addEventListener("click", () => onPick(t.id)); g.append(b);
-    }
-    body.append(g);
-    const none = el("button", "linkbtn", "I'm not in this league — just follow it"); none.type = "button"; none.addEventListener("click", () => onPick(null)); body.append(none);
-  }
-  function lgAdd(L, tid) {
-    if (L.privateRead) {
-      for (const previous of lgStore.list) if (previous.privateRead && previous.id !== L.id) lgForgetYears(previous.id);
-      lgStore.list = lgStore.list.filter(x => !x.privateRead);
-      lgUI.feed = false;
-    }
-    let c = lgStore.list.find((x) => !!x.privateRead === !!L.privateRead && x.pf === L.pf && String(x.id) === String(L.id));
-    if (!c) { c = { pf: L.pf, id: String(L.id), team: tid, name: L.name }; if (L.privateRead) c.privateRead = true; lgStore.list.push(c); } else { c.team = tid; c.name = L.name; }
-    lgStore.cur = lgStore.list.indexOf(c); lgSave(); lgArchiveView=null; lgSaveYear(c,L);
-    lgData = { key: lgKeyOf(c), L, at: Date.now(), err: null, busy: false }; lgCacheSoon(L, c);
-    lgAdding = false; lgFormReset(); lgUI.view = tid == null ? "league" : "team"; lgUISave();
-    if (location.hash !== "#league/" + lgUI.view) location.hash = "#league/" + lgUI.view; else render();
-  }
-  // My team: his roster with the site's numbers, the best pickups on the wire, and the connection
-  function lgTeamView(box, L, c, PH) {
-    const T = lgMine(L, c);
-    if (!T && c.archive) { box.append(el("p","note","No team selected for this saved year.")); return; }
-    if (!T) { const b = lgSection(box, "Which team is yours?", L.name); lgTeamPick(b, L, (tid) => { c.team = tid; lgSave(); lgSaveYear(c,L); render(); }); lgConnBox(box, L, c); return; }
-    const byStand = L.teams.slice().sort((a, b) => (a.seed || 99) - (b.seed || 99)), place = byStand.indexOf(T) + 1;
-    const rec = `${T.w}–${T.l}${T.t ? "–" + T.t : ""}` + (L.points ? ` · ${lgF1(T.pf)} PF` : "") + (L.type !== "ROTO" ? ` · ${place}${ordSuf(place)} of ${L.teams.length}` : "") + (L.over && T.fin ? ` · finished ${T.fin}${ordSuf(T.fin)}` : "");
-    const proj = lgProjHead(L), order = (r) => { const i = LG_SLOT_ORDER.indexOf(r.slot); return i < 0 ? 99 : i; };
-    const rows = T.roster.slice().sort((a, b) => order(a) - order(b) || a.name.localeCompare(b.name));
-    if (!rows.length) { const b = lgSection(box, T.name, rec); b.append(el("p", "lgp", L.draft.done ? "No one on the roster." : `Rosters fill in at the draft${L.draft.date ? " — " + lgDate(L.draft.date) : ""}.`)); lgConnBox(box, L, c); return; }
-    const hit = [], pit = [];
-    for (const r of rows) { const m = lgMatch(r), two = m.h && m.p, isP = r.pos === "SP" || r.pos === "RP"; if (!isP || two) hit.push([r, m]); if (isP || two) pit.push([r, m]); }
-    const nameCell = (r, m, isP) => ({ pl: [m, isP], v: r.name || (m.h || m.p || {}).name || `ESPN #${r.eid}`, inj: r.inj, injTip: r.injFull ? r.injFull.replace(/_/g, " ").toLowerCase() : "" });
-    const b1 = lgSection(box, T.name, rec);
-    if (hit.length) {
-      const heads = [["Slot", "f1"], ["Hitter", "l f3"], ["Tm"], ["Pos"], ["PA"], ["xwOBA", "", "the site's xwOBA (built from his skills), 2026"], ["wOBA"], ["HR"], ["SB"], proj];
-      lgTable(b1, heads, hit.map(([r, m]) => { const p = m.h, x = p ? lgM(p) : {};
-        return { cls: r.slot === "BE" || r.slot === "IL" ? "lgbench" : null, cells: [r.slot, nameCell(r, m, false), r.tm, r.elig.filter((e) => !["SP", "RP"].includes(e)).join(", ") || r.pos,
-          p ? lgF0(p.pa) : "–", { v: lgF3(x.xwd), pc: lgPc("xwd", x.xwd) }, { v: lgF3(x.woba), pc: lgPc("woba", x.woba) }, p ? lgF0(p.ctx && p.ctx.HR) : "–", p ? lgF0(x.sb) : "–", { v: lgF0(lgProj(L, p)), cls: "kd" }] }; }));
-    }
-    if (pit.length) {
-      const heads = [["Slot", "f1"], ["Pitcher", "l f3"], ["Tm"], ["Pos"], ["IP"], ["nERA", "", "luck-neutral ERA, 2026"], ["K-BB%"], ["P+", "", "Pitching+, 2026"], proj];
-      lgTable(b1, heads, pit.map(([r, m]) => { const p = m.p, x = p ? lgM(p) : {};
-        return { cls: r.slot === "BE" || r.slot === "IL" ? "lgbench" : null, cells: [r.slot, nameCell(r, m, true), r.tm, r.elig.filter((e) => ["SP", "RP"].includes(e)).join(", ") || r.pos,
-          p ? fmtIP(p.ip || 0) : "–", { v: lgF2(x.nera), pc: lgPc("nera", x.nera) }, { v: x.kbb == null ? "–" : x.kbb.toFixed(1) + "%", pc: lgPc("kbb", x.kbb) }, { v: lgF0(x.pitch), pc: lgPc("pitch", x.pitch) }, { v: lgF0(lgProj(L, p)), cls: "kd" }] }; }));
-    }
-    lgPickups(box, L, T, PH);
-    lgConnBox(box, L, c);
-  }
-  const ordSuf = (n) => { const v = n % 100; return v >= 11 && v <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"; };
-  // the free agents who'd beat one of his starters next year: each against his weakest starter at a slot they can fill (once each)
-  function lgPickups(box, L, T, PH) {
-    if (!window.DRAFT_PROJ27) { lgSection(box, "Best pickups", "loading the 2027 projections…"); return; }
-    const roster = lgRoster(L), mine = T.roster.filter((r) => r.slot !== "IL").map((r) => lgItem(L, r)), a = mkAssign(mine, roster);
-    const starters = a.slots.map((s, j) => ({ s, x: a.own[j] >= 0 ? mine[a.own[j]] : null })).filter((z) => z.s !== "BN");
-    const taken = lgTaken(L), fa = DATA.players.filter((p) => !taken.has(p.id)).map((p) => lgFaItem(L, p)).filter((x) => x.espn > 0).sort((x, y) => y.espn - x.espn).slice(0, 200);
-    const cand = [];
-    for (const x of fa) { let best = null; for (const z of starters) { if (!mkFits(x, z.s)) continue; const v = z.x ? z.x.espn : 0; if (!best || v < best.v) best = { z, v }; } if (best && x.espn > best.v) cand.push({ x, z: best.z, gain: x.espn - best.v }); }
-    cand.sort((p, q) => q.gain - p.gain);
-    const used = new Set(), out = [];
-    for (const k of cand) { if (used.has(k.z)) continue; used.add(k.z); out.push(k); if (out.length >= (PH ? 5 : 8)) break; }
-    const b = lgSection(box, "Best pickups", `free agents who'd outscore a starter of yours in 2027 (${L.points ? "the league's points" : "ESPN standard points"})`);
-    if (!out.length) { b.append(el("p", "lgp", "No one on the wire projects ahead of your starters.")); return; }
-    lgTable(b, [["Add", "l f1"], ["Pos"], ["2027"], ["Slot", "", "the lineup slot he'd take"], ["For", "l", "the starter there now"], ["2027"], ["Gain", "", "projected 2027 points over the starter he'd replace"]],
-      out.map((k) => ({ cells: [{ pl: [{ mlb: k.x.p.id, h: k.x.p.type === "H" ? k.x.p : null, p: k.x.p.type === "P" ? k.x.p : null }, k.x.p.type === "P"], v: k.x.p.name },
-        (k.x.p.type === "P" ? pitcherRoles(k.x.p) : eligiblePositions(k.x.p)).join(", "), { v: lgF0(k.x.espn), cls: "kd" }, k.z.s,
-        k.z.x ? { pl: [k.z.x.m, k.z.x.type === "P"], v: k.z.x.r.name } : { v: "(empty)", cls: "l" }, k.z.x ? lgF0(k.z.x.espn) : "–", { v: "+" + lgF0(k.gain), st: lgSign(k.gain, 120) }] })), { cls: "lgpick" });
-  }
-  // the connection: his team, the scoring, Draft mode, removing it
-  function lgConnBox(box, L, c) {
-    if (c.archive) return;
-    const b = lgSection(box, "This league", `ESPN league ${L.id}`);
-    const row = el("div", "lgset"), lab = el("label", "aucf"), sel = el("select");
-    for (const [v, n] of [["", "No team (just following)"], ...L.teams.map((t) => [String(t.id), t.name])]) { const o = el("option", null, n); o.value = v; sel.append(o); }
-    sel.value = c.team == null ? "" : String(c.team); sel.addEventListener("change", () => { c.team = sel.value === "" ? null : +sel.value; lgSave(); lgSaveYear(c,L); render(); });
-    lab.append(el("span", null, "Your team"), sel); row.append(lab); b.append(row);
-    const btns = el("div", "lgbtns");
-    if (L.points) { const sc = el("button", "btn", "Use this league's scoring"); sc.type = "button"; sc.title = "Adds the league's points as a scoring preset (Fantasy ▸ Scoring settings) and picks it, so every fantasy points column on the site reads them";
-      sc.addEventListener("click", () => { const miss = lgImportScoring(L); lgNote = `The site now scores fantasy points with ${L.name}'s rules (Fantasy ▸ Scoring settings).${miss.length ? " Not carried over (the site has no line for them): " + miss.join(", ") + "." : ""}`; render(); }); btns.append(sc); }
-    const rm = el("button", "btn btn-quiet", "Remove this league"); rm.type = "button"; rm.addEventListener("click", () => lgRemove(c)); btns.append(rm);
-    b.append(btns);
-    if (lgNote) { b.append(el("p", "lgmsg", lgNote)); lgNote = ""; }
-    const w = lgWeights(L); if (L.points && w.miss.length) b.append(el("p", "note", "Scoring the site can't project: " + w.miss.join(", ") + "."));
-  }
-  let lgNote = "";
-  // League: standings (with all-play luck in a points league), category standings, this period's games, next season on paper
-  function lgAllPlay(L) {
-    const out = new Map(L.teams.map((t) => [t.id, { g: 0, aw: 0, al: 0, at: 0 }])), per = new Map();
-    for (const g of L.games) { if (g.tier !== "NONE" || g.win === "UNDECIDED" || !g.h || !g.a) continue; if (!per.has(g.per)) per.set(g.per, []); per.get(g.per).push(g.h, g.a); }
-    for (const sides of per.values()) for (const x of sides) { const o = out.get(x.id); if (!o) continue; o.g++; for (const y of sides) { if (y === x) continue; if (x.pts > y.pts) o.aw++; else if (x.pts < y.pts) o.al++; else o.at++; } }
-    return out;
-  }
-  function lgLeagueView(box, L, c, PH) {
-    const mineId = c.team;
-    const me = (t) => (t.id === mineId ? "lgme" : null), tName = (t) => ({ v: PH && t.abbrev ? t.abbrev : t.name, cls: "l nmt", tip: t.name });
-    if (L.type !== "ROTO") {
-      const AP = L.points ? lgAllPlay(L) : null, teams = L.teams.slice().sort((a, b) => (a.seed || 99) - (b.seed || 99) || b.w - a.w || b.pf - a.pf);
-      const heads = [["Rk", "f1"], ["Team", "l f3"], ["W"], ["L"], ["T"], ["Pct"], ["GB"]];
-      if (L.points) heads.push(["PF"], ["PA"], ["All-play", "", "his record if every week he'd played every team"], ["Luck", "", "wins above what his weekly scores earned against the whole league"]);
-      if (L.over) heads.push(["Final", "", "where the playoffs left him"]);
-      const b = lgSection(box, "Standings", L.points ? "points league" : "category wins, losses and ties");
-      lgTable(b, heads, teams.map((t, i) => {
-        const g = t.w + t.l + t.t, cells = [String(t.seed || i + 1), tName(t), String(t.w), String(t.l), String(t.t), g ? ((t.w + t.t / 2) / g).toFixed(3).replace(/^0/, "") : "–", t.gb ? lgF1(t.gb).replace(/\.0$/, "") : "–"];
-        if (L.points) { const a = AP.get(t.id) || {}, n = a.aw + a.al + a.at, exp = n ? a.g * (a.aw + a.at / 2) / n : null, luck = exp == null ? null : t.w + t.t / 2 - exp;
-          cells.push(lgF1(t.pf), lgF1(t.pa), n ? `${a.aw}–${a.al}${a.at ? "–" + a.at : ""}` : "–", luck == null ? "–" : { v: (luck > 0 ? "+" : "") + luck.toFixed(1), st: lgSign(luck, 3) }); }
-        if (L.over) cells.push(t.fin ? t.fin + ordSuf(t.fin) : "–");
-        return { cls: me(t), cells };
-      }));
-    }
-    if (!L.points && L.items.length) {
-      // category standings: each team's season total in every category, coloured by its rank among the teams; roto points = teams beaten
-      const n = L.teams.length, items = L.items, rank = new Map();
-      for (const it of items) { const vs = L.teams.map((t) => ({ id: t.id, v: t.vals[it.id] })).filter((x) => x.v != null);
-        const sorted = vs.slice().sort((x, y) => (it.rev ? x.v - y.v : y.v - x.v));
-        for (const x of vs) { const better = sorted.filter((y) => (it.rev ? y.v < x.v : y.v > x.v)).length, tie = sorted.filter((y) => y.v === x.v).length; rank.set(it.id + ":" + x.id, better + (tie + 1) / 2); } }
-      const roto = (t) => items.reduce((s, it) => { const r = rank.get(it.id + ":" + t.id); return s + (r == null ? 0 : n - r + 1); }, 0);
-      const fmt = (id, v) => (v == null ? "–" : id === 34 ? fmtIP(v / 3) : ESPN_RATE3.has(id) ? v.toFixed(3).replace(/^0/, "") : ESPN_RATE2.has(id) ? v.toFixed(2) : String(Math.round(v)));
-      const teams = L.teams.slice().sort((a, b) => roto(b) - roto(a));
-      const heads = [["Rk", "f1"], ["Team", "l f3"], ...items.map((it) => [ESPN_STAT_NAME[it.id] || "#" + it.id, "", it.rev ? "lower is better" : ""]), ["Pts", "", "roto points: one for every team he beats in each category"]];
-      const b = lgSection(box, "Category standings", "season totals, each coloured by its rank in the league");
-      lgTable(b, heads, teams.map((t, i) => ({ cls: me(t), cells: [String(i + 1), tName(t), ...items.map((it) => { const r = rank.get(it.id + ":" + t.id); return { v: fmt(it.id, t.vals[it.id]), pc: r == null || n < 2 ? null : (n - r) / (n - 1) * 100 }; }), { v: (Math.round(roto(t) * 2) / 2).toString(), cls: "kd" }] })));
-    }
-    if (L.games.length) {
-      const maxPer = Math.max(...L.games.map((g) => g.per)), per = L.per && L.per <= maxPer ? L.per : maxPer, gs = L.games.filter((g) => g.per === per && g.h && g.a);
-      const TN = new Map(L.teams.map((t) => [t.id, t])), tier = gs.some((g) => g.tier !== "NONE");
-      if (gs.length) {
-        const b = lgSection(box, L.over ? "Final week" : `Matchup ${per}`, tier ? "playoffs" : L.over ? "" : "this week so far");
-        const sc = (s) => (L.points ? lgF1(s.pts) : `${s.cw}–${s.cl}${s.ct ? "–" + s.ct : ""}`);
-        lgTable(b, [["Home", "l"], [L.points ? "Pts" : "Cats"], [L.points ? "Pts" : "Cats"], ["Away", "l"], ...(tier ? [["Bracket"]] : [])], gs.map((g) => { const h = TN.get(g.h.id), a = TN.get(g.a.id);
-          return { cls: h && h.id === mineId || a && a.id === mineId ? "lgme" : null, cells: [{ v: h ? (PH && h.abbrev ? h.abbrev : h.name) : "–", cls: "l" + (g.win === "HOME" ? " lgwin" : "") }, { v: sc(g.h), cls: g.win === "HOME" ? "lgwin" : "" },
-            { v: sc(g.a), cls: g.win === "AWAY" ? "lgwin" : "" }, { v: a ? (PH && a.abbrev ? a.abbrev : a.name) : "–", cls: "l" + (g.win === "AWAY" ? " lgwin" : "") },
-            ...(tier ? [{ v: { WINNERS_BRACKET: "Playoffs", WINNERS_CONSOLATION_LADDER: "Consolation", LOSERS_CONSOLATION_LADDER: "Consolation" }[g.tier] || "Regular", cls: "lgtier" }] : [])] }; }), { cls: "lggames" });
-      }
-    }
-    // next season on paper: each roster's best lineup by 2027 projection under the league's scoring (Ohtani's two halves as one player)
-    if (window.DRAFT_PROJ27 && L.teams.some((t) => t.roster.length)) {
-      const roster = lgRoster(L), rows = L.teams.map((t) => { const xs = t.roster.filter((r) => r.slot !== "IL").map((r) => lgItem(L, r)), a = mkAssign(xs, roster);
-        let st = 0, bn = 0; a.own.forEach((o, j) => { if (o < 0) return; if (a.slots[j] === "BN") bn += xs[o].espn; else st += xs[o].espn; });
-        const best = xs.slice().sort((p, q) => q.espn - p.espn)[0]; return { t, st, bn, best }; }).sort((p, q) => q.st - p.st);
-      const b = lgSection(box, `${DATA.meta.season + 1} on paper`, `each roster's best lineup by ${projSys() || "the"} projection, ${L.points ? "the league's points" : "ESPN standard points"}`);
-      lgTable(b, [["Rk", "f1"], ["Team", "l f3"], ["Starters"], ["Bench"], ["Best player", "l"], ["2027"]], rows.map((r, i) => ({ cls: me(r.t), cells: [String(i + 1), tName(r.t), { v: lgF0(r.st), cls: "kd" }, lgF0(r.bn),
-        r.best ? { pl: [r.best.m, r.best.type === "P"], v: r.best.r.name || (r.best.m.h || r.best.m.p || {}).name || "–" } : "–", r.best ? lgF0(r.best.espn) : "–"] })));
-    }
-  }
-  // Free agents: the site's players no team in the league has, by the 2027 projection under the league's scoring or by this season's numbers
-  const LG_FA_POS = [[null, "Hitters"], ["H", "All hitters"], ["C", "C"], ["1B", "1B"], ["2B", "2B"], ["3B", "3B"], ["SS", "SS"], ["OF", "OF"], ["DH", "DH"], [null, "Pitchers"], ["P", "All pitchers"], ["SP", "SP"], ["RP", "RP"]];
-  /* The trade analyzer (Sean's recommendation, 12 Nov 2026): what you give against what you get, in 2027 projected points under the league's scoring
-     (lgProj: Steamer, else the site's line) with each side's ages. Points only: roster fit and positions are yours to judge. */
-  function lgTradeView(box, L, c, PH) {
-    const b = lgSection(box, "Trade analyzer", "2027 projected points under this league's scoring");
-    const byName = new Map(); for (const p of DATA.players) { const k = p.name.toLowerCase(); if (!byName.has(k)) byName.set(k, []); byName.get(k).push(p); }
-    lgUI.tGive = lgUI.tGive || []; lgUI.tGet = lgUI.tGet || [];
-    const dl = el("datalist"); dl.id = "lgtradenames"; for (const p of DATA.players) if ((p.pa || 0) >= 100 || (p.ip || 0) >= 30) { const o = el("option"); o.value = p.name; dl.append(o); } b.append(dl);
-    const side = (title, key) => {
-      const w = el("div", "lgtside"); w.append(el("h4", null, title));
-      const i = el("input", "weekin"); i.setAttribute("list", "lgtradenames"); i.placeholder = "Add a player"; i.autocomplete = "off";
-      i.addEventListener("change", () => { const m = byName.get(i.value.trim().toLowerCase()); if (!m) return; const p = m.slice().sort((x, z) => (z.pa || z.ip || 0) - (x.pa || x.ip || 0))[0]; const k = p.type + p.id; if (!lgUI[key].includes(k)) lgUI[key].push(k); lgUISave(); render(); });
-      w.append(i); b.append(w); return w;
-    };
-    const A = side("You give", "tGive"), B = side("You get", "tGet"), tot = { tGive: 0, tGet: 0 }, ages = { tGive: [], tGet: [] };
-    const PL = new Map(DATA.players.map((p) => [p.type + p.id, p]));
-    for (const [w, key] of [[A, "tGive"], [B, "tGet"]]) {
-      const t = el("table", "br weekt"); const h = el("tr"); for (const x of ["Player", "Age", "2027 pts", ""]) h.append(el("th", null, x)); t.append(h);
-      for (const k of lgUI[key]) { const p = PL.get(k); if (!p) continue; const j = lgProj(L, p), tr = el("tr"), nmT = el("td", "l", p.name), rm = el("button", "linkbtn", "remove"); rm.type = "button";
-        rm.addEventListener("click", () => { lgUI[key] = lgUI[key].filter((q) => q !== k); lgUISave(); render(); }); const rt = el("td"); rt.append(rm);
-        tot[key] += j || 0; if (p.age) ages[key].push(p.age); tr.append(nmT, el("td", null, p.age ? String(p.age) : "–"), el("td", null, j == null ? "–" : j.toFixed(0)), rt); t.append(tr); }
-      if (lgUI[key].length) w.append(t);
-    }
-    const avg = (a) => (a.length ? a.reduce((x, z) => x + z, 0) / a.length : null), d = tot.tGet - tot.tGive;
-    if (lgUI.tGive.length && lgUI.tGet.length) {
-      const ag = avg(ages.tGive), ab = avg(ages.tGet);
-      b.append(el("p", "weekverdict", `${d >= 0 ? "You gain" : "You lose"} ${Math.abs(d).toFixed(0)} projected points (${tot.tGive.toFixed(0)} out, ${tot.tGet.toFixed(0)} in)${ag != null && ab != null ? ` · average age ${ag.toFixed(1)} out, ${ab.toFixed(1)} in${ab - ag >= 2 ? " — you get older" : ag - ab >= 2 ? " — you get younger" : ""}` : ""}.`));
-    } else b.append(el("p", "note", "Add players to both sides."));
-    const clr = el("button", "linkbtn", "Clear"); clr.type = "button"; clr.addEventListener("click", () => { lgUI.tGive = []; lgUI.tGet = []; lgUISave(); render(); }); b.append(clr);
-  }
-  function lgFaView(box, L, c, PH, bar) {
-    const pos = LG_FA_POS.some(([k]) => k === lgUI.faPos) ? lgUI.faPos : "H", isP = ["P", "SP", "RP"].includes(pos), sortP = lgUI.faSort === "proj" && !!window.DRAFT_PROJ27;
-    const save = () => { lgUI.faN = 50; lgUISave(); render(); };
-    bar.append(barPick({ name: "Position", key: "pos", opts: LG_FA_POS, cur: pos, now: pos === "H" ? "All hitters" : pos === "P" ? "All pitchers" : pos, pick: (v) => { lgUI.faPos = v; save(); }, set: !["H", "P"].includes(pos) }),
-      barPick({ name: "Order", key: "ord", opts: [["proj", "2027 projection"], ["now", isP ? "2026 nERA" : "2026 xwOBA"]], cur: sortP ? "proj" : "now", now: sortP ? "2027 projection" : "2026", pick: (v) => { lgUI.faSort = v; save(); }, set: lgUI.faSort === "now" }));
-    const taken = lgTaken(L), want = (p) => (isP ? p.type === "P" && (pos === "P" || pitcherRoles(p).includes(pos)) : p.type === "H" && (pos === "H" || eligiblePositions(p).includes(pos)));
-    const pool = DATA.players.filter((p) => !taken.has(p.id) && want(p)).map((p) => ({ p, m: lgM(p), j: lgProj(L, p) }));
-    // this season's order needs a sample (100 PA / 20 IP) or a 4-PA .600 leads it; the projection's doesn't
-    const nOk = (x) => ((x.p.ip || 0) >= 20 && x.m.nera != null ? x.m.nera : 99), hOk = (x) => ((x.p.pa || 0) >= 100 && x.m.xwd != null ? x.m.xwd : 0);
-    const by = sortP ? (a, b) => (b.j == null ? -1e9 : b.j) - (a.j == null ? -1e9 : a.j) : isP ? (a, b) => nOk(a) - nOk(b) : (a, b) => hOk(b) - hOk(a);
-    pool.sort(by);
-    const n = Math.min(pool.length, lgUI.faN || 50), proj = lgProjHead(L);
-    const b = lgSection(box, "Free agents", `${pool.length} ${isP ? "pitchers" : "hitters"}${["H", "P"].includes(pos) ? "" : " at " + pos} no team in the league has · by ${sortP ? "2027 projection" : isP ? "2026 nERA (20+ IP)" : "2026 xwOBA (100+ PA)"}`);
-    if (!pool.length) { b.append(el("p", "lgp", "No one.")); return; }
-    const heads = isP ? [["Rk", "f1"], ["Pitcher", "l f3"], ["Tm"], ["Pos"], ["IP"], ["nERA", "", "luck-neutral ERA, 2026"], ["K-BB%"], ["P+", "", "Pitching+, 2026"], proj]
-      : [["Rk", "f1"], ["Hitter", "l f3"], ["Tm"], ["Pos"], ["PA"], ["xwOBA", "", "the site's xwOBA (built from his skills), 2026"], ["wOBA"], ["HR"], ["SB"], proj];
-    lgTable(b, heads, pool.slice(0, n).map(({ p, m, j }, i) => {
-      const nm = { pl: [{ mlb: p.id, h: p.type === "H" ? p : null, p: p.type === "P" ? p : null }, isP], v: p.name }, il = ilOf(p);
-      if (il) { nm.inj = "IL" + il.code.slice(1); nm.injTip = ilTip(il); }
-      return { cells: isP ? [String(i + 1), nm, p.team, pitcherRoles(p).join(", "), fmtIP(p.ip || 0), { v: lgF2(m.nera), pc: lgPc("nera", m.nera) }, { v: m.kbb == null ? "–" : m.kbb.toFixed(1) + "%", pc: lgPc("kbb", m.kbb) }, { v: lgF0(m.pitch), pc: lgPc("pitch", m.pitch) }, { v: lgF0(j), cls: "kd" }]
-        : [String(i + 1), nm, p.team, eligiblePositions(p).join(", "), lgF0(p.pa), { v: lgF3(m.xwd), pc: lgPc("xwd", m.xwd) }, { v: lgF3(m.woba), pc: lgPc("woba", m.woba) }, lgF0(p.ctx && p.ctx.HR), lgF0(m.sb), { v: lgF0(j), cls: "kd" }] };
-    }));
-    if (pool.length > n) { const more = el("button", "btn btn-quiet lgmore", `Show ${Math.min(50, pool.length - n)} more`); more.type = "button"; more.addEventListener("click", () => { lgUI.faN = n + 50; lgUISave(); render(); }); b.append(more); }
-  }
-  // Draft: the league's board — every pick with the site's numbers and, in this season's points league, what each pick scored against where he went
-  function lgDraftView(box, L, c, PH, bar, d) {
-    const D = L.draft, auct = ["AUCTION","SALARY_CAP"].includes(D.type), TN = new Map(L.teams.map((t) => [t.id, t]));
-    const tsel = lgUI.dTeam === "all" || !TN.has(+lgUI.dTeam) ? "all" : String(+lgUI.dTeam);
-    bar.append(barPick({ name: "Team", key: "team", opts: [["all", "All teams"], ...L.teams.map((t) => [String(t.id), t.name])], cur: tsel, now: tsel === "all" ? "All teams" : TN.get(+tsel).name,
-      pick: (v) => { lgUI.dTeam = v; lgUISave(); render(); }, set: tsel !== "all" }));
-    const rounds = D.picks.length ? Math.max(...D.picks.map((p) => p.rd)) : 0, kind = auct ? `Auction · $${D.budget}` : D.type === "OFFLINE" ? "Offline draft" : "Snake";
-    const when = D.live ? "live" : D.done ? `done${D.date ? " " + lgDate(D.date) : ""}` : D.date ? `starts ${new Date(D.date).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}` : "not scheduled";
-    const b = lgSection(box, "Draft", `${kind}${rounds ? ` · ${rounds} rounds` : ""} · ${D.picks.length} picks · ${when}`);
-    if (D.live && !c.privateRead) b.append(el("p", "lglive", lgLiveWords(d)));
-    if (!D.done && !c.archive) {
-      // Draft mode in step with this draft (the reference board's live picks, in the site's own room)
-      const row = el("div", "lgbtns"), go = el("button", "btn", lgUI.feed ? "Open Draft mode" : "Send to Draft mode"); go.type = "button";
-      go.title = "Draft mode takes the league's teams" + (auct ? ", budget" : "") + " and every pick so far, and keeps filling in picks while the draft runs";
-      go.addEventListener("click", () => lgToDraftMode(L, c)); row.append(go);
-      if (lgUI.feed) { const x = el("button", "btn btn-quiet", "Unlink Draft mode"); x.type = "button"; x.addEventListener("click", () => { lgUI.feed = false; lgUISave(); render(); }); row.append(x); }
-      b.append(row, el("p", "note", c.privateRead ? "Use Sync League on this page to refresh private draft picks." : lgUI.feed ? `Draft mode is linked: the league's picks fill in by themselves${D.live ? " every few seconds while the draft runs" : " once the draft starts"} (your own marks stay).`
-        : `Send the room to Draft mode — the league's teams${auct ? ", budget" : ""} and picks — and it stays in step while the draft runs.`));
-    }
-    if (!D.picks.length) { b.append(el("p", "lgp", D.done ? "ESPN lists no picks for this draft." : "No picks yet.")); return; }
-    // what each pick scored this season, ranked against the rest of the draft: Value = where he went minus where he finished (+ = beat his slot)
-    const y = String(L.season), wantPts = L.points && (y === "2025" || y === String(DATA.meta.season));
-    if (wantPts && !fData(y)) ensureScript(fFile(y),()=>!!fData(y));
-    const F = wantPts ? fData(y) : null, W = lgWeights(L).w;
-    const rows = D.picks.map((pk) => { const r = lgWho(L, pk.eid), m = lgMatch(r), isP = r.pos ? r.pos === "SP" || r.pos === "RP" : !!(m.p && !m.h);
-      let pts = null; if (F && m.mlb) { const oh = fHit(F, m.mlb), op = fPit(F, m.mlb); if (oh || op) pts = (oh ? fPts(W.H, oh) : 0) + (op ? fPts(W.P, op) : 0); }
-      return { pk, r, m, isP, pts }; });
-    if (F) {
-      rows.filter((x) => x.pts != null).sort((p, q) => q.pts - p.pts).forEach((x, i) => { x.prk = i + 1; });
-      rows.slice().sort((p, q) => (auct ? q.pk.price - p.pk.price || p.pk.n - q.pk.n : p.pk.n - q.pk.n)).forEach((x, i) => { x.crk = i + 1; });
-    }
-    const list = rows.filter((x) => tsel === "all" || String(x.pk.team) === tsel).sort((p, q) => (D.live ? q.pk.n - p.pk.n : p.pk.n - q.pk.n));
-    const newest = D.live ? Math.max(...D.picks.map((p) => p.n)) : -1;
-    const heads = [["Pick", "f1"], ["Player", "l f3"], ["Rd"], ["Team", "l"], ["Pos"]];
-    if (auct) heads.push(["$", "", "winning bid"]);
-    heads.push(["2026", "", "the site's xwOBA (hitters) or nERA (pitchers), 2026"]);
-    if (F) heads.push(["Pts", "", `${y} fantasy points under the league's scoring`], ["Rank", "", "his points' rank in this draft"], ["Value", "", `${auct ? "price rank" : "pick"} minus points rank: + = he beat where he went`]);
-    lgTable(b, heads, list.map((x) => {
-      const t = TN.get(x.pk.team), p = x.isP ? x.m.p : x.m.h, mm = p ? lgM(p) : {};
-      const pos = x.r.pos || (p ? (x.isP ? pitcherRoles(p).join(", ") : eligiblePositions(p).join(", ")) : "");
-      const cells = [String(x.pk.n), { pl: [x.m, x.isP], v: lgName(L, x.pk.eid), tag: x.pk.keeper ? "K" : "" }, String(x.pk.rd), { v: t ? (PH && t.abbrev ? t.abbrev : t.name) : "–", cls: "l", tip: t ? t.name : "" }, pos || "–"];
-      if (auct) cells.push("$" + x.pk.price);
-      cells.push(p ? (x.isP ? { v: lgF2(mm.nera), pc: lgPc("nera", mm.nera) } : { v: lgF3(mm.xwd), pc: lgPc("xwd", mm.xwd) }) : "–");
-      if (F) { const v = x.prk && x.crk ? x.crk - x.prk : null; cells.push(lgF0(x.pts), x.prk ? String(x.prk) : "–", v == null ? "–" : { v: (v > 0 ? "+" : "") + v, st: lgSign(v, 80) }); }
-      return { cls: [x.pk.team === c.team ? "lgme" : "", x.pk.n === newest ? "lgnew" : ""].filter(Boolean).join(" ") || null, cells };
-    }), { cls: "lgdraft" });
-  }
   const NAV_GROUPS = [
     { key: "draftmode", sel: "modesel", txt: "modeseltxt", menu: "modemenu", label: "Fantasy", short: "Fantasy", modes: [] },   // Eligibility, the Planner and Claude rankings left the menu (16 Oct 2026)
     { key: "leaderboard", sel: "lbsel", txt: "lbseltxt", menu: "lbmenu", label: "Leaders", short: "Leaders", modes: ["leaderboard", "trending"] },   // Stuff+ (#pitches) is its own header tab (3 Oct 2026)
@@ -15956,28 +13432,11 @@
     if (pm) { state.mode = "player"; const id = Number(pm[1]); if (state.x.id !== id) { state.x = { id, type: null, ds: null }; state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" }; } return; }
     if (h.startsWith("fantasy") || h === "league" || h.startsWith("league/") || h === "rankings" || h === "draft") { state.mode = "mock"; return; }   /* off the site (16 Dec 2026) */
     if (h.startsWith("depth")) { state.mode = "bullpens"; depthSet.view = h.split("/")[1] === "lin" ? "lin" : "rot"; return; }
-    if (h.startsWith("fantasy")) { state.mode = "fantasy"; const v = h.split("/")[1]; state.f.view = ["leaders", "trending", "settings"].includes(v) ? v : "leaders"; return; }   // What if is off the page (16 Oct 2026)
-    if (h === "league" || h.startsWith("league/")) { state.mode = "league"; const v = h.split("/")[1]; if (v && LG_TABS.some(([k]) => k === v) && lgUI.view !== v) { lgUI.view = v; lgUISave(); } return; }   // the League tab (11 Nov 2026)
     if (h === "settings" || h.startsWith("settings/") || h === "appearance") {   // #appearance is the old More menu's link and the Mac template's hidden one
       state.mode = "settings"; const v = h === "appearance" ? "appearance" : h.split("/")[1];
       if (SET_TABS.some(([k]) => k === v)) state.setTab = v; return; }
-    state.mode = h === "depth" ? "bullpens" : ["home", "draft", "rankings", "trending", "leaderboard", "mock", "flaws", "bullpens"].includes(h) ? h : h === "pitches" ? "leaderboard" : h === "movers" ? "flaws" : h === "explore" ? "player" : "home";   // #movers is the Movers page (18 Oct 2026); #flaws its old name   // #eligibility / #planner / #claude land on home (16 Oct 2026)
+    state.mode = h === "depth" ? "bullpens" : ["home", "trending", "leaderboard", "mock", "flaws", "bullpens"].includes(h) ? h : h === "pitches" ? "leaderboard" : h === "movers" ? "flaws" : h === "explore" ? "player" : "home";   // #movers is the Movers page (18 Oct 2026); #flaws its old name   // #eligibility / #planner / #claude land on home (16 Oct 2026)
   }
-  // the ranking source in effect: the working rankings (Rankings page, or Draft with "My rankings"), a saved set, or none
-  function orderSource() {
-    if (state.mode === "rankings") return { ranks: state.ranks, tiers: state.tiers, names: state.tierNames, live: true };
-    if (state.mode === "draft") {
-      if (state.draftOrder === "mine") return { ranks: state.ranks, tiers: state.tiers, names: state.tierNames, live: true };
-      if (state.draftOrder.startsWith("set:")) { const s = state.rankSets[state.draftOrder.slice(4)]; if (s) return { ranks: s.ranks || {}, tiers: s.tiers || {}, names: s.tierNames || {}, live: false }; }
-    }
-    return null;
-  }
-  const manualOrder = () => !!orderSource();
-  // A ranked tab can still be read by a stat: the tiers hold, the order inside them follows the column, and the
-  // rank numbers don't move. Editing ranks turns it off — dragging needs the real order under it.
-  const statSorted = () => !!(customOrder() && state.rankSort && !state.editRanks);
-  // a tab with a saved order of its own: column sorting is off there, the order is the order
-  const customOrder = () => { const s = orderSource(); return !!(s && (s.ranks[state.pos] || []).length); };
   window.addEventListener("hashchange", () => { readMode(); xPop = false; mkRoom = false; state.expanded = null; if (POPPED.has(state.panel)) { state.panel = null; $("pop").hidden = true; parkControls(); } render(); });   // a toolbar dropdown doesn't follow you to another page
   $("search").addEventListener("input", (e) => { state.q = e.target.value; state.expanded = null; renderRows(); });
   $("sort").addEventListener("change", (e) => { state.sort = e.target.value; state.dir = state.sort === "name" ? "asc" : "desc"; savePrefs(); render(); });
@@ -16009,25 +13468,8 @@
   });
   document.addEventListener("click", (e) => { if (!$("gsearch").contains(e.target) && !state.gq && !$("glist").hidden) renderSearchList($("glist"), "", () => {}); if (!$("gsearch").contains(e.target) && state.gq) { state.gq = ""; $("gq").value = ""; renderGlobalSearch(); } if (!$("ctoolbar").contains(e.target) && state.cq) { state.cq = ""; $("cq").value = ""; renderSearchList($("clist"), "", () => {}); } });
   $("ref").addEventListener("change", (e) => { state.ref = e.target.value; state.expanded = null; savePrefs(); render(); });
-  $("rankreset").addEventListener("click", () => ask(`Reset ${TAB_LABEL[state.pos] || state.pos}?`, "Back to big-board order, tiers and tier names cleared on this tab.", () => { delete state.ranks[state.pos]; delete state.tiers[state.pos]; delete state.tierNames[state.pos]; save(LS.ranks, state.ranks); save(LS.tiers, state.tiers); save(LS.tierNames, state.tierNames); render(); }));
-  $("ranksave").addEventListener("click", saveCurrent);
-  $("setsave").addEventListener("click", saveCurrent);
-  $("ranksaveas").addEventListener("click", saveAs);
-  $("setpick").addEventListener("change", (e) => { const v = e.target.value; if (v === "new") newList(); else openSet(v.slice(4)); renderSetBar(); });
-  $("ranknew").addEventListener("click", newList);
-  $("rankrename").addEventListener("click", () => { const c = currentSetName(); if (c) renameSet(c); });
-  $("rankdelete").addEventListener("click", () => { const c = currentSetName(); if (c) deleteSet(c); });
-  $("rankexport").addEventListener("click", exportSets);
-  for (const id of ["rankstars", "draftstars"]) $(id).addEventListener("click", () => { state.starOnly = !state.starOnly; state.page = 1; savePrefs(); render(); });
-  $("rankimport").addEventListener("click", importSets);
-  $("rankaddtier").addEventListener("click", () => { const b = selBottom(); if (b) { state.selKeys = []; state.selAnchor = null; tierBelow(b); } else addTier(); });
-  $("rankedit").addEventListener("click", () => { state.editRanks = !state.editRanks; state.expanded = null; state.tierPick = null; state.selKeys = []; state.selAnchor = null; render(); });
-  $("rankmove").addEventListener("click", () => { if (state.selKeys.length) { state.tierPick = true; render(); } });
-  $("rankclear").addEventListener("click", () => { state.selKeys = []; state.selAnchor = null; render(); });
-  $("rankuntier").addEventListener("click", () => { if (state.selKeys.length) moveSelectionToTier(0); });
-  $("draftorder").addEventListener("change", (e) => { state.draftOrder = e.target.value; savePrefs(); render(); });
-  for (const id of ["sort", "ref", "draftorder", "setpick"]) ddSelect($(id));   // the page's own selects open Savant's list too
-  const closeModal = () => { if (state.textModal) { state.textModal = null; render(); return; } if (state.panel || state.colPick) { closePanel(true); return; } if (state.tierPick) { state.tierPick = null; render(); return; } if (state.expanded) { state.expanded = null; render(); } };
+  for (const id of ["sort", "ref"]) ddSelect($(id));   // the page's own selects open Savant's list too
+  const closeModal = () => { if (state.textModal) { state.textModal = null; render(); return; } if (state.panel || state.colPick) { closePanel(true); return; }  if (state.expanded) { state.expanded = null; render(); } };
   // a phone closes a popup card with a swipe down (minimal pass 7, Sean, 30 Sep 2026): from its header band, or from anywhere
   // once its body is scrolled to the top. Only closes; there's no swiping between players
   {
@@ -16122,17 +13564,12 @@
   }, true);
   $("modal-close").addEventListener("click", closeModal);
   $("modal-back").addEventListener("click", closeModal);
-  $("undo").addEventListener("click", undoLast);
-  $("reset").addEventListener("click", resetBoard);
-  $("showdrafted").addEventListener("change", (e) => { state.showDrafted = e.target.checked; savePrefs(); render(); });
   document.addEventListener("keydown", (e) => {
     const typing = /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName);
     if (e.key === "/" && !typing) { e.preventDefault(); $("search").focus(); }
-    if (e.key === "Escape" && (state.expanded || state.textModal || state.tierPick || state.colPick || state.panel)) closeModal();
+    if (e.key === "Escape" && (state.expanded || state.textModal || state.colPick || state.panel)) closeModal();
     else if (e.key === "Escape" && xPop && !document.querySelector(".phmodal") && !ddOpen) closeXPop();
-    else if (e.key === "Escape" && document.body.classList.contains("rankroom") && !ddOpen && !state.textModal && !document.querySelector(".phmodal")) rankLeave();
     else if (e.key === "Escape" && mkRoom && !ddOpen && !document.querySelector(".phmodal")) mkEscape();   // the draft room (29 Oct 2026): its Settings or leave window first, else the leave window
-    else if (e.key === "Escape" && aucPick && $("aucsheet")) { aucPick = null; aucSheetSync(); }   // the auction's sale sheet
   });
 
   // phone: the column header lives above the scroll box; keep it aligned with the rows sideways (either can be dragged)
@@ -16158,10 +13595,10 @@
   // The bar's Leaders and Fantasy tabs go to the page last open in their group (Sean, 29 Oct 2026: "get rid of the drop down on leaders and
   // fantasy on the bottom bar"): the Leaderboard, Pitching+ or Movers; Rankings, the Fantasy leaderboard (full season or recent), Bullpens, the Mock
   // draft or Scoring settings — remembered per device (draft2027.lastpage) each time one of them is drawn, the Leaderboard and Rankings until then.
-  const LAST_LS = "draft2027.lastpage", LAST_DEF = { leaderboard: "#leaderboard", draftmode: "#rankings" };
-  const LAST_OK = { leaderboard: /^#(leaderboard|trending|pitches|movers|flaws)$/, draftmode: /^#(rankings|draft|mock|bullpens|depth|league(\/\w+)?|fantasy(\/\w+)?)$/ };
+  const LAST_LS = "draft2027.lastpage", LAST_DEF = { leaderboard: "#leaderboard" };
+  const LAST_OK = { leaderboard: /^#(leaderboard|trending|pitches|movers|flaws)$/ };
   const LAST_PAGE = (() => { const o = { ...LAST_DEF }; try { const j = JSON.parse(localStorage.getItem(LAST_LS) || "{}"); for (const g in LAST_DEF) if (typeof j[g] === "string" && LAST_OK[g].test(j[g])) o[g] = j[g]; } catch { /* private window */ } return o; })();
-  const barGroup = (m) => (["leaderboard", "trending", "pitches", "flaws"].includes(m) ? "leaderboard" : ["rankings", "draft", "fantasy", "mock", "bullpens", "league"].includes(m) ? "draftmode" : null);
+  const barGroup = (m) => (["leaderboard", "trending", "pitches", "flaws"].includes(m) ? "leaderboard" : null);
   function noteLastPage() {
     const g = barGroup(state.mode), h = location.hash;
     if (g && LAST_OK[g].test(h) && LAST_PAGE[g] !== h) { LAST_PAGE[g] = h; try { localStorage.setItem(LAST_LS, JSON.stringify(LAST_PAGE)); } catch { /* private window */ } }
@@ -16466,5 +13903,5 @@
     return { LIST, get, set, sync, preview };
   })();
   // no credit line under the pages any more: it's at the end of the Stat glossary (minimal pass 5)
-  readTokens(); readMode(); ensureSortValid(); migrateTiersToMembers(); migrateTierOrder(); render(); setTb(); watchBuild(); registerSW(); lockPortrait(); seasonFx.sync(); HDR.sync(); setInterval(() => { seasonFx.sync(); HDR.sync(); }, 30 * 60e3);
+  readTokens(); readMode(); ensureSortValid(); render(); setTb(); watchBuild(); registerSW(); lockPortrait(); seasonFx.sync(); HDR.sync(); setInterval(() => { seasonFx.sync(); HDR.sync(); }, 30 * 60e3);
 })();
