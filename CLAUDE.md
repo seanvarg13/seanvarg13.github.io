@@ -115,7 +115,7 @@ last publish, the Mac keeps its copy and the repo's lands in `logs/tools-conflic
 | path | what |
 |---|---|
 | `index.html` | page shell with the header, the phone's bars and the page's sections; loads `defaults.js`, `themes.js`, `data.js`, `app.js` in that order |
-| `app.js` | the whole front end, one IIFE, ~12,700 lines |
+| `app.js` | the whole front end, one IIFE, ~12,200 lines |
 | `styles.css` | light + dark, every scheme; new rules go in the `@layer now` block at its end (§8, "The review, part 2") |
 | `themes.js` | colour schemes and fonts; sets scheme tokens on `<html>` before first paint |
 | `defaults.js` | the site-wide Appearance default, written by `serve.py` |
@@ -691,7 +691,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Desktop Movers' Δ column was invisible** in every mode: it used `--stripe-line`, which is clear on Carolina blue. It is `--delta-ink`, red, lighter in the dark. Never colour text with `--stripe-line`.
   - **Theme options mocked up, A was built, see the next entry**: A navy bars, B today's light blue with navy type on it, C white bars. White type on Carolina blue is 2.4 to 1 contrast (4.5 is the readable minimum); navy on it is about 6.
 
-* **Navy bars: Carolina navy is the default theme (Sean, 22 Dec 2026: "Do option A")**: navy carries every bar, header, table head and the player banner on a phone and a desktop alike; Carolina blue (navy type on it) marks only what's picked — the current page, the sorted column, the page number, Regular Season | Playoffs, the Settings tab, Job safe — and the thin rules on navy.
+* **Navy bars: Carolina navy was the default theme for that day (navy and white since the evening, below; Sean, 22 Dec 2026: "Do option A")**: navy carries every bar, header, table head and the player banner on a phone and a desktop alike; Carolina blue (navy type on it) marks only what's picked — the current page, the sorted column, the page number, Regular Season | Playoffs, the Settings tab, Job safe — and the thin rules on navy.
   - **Where**: the `unc-navy` scheme in `themes.js` (its `phsep` token keeps the phone's header and the bars' outline navy), with its picked states in the `data-scheme="unc-navy"` block at the end of `styles.css`. A new picked state on a band needs a line there, or it draws navy on navy.
   - **Every device moves to it once** (`draft2027.navy1`, as the UNC move did); a colour he set in the customizer stays saved there. The light-blue look is still the `unc` scheme: to go back, make it the default in `themes.js` and `defaults.js` with a new one-time flag.
   - **One name size**: Movers, Bullpens and Depth charts names are 13px like the Leaderboard's and home's (they were 15).
@@ -770,6 +770,22 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - `drawSoon` waits while a list is open (`midPick`; the extras also wait while he types in Filters) and draws once when it closes. The lookups on a player's page (bio, awards, postseason, opponents) go through it too, so each page redraws a few times less. **A download that finishes calls `drawSoon()`, never `render()`.**
   - A bar's note (`statPop`) comes back after a redraw by itself, and a second tap on the same bar closes it. Movers' window (`.fxmodal`) is left alone by `render()`.
   - `tools/check_site.cjs` opens the year list and Movers' window through a redraw and stops a publish if either closes.
+
+* **The tabs are at the top of the player page, and the old card popup is gone (Sean, 22 Dec 2026: "both 13, 14, and heat map A", after the mockups)**:
+  - `playerTabs` returns the row and the open tab: **Overview** (`"none"`: Bio, the season table, the projections, the percentiles) first, then the headline number, what's behind it, Splits, Year over year, Similar, Fantasy, for hitters and pitchers alike. A page opens on Overview from anywhere (a list, the search, a Similar name); Movers still opens its own tab. Switching tabs keeps the scroll. A phone's row fades only on a side that has more tabs (`--fl`, `--fr`).
+  - An open tab, Bio and the box beside it, and the popup all keep the page's margins (6% of the window on a computer, 96px at most; 12px on a phone, where tabs had sat 28 to 40 in and the popup's Overview 24), so nothing shifts between tabs and every phone table has ~34px more. The pitchers' Year over year tables show whole on a computer. Every heading in the tabs is one size (three had stayed at 12px), and a note that drops under its heading starts at the left.
+  - Names only ever open his page or the page as a popup (`openPlayer`). The card window of before 21 October went with its code: `state.expanded`, `playerHead`, `renderPlate`, `.modal.pcard` (24 KB of `app.js`, 18 KB of `styles.css`).
+
+* **Each bar once (Sean, 22 Dec 2026, item 14)**: Expected ISO and Expected BABIP, which drew seven bars again, are one section, Expected, in `PCT_COLS_H`: xISO and xBABIP, each opening the bars behind it. Contact moved to the right-hand column, so a computer's two come out even.
+
+* **Navy and white is the default theme (Sean, 22 Dec 2026, a photo of the Cowboys' navy jersey: "I LOVE that aesthetic ... as close to that uniform as possible")**: scheme `navywhite` in `themes.js` and its own part of `@layer now` at the end of `styles.css`. The jersey's navy `#1f2a44` on every bar and table head, pure white everywhere else (no cream page, gray bands or light blue), silver hairlines, two stripes under each title, a computer's header ending navy, white, navy.
+  - **What's picked**: on navy it's white with navy type, on white it's navy with white type. `--nwi` and `--nwp` are its ink and paper; they swap on the dark page. A new picked state needs one or the other, or it can't be told apart (half the panels couldn't at first).
+  - **He picked heat map A**: red and blue stay. So do the draft room's position colors, the yellow bid row, your green row and the green Draft button. A build-up's last number is navy and its park-neutral one silver.
+  - The navies, creams and light blues typed into the stylesheet read `var(--nv | --pp | --hl, the old color)`, so the other schemes look as they did (checked with `css_same.cjs`: no difference on any page but the player's).
+  - Every device moved to it once (`draft2027.navywhite1`); Carolina navy is still a scheme. To go back: `DEFAULTS` in `themes.js`, `defaults.js` and a new flag.
+
+* **The Leaderboard's heat map is on the sorted column alone (Sean, 22 Dec 2026: "make it so the heat maps on the leaders page tables only show up on the sorted column")**: the light tint of that morning is off with its switch, and a saved full heat map was turned off once on every device (`state.lb.heatSorted`). Table format has one switch, Heat map on every column. `softHeat` stays for Lineups and Rotations. `tools/check_site.cjs` counts the colored columns.
+  - The columns are measured again when the web font lands, and a name that fits one line for a few pixels more gets them ("xwOBA neutral" had wrapped on a phone).
 
 ## 9. Things only Sean can do
 

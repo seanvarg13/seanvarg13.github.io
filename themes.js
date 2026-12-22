@@ -63,8 +63,19 @@ window.DRAFT_THEMES = (function () {
       light: { accent: "#13294b", "accent-2": "#7bafd4", ...onLight("#13294b", "rgba(19, 41, 75, 0.85)"), "accent-2-text": "#2b6ea6", pop: "#ffffff", rule: "#13294b", "stripe-line": "transparent", "accent-wash": "rgba(123, 175, 212, 0.24)", ink: "#13294b", "ink-2": "#3a4a66", hover: "#eaf2f9", band: "#13294b" },
       dark: { accent: "#9cc6e8", "accent-2-ink": "#0f213d", "accent-2-dim": "rgba(15, 33, 61, 0.85)", "on-fill-line": "rgba(15, 33, 61, 0.35)", "tab-ink": "#0f213d", "accent-2-text": "#9cc6e8", ink: "#edf3fa", "ink-2": "#b7c5d8", hover: "#1b2b45", "accent-wash": "rgba(123, 175, 212, 0.22)" },
     },
+    navywhite: {
+      name: "Navy and white", blurb: "The navy jersey, everything else pure white.",   /* the default since 22 Dec 2026: styles.css's data-scheme="navywhite" block has the rest */
+      light: { "flat-ink": "#1f2a44", phsep: "#1f2a44", accent: "#1f2a44", "accent-2": "#1f2a44", ...onDark(), "accent-2-text": "#1f2a44", pop: "#ffffff", rule: "#1f2a44", "stripe-line": "transparent", "accent-wash": "rgba(31, 42, 68, 0.06)",
+               ink: "#1f2a44", "ink-2": "#414b62", hover: "#f3f4f7", page: "#ffffff", surface: "#ffffff", "surface-2": "#ffffff", hair: "#cfd4dd", rail: "#aeb6c4", stripe: "#ffffff", band: "#1f2a44", plate: "#cfd4dd", muted: "#5d6679",
+               btn: "#ffffff", "btn-ink": "#1f2a44", "btn-line": "#1f2a44", "tab-fill": "#ffffff", "tab-ink": "#1f2a44",
+               ground: "#ffffff", "line-soft": "#cfd4dd", frame: "#1f2a44", secrule: "#1f2a44", "accent-ink": "#1f2a44", "band-ink": "#ffffff", svtext: "#1f2a44", svrule: "#cfd4dd", pctrack: "#e6e9ef", outline: "#1f2a44" },
+      dark: { accent: "#ffffff", "accent-2": "#1f2a44", "accent-2-text": "#ffffff", pop: "#ffffff", rule: "#ffffff", ink: "#ffffff", "ink-2": "#d3d9e4", hover: "#2b3858", "accent-wash": "rgba(255, 255, 255, 0.1)",
+              page: "#141c30", surface: "#1f2a44", "surface-2": "#26334f", hair: "#3c4965", rail: "#55627f", stripe: "#1b253d", band: "#1f2a44", plate: "#3c4965", muted: "#aeb8cb",
+              btn: "#ffffff", "btn-ink": "#1f2a44", "btn-line": "#ffffff", "tab-fill": "#ffffff", "tab-ink": "#1f2a44", ground: "#141c30", "line-soft": "#3c4965", frame: "#55627f", secrule: "#ffffff", pctrack: "#3c4965", svrule: "#3c4965",
+              svtext: "#ffffff", "accent-ink": "#ffffff", "flat-ink": "#ffffff" },
+    },
     "unc-navy": {
-      name: "Carolina navy", blurb: "UNC — navy carries the site, Carolina blue is the highlight.",   /* the default since 22 Dec 2026 (option A of the theme mockups): styles.css's data-scheme="unc-navy" block has its picked states */
+      name: "Carolina navy", blurb: "UNC — navy carries the site, Carolina blue is the highlight.",   /* the default for part of 22 Dec 2026: styles.css's data-scheme="unc-navy" block has its picked states */
       light: { phsep: "#13294b", accent: "#13294b", "accent-2": "#13294b", ...onDark(), "accent-2-text": "#2b6ea6", pop: "#7bafd4", rule: "#7bafd4", "stripe-line": "transparent", "accent-wash": "rgba(75, 156, 211, 0.16)", ink: "#13294b", "ink-2": "#3a4a66", hover: "#e9f1f9", band: "#13294b",
                btn: "#7bafd4", "btn-ink": "#13294b", "btn-line": "#7bafd4", "tab-fill": "#7bafd4", "tab-ink": "#13294b" },
       dark: { accent: "#9cc6e8", "accent-2": "#13294b", "accent-2-text": "#8dc0ee", pop: "#8dc0ee", rule: "#8dc0ee", ink: "#edf3fa", "ink-2": "#b7c5d8", hover: "#1b2b45", "accent-wash": "rgba(123, 175, 212, 0.2)",
@@ -283,8 +294,8 @@ window.DRAFT_THEMES = (function () {
   };
 
   const LS = { scheme: "draft2027.scheme", font: "draft2027.font", theme: "draft2027.theme", view: "draft2027.view" };
-  const DEFAULTS = Object.assign({ scheme: "unc-navy", font: "studio", theme: "system", view: "auto" }, window.DRAFT_DEFAULTS || {});
-  if (!S[DEFAULTS.scheme]) DEFAULTS.scheme = "unc-navy";
+  const DEFAULTS = Object.assign({ scheme: "navywhite", font: "studio", theme: "system", view: "auto" }, window.DRAFT_DEFAULTS || {});
+  if (!S[DEFAULTS.scheme]) DEFAULTS.scheme = "navywhite";
   if (!F[DEFAULTS.font]) DEFAULTS.font = "studio";
   const get = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
@@ -295,8 +306,9 @@ window.DRAFT_THEMES = (function () {
   try { if (!localStorage.getItem("draft2027.titans1")) { localStorage.setItem("draft2027.titans1", "1"); localStorage.removeItem(LS.scheme); } } catch { /* private mode */ }
   /* UNC is the default (Sean, 17 Nov 2026): every device moves to it once, as Titans did */
   try { if (!localStorage.getItem("draft2027.unc1")) { localStorage.setItem("draft2027.unc1", "1"); localStorage.removeItem(LS.scheme); } } catch { /* private mode */ }
-  /* navy bars (Sean, 22 Dec 2026: "Do option A"): the same move once more; his own colours stay saved in the customizer */
-  try { if (!localStorage.getItem("draft2027.navy1")) { localStorage.setItem("draft2027.navy1", "1"); localStorage.removeItem(LS.scheme); } } catch { /* private mode */ }
+  /* navy and white (Sean, 22 Dec 2026, the Cowboys' home uniform: "I LOVE that aesthetic"): the same move once more; his own colours stay saved in the
+     customizer */
+  try { if (!localStorage.getItem("draft2027.navywhite1")) { localStorage.setItem("draft2027.navywhite1", "1"); localStorage.removeItem(LS.scheme); } } catch { /* private mode */ }
   const current = () => ({
     scheme: S[get(LS.scheme)] ? get(LS.scheme) : DEFAULTS.scheme,
     font: F[get(LS.font)] ? get(LS.font) : DEFAULTS.font,
