@@ -1454,11 +1454,20 @@ def pitcher_metrics(d: pd.DataFrame) -> pd.DataFrame:
 
 _SPRINT = None
 def sprint_speeds() -> dict:
+    """Savant's sprint speed for everyone with 5+ competitive runs. While the season is on, a man without them yet has last year's (r .91 from one year to the
+    next): nobody has five in the first week, and with none the models and his xBABIP took every hitter for an average runner (22 Dec 2026)."""
     global _SPRINT
     if _SPRINT is None:
-        t = pb.statcast_sprint_speed(SEASON, min_opp=5)
-        _SPRINT = dict(zip(t["player_id"].astype(int), pd.to_numeric(t["sprint_speed"], errors="coerce")))
-        log(f"  sprint speed: {len(_SPRINT)} players")
+        def one(y):
+            t = pb.statcast_sprint_speed(y, min_opp=5)
+            return {int(k): float(v) for k, v in zip(t["player_id"], pd.to_numeric(t["sprint_speed"], errors="coerce")) if pd.notna(v)}
+        _SPRINT = one(SEASON); own = len(_SPRINT)
+        if str(dt.date.today()) <= seasons.dates(SEASON)["end"]:
+            try:
+                _SPRINT = {**one(SEASON - 1), **_SPRINT}
+            except Exception as e:                          # noqa: BLE001 — without it they're blank, as before
+                log(f"  last year's sprint speeds unavailable: {e}")
+        log(f"  sprint speed: {own} players" + (f", {len(_SPRINT) - own} more on last year's" if len(_SPRINT) > own else ""))
     return _SPRINT
 
 

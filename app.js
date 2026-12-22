@@ -4713,7 +4713,7 @@
     xfpip: "Expected fantasy points per inning pitched (see xPts). Full season only.",
     xfpgs: "Expected fantasy points per start — the expected line spread over his starts by the same ratios (see xPts). Full season only.",
     xwcon: "xwOBA on contact: his xwOBA with his walks taken out, spread over his balls in play. League average is about .375.",
-    spd: "Sprint Speed: Baseball Savant's feet per second in his fastest one-second window, averaged over the top two-thirds of his competitive runs (5+ of them). About 27 is average, 30 is elite. For the whole season only.",
+    spd: "Sprint Speed: Baseball Savant's feet per second in his fastest one-second window, averaged over the top two-thirds of his competitive runs (5+ of them). About 27 is average, 30 is elite. Until he has five in a new season, it's last year's. For the whole season only.",
     sb: "Stolen bases, official. For the whole season only.",
     sba: "Stolen-base attempts: stolen bases plus caught stealing, official. For the whole season only.",
     sbp: "Stolen-base success rate: stolen bases over attempts. Blank without an attempt. For the whole season only.",

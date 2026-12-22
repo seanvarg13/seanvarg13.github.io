@@ -383,15 +383,17 @@ def main():
             if not ready:
                 say(f"!! staying on {had}: its own files aren't all built"); sys.exit(1)
             say(f"=== the {want} season: data.js moves on from {had}")
+    early = False
     if mlb:
         # hist/home.js (20 Oct 2026): home's
         # day-file lists, computed by the site's own code on the new files — without it home loads the day rows and computes them itself
         ok = (run("build_data.py", "--end", end) and (run("build_similar.py") or True)
               and (node("tools/build_xngap.cjs", str(want), *([str(had)] if moving else [])) or True)   # the season table's xnERA column, this season's row
-              and (node("tools/build_home.cjs") or True) and (_run("tools/build_injuries.py") or True) and (_run("tools/build_lineups.py") or True) and (_run("tools/build_alerts.py") or True)
-              # a new season's first morning: Bullpens, the Fantasy tab and the search list read these two, which would hold the old season until the second publish. The
-              # career files can wait for it (half an hour of old box scores when GitHub has dropped the cache)
-              and (not moving or official(fantasy=True, index=True)) and publish("MLB", end, a.dry))
+              and (node("tools/build_home.cjs") or True) and (_run("tools/build_injuries.py") or True) and (_run("tools/build_lineups.py") or True) and (_run("tools/build_alerts.py") or True))
+        # a new season's first morning: Bullpens, the Fantasy tab and the search list read these two, which would hold the old season until the second publish. The
+        # career files can wait for it (half an hour of old box scores when GitHub has dropped the cache). If they can't be had the numbers go out all the same
+        early = ok and moving and official(fantasy=True, index=True)
+        ok = ok and publish("MLB", end, a.dry)
     parts = []
     # spring training (Sean, 29 Sep 2026: track a pitcher's stuff in spring) — Stuff+ graded against MLB pitch types — and the
     # postseason (30 Sep 2026: MLB PS on the cards); a failure in either costs only its own file
@@ -404,7 +406,7 @@ def main():
         low = [lv for lv in levels if lv != "aaa"]
         mok = ("aaa" not in levels or run("build_milb.py", "aaa", year)) & (not low or run("build_milb.py", *low, year))
         parts.append(("minors" if len(levels) == 4 else "minors (" + ", ".join(levels) + ")") + ("" if mok else ", not all built"))
-    fantasy = fantasy and not moving                         # they went out with the first publish
+    fantasy = fantasy and not early                          # already out with the first publish
     if ok and (fantasy or index or career or parts):
         if not mlb:   # the injured list (hist/injuries.js, 20 Oct 2026) rides with the MLB build, else with whatever this run builds
             _run("tools/build_injuries.py")
