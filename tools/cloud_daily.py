@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
 os.chdir(ROOT)
-SCRIPTS = ["build_data.py", "build_history.py", "build_milb.py", "build_fantasy.py", "build_career.py", "build_trends.py", "build_similar.py"]
+SCRIPTS = ["build_data.py", "build_history.py", "build_milb.py", "build_fantasy.py", "build_career.py", "build_similar.py"]
 # what the site serves: the same list publish.py stamps, plus every hist/ file
 TOP = ["index.html", "app.js", "styles.css", "themes.js", "defaults.js", "data.js", "days-h.js", "days-p.js", "fantasy.js", "manifest.json", "sw.js",
        "icons/icon-32.png", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"]
@@ -294,7 +294,7 @@ def main():
         for lvl, ys in milb.items():
             ok = ok and run("build_milb.py", lvl, *ys)
         # the search index too, so a newly built spring / postseason shows in the cards' MLB dropdown
-        ok = ok and run("build_history.py", "index") and run("build_career.py") and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_trends.py") or True) and (run("build_similar.py") or True) and publish(f"rescored {' '.join(toks)}", end, a.dry)
+        ok = ok and run("build_history.py", "index") and run("build_career.py") and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and publish(f"rescored {' '.join(toks)}", end, a.dry)
         sys.exit(0 if ok else 1)
     steps = set(a.steps.split(","))
     new = None
@@ -330,9 +330,9 @@ def main():
         sys.exit(0)
     ok = True
     if mlb:
-        # League Trends (hist/trends.js) re-sums the season just built; a failure there costs only that page. hist/home.js (20 Oct 2026): home's
+        # hist/home.js (20 Oct 2026): home's
         # day-file lists, computed by the site's own code on the new files — without it home loads the day rows and computes them itself
-        ok = (run("build_data.py", "--end", end) and (run("build_trends.py") or True) and (run("build_similar.py") or True)
+        ok = (run("build_data.py", "--end", end) and (run("build_similar.py") or True)
               and (node("tools/build_home.cjs") or True) and (_run("tools/build_injuries.py") or True) and (_run("tools/build_lineups.py") or True) and (_run("tools/build_alerts.py") or True)
               and (_run("tools/build_ids.py") or True) and publish("MLB", end, a.dry))   # the League tab's player-ID crosswalk, weekly (11 Nov 2026)
     parts = []

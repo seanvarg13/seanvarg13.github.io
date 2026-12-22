@@ -25,7 +25,7 @@
         ["Fantasy", ["fpts", "fpg", "fpgs", "fpip", "fpwk", "xfpts", "xfpg", "xfpgs", "xfpip", "xfpwk"]]],   // points per unit and expected (Sean, 16 Oct 2026)   // Pitching+ back in place of Stuff+ (Sean, 6 Oct 2026: "make stuff+ back into pitching+ with the addition of the location and command thing")
   };
   const colLab = (m) => { const l0 = SHORT[m.key] || m.label, l = WS_VAL.has(m.key) || WS_DIF.has(m.key) ? wsLab(l0) : l0; return m.unit === "%" && !l.includes("%") ? l + "%" : l; };
-  const SHORT = { ppn: "Pitching+ (new)", tra9: "Proj. RA9", slot: "Slot", stpct: "Starts", patg: "PA/G", lsp: "Starts% vs L", rsp: "Starts% vs R", xwpk: "xwOBA parks", xwn: "xwOBA neutral", foul: "Foul%", fpc: "Foul/Con", nfpc: "xFoul/Con", xnera: "xnERA", xkw: "Whiff−xK%", xkws: "xWhiff−P+ xK%", ncstr: "xCalled Strk", nswstr: "xSwStr%", ncsw: "xCSW%", ns2whf: "x2-strk Whiff", nfoul: "xFoul%", s2whf: "2-strk Whiff", s2sw: "2-strk Sw", s2zone: "2-strk Zone", xkf: "xK%", xks: "xK%", xbbf: "xBB%", zco: "Z-O", ssie: "Stuff SIERA", xkbb: "x(K-BB)%", xkbbs: "Pitching+ x(K-BB)%", fstrk: "1st Strk", b3strk: "3-ball Strk", suera: "Stuff uERA", puera: "Pitching uERA", wgap: "Whiff vs exp.", pjwhf: "Proj Whiff", mixw: "Mix wOBA", mixbab: "Mix xBABIP", nmix: "Mix xwOBA", xrat: "xRating", pera: "pERA", nk: "pK%", nbb: "pBB%", nwhf: "xWhiff%", ngb: "xGB%", npu: "xPU%", aopt: "Arsenal Opt.", sloc: "Cmd+", pitch: "Pitching+", pwhf: "Whiff+", pbb: "BB+", xk: "xK%", xwcon: "xwOBAcon", xwdiff: "xwOBA−wOBA", bluck: "BABIP luck", brel: "BIP rel.", pu: "Popup%", ev: "EV", evfb: "FB EV", evld: "EV LD", evgb: "EV GB", brfb: "FB Brl", brld: "Brl LD", brgb: "Brl GB", brl: "Brl%", pull: "Pull Air", pullfb: "Pull FB%", air: "Air%", osw: "O-Sw", zsw: "Z-Sw", zcon: "Z-Con", ocon: "O-Con", whf: "Whiff", swstr: "SwStr", strk: "Strike", gb: "GB%", nera: "nERA", uera: "uERA", ukb: "u(K-BB%)", wsgp: "WSGP", xwd: "xwOBA", pullp: "Pull%", npull: "Non-pull", cent: "Cent%", oppo: "Oppo%", zmo: "(Z−O) Sw", ba: "BA", slg: "SLG", xba: "xBA", xslg: "xSLG", f9woba: "wOBA vs 95+", f9xw: "xwOBA vs 95+", f9whf: "Whiff% vs 95+", fuwoba: "wOBA vs <95", fuxw: "xwOBA vs <95", fuwhf: "Whiff% vs <95", brwoba: "wOBA vs brk", brxw: "xwOBA vs brk", brwhf: "Whiff% vs brk", ofwoba: "wOBA vs off", ofxw: "xwOBA vs off", ofwhf: "Whiff% vs off" };
+  const SHORT = { slot: "Slot", stpct: "Starts", patg: "PA/G", lsp: "Starts% vs L", rsp: "Starts% vs R", xwpk: "xwOBA parks", xwn: "xwOBA neutral", foul: "Foul%", fpc: "Foul/Con", nfpc: "xFoul/Con", xnera: "xnERA", xkw: "Whiff−xK%", xkws: "xWhiff−P+ xK%", ncstr: "xCalled Strk", nswstr: "xSwStr%", ncsw: "xCSW%", ns2whf: "x2-strk Whiff", nfoul: "xFoul%", s2whf: "2-strk Whiff", s2sw: "2-strk Sw", s2zone: "2-strk Zone", xkf: "xK%", xks: "xK%", xbbf: "xBB%", zco: "Z-O", ssie: "Stuff SIERA", xkbb: "x(K-BB)%", xkbbs: "Pitching+ x(K-BB)%", fstrk: "1st Strk", b3strk: "3-ball Strk", suera: "Stuff uERA", puera: "Pitching uERA", wgap: "Whiff vs exp.", pjwhf: "Proj Whiff", mixw: "Mix wOBA", mixbab: "Mix xBABIP", nmix: "Mix xwOBA", xrat: "xRating", pera: "pERA", nk: "pK%", nbb: "pBB%", nwhf: "xWhiff%", ngb: "xGB%", npu: "xPU%", aopt: "Arsenal Opt.", sloc: "Cmd+", pitch: "Pitching+", pwhf: "Whiff+", pbb: "BB+", xk: "xK%", xwcon: "xwOBAcon", xwdiff: "xwOBA−wOBA", bluck: "BABIP luck", brel: "BIP rel.", pu: "Popup%", ev: "EV", evfb: "FB EV", evld: "EV LD", evgb: "EV GB", brfb: "FB Brl", brld: "Brl LD", brgb: "Brl GB", brl: "Brl%", pull: "Pull Air", pullfb: "Pull FB%", air: "Air%", osw: "O-Sw", zsw: "Z-Sw", zcon: "Z-Con", ocon: "O-Con", whf: "Whiff", swstr: "SwStr", strk: "Strike", gb: "GB%", nera: "nERA", uera: "uERA", ukb: "u(K-BB%)", wsgp: "WSGP", xwd: "xwOBA", pullp: "Pull%", npull: "Non-pull", cent: "Cent%", oppo: "Oppo%", zmo: "(Z−O) Sw", ba: "BA", slg: "SLG", xba: "xBA", xslg: "xSLG", f9woba: "wOBA vs 95+", f9xw: "xwOBA vs 95+", f9whf: "Whiff% vs 95+", fuwoba: "wOBA vs <95", fuxw: "xwOBA vs <95", fuwhf: "Whiff% vs <95", brwoba: "wOBA vs brk", brxw: "xwOBA vs brk", brwhf: "Whiff% vs brk", ofwoba: "wOBA vs off", ofxw: "xwOBA vs off", ofwhf: "Whiff% vs off" };
   const LS = { drafted: "draft2027.drafted", prefs: "draft2027.prefs", extra: "draft2027.extraRoles", roles: "draft2027.roles", ranks: "draft2027.ranks",
                tiers: "draft2027.tiers", tierNames: "draft2027.tierNames", sets: "draft2027.rankSets", extraPos: "draft2027.extraPos", stars: "draft2027.stars" };
   // Storage that cannot lose a saved list. A value that will not parse is left exactly where it is — its raw
@@ -363,7 +363,6 @@
   const XNAME = { xwd: "xwOBA", dxba: "xBA", dxslg: "xSLG" };
   for (const m of [...CARD.flatMap((g) => g.metrics), ...Object.values(SUB).flat()]) if (XNAME[m.key]) m.label = XNAME[m.key];
   if (DATA.meta.scoreNote) DATA.meta.scoreNote.H = "xwOBA (the directional model: exit velocity, launch angle, spray and pull angle and sprint speed), summed from the same pitch-level rows inside a date window or split";
-  const RULE_H = new Set(DATA.meta.hitterCardRules || ["ev90"]);   // hitter card rows that start a ruled-off block
   const SUB_P = DATA.meta.pitcherSub || {};   // pitcher fold-outs (K-BB% -> K%, BB% …)
   // stats the card doesn't lead with but the player page's third panel does — percentiles are computed for them too
   // vs pitch type (Sean, 28 Oct 2026, item 12 of the review's picks: "wOBA / xwOBA / Whiff% vs fastballs 95+, breaking and offspeed ... finds the hitters
@@ -570,7 +569,7 @@
   // the K%-conversion read use (league ~51%; a four-seam ride pitcher runs 55-60, a sinker / changeup pitcher 45-48)
   const foulPerContact = (m) => (m.foul == null || m.swing == null || m.whf == null || m.swing * (1 - m.whf / 100) <= 0 ? null : Math.round(1000 * m.foul / (m.swing * (1 - m.whf / 100))) / 10);
   const SIDE_P = [{ key: "rating", label: "Rating", hib: true, dec: 0, unit: "", int: true, showValue: true },   // the pool's score (Whiff% 50 / xBB% 50 percentiles, meta.pitcherWeights) as a column (Sean, 6 Oct 2026); read off the stats, not m
-                  { key: "fpc", label: "Foul% of contact", hib: true, dec: 1, unit: "%" }, { key: "nfpc", label: "xFoul% of contact", hib: true, dec: 1, unit: "%" }, { key: "xnera", label: "xnERA", hib: false, dec: 2, unit: "" }, { key: "xkf", label: "xK%", hib: true, dec: 1, unit: "%" }, { key: "xks", label: "xK%", hib: true, dec: 1, unit: "%" }, { key: "xkw", label: "Whiff% − xK%", hib: true, dec: 1, unit: "%", sign: true }, { key: "xkws", label: "xWhiff% − xK%", hib: true, dec: 1, unit: "%", sign: true }, { key: "xkbb", label: "x(K-BB)%", hib: true, dec: 1, unit: "%" }, { key: "xkbbs", label: "Pitching+ x(K-BB)%", hib: true, dec: 1, unit: "%" }, { key: "xbbf", label: "xBB%", hib: false, dec: 1, unit: "%" }, { key: "ssie", label: "Stuff SIERA", hib: false, dec: 2, unit: "" }, { key: "zco", label: "Z-Con% − O-Swing%", hib: false, dec: 1, unit: "" }, { key: "ipgs", label: "IP per start", hib: true, dec: 1, unit: "" }, { key: "ppi", label: "Pitches per inning", hib: false, dec: 1, unit: "" }, { key: "ppa", label: "Pitches per PA", hib: false, dec: 2, unit: "" }, { key: "swing", label: "Swing%", hib: true, dec: 1, unit: "%" }, { key: "suera", label: "Stuff uERA", hib: false, dec: 2, unit: "" }, { key: "puera", label: "Pitching uERA", hib: false, dec: 2, unit: "" }, { key: "pera", label: "pERA", hib: false, dec: 2, unit: "" }, { key: "wgap", label: "Whiff vs exp.", hib: false, dec: 1, unit: " pts", sign: true }, { key: "pjwhf", label: "Proj. Whiff%", hib: true, dec: 1, unit: "%" }, { key: "ppn", label: "Pitching+ (new)", hib: true, dec: 0, unit: "" }, { key: "tra9", label: "Proj. RA9", hib: false, dec: 2, unit: "" }, { key: "nmix", label: "Mix xwOBA", hib: false, dec: 3, unit: "" }, { key: "xrat", label: "xRating", hib: true, dec: 0, unit: "" }, { key: "nk", label: "pK%", hib: true, dec: 1, unit: "%" }, { key: "nbb", label: "pBB%", hib: false, dec: 1, unit: "%" }, { key: "nwhf", label: "xWhiff%", hib: true, dec: 1, unit: "%" }, { key: "ncstr", label: "xCalled Strike%", hib: true, dec: 1, unit: "%" }, { key: "nswstr", label: "xSwStr%", hib: true, dec: 1, unit: "%" }, { key: "ncsw", label: "xCSW%", hib: true, dec: 1, unit: "%" }, { key: "ns2whf", label: "x2-strike Whiff%", hib: true, dec: 1, unit: "%" }, { key: "nfoul", label: "xFoul%", hib: true, dec: 1, unit: "%" }, { key: "s2whf", label: "2-strike Whiff%", hib: true, dec: 1, unit: "%" }, { key: "s2sw", label: "2-strike Swing%", hib: true, dec: 1, unit: "%" }, { key: "s2zone", label: "2-strike Zone%", hib: true, dec: 1, unit: "%" }, { key: "ngb", label: "xGB%", hib: true, dec: 1, unit: "%" }, { key: "npu", label: "xPU%", hib: true, dec: 1, unit: "%" },
+                  { key: "fpc", label: "Foul% of contact", hib: true, dec: 1, unit: "%" }, { key: "nfpc", label: "xFoul% of contact", hib: true, dec: 1, unit: "%" }, { key: "xnera", label: "xnERA", hib: false, dec: 2, unit: "" }, { key: "xkf", label: "xK%", hib: true, dec: 1, unit: "%" }, { key: "xks", label: "xK%", hib: true, dec: 1, unit: "%" }, { key: "xkw", label: "Whiff% − xK%", hib: true, dec: 1, unit: "%", sign: true }, { key: "xkws", label: "xWhiff% − xK%", hib: true, dec: 1, unit: "%", sign: true }, { key: "xkbb", label: "x(K-BB)%", hib: true, dec: 1, unit: "%" }, { key: "xkbbs", label: "Pitching+ x(K-BB)%", hib: true, dec: 1, unit: "%" }, { key: "xbbf", label: "xBB%", hib: false, dec: 1, unit: "%" }, { key: "ssie", label: "Stuff SIERA", hib: false, dec: 2, unit: "" }, { key: "zco", label: "Z-Con% − O-Swing%", hib: false, dec: 1, unit: "" }, { key: "ipgs", label: "IP per start", hib: true, dec: 1, unit: "" }, { key: "ppi", label: "Pitches per inning", hib: false, dec: 1, unit: "" }, { key: "ppa", label: "Pitches per PA", hib: false, dec: 2, unit: "" }, { key: "swing", label: "Swing%", hib: true, dec: 1, unit: "%" }, { key: "suera", label: "Stuff uERA", hib: false, dec: 2, unit: "" }, { key: "puera", label: "Pitching uERA", hib: false, dec: 2, unit: "" }, { key: "pera", label: "pERA", hib: false, dec: 2, unit: "" }, { key: "wgap", label: "Whiff vs exp.", hib: false, dec: 1, unit: " pts", sign: true }, { key: "pjwhf", label: "Proj. Whiff%", hib: true, dec: 1, unit: "%" }, { key: "nmix", label: "Mix xwOBA", hib: false, dec: 3, unit: "" }, { key: "xrat", label: "xRating", hib: true, dec: 0, unit: "" }, { key: "nk", label: "pK%", hib: true, dec: 1, unit: "%" }, { key: "nbb", label: "pBB%", hib: false, dec: 1, unit: "%" }, { key: "nwhf", label: "xWhiff%", hib: true, dec: 1, unit: "%" }, { key: "ncstr", label: "xCalled Strike%", hib: true, dec: 1, unit: "%" }, { key: "nswstr", label: "xSwStr%", hib: true, dec: 1, unit: "%" }, { key: "ncsw", label: "xCSW%", hib: true, dec: 1, unit: "%" }, { key: "ns2whf", label: "x2-strike Whiff%", hib: true, dec: 1, unit: "%" }, { key: "nfoul", label: "xFoul%", hib: true, dec: 1, unit: "%" }, { key: "s2whf", label: "2-strike Whiff%", hib: true, dec: 1, unit: "%" }, { key: "s2sw", label: "2-strike Swing%", hib: true, dec: 1, unit: "%" }, { key: "s2zone", label: "2-strike Zone%", hib: true, dec: 1, unit: "%" }, { key: "ngb", label: "xGB%", hib: true, dec: 1, unit: "%" }, { key: "npu", label: "xPU%", hib: true, dec: 1, unit: "%" },
                   { key: "stuff", label: "Stuff+", hib: true, dec: 0, unit: "" }, { key: "swhf", label: "Whiff+", hib: true, dec: 0, unit: "" },
                   { key: "sbb", label: "Batted-ball+", hib: true, dec: 0, unit: "" },
                   { key: "aopt", label: "Arsenal Opt.", hib: true, dec: 1, unit: " pts", sign: true },
@@ -1035,7 +1034,7 @@
     const fail = (sc) => { loading.delete(src); if (sc) sc.remove(); const n = (tries.get(src) || 0) + 1; tries.set(src, n);
       if (n < 3) { setTimeout(() => ensureScript(src, isReady), 1500 * n); return; } failed.add(src); render(); };
     const run = (url, blob) => { const sc = document.createElement("script"); sc.src = url;
-      if (/\/(?:similar|awards|injuries|trends|adp-\d+|proj-\d+|claude-\d+)\.js/.test(src)) sc.fetchPriority = "low";   // nothing waits on these; a page's own files go first
+      if (/\/(?:similar|awards|injuries|adp-\d+|proj-\d+)\.js/.test(src)) sc.fetchPriority = "low";   // nothing waits on these; a page's own files go first
       sc.onload = () => { if (blob) URL.revokeObjectURL(url); arrived(); };
       sc.onerror = () => { if (blob) URL.revokeObjectURL(url); fail(sc); };
       document.head.append(sc); };
@@ -1174,7 +1173,7 @@
   function dropProvisional() { for (const k of provisional.val) valCache.delete(k); for (const k of provisional.pool) poolCache.delete(k); for (const k of provisional.rank) rankCache.delete(k); provisional.val.clear(); provisional.pool.clear(); provisional.rank.clear(); }
   function V(p) {
     const key = viewKey() + ":" + p.type + p.id;
-    if (valCache.has(key)) return talFill(lineFill(hrfbFill(fantFill(valCache.get(key), p), p), p), p);
+    if (valCache.has(key)) return lineFill(hrfbFill(fantFill(valCache.get(key), p), p), p);
     if (needsRows()) provisional.val.add(key);
     let v;
     const w = winIdx() || { lo: 0, hi: seasonDays().length - 1 };
@@ -1345,7 +1344,7 @@
       // Each footing is regressed whole, his parks' part with the rest: a window's park mix doesn't carry into the next two months (keeping it
       // whole read r .273 against the next 60 days, below the unregressed .287; regressing it too, .294). The window's own numbers stay on t
       // (txw0, txwN0, xwpk0 …, t.ww the weights) and on m (xwdW, dxslgW) for the build-up's Sample size row and the fantasy pages' expected points
-      const wr = TW_WIN_ON && t && !t.span && !DS.multi && winIdx() && v.pa && !(p.pa && v.pa >= p.pa) ? v.pa : 0;
+      const wr = 0;
       if (wr) { const L = t.L, w = (k) => wr / (wr + TW_WIN[k]), reg = (x, c, k) => (x == null || c == null ? x : c + (x - c) * w(k));
         t.wpa = wr; t.ww = { xw: w("xw"), xslg: w("xslg"), xiso: w("xiso"), xbab: w("xbab") };
         if (L.woba != null) { t.txw0 = t.txw; t.txwN0 = t.txwN; t.xwpk0 = t.xwpk; t.txwN = reg(t.txwN, L.woba, "xw"); t.xwpk = reg(t.xwpk, L.woba, "xw"); t.txw = t.parkIn ? t.xwpk : t.txwN; t.wd = t.txw0 - t.txw; }
@@ -1386,25 +1385,13 @@
     // faced in the window — so a 30-PA week reads as mostly league average and the Recent / Last-N lists stop jumping
     if (state.tbl && state.tbl.shrink && needsDays() && v && v.m) v = Object.assign({}, v, { m: shrinkM(p, v) });
     valCache.set(key, v);
-    return talFill(lineFill(hrfbFill(fantFill(v, p), p), p), p);
+    return lineFill(hrfbFill(fantFill(v, p), p), p);
   }
   // The next-season xwOBA projection is gone (Sean, 25 Oct 2026: "get rid of the next season xwoba projection everywhere, i dont want
   // it to exist anymore"): the pooled Triple-A line, the age curve, hist/aaa-tw.js and the xwOBA proj. column and table went with it.
   // xHR/FB as a Leaderboard column (8 Oct 2026): the Mix tab's model on his view's FB EV / Barrel% / EV90 against that season's league
   // (hrfbLeague: hist/career.js + career-bb.js, asked for by colsFor only while the column is showing). Regular MLB seasons 2015 on
   const hxReady = () => lgReady(+DS.season);   // the season's league file (or the whole career files) is in
-  // The review's models (18-19 Nov 2026, FINAL_REPORT.md): hist/talent.js from tools/eval/score_site.py, full regular MLB seasons.
-  // (True talent, the hitters' number, removed 19 Nov 2026 at Sean's say.) ppn = new Pitching+
-  // (100 = league RA9, a point = 1% of runs), tra9 = projected RA9.
-  function talFill(v, p) {
-    if (v._tl || p.type !== "P") return v;
-    if ((DS.level && DS.level !== "MLB") || DS.kind || DS.multi || winIdx() || splitActive()) { v._tl = true; return v; }
-    const T = window.DRAFT_TALENT;
-    if (!T) { ensureScript("hist/talent.js", () => !!window.DRAFT_TALENT); return v; }
-    const r = T.p[p.id], x = r && r[DS.season];
-    v.m = Object.assign({}, v.m, { ppn: x ? x[0] : null, tra9: x ? x[1] : null }); v._tl = true;
-    return v;
-  }
   function hrfbFill(v, p) {
     if (v._hx || p.type !== "H") return v;
     const y = Number(DS.season);
@@ -1521,10 +1508,6 @@
     projPtsCache.set(k, v); return v; };
   const addedPos = (p) => (DS.hist ? [] : state.extraPos[p.id] || []);
   const hasExtra = (p, g) => addedPos(p).includes(g);
-  function addPos(p, pos) {
-    const l = state.extraPos[p.id] || (state.extraPos[p.id] = []);
-    if (!l.includes(pos)) { l.push(pos); save(LS.extraPos, state.extraPos); poolsChanged(); }
-  }
   function removePos(id, pos) {
     const l = (state.extraPos[id] || []).filter((x) => x !== pos);
     if (l.length) state.extraPos[id] = l; else delete state.extraPos[id];
@@ -1723,8 +1706,6 @@
     const per = (cnt.gb / tot) * c.bbw.gb + (cnt.pu / tot) * c.bbw.pu + air * (la * c.bbw.ld + (1 - la) * c.bbw.fb);
     return Math.round(100 * (c.lgERA + (per - lg.per) * lg.bip * c.pa9 / c.wobaScale)) / 100;
   }
-  // xnERA's expected rates (Sean's review of the pitching models, 13 Nov 2026): the stuff-only models or the location-aware ones. Set by a test; see the pool
-  let XN_STUFF = false;   /* xnERA reads the same expected whiff / GB / PU the card's bars show (the location-aware ones), 30 Nov 2026: Sean, Schlittler's xK% 23.0 beside an xWhiff% bar of 27.0 */
   const CMD_K = 150;   // Command+'s small-sample pull: BF / (BF + 150)
   const XBBF = { c: 61.762, strk: -0.545, fstrk: -0.026, b3strk: -0.229 };   // scratch bbstrk.js, 4 Oct 2026
   // xK% (Sean, 4 Oct 2026: "an xK% in the xSkills and base the whiff% in the model on their xWhiff%"): the K% formula — K% on Whiff%, Strike%,
@@ -2085,7 +2066,7 @@
       // xnERA (6 Oct 2026): nERA on Pitching+ xK%, xBB% and Mix xwOBA — then centred so the pool's BF-weighted xnERA averages its nERA. The fixed
       // models read a season they never saw a point or two hot (2026: Pitching+ xK% ~2 over K%, so the raw xnERA sat 0.5 under nERA for everyone);
       // the shift keeps the spread and the order the models give and puts the number on nERA's scale. sorted.xneraShift for statsFor
-      const xnRaw = list.map((p, i) => { const q = XN_STUFF ? srs[i] : pjs[i], k = q ? xKStuff(V(p).m, q.xw, srs[i] ? srs[i].xw : null, foulChance(p)) : null, b = V(p).m.xbbf; return q ? expectedNERA(V(p), k, xbHalf(b), q.xg, q.xp) : null; });
+      const xnRaw = list.map((p, i) => { const q = pjs[i], k = q ? xKStuff(V(p).m, q.xw, srs[i] ? srs[i].xw : null, foulChance(p)) : null, b = V(p).m.xbbf; return q ? expectedNERA(V(p), k, xbHalf(b), q.xg, q.xp) : null; });
       { let sn = 0, sx = 0, w = 0; list.forEach((p, i) => { const n = V(p).m.nera; if (xnRaw[i] == null || n == null) return; sn += n * p.bf; sx += xnRaw[i] * p.bf; w += p.bf; }); sorted.xneraShift = w ? Math.round(100 * (sn - sx) / w) / 100 : 0; }
       // the expected whiff rate stretched to the real spread (7 Oct 2026): the models compress — expected sd ~0.80 of actual every season — so a
       // high-whiff pitcher always read "over his expected" by construction; calP (centre + spread ratio, the K estimate's calibration) puts the
@@ -2095,7 +2076,7 @@
       const PK = { pera: (i) => (pes[i] ? -pes[i].uera : null), nk: (i) => (pes[i] ? pes[i].ik.k : null), nbb: (i) => (pes[i] ? -pes[i].ik.bb : null),
                    nwhf: (i) => (pjs[i] ? pjs[i].xw : null), ngb: (i) => (pjs[i] ? 100 * pjs[i].xg : null), npu: (i) => (pjs[i] ? 100 * pjs[i].xp : null),
                    xkf: (i) => (pjs[i] ? xKModel(V(list[i]).m, pjs[i].xw, srs[i] ? srs[i].xw : null) : null),   // xK%: the same-season fit on his rates
-                   xks: (i) => { const q = XN_STUFF ? srs[i] : pjs[i]; return q ? xKStuff(V(list[i]).m, q.xw, srs[i] ? srs[i].xw : null, foulChance(list[i])) : null; },   /* the same inputs xnERA and its build-up use (30 Nov 2026) */   // xK%: the whiff side expected
+                   xks: (i) => { const q = pjs[i]; return q ? xKStuff(V(list[i]).m, q.xw, srs[i] ? srs[i].xw : null, foulChance(list[i])) : null; },   /* the same inputs xnERA and its build-up use (30 Nov 2026) */   // xK%: the whiff side expected
                    xkbb: (i) => { const k = PK.xkf(i), b = V(list[i]).m.xbbf; return k == null || b == null ? null : Math.round(10 * (k - b)) / 10; },   // x(K-BB)% (Sean, 4 Oct 2026)
                    xkbbs: (i) => { const k = PK.xks(i), b = V(list[i]).m.xbbf; return k == null || b == null ? null : Math.round(10 * (k - b)) / 10; },   // Pitching+ x(K-BB)%: the xRating's strikeout-minus-walk half
                    // Whiff% − xK% (Sean, 5 Oct 2026: "I'll use that to identify guys that maybe could k more next year", then "make the formula
@@ -2209,7 +2190,7 @@
     const pe0 = pj && pl.sorted.pera ? stuffUeraCore(V(p), pj.xw, pj.xg, pj.xp, pct.strk, pl.sorted, null, true) : null;   // pERA: next season's
     const xe0 = pj ? (pl.sorted.calP ? pl.sorted.calP.la + (pj.xw - pl.sorted.calP.lx) * pl.sorted.calP.s : pj.xw) : null;   // the stretched expected whiff rate (the fair gap)
     const nx = { pera: pe0 ? pe0.uera : null, nk: pe0 ? pe0.ik.k : null, nbb: pe0 ? pe0.ik.bb : null, nwhf: pj ? pj.xw : null, ngb: pj ? 100 * pj.xg : null, npu: pj ? 100 * pj.xp : null,
-                 xkf: xk0, xks: (XN_STUFF ? sr : pj) ? xKStuff(V(p).m, (XN_STUFF ? sr : pj).xw, sr ? sr.xw : null, foulChance(p)) : null,
+                 xkf: xk0, xks: (pj) ? xKStuff(V(p).m, (pj).xw, sr ? sr.xw : null, foulChance(p)) : null,
                  xkbb: xkbb0,
                  wgap: pj && V(p).m.whf != null ? Math.round(10 * (V(p).m.whf - xe0)) / 10 : null, nmix: pj ? mixOfShares(pj.xg, pj.xp, pl.sorted) : null,
                  pjwhf: pj && V(p).m.whf != null ? Math.round(10 * (V(p).m.whf + xe0) / 2) / 10 : null };
@@ -2217,7 +2198,7 @@
     nx.xkw = xk0 == null || V(p).m.whf == null ? null : Math.round(10 * (V(p).m.whf - xk0)) / 10;
     nx.xkws = nx.xks == null || nx.nwhf == null ? null : Math.round(10 * (nx.nwhf - nx.xks)) / 10;
     { const x = pj ? xkParts(V(p).m, pj.xw, foulChance(p)) : null; Object.assign(nx, { nswstr: x ? x.swstr : null, ncsw: x ? x.csw : null, ns2whf: x ? x.s2whf : null, nfoul: x ? x.foul : null }); }
-    nx.nfpc = foulChance(p); { const q = XN_STUFF ? sr : pj, e = q ? expectedNERA(V(p), xKStuff(V(p).m, q.xw, sr ? sr.xw : null, foulChance(p)), xbHalf(V(p).m.xbbf), q.xg, q.xp) : null; { const v = xnFinal(p, e, pl.sorted.xneraShift || 0); nx.xnera = v == null ? null : Math.round(100 * v) / 100; } }
+    nx.nfpc = foulChance(p); { const q = pj, e = q ? expectedNERA(V(p), xKStuff(V(p).m, q.xw, sr ? sr.xw : null, foulChance(p)), xbHalf(V(p).m.xbbf), q.xg, q.xp) : null; { const v = xnFinal(p, e, pl.sorted.xneraShift || 0); nx.xnera = v == null ? null : Math.round(100 * v) / 100; } }
     for (const k of Object.keys(nx)) pct[k] = nx[k] == null || !pl.sorted[k] ? null : insertPct(pl.sorted[k], k === "pera" || k === "nbb" || k === "wgap" || k === "nmix" || k === "xnera" ? -nx[k] : nx[k]);
     nx.ksklx = pct.nwhf != null && pct.ns2whf != null && pct.nfoul != null ? Math.round((pct.nwhf + pct.ns2whf + pct.nfoul) / 3) : null; pct.ksklx = nx.ksklx;
     { const W = XRW, tot = Object.values(W).reduce((a, b) => a + b, 0) || 1, ks = Object.keys(W);   // xRating: xStrikeout 60 / Control 20 / Mix xwOBA 20
@@ -2321,14 +2302,9 @@
   const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
   const contrast = (a, b) => { const la = lum(a) + 0.05, lb = lum(b) + 0.05; return la > lb ? la / lb : lb / la; };
   const colorCache = new Map();
-  // the new look: heat as coloured numbers (ink at the middle, red or blue at the ends) instead of a filled cell
-  const newLook = () => !document.documentElement.classList.contains("oldlook");
   function pctStyle(p) {
     if (p == null) return null;
-    if (false && newLook()) { const k = "n" + p; if (colorCache.has(k)) return colorCache.get(k);
-      const t = Math.min(1, Math.abs(p - 50) / 50), a = [70, 76, 86], z = p >= 50 ? [200, 30, 38] : [42, 88, 168];
-      const c = "rgb(" + a.map((x, i) => Math.round(x + (z[i] - x) * t)).join(",") + ")", r = { bg: "transparent", fg: c, txt: true };
-      colorCache.set(k, r); return r; }
+    
     if (colorCache.has(p)) return colorCache.get(p);
     // the percentile bars' own scale, so a heat-mapped cell and a bar at the same percentile are the same colour (Sean,
     // 30 Sep 2026: "the heat maps have the same color levels ... as the percentile bars")
@@ -2806,13 +2782,6 @@
     if (state.ref === g) state.ref = "own";
     sel.value = state.ref;
   }
-  // the split bar at the top of an open card
-  function renderSplitBar(p, opts = {}) {
-    const bar = el("div", "splitbar");
-    if (opts.head !== false) bar.append(renderSplitHead(p));
-    if (state.cardTools) bar.append(renderSplitPanel(p));
-    return bar;
-  }
   // the button and what's in effect — it sits in the card's filter row
   function renderSplitHead(p) {
     const pit = p.type === "P";
@@ -2863,8 +2832,8 @@
       const nb = [...rs.querySelectorAll("button")].find((b) => b.textContent === "All as SP");
       if (nb) nb.title = "Every inning, with the days he relieved read as a starter: their expected whiff, ground-ball and popup rates (the Pitching+ model's) moved by the reliever-to-starter effect from history, so xWhiff / xGB / xPU, Mix xwOBA, xRating and the whiff check are what the whole season says about him in the rotation. Actual rates and Pitching+ are as they were.";
       bar.append(rs); }
-    if (state.mode !== "compare") bar.append(renderCardDates(p));
-    if (state.daysLoading && state.mode === "compare") bar.append(el("span", "winnote", "Loading game-by-game data…"));
+    bar.append(renderCardDates(p));
+    
     // no "Showing vs LHP — not the full season · Show all" line any more (Sean: "just get rid of that"): the lit toggle
     // and the sample line on the plate already say a split is on
     return bar;
@@ -3567,12 +3536,9 @@
   // ... on a desktop. A phone pages them again (Sean, 5 Oct 2026: "on mobile maybe we add back in the pages aspect?") — 700 rows built and laid out at
   // once was most of a phone's first draw; the row keeps the one-page dress (the six buttons, the Standard pill, the Min box), the page numbers sit on a line of their own under it
   const phonePages = () => onePage();   // and a desktop since 16 Oct 2026 (Sean: "make it so the desktop version also has the pages on leaderboards instead of just one big leaderboard"): the same bar under the table, 50 a page there
-  // a phone's Leaderboard lists everyone too (Sean, 11 Oct 2026: "include the whole dataset so we dont need the page buttons, be prepared to keep
-  // them in just in case i do not like the speed") — false puts the 25-a-page numbers back
-  const PHONE_ALL = false;   // pages again, their numbers and Per page in a bar pinned under the table (Sean, 11 Oct 2026: "on mobile have separate pages ... page buttons ... locked in at the bottom of the table")
   const phSize = () => (state.lb && state.lb.phSize != null ? state.lb.phSize : mobileView() ? 25 : 50);   // the Leaderboard's rows a page (0 = everyone), 25 on a phone / 50 on a desktop; kept apart from Rankings' pageSize
   function pageWindow(total, runs) {
-    const size = phonePages() ? (PHONE_ALL && mobileView() ? 0 : phSize()) : state.pageSize || 0;
+    const size = phonePages() ? (phSize()) : state.pageSize || 0;
     let starts = [0];
     if (size && runs && runs.length) {
       starts = []; let filled = 0;
@@ -3635,7 +3601,7 @@
     { const old = box.nextElementSibling; if (old && old.classList.contains("pnavrow")) old.remove(); }   // a phone's page numbers, redrawn below
     const go = (n) => { state.page = Math.min(pg.pages, Math.max(1, n)); (onChange || renderRows)(); const top = box.closest(".board, .fboard") || box; const sb = top.querySelector(".board-scroll, .fscroll"); if (sb) sb.scrollTop = 0; const y = top.getBoundingClientRect().top + window.scrollY - 8; if (window.scrollY > y) window.scrollTo({ top: y }); };
     const setSize = (n) => { state.pageSize = n; state.page = 1; savePrefs(); (onChange || renderRows)(); };
-    const bot = !onChange && box.id === "pagertop" ? $("pagerbot") : null, botOn = !!bot && phonePages() && !(PHONE_ALL && mobileView());   // a phone's page numbers + Per page, under the table
+    const bot = !onChange && box.id === "pagertop" ? $("pagerbot") : null, botOn = !!bot && phonePages() && !(false);   // a phone's page numbers + Per page, under the table
     if (bot) { bot.innerHTML = ""; bot.hidden = !botOn || !total; bot.classList.toggle("phbot", botOn); }
     if (bot) { const bs = $("bscroll");   // a phone's bar is the table's last row: inside the rows' box, held at its foot (Sean, 11 Oct 2026)
       if (botOn) { if (bot.parentNode !== bs) bs.append(bot); } else if (bot.parentNode === bs) bs.after(bot); }
@@ -3768,26 +3734,6 @@
     }
     box.append(ssel, psel, dates);
     return box;
-  }
-  function meterRow(m, v, pct, cmp) {
-    const row = el("div", "meter");
-    const lbl = el("div", "lbl"); lbl.append(el("span", "lt", m.label)); row.append(lbl);
-    const track = svTrack(pct, cmp && cmp.pct != null ? cmp.pct : null);
-    row.append(track);
-    row.append(el("div", "val", v == null ? "–" : fmt(v, { ...m, unit: "" })));   // bare numbers, the way Savant prints them: 10.9, 91.9
-    row.title = `${m.label}: ${v == null ? "n/a" : fmt(v, m)} · ${pct == null ? "n/a" : ordinal(pct) + " pctl"}${m.hib ? "" : " (lower is better)"}`;
-    if (cmp) {
-      const cell = el("div", "cmpval");
-      cell.append(el("span", "cv", cmp.v == null ? "–" : fmt(cmp.v, m)));
-      if (v != null && cmp.v != null) {
-        const d = Math.round((v - cmp.v) * 1000) / 1000, even = Math.abs(d) < (m.dec === 3 ? 0.0005 : m.dec === 2 ? 0.005 : 0.05);
-        const better = m.hib === false ? d < 0 : d > 0;
-        cell.append(el("span", "dlt" + (even ? "" : better ? " up" : " down"), even ? "even" : (d > 0 ? "+" : "−") + fmt(Math.abs(d), { dec: m.dec, unit: "" })));
-      }
-      row.append(cell); row.classList.add("cmp");
-      row.title += ` · ${cmp.label}: ${cmp.v == null ? "n/a" : fmt(cmp.v, m)}`;
-    }
-    return row;
   }
 
   let cardNow = null;                 // the player whose card is on screen and the dataset it was drawn in
@@ -4096,35 +4042,6 @@
         return st && v != null ? { v, pct: st.pct.nera } : null;
       })));
     };
-    // the minors' uERA is an MLB equivalent: his Whiff%, Strike%, GB% and Popup% at a level, carried up to the majors
-    // by MILB_X, then uERA worked out on them against that season's MLB pitchers — so it reads, and is coloured, on
-    // the same scale as the MLB rows. A year at two levels is the innings-weighted mix of the levels that have one.
-    // A level with no rates (a stint under the level file's 20-batter floor, or Rookie ball) sits out of a year's mix;
-    // the year still gets one when the levels that have them cover 80% of its innings (Sean: 75 of Pérez's 77 in 2022)
-    const hasRates = (l) => !!MILB_X[lvName(l.level)] && ["whf", "strk", "gb", "pu"].every((k) => (l.c.adv || {})[k] != null);
-    const covers = (all, some, w) => { const t = all.reduce((n, l) => n + w(l), 0); return some.length > 0 && t > 0 && some.reduce((n, l) => n + w(l), 0) >= 0.8 * t; };
-    const milbU = (r) => {
-      const all = r.parts || [r], season = r.season, parts = all.filter(hasRates);
-      if (season < 2015 || !covers(all, parts, (l) => ipNum(l.c.IP) || 0)) return null;
-      const k = season === DATA.meta.season ? CUR.key : "mlb-" + season, ds = histDataset(k);
-      if (!ds && failed.has(`hist/${k}.js`)) return null;
-      if (!ds) { want.add(k); return undefined; }
-      const G = parts.reduce((n, l) => n + (Number(l.c.G) || 0), 0), GS = parts.reduce((n, l) => n + (Number(l.c.GS) || 0), 0), g = GS * 2 >= G ? "SP" : "RP";
-      return withDataset(ds, () => withWindow(NOWIN, () => withSplit({ hand: "all", venue: "all" }, () => {
-        const pl = pool(g); if (!pl.sorted.uera) return null;
-        let n = 0, d = 0;
-        for (const l of parts) {
-          const x = MILB_X[lvName(l.level)], a = l.c.adv, ip = ipNum(l.c.IP) || 0;
-          const whf = Math.max(0, a.whf + x.whf), strk = Math.max(0, a.strk + x.strk), gb = Math.max(0, a.gb + x.gb), pu = Math.max(0, Math.min(100 - gb, a.pu + x.pu));
-          const q = { id: `x${p.id}:${season}:${lvName(l.level)}`, type: "P", primary: g, ip, bf: l.c.BF, m: { whf, strk, gb, pu },
-                      ctx: { PAw: 100, HBP: 100 * lgHBP(pl), bbl: { gb: [gb], pu: [pu], ld: [100 - gb - pu], fb: [0] } } };
-          const st = placeIn(pl, g, q); if (!st || st.uera == null) return null;
-          n += st.uera * (ip || 1); d += ip || 1;
-        }
-        const v = n / d;
-        return { v, pct: insertPct(pl.sorted.uera, -v), g };
-      })));
-    };
     const teams0 = (ls) => ls.filter((l) => l.team).length > 1;   // a club's line is one slice of a level he played for two at
     // a year's total across levels: the lines added up; GB% / Popup% from the levels that have them, if they cover 80%
     const yearTotal = (season, lv) => {
@@ -4236,18 +4153,6 @@
     return box;
   }
   const SEASON_OPEN = new Set();                          // the years opened in a Season Stats table (this visit)
-  // a minor-league level's Whiff%, Strike%, GB% and Popup% carried up to the majors (points added), fitted by
-  // tools/models/milb_translate.py on every pitcher who worked at two levels in a season, 2021-2026, chained
-  const MILB_X = { AAA: { whf: -3.54, strk: 0.67, gb: -2.12, pu: 0.2 }, AA: { whf: -6.51, strk: -1.77, gb: -2.42, pu: -0.37 },
-                   "A+": { whf: -8.47, strk: -2.6, gb: -4.38, pu: -0.73 }, A: { whf: -10.69, strk: -3.13, gb: -6.81, pu: -0.38 } };
-  // every card stat's shift from a minors level up to the majors (tools/models/milb_translate.py's MILB_EQ, the same reliability-
-  // corrected same-season pairs as MILB_X, chained A → A+ → AA → AAA → MLB; fitted 1 Oct 2026): the minors card's "vs MLB" switch
-  // placed his line plus the shift among that season's MLB qualifiers — removed the same day (Sean: "get rid of the mlb mode"; his own
-  // numbers beside an MLB rank read wrong). Call-up Watch's MLB wOBA / K% still use it. A stat a level doesn't carry has none.
-  const MILB_EQ = {"H":{"AAA":{"woba":-0.0696,"xwd":-0.0354,"dxba":-0.0128,"dxslg":-0.0309,"ba":-0.0417,"slg":-0.0854,"ev":-0.3725,"brl":0.8327,"hh":4.7527,"ev90":-0.2686,"maxev":-0.522,"zsw":0.4214,"osw":1.8191,"bb":-3.5552,"zcon":-2.263,"ocon":-3.4099,"whf":2.1531,"k":4.5326,"air":-2.2213,"pu":0.2783,"gb":2.0493,"pull":-0.7854,"mixw":-0.0347},"AA":{"woba":-0.0524,"ba":-0.0365,"slg":-0.0786,"zsw":1.7268,"osw":-2.3673,"bb":-3.7303,"zcon":1.2256,"ocon":-12.0309,"whf":2.2838,"k":5.4001,"air":-3.5193,"pu":-0.934,"gb":5.8046,"pull":-2.4789,"mixw":-0.0161},"A+":{"woba":-0.0701,"ba":-0.0447,"slg":-0.1015,"zsw":0.9905,"osw":0.4739,"bb":-5.0429,"zcon":-0.2826,"ocon":-11.3479,"whf":2.8214,"k":6.6804,"air":-3.2105,"pu":-1.1827,"gb":5.7359,"pull":-2.7748,"mixw":-0.019},"A":{"woba":-0.0892,"ba":-0.0555,"slg":-0.1207,"zsw":2.3615,"osw":3.21,"bb":-6.7828,"zcon":-1.2631,"ocon":-10.9189,"whf":4.2674,"k":9.0683,"air":-3.4176,"pu":-0.8498,"gb":5.5544,"pull":-2.8544,"mixw":-0.0174}},"P":{"AAA":{"whf":-3.5344,"strk":0.6645,"k":-3.5359,"bb":-0.9805,"kbb":-2.1449,"era":0.1687,"zone":8.0622,"osw":-1.5172,"swing":0.286,"zcon":1.6816,"gb":-2.1305,"pu":0.1951,"stuff":1.3191,"swhf":1.171,"sbb":0.2031,"fbv":0.2795,"ext":0.0881},"AA":{"whf":-6.5138,"strk":-1.7673,"k":-7.1602,"bb":1.6365,"kbb":-7.886,"era":1.6182,"zone":6.9607,"osw":-7.7656,"swing":-1.6708,"zcon":6.7246,"gb":-2.4365,"pu":-0.3767},"A+":{"whf":-8.4794,"strk":-2.5922,"k":-9.6551,"bb":2.3585,"kbb":-10.7189,"era":1.9822,"zone":5.8849,"osw":-6.674,"swing":-1.7521,"zcon":6.896,"gb":-4.4058,"pu":-0.7454},"A":{"whf":-10.6893,"strk":-3.132,"k":-12.1729,"bb":2.6369,"kbb":-12.9663,"era":2.3986,"zone":3.9288,"osw":-6.2256,"swing":-2.0019,"zcon":8.162,"gb":-6.8313,"pu":-0.3978}}};
-  // the pool's hit-by-pitch rate, which an MLB-equivalent line takes as its own (the minors' lines don't carry HBP)
-  const hbpCache = new WeakMap();
-  const lgHBP = (pl) => { if (!hbpCache.has(pl)) { let h = 0, n = 0; for (const q of pl.ref) { h += q.ctx.HBP || 0; n += q.ctx.PAw || 0; } hbpCache.set(pl, n ? h / n : 0.01); } return hbpCache.get(pl); };
 
 
   /* ---------- player popup (Rankings / Draft / Trending) ---------- */
@@ -4407,21 +4312,6 @@
     wrap.append(filters());
     return out(wrap);
   }
-  function renderAddPos(p) {
-    const box = el("div", "addpos");
-    const have = eligiblePositions(p), added = addedPos(p);
-    for (const x of added) { const t = el("span", "tag", x); const b = el("button", "unadd", "×"); b.type = "button"; b.title = `Remove ${x}`; b.addEventListener("click", (e) => { e.stopPropagation(); removePos(p.id, x); render(); }); t.append(b); box.append(t); }
-    const opts = (p.type === "H" ? HIT_TABS.slice(1) : ["SP", "RP"]).filter((x) => !have.includes(x));
-    if (opts.length) {
-      const sel = el("select"); sel.setAttribute("aria-label", "Position to add");
-      const o0 = el("option", null, "Add position…"); o0.value = ""; sel.append(o0);
-      for (const x of opts) { const o = el("option", null, x); o.value = x; sel.append(o); }
-      sel.addEventListener("click", (e) => e.stopPropagation());
-      sel.addEventListener("change", (e) => { if (e.target.value) { addPos(p, e.target.value); render(); } });
-      box.append(sel); ddSelect(sel);
-    }
-    return box;
-  }
   // Pitch Stuff+ (Leaderboards ▸ Pitch Stuff+; Sean, 27 Sep 2026): every pitcher's pitches as their own rows, graded
   // against their own type as on the Stuff tab — the best sweeper, the best changeup, by Stuff+, Whiff+ or BB+. The season's
   // arsenal table (ctx.arsenal), filtered by pitch type, hand, role and a pitch minimum; a name opens his card on the Stuff tab.
@@ -4472,10 +4362,7 @@
     // the colour key, the glossary, the layout switch) stays as a quiet ⋯ at the end, since it never was a page
     { const lb0 = $("lbsel"); if (lb0 && !lb0.dataset.plain) { lb0.dataset.plain = "1"; lb0.hidden = true; const a = el("a", null, "Leaders"); a.href = "#leaderboard"; a.dataset.mode = "leaderboard"; a.title = "Every player, every stat"; lb0.before(a); } }   // one entry left in its menu (6 Oct 2026), so a plain link; the hidden element keeps the menu code happy
     { const nav = document.querySelector(".modes"), lb = document.querySelector('.modes a[data-mode="leaderboard"]') || $("lbsel"), fan = $("modesel");
-      if (false && nav && lb && !nav.querySelector('a[data-mode="pitches"]')) {   // the Pitching+ board is off the site (Sean, 25 Nov 2026)
-        const a = el("a", null, "Pitching+"); a.href = "#pitches"; a.dataset.mode = "pitches"; a.title = "Every pitcher's pitches graded";
-        lb.after(a); if (fan) a.after(fan);
-      } }
+       }
     // Fixing the flaw is a page of its own in the header (Sean, 16 Oct 2026: "its own button page on the menu"), called Movers since it took the
     // home card of that name in (Sean, 18 Oct 2026: "get rid of movers and call fixing the flaw 'movers'"); the mode keeps its old key, flaws
     { const nav = document.querySelector(".modes"), pt = nav && (nav.querySelector('a[data-mode="pitches"]') || nav.querySelector('a[data-mode="leaderboard"]'));
@@ -4634,403 +4521,6 @@
     requestAnimationFrame(() => { const rk = t.querySelector("tbody td.f1"), ov = t.querySelector("tr.over"); if (rk) t.style.setProperty("--sbw1", rk.offsetWidth + "px"); if (ov) t.style.setProperty("--overh", ov.offsetHeight + "px"); });   // Pitcher freezes right after Rk
     foldNote(C, (rows.length > 300 ? "The top 300 shown. " : "") + "Each pitch is graded against the league's pitches of its own type on what the ball does (velocity, spin, movement, release, extension, arm angle, its gap to his fastball, how much he throws it and how deep his arsenal is) and where he throws it — 100 is average for that pitch type; Whiff+ and BB+ are the two halves, Cmd+ his command (the walk side) on top of the stuff. Under each x-rate is what actually happened. Full season; click a name for his card.", () => pbNoteOpen, (v) => { pbNoteOpen = v; });
   }
-  // League Trends (Sean, 29 Sep 2026: "league wide trends by year ... to see how the landscapes change"): hist/trends.js,
-  // written by build_trends.py — every season's league totals (hitting: pitches / swings / batted balls pooled, not an average
-  // of players) and, by pitch type, usage and the arsenal's velo / movement / spin / whiff / grounders. Drawn in the Stuff+
-  // board's standing card (same section, same CSS). Each column is coloured by where that year ranks among the seasons —
-  // red the highest, blue the lowest, nothing good or bad about it — and the picked column is drawn as a line above.
-  const TR_GROUPS = [
-    ["disc", "Plate discipline", ["K%", "BB%", "Swing%", "Z-Swing%", "O-Swing%", "Z-Contact%", "O-Contact%", "Contact%", "Whiff%", "Zone%", "Strike%"]],
-    ["bb", "Batted balls", ["GB%", "LD%", "FB%", "PU%", "Pull%", "Oppo%", "Pull Air%"]],
-    ["qoc", "Quality of contact", ["Avg EV", "EV90", "Hard-Hit%", "Barrel%", "Sweet-Spot%", "Bat Speed"]],
-    ["res", "Results", ["AVG", "SLG", "wOBA", "BABIP", "HR%", "lgERA"]],
-  ];
-  const TR_PM = [["use", "Usage %"], ["velo", "Velocity"], ["ivb", "Induced vert. break"], ["hb", "Horizontal break"], ["spin", "Spin rate"], ["whf", "Whiff%"], ["xwhf", "xWhiff%"], ["gb", "GB%"]];
-  const TR_TIP = { "Pull Air%": "Pulled line drives and fly balls, share of batted balls", "EV90": "The 90th-percentile exit velocity of every tracked batted ball",
-                   "Bat Speed": "Competitive swings; tracked from 2023", "lgERA": "League ERA", "HR%": "Home runs per PA", "Strike%": "Called, swinging and foul strikes plus balls in play, per pitch",
-                   "Zone%": "Pitches in the zone", "Avg EV": "Bunts out", "Hard-Hit%": "95+ mph, per ball in play", "Barrel%": "Per ball in play", "Sweet-Spot%": "8-32° launch angle, per ball in play" };
-  const trs = Object.assign({ side: "H", grp: "disc", hk: "Whiff%", pm: "velo", pk: "FF" }, load("draft2027.trends", {}));
-  function trFmt(k, v) {
-    if (v == null) return "–";
-    if (["AVG", "SLG", "wOBA", "BABIP"].includes(k)) return v.toFixed(3).replace(/^0/, "");
-    if (k === "lgERA") return v.toFixed(2);
-    if (k === "spin") return String(Math.round(v));
-    return v.toFixed(1);
-  }
-  const trNice = (r) => { const b = Math.pow(10, Math.floor(Math.log10(r))); return b * [1, 2, 2.5, 5, 10].find((f) => f * b >= r); };
-  // one line across the seasons: 2px, 8px markers, the part season hollow, a tooltip on each point, the last value labelled
-  function trendChart(host, pts, name, fmtv, partial) {
-    const got = pts.filter((q) => q.v != null);
-    if (got.length < 2) { host.append(el("p", "trnone", `${name}: not enough seasons to draw.`)); return; }
-    const W = Math.max(280, host.clientWidth || 600), H = W < 460 ? 150 : 190, L = 40, R = 22, T = 20, B = 24;
-    let lo = Math.min(...got.map((q) => q.v)), hi = Math.max(...got.map((q) => q.v));
-    const pad = (hi - lo) * 0.15 || Math.abs(hi) * 0.02 || 1; lo -= pad; hi += pad;
-    const step = trNice((hi - lo) / 4), y0 = pts[0].y, y1 = pts[pts.length - 1].y;
-    const X = (y) => L + (y1 > y0 ? (y - y0) / (y1 - y0) : 0.5) * (W - L - R), Y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
-    const tf = (v) => (step < 0.01 ? v.toFixed(3).replace(/^0/, "") : step < 0.1 ? v.toFixed(2) : step < 1 ? v.toFixed(1) : String(Math.round(v)));
-    const g = [];
-    for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step)
-      g.push(`<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" class="trgrid"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" class="trax">${tf(v)}</text>`);
-    const every = W < 460 ? 2 : 1;
-    pts.forEach((q, i) => { if (i % every === 0 || i === pts.length - 1) g.push(`<text x="${X(q.y)}" y="${H - 6}" text-anchor="middle" class="trax">${String(q.y).slice(W < 460 ? 2 : 0).replace(/^(\d\d)$/, "'$1")}</text>`); });
-    let d = "", pen = false;
-    for (const q of pts) { if (q.v == null) { pen = false; continue; } d += `${pen ? "L" : "M"}${X(q.y).toFixed(1)},${Y(q.v).toFixed(1)}`; pen = true; }
-    g.push(`<path d="${d}" class="trline"/>`);
-    for (const q of got) g.push(`<circle cx="${X(q.y)}" cy="${Y(q.v)}" r="4" class="trdot${q.y === partial ? " part" : ""}"/>`);
-    const last = got[got.length - 1];
-    g.push(`<text x="${Math.min(X(last.y), W - 4)}" y="${Y(last.v) - 10}" text-anchor="end" class="trlab">${fmtv(last.v)}</text>`);
-    for (const q of got) g.push(`<circle cx="${X(q.y)}" cy="${Y(q.v)}" r="13" class="trhit" data-y="${q.y}"/>`);
-    const wrap = el("div", "trchart");
-    wrap.innerHTML = `<div class="trtitle">${name}</div><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${name} by season">${g.join("")}</svg>`;
-    const tip = el("div", "trtip"); tip.hidden = true; wrap.append(tip);
-    const show = (c) => {
-      const q = got.find((z) => String(z.y) === c.dataset.y); if (!q) return;
-      tip.textContent = `${q.y}${q.y === partial ? " (so far)" : ""} · ${fmtv(q.v)}`; tip.hidden = false;
-      const x = Number(c.getAttribute("cx")), y = Number(c.getAttribute("cy"));
-      tip.style.left = Math.max(4, Math.min(x - tip.offsetWidth / 2, W - tip.offsetWidth - 4)) + "px"; tip.style.top = Math.max(0, y - 58 + 26) + "px";
-    };
-    wrap.querySelectorAll(".trhit").forEach((c) => { c.addEventListener("pointerenter", () => show(c)); c.addEventListener("pointerdown", () => show(c)); c.addEventListener("pointerleave", () => { tip.hidden = true; }); });
-    host.append(wrap);
-  }
-  function renderTrends() {
-    const box = pitchBoardEl(); box.innerHTML = "";
-    const D = window.DRAFT_TRENDS;
-    if (!D) { ensureScript("hist/trends.js", () => !!window.DRAFT_TRENDS); box.append(el("p", "note", failed.has("hist/trends.js") ? "hist/trends.js isn't built yet — it comes with the next daily update." : "Loading league trends…")); return; }
-    const save = () => { try { localStorage.setItem("draft2027.trends", JSON.stringify(trs)); } catch {} render(); };
-    const yrs = Object.keys(D.years).map(Number).sort((a, b) => a - b), cur = D.season;
-    const hit = trs.side === "H";
-    const grp = TR_GROUPS.find((G) => G[0] === trs.grp) || TR_GROUPS[0];
-    const cols = hit ? grp[2] : ["ALL", ...D.types].filter((t) => !(trs.pm === "use" && t === "ALL"));
-    const pmName = (TR_PM.find((m) => m[0] === trs.pm) || TR_PM[1])[1];
-    const val = (y, c) => { const Y = D.years[y]; if (hit) return c === "lgERA" ? Y.lgERA : Y.H[c]; const t = Y.T[c]; return t ? t[trs.pm] : null; };
-    let pick = hit ? trs.hk : trs.pk; if (!cols.includes(pick)) pick = cols.includes("Whiff%") ? "Whiff%" : cols.includes("FF") ? "FF" : cols[0];
-    const colName = (c) => (hit ? c : c === "ALL" ? "All pitches" : PITCH_NAME[c] || c);
-    const unit = (c) => (hit ? (/%$/.test(c) ? "%" : c === "Avg EV" || c === "EV90" || c === "Bat Speed" ? " mph" : "") : trs.pm === "velo" ? " mph" : trs.pm === "spin" ? " rpm" : trs.pm === "ivb" || trs.pm === "hb" ? '"' : "%");
-    // filters
-    const bar = el("div", "pbfilters");
-    bar.append(pillSelect(hit ? "Hitting" : "Pitching", [["H", "Hitting"], ["P", "Pitching"]], trs.side, (v) => { trs.side = v; save(); }, "Side"));
-    if (hit) bar.append(pillSelect(grp[1], TR_GROUPS.map((G) => [G[0], G[1]]), grp[0], (v) => { trs.grp = v; save(); }, "Stats"));
-    else bar.append(pillSelect(pmName, TR_PM, trs.pm, (v) => { trs.pm = v; save(); }, "Stat"));
-    bar.append(el("span", "pbcount", `MLB ${yrs[0]}–${yrs[yrs.length - 1]} · ${cur} through ${fmtDate(D.through)}`));
-    box.append(bar);
-    // the picked column, as a line
-    const ch = el("div", "trchartbox"); box.append(ch);
-    const pts = yrs.map((y) => ({ y, v: val(y, pick) }));
-    trendChart(ch, pts, hit ? colName(pick) : `${colName(pick)} · ${pmName}`, (v) => trFmt(hit ? pick : trs.pm, v) + unit(pick), cur);
-    // the table: a row per season, a column per stat (or pitch type); tap a column to draw it
-    const t = el("table", "ftable trtable"), th = el("thead"), hr = el("tr");
-    hr.append(el("th", "yr", "Season"));
-    for (const c of cols) {
-      const h = el("th"), b = el("button", "sortbtn" + (c === pick ? " on" : ""), hit ? c : c === "ALL" ? "All" : c); b.type = "button";
-      b.title = (hit ? TR_TIP[c] || c : colName(c)) + " — draw it";
-      b.addEventListener("click", () => { if (hit) trs.hk = c; else trs.pk = c; save(); });
-      h.append(b); hr.append(h);
-    }
-    th.append(hr); t.append(th);
-    const rank = {};
-    for (const c of cols) {
-      const v = yrs.map((y) => val(y, c)).filter((x) => x != null).sort((a, b) => a - b);
-      rank[c] = (x) => (x == null || v.length < 3 ? null : 100 * (v.indexOf(x) + (v.lastIndexOf(x) - v.indexOf(x)) / 2) / (v.length - 1));
-    }
-    const tb = el("tbody");
-    for (const y of [...yrs].reverse()) {
-      const tr_ = el("tr"), yc = el("td", "yr", String(y) + (y === cur ? "*" : y === 2020 ? "†" : ""));
-      if (y === cur) yc.title = `So far — through ${fmtDate(D.through)}`; else if (y === 2020) yc.title = "60-game season";
-      tr_.append(yc);
-      for (const c of cols) { const x = val(y, c), td = el("td", c === pick ? "on" : null, trFmt(hit ? c : trs.pm, x)); paint(td, rank[c](x)); tr_.append(td); }
-      tb.append(tr_);
-    }
-    t.append(tb);
-    const scroll = el("div", "fscroll pbscroll trscroll"); scroll.append(t); box.append(scroll);
-    box.append(el("p", "note", "League totals, every MLB regular season: rates pooled over every pitch, swing and batted ball, not averaged player by player. " +
-      "Each column is coloured by where the season ranks among them — red highest, blue lowest. * this season so far; † the 60-game 2020. " +
-      (hit ? "Batted-ball shares are of every ball in play; Hard-Hit, Barrel and Sweet-Spot per ball in play. Bat speed is tracked from 2023."
-           : "By pitch type from every pitcher's arsenal: velocity, movement and spin averaged by pitches, Whiff% per swing, GB% per ball in play. Horizontal break is arm side +. Stuff+ isn't here: it's graded against each season's own pitch-type average, so the league is 100 every year.")));
-  }
-  // Call-up Watch (Sean, 29 Sep 2026): this season's minor leaguers at one level, ranked for the majors. Pitchers by MLB-equivalent
-  // uERA — the level's Whiff%, Strike%, GB% and Popup% carried up by MILB_X and placed in this season's MLB pool, the Season Stats
-  // number — with minors Stuff+ where the level is tracked (Triple-A, the FSL parks); hitters by the directional xwOBA where the
-  // level is tracked (Triple-A, since 30 Sep 2026), else wOBA, with the contact and swing numbers beside it. A name opens his card
-  // on that level's season.
-  const cu = Object.assign({ lvl: "aaa", side: "P", role: "all", age: 0, min: 100, fresh: false, sort: "", dir: 0 }, load("draft2027.callups", {}));
-  const CU_LV = [["aaa", "Triple-A", "AAA"], ["aa", "Double-A", "AA"], ["ap", "High-A", "A+"], ["a", "Single-A", "A"]];
-  const cuCache = new Map();
-  function cuRows(key, lv, side) {
-    const ck = key + ":" + side + ":" + CUR.key + ":" + poolVersion; if (cuCache.has(ck)) return cuCache.get(ck);
-    const ds = histDataset(key), x = MILB_X[lv], eqH = (MILB_EQ.H || {})[lv], mlb = new Map(DATA.players.map((q) => [q.type + q.id, q])), out = [];
-    for (const q of ds.players) {
-      if (q.type !== side) continue;
-      const m = q.m || {}, inMLB = mlb.get(q.type + q.id), row = { p: q, age: q.age, mlb: !!inMLB };
-      if (side === "P") {
-        const bf = q.bf || q.ctx && q.ctx.PAw || 0; Object.assign(row, { n: bf, ip: q.ip, k: m.k, bb: m.bb, whf: m.whf, strk: m.strk, gb: m.gb, pu: m.pu, stuff: m.stuff, fbv: m.fbv, era: m.era, g: (q.ctx && q.ctx.GS || 0) * 2 >= (q.ctx && q.ctx.G || 1) ? "SP" : "RP" });
-        if (x && [m.whf, m.strk, m.gb, m.pu].every((v) => v != null)) {
-          const whf = Math.max(0, m.whf + x.whf), strk = Math.max(0, m.strk + x.strk), gb = Math.max(0, m.gb + x.gb), pu = Math.max(0, Math.min(100 - gb, m.pu + x.pu));
-          const u = withDataset(CUR, () => withWindow(NOWIN, () => withSplit({ hand: "all", venue: "all" }, () => {
-            const pl = pool(row.g); if (!pl.sorted.uera) return null;
-            const fq = { id: `cu${q.id}:${key}`, type: "P", primary: row.g, ip: q.ip, bf, m: { whf, strk, gb, pu },
-                         ctx: { PAw: 100, HBP: 100 * lgHBP(pl), bbl: { gb: [gb], pu: [pu], ld: [100 - gb - pu], fb: [0] } } };
-            const st = placeIn(pl, row.g, fq); return st && st.uera != null ? { v: st.uera, pct: insertPct(pl.sorted.uera, -st.uera) } : null;
-          })));
-          if (u) { row.meu = u.v; row.mePct = u.pct; }
-        }
-      } else Object.assign(row, { n: q.pa || 0, xw: withDataset(ds, () => seasonXwDir(q)), woba: m.woba,
-        mwoba: m.woba != null && eqH && eqH.woba != null ? m.woba + eqH.woba : null, mk: m.k != null && eqH && eqH.k != null ? m.k + eqH.k : null, k: m.k, bb: m.bb, whf: m.whf, osw: m.osw, zcon: m.zcon, ...(ds.tracked != null && ds.tracked < 0.05 ? {} : { ev: m.ev, ev90: m.ev90, brl: m.brl, hh: m.hh }) });   // untracked levels: "–", not 0.0
-      out.push(row);
-    }
-    cuCache.set(ck, out); return out;
-  }
-  function renderCallups() {
-    const box = pitchBoardEl(); box.innerHTML = "";
-    const save = () => { try { localStorage.setItem("draft2027.callups", JSON.stringify(cu)); } catch {} render(); };
-    const L = CU_LV.find((l) => l[0] === cu.lvl) || CU_LV[0], key = `${L[0]}-${DATA.meta.season}`;
-    const bar = el("div", "pbfilters");
-    bar.append(pillSelect(cu.side === "P" ? "Pitchers" : "Hitters", [["P", "Pitchers"], ["H", "Hitters"]], cu.side, (v) => { cu.side = v; cu.sort = ""; save(); }, "Side"));
-    bar.append(pillSelect(L[1], CU_LV.map((l) => [l[0], l[1]]), cu.lvl, (v) => { cu.lvl = v; save(); }, "Level"));
-    if (cu.side === "P") bar.append(pillSelect(cu.role === "all" ? "SP + RP" : cu.role, [["all", "SP + RP"], ["SP", "SP"], ["RP", "RP"]], cu.role, (v) => { cu.role = v; save(); }, "Role"));
-    bar.append(pillSelect(cu.age ? `Age ${cu.age} or under` : "Any age", [["0", "Any age"], ["22", "Age 22 or under"], ["24", "Age 24 or under"], ["26", "Age 26 or under"]], String(cu.age), (v) => { cu.age = Number(v); save(); }, "Age"));
-    const unit = cu.side === "P" ? "BF" : "PA";
-    bar.append(pillSelect(`${cu.min}+ ${unit}`, [50, 100, 150, 200, 300].map((n) => [String(n), `${n}+ ${unit}`]), String(cu.min), (v) => { cu.min = Number(v); save(); }, "Minimum"));
-    bar.append(pillSelect(cu.fresh ? "No MLB time yet" : "Everyone", [["0", "Everyone"], ["1", "No MLB time yet"]], cu.fresh ? "1" : "0", (v) => { cu.fresh = v === "1"; save(); }, "MLB"));
-    box.append(bar);
-    const ds = histDataset(key);
-    if (!ds) { ensureHist(key); box.append(el("p", "note", failed.has(`hist/${key}.js`) ? `No ${L[1]} file for ${DATA.meta.season}.` : `Loading ${L[1]}…`)); return; }
-    let rows = cuRows(key, L[2], cu.side).filter((r) => r.n >= cu.min && (!cu.age || (r.age && r.age <= cu.age)) && (!cu.fresh || !r.mlb) && (cu.side !== "P" || cu.role === "all" || r.g === cu.role));
-    const P = cu.side === "P";
-    const cols = P ? [["age", "Age", 0], ["n", "BF", 0], ["meu", "MLB-eq uERA", 2, true], ["stuff", "Stuff+", 0], ["k", "K%", 1], ["bb", "BB%", 1, true], ["whf", "Whiff%", 1], ["strk", "Strike%", 1], ["gb", "GB%", 1], ["fbv", "FB velo", 1], ["era", "ERA", 2, true]]
-                   : [["age", "Age", 0], ["n", "PA", 0], ...(withDataset(ds, () => dirInfo().ok) ? [["xw", "xwOBA", 3]] : []), ["woba", "wOBA", 3], ["mwoba", "MLB wOBA", 3], ["k", "K%", 1, true], ["mk", "MLB K%", 1, true], ["bb", "BB%", 1], ["whf", "Whiff%", 1, true], ["osw", "Chase%", 1, true], ["zcon", "Z-Con%", 1], ["ev", "EV", 1], ["ev90", "EV90", 1], ["brl", "Brl%", 1], ["hh", "HH%", 1]];
-    const sk = cu.sort && cols.some((c) => c[0] === cu.sort) ? cu.sort : P ? "meu" : cols.some((c) => c[0] === "xw") ? "xw" : "woba", low = (k) => { const c = cols.find((c0) => c0[0] === k); return !!(c && c[3]) || k === "age"; };
-    const dir = cu.sort === sk && cu.dir ? cu.dir : low(sk) ? 1 : -1;
-    rows.sort((a, b) => (a[sk] == null) - (b[sk] == null) || dir * ((a[sk] ?? 0) - (b[sk] ?? 0)));
-    bar.append(el("span", "pbcount", `${rows.length} ${P ? "pitchers" : "hitters"} · ${L[1]} ${DATA.meta.season}`));
-    const t = el("table", "ftable stufft pbtable cutable"), th = el("thead"), hr = el("tr");
-    hr.append(el("th", "n", "#"), el("th", "who", P ? "Pitcher" : "Hitter"));
-    for (const [k, lab] of cols) {
-      const c = el("th"), b = el("button", "sortbtn" + (sk === k ? " on" : ""), lab + (sk === k ? (dir < 0 ? " ▾" : " ▴") : "")); b.type = "button";
-      b.addEventListener("click", () => { if (sk === k) { cu.sort = k; cu.dir = -dir; } else { cu.sort = k; cu.dir = low(k) ? 1 : -1; } save(); });
-      if (k === "meu") c.title = "His Whiff%, Strike%, GB% and Popup% carried up to the majors by level (the same translation as Season Stats), then uERA against this season's MLB pitchers";
-      if (k === "stuff") c.title = "Stuff+ graded against MLB pitches of each type — tracked levels only (Triple-A, the Florida State League's parks)";
-      c.append(b); hr.append(c);
-    }
-    th.append(hr); t.append(th);
-    const tb = el("tbody");
-    rows.slice(0, 300).forEach((r, i) => {
-      const tr = el("tr"), who = el("td", "who"), btn = el("button", "linkbtn pbname", r.p.name); btn.type = "button";
-      btn.addEventListener("click", () => { state.x = { id: r.p.id, type: r.p.type, ds: key }; state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" }; location.hash = "#player/" + r.p.id; });
-      who.append(btn, el("small", null, ` ${r.p.team || ""}${P ? " · " + r.g : r.p.primary ? " · " + r.p.primary : ""}${r.mlb ? " · MLB" : ""}`));
-      tr.append(el("td", "n", String(i + 1)), who);
-      for (const [k, , d] of cols) {
-        const v = r[k];
-        if (k === "meu") { const td = el("td", "uera"), ch = el("span", "uchip", v == null ? "–" : v.toFixed(2)); if (v != null && r.mePct != null) { paintBar(ch, r.mePct); ch.style.color = "#fff"; ch.classList.add("on"); td.title = `Would be ${ordinal(r.mePct)} percentile among ${DATA.meta.season} MLB ${r.g === "SP" ? "starters" : "relievers"}`; } td.append(ch); tr.append(td); continue; }
-        if (k === "stuff") { const td = el("td", "plus", v == null ? "–" : String(Math.round(v))); if (v != null) { const ps = plusStyle(v); if (ps) { td.style.background = ps.bg; td.style.color = ps.fg; } } tr.append(td); continue; }
-        tr.append(el("td", null, v == null ? "–" : k === "woba" || k === "xw" || k === "mwoba" ? fmtX(v) : d ? v.toFixed(d) : String(Math.round(v))));
-      }
-      tb.append(tr);
-    });
-    t.append(tb);
-    const scroll = el("div", "fscroll pbscroll"); scroll.append(t); box.append(scroll);
-    box.append(el("p", "note", (rows.length > 300 ? "The top 300 shown. " : "") + (P
-      ? "MLB-equivalent uERA carries his Whiff%, Strike%, ground-ball and popup rates up to the majors by the level's typical drop (fitted on pitchers who worked at two levels in a season), then prices them like any MLB pitcher's uERA; the chip is where that would rank among this season's MLB starters or relievers. Stuff+ is graded against MLB pitches of the same type, and only exists where the level tracks pitches. · MLB = he has pitched in the majors this season."
-      : "Hitters are ranked by xwOBA (the directional model, without sprint speed) where the level is tracked — Triple-A — and by wOBA below it, with the contact (exit velocity, barrels, hard-hit) and swing numbers beside it; exit velocity exists only at tracked levels (Triple-A, some Single-A parks), and zone / chase numbers below Triple-A come from Gameday's pitch plot. · MLB = he has batted in the majors this season.")));
-  }
-  // Claude rankings (Sean, 6 Oct 2026: "a ranking of starting pitchers for 2027 using both last years knowledge as well as player history
-  // including both majors and minors ... a separate page under fantasy and call it claude rankings, and for each player add a comments
-  // section"): hist/claude-2027.js, built by hand from the site's own numbers (scratch claude27.js) — a row per starter with the projected
-  // ESPN points, per start, the 2026 line and a comment; tap a row for the comment, a name for his card
-  const cl = Object.assign({ q: "", open: {}, all: false, sort: "pts" }, (() => { try { return JSON.parse(localStorage.getItem("draft2027.claude") || "{}"); } catch { return {}; } })());
-  function renderClaude() {
-    const box = pitchBoardEl(); box.innerHTML = "";
-    const save = () => { try { localStorage.setItem("draft2027.claude", JSON.stringify({ all: cl.all, sort: cl.sort })); } catch {} render(); };
-    const D27 = window.DRAFT_CLAUDE27;
-    if (!D27) { ensureScript("hist/claude-2027.js", () => !!window.DRAFT_CLAUDE27); box.append(el("p", "note", "Loading the rankings…")); return; }
-    const bar = el("div", "pbfilters");
-    const q = el("input", "pbsearch"); q.type = "search"; q.placeholder = "Find a pitcher"; q.value = cl.q; q.setAttribute("aria-label", "Find a pitcher");
-    q.addEventListener("input", () => { cl.q = q.value; const keep = q; render(); const nq = document.querySelector("#pitchboard .pbsearch"); if (nq) { nq.focus(); nq.setSelectionRange(nq.value.length, nq.value.length); } void keep; });
-    bar.append(q);
-    bar.append(pillSelect(cl.sort === "pps" ? "Per start" : "Total points", [["pts", "Total points"], ["pps", "Per start"]], cl.sort, (v) => { cl.sort = v; save(); }, "Order"));
-    const tog = el("button", "btn btn-quiet tbtn" + (cl.all ? " on" : ""), cl.all ? "Hide comments" : "Show all comments"); tog.type = "button"; tog.addEventListener("click", () => { cl.all = !cl.all; save(); }); bar.append(tog);
-    bar.append(el("span", "pbcount", `${D27.rows.length} starters · ${D27.scoring.split(" (")[0]} · built ${D27.built}`));
-    box.append(bar);
-    // the points follow the Fantasy scoring in use (Sean, 6 Oct 2026: "I have a scoring saved in fantasy ... make it based on that scoring"):
-    // each row carries his projected per-start stat line; it's scored under the preset and scaled by the ranking's own per-start value over
-    // the line's ESPN points, so the process adjustments (xnERA, the stretch run, the models) carry into any scoring
-    const pre = fpreset(), wP = pre.w.P;
-    const val = (r) => { if (!r.line || !r.espn) return { pps: r.pps, pts: r.pts }; const pps = fPts(wP, r.line) * (r.pps / r.espn); return { pps, pts: pps * r.gs }; };
-    const rows = D27.rows.filter((r) => !cl.q || r.name.toLowerCase().includes(cl.q.toLowerCase()) || (r.team || "").toLowerCase() === cl.q.toLowerCase()).map((r) => Object.assign({}, r, val(r)));
-    rows.sort((a, b) => cl.sort === "pps" ? b.pps - a.pps : b.pts - a.pts);
-    const rankOf = new Map(D27.rows.map((r) => Object.assign({}, r, val(r))).sort((a, b) => b.pts - a.pts).map((r, i) => [r.id, i + 1]));
-    bar.insertBefore(pillSelect(pre.name, fpresets().map((x) => [x.id, x.name]), pre.id, (v) => { fstore.current = v; fsave(); render(); }, "Scoring"), bar.querySelector(".pbcount"));
-    bar.querySelector(".pbcount").textContent = `${D27.rows.length} starters · ${pre.name} scoring · built ${D27.built}`;
-    const P = new Map(DATA.players.filter((p) => p.type === "P").map((p) => [p.id, p]));
-    const scored = D27.rows.map((r) => val(r)), ppsAll = scored.map((r) => r.pps), ptsAll = scored.map((r) => r.pts);
-    const pctIn = (arr, v) => Math.round(100 * arr.filter((x) => x < v).length / arr.length);
-    const f1 = (v) => v == null ? "–" : (+v).toFixed(1), f2 = (v) => v == null ? "–" : (+v).toFixed(2), f0 = (v) => v == null ? "–" : String(Math.round(v));
-    const cols = [["tier", "Tier"], ["pts", "Proj pts"], ["pps", "Pts/GS"], ["gs", "GS"], ["gs26", "2026 GS"], ["pps26", "2026 Pts/GS"], ["nera", "nERA"], ["xnera", "xnERA"], ["k", "K%"], ["bb", "BB%"], ["whf", "Whiff%"], ["pitch", "Pitching+"], ["fbv", "Velo"], ["late", "Aug 1 on"]];
-    // B-Ref's table (Sean, 11 Oct 2026): Rk and Pitcher frozen, Tm / Age columns, the projection and the 2026 line under over-header groups,
-    // the projected points filling their cells; a row still opens his comment, a name his page
-    const groups = [["", 4], ["2027 projection", 4], ["2026", 9], ["", 1]];
-    const heads = [["Rk", "f1"], ["Pitcher", "l f3"], ["Tm"], ["Age"], ...cols.map(([k, lab]) => [lab, "", k === "late" ? "nERA and K% from August 1 on (25+ IP)" : k === "pts" ? "Projected 2027 points: per start × projected starts" : null])];
-    const { t, tb, fin, wrap } = brTable(groups, heads, "pbt cltbl");
-    rows.forEach((r) => {
-      const tr = el("tr", "clrow" + ((cl.all || cl.open[r.id]) ? " open" : "")), who = el("td", "l nm f3"), p = P.get(r.id);
-      const nm = p ? el("button", "linkbtn pbname", r.name) : el("span", "pbname", r.name);
-      if (p) { nm.type = "button"; nm.addEventListener("click", (e) => { e.stopPropagation(); openPlayer(p); }); }
-      who.append(nm);
-      tr.append(el("td", "rk f1", String(rankOf.get(r.id) || r.rk)), who, el("td", "c", r.team || ""), el("td", "c", r.age == null ? "–" : String(r.age)));
-      for (const [k] of cols) {
-        let td;
-        if (k === "tier") td = el("td", "c cltier", "T" + r.tier);
-        else if (k === "pts") td = heatTd(el("td", null, f0(r.pts)), pctIn(ptsAll, r.pts));
-        else if (k === "pps") td = heatTd(el("td", null, f1(r.pps)), pctIn(ppsAll, r.pps));
-        else if (k === "late") td = el("td", "c cllate", r.late ? `${f2(r.late.nera)} · ${f1(r.late.k)}%` : "–");
-        else if (k === "nera" || k === "xnera") td = el("td", null, f2(r[k]));
-        else if (k === "pitch" || k === "gs" || k === "gs26") td = el("td", null, f0(r[k]));
-        else td = el("td", null, f1(r[k]));
-        tr.append(td);
-      }
-      tr.addEventListener("click", () => { cl.open[r.id] = !cl.open[r.id]; render(); });
-      tb.append(fin(tr));
-      if (cl.all || cl.open[r.id]) {
-        const cr = el("tr", "clcomment"), td = el("td"); td.colSpan = cols.length + 4;
-        const hist = r.hist.map((h) => `${h.y}: ${h.gs ?? "–"} GS, nERA ${f2(h.nera)}, K% ${f1(h.k)}, BB% ${f1(h.bb)}, Pitching+ ${f0(h.pitch)}${h.pps != null ? `, ${f1(h.pps)} pts/start` : ""}`);
-        const mins = (r.minors || []).map((m) => `${m.lvl.toUpperCase()} 2026: ${m.bf} BF, K% ${f1(m.k)}, BB% ${f1(m.bb)}${m.stuff != null ? `, Stuff+ ${f0(m.stuff)}` : ""}`);
-        const cw = el("div", "clwrap");   // sticky to the left edge, so on a phone the comment stays in view while the table scrolls sideways
-        cw.append(el("p", "clc", r.comment));
-        if (hist.length || mins.length) cw.append(el("p", "clh", [...hist, ...mins].join(" · ")));
-        td.append(cw); cr.append(td); tb.append(cr);
-      }
-    });
-    wrap.className = "fscroll pbscroll brscroll"; box.append(wrap);
-    requestAnimationFrame(() => { const rk = t.querySelector("tbody td.f1"), ov = t.querySelector("tr.over"); if (rk) t.style.setProperty("--sbw1", rk.offsetWidth + "px"); if (ov) t.style.setProperty("--overh", ov.offsetHeight + "px"); });
-    box.append(el("p", "note", `Points are under the ${pre.name} scoring picked above (the Fantasy page's presets); the ranking was built under ESPN standard and each pitcher's projected per-start line is re-scored here, keeping his process adjustment. ${D27.method}`));
-  }
-  // Weekly Planner (Sean, 29 Sep 2026): the Monday-to-Sunday week's schedule and probable starters, fetched from the MLB Stats API
-  // in the browser when the page opens (it allows cross-site reads; nothing is built for it). Starred players by default, or
-  // everyone: pitchers' probable starts (two-start weeks flagged) and hitters' games with the opposing starters' hands, each with
-  // projected points under the chosen scoring — per start / per game / per relief outing from this season's fantasy lines.
-  const pw = Object.assign({ scope: "all", off: 0 }, load("draft2027.planner", {}), { scope: "all" });   // everyone: the star feature is off the site (Sean, 7 Oct 2026)
-  const pwCache = new Map();
-  const ymd = (d) => d.toISOString().slice(0, 10);
-  function pwWeek(off) {
-    const now = new Date(new Date().toLocaleString("en-US", { timeZone: "America/New_York" }));
-    const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
-    d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7) + 7 * off);
-    const e = new Date(d); e.setUTCDate(e.getUTCDate() + 6);
-    return { from: ymd(d), to: ymd(e) };
-  }
-  function pwSchedule(wk) {
-    const k = wk.from; if (pwCache.has(k)) return pwCache.get(k);
-    pwCache.set(k, "loading");
-    fetch(`https://statsapi.mlb.com/api/v1/schedule?sportId=1&gameType=R&startDate=${wk.from}&endDate=${wk.to}&hydrate=probablePitcher,team`)
-      .then((r) => r.json()).then((j) => { pwCache.set(k, (j.dates || []).flatMap((d) => d.games || [])); if (state.mode === "planner") render(); })
-      .catch(() => { pwCache.set(k, "failed"); if (state.mode === "planner") render(); });
-    return "loading";
-  }
-  function renderPlanner() {
-    const box = pitchBoardEl(); box.innerHTML = "";
-    const save = () => { try { localStorage.setItem("draft2027.planner", JSON.stringify(pw)); } catch {} render(); };
-    const wk = pwWeek(pw.off), bar = el("div", "pbfilters");
-    const nav = (lab, d) => { const b = el("button", "btn btn-quiet tbtn", lab); b.type = "button"; b.addEventListener("click", () => { pw.off += d; save(); }); return b; };
-    const wl = el("span", "pwweek", `${fmtDate(wk.from)} – ${fmtDate(wk.to)}`);
-    bar.append(nav("‹ Prev", -1), wl, nav("Next ›", 1));
-    if (pw.off) { const b = nav("This week", 0); b.onclick = null; b.addEventListener("click", () => { pw.off = 0; save(); }); bar.append(b); }
-    bar.append(el("span", "pbcount", `${fpreset().name} scoring`));
-    box.append(bar);
-    const y = String(DATA.meta.season), F = fData(y); if (!F) fEnsure(y);
-    const games = pwSchedule(wk);
-    if (games === "loading" || !F) { box.append(el("p", "note", "Loading the week's schedule…")); return; }
-    if (games === "failed") { box.append(el("p", "note", "Couldn't reach the MLB schedule — try again in a minute.")); return; }
-    if (!games.length) { box.append(el("p", "note", "No regular-season games this week. The off-season — step back with ‹ Prev to see how a week reads.")); return; }
-    // the week by team: games, and each game's probable starters
-    const byTeam = new Map(), starts = new Map(), P = new Map(DATA.players.filter((q) => q.type === "P").map((q) => [q.id, q]));
-    const add = (t, g) => { if (!byTeam.has(t)) byTeam.set(t, []); byTeam.get(t).push(g); };
-    for (const g of games) {
-      if (g.status && /Postponed|Cancelled/.test(g.status.detailedState || "")) continue;
-      const A = g.teams.away, H = g.teams.home, a = A.team.abbreviation, h = H.team.abbreviation, date = g.officialDate;
-      add(a, { date, opp: h, home: false, oppSP: H.probablePitcher && H.probablePitcher.id }); add(h, { date, opp: a, home: true, oppSP: A.probablePitcher && A.probablePitcher.id });
-      for (const [side, opp, home] of [[A, h, false], [H, a, true]]) if (side.probablePitcher) { const id = side.probablePitcher.id; if (!starts.has(id)) starts.set(id, []); starts.get(id).push({ date, opp, home, name: side.probablePitcher.fullName }); }
-    }
-    const w = fpreset().w, rowsH = fRows(y, "H") || [], rowsP = fRows(y, "P") || [];
-    const teamG = {}; for (const r of rowsH) teamG[r.p.team] = Math.max(teamG[r.p.team] || 0, r.o.G);   // games his club has played, near enough
-    const starred = (q) => !!state.stars[q.type + q.id];
-    const pick = (r) => pw.scope === "all" || starred(r.p);
-    // pitchers: probable starts, or relief outings at his season's rate
-    const pRows = [];
-    for (const r of rowsP) {
-      if (!pick(r) && !(starts.has(r.p.id))) continue;
-      const st = starts.get(r.p.id) || [], tg = (byTeam.get(r.p.team) || []).length;
-      const perS = r.starts.length ? r.ptsS / r.starts.length : null, perR = r.relief.length ? r.ptsR / r.relief.length : null;
-      const relRate = teamG[r.p.team] ? r.relief.length / teamG[r.p.team] : 0;
-      const proj = st.length ? st.length * (perS ?? 0) : r.p.primary === "RP" && perR != null ? tg * relRate * perR : null;
-      pRows.push({ r, st, tg, perS, perR, proj, two: st.length >= 2 });
-    }
-    const hRows = rowsH.filter(pick).map((r) => { const gs = byTeam.get(r.p.team) || [], opp = gs.map((g) => P.get(g.oppSP)).filter(Boolean);
-      return { r, gs, L: opp.filter((q) => q.throws === "L").length, R: opp.filter((q) => q.throws === "R").length, perG: r.o.G ? r.pts / r.o.G : null, proj: r.o.G ? gs.length * r.pts / r.o.G : null }; });
-    const f1 = (x) => (x == null ? "–" : x.toFixed(1)), f2x = (x) => (x == null ? "–" : x.toFixed(2));
-    const openCard = (q) => openPlayer(q);
-    // B-Ref's tables (Sean, 11 Oct 2026): the name, Tm and role / position as their own columns, the projected points bold
-    const nameCell = (q) => { const td = el("td", "l nm"), b = el("button", "linkbtn pbname", q.name); b.type = "button"; b.addEventListener("click", () => openCard(q)); td.append(b); return td; };
-    const table = (title, heads, rows) => {
-      const sec = el("div", "pwsec"); sec.append(el("h4", "pwh", title));
-      if (!rows.length) { sec.append(el("p", "note", pw.scope === "stars" ? "Nobody here — star players on their cards, or switch to Everyone." : "Nobody this week.")); return sec; }
-      const { tb, wrap } = brTable(null, heads, "pwt");
-      for (const tr of rows) tb.append(tr);
-      wrap.classList.add("pwscroll"); sec.append(wrap); return sec;
-    };
-    const dayTag = (x) => `${new Date(x.date + "T12:00:00Z").toLocaleDateString(undefined, { weekday: "short" })} ${x.home ? "vs" : "@"} ${x.opp}`;
-    // two-start pitchers, everyone, best projection first
-    const two = pRows.filter((x) => x.two).sort((a, b) => (b.proj ?? -1e9) - (a.proj ?? -1e9));
-    box.append(table(`Two-start pitchers (${two.length})`, [["Pitcher", "l"], ["Tm"], ["Role"], ["Proj pts"], ["Starts", "l"], ["Pts / start"]],
-      two.map((x) => { const tr = el("tr"); tr.append(nameCell(x.r.p), el("td", "c", x.r.p.team || ""), el("td", "c", x.r.p.primary || ""), el("td", "kd", f1(x.proj)), el("td", "l", x.st.map(dayTag).join(" · ")), el("td", null, f1(x.perS))); return tr; })));
-    const mineP = pRows.filter((x) => pick(x.r) && (x.st.length || x.r.p.primary === "RP")).sort((a, b) => (b.proj ?? -1e9) - (a.proj ?? -1e9)).slice(0, pw.scope === "all" ? 60 : 200);
-    box.append(table(pw.scope === "stars" ? "Your pitchers" : "Pitchers (top 60)", [["Pitcher", "l"], ["Tm"], ["Role"], ["Proj pts"], ["This week", "l"], ["Pts / start · relief"]],
-      mineP.map((x) => { const tr = el("tr"); tr.append(nameCell(x.r.p), el("td", "c", x.r.p.team || ""), el("td", "c", x.r.p.primary || ""), el("td", "kd", f1(x.proj)), el("td", "l", x.st.length ? x.st.map(dayTag).join(" · ") : `${x.tg} team games, no probable start`),
-        el("td", null, `${f1(x.perS)} · ${f1(x.perR)}`)); return tr; })));
-    const mineH = hRows.sort((a, b) => (b.proj ?? -1e9) - (a.proj ?? -1e9)).slice(0, pw.scope === "all" ? 60 : 200);
-    box.append(table(pw.scope === "stars" ? "Your hitters" : "Hitters (top 60)", [["Hitter", "l"], ["Tm"], ["Pos"], ["Proj pts"], ["Games"], ["vs LHP / RHP"], ["Pts / G"]],
-      mineH.map((x) => { const tr = el("tr"); tr.append(nameCell(x.r.p), el("td", "c", x.r.p.team || ""), el("td", "c", x.r.p.primary || ""), el("td", "kd", f1(x.proj)), el("td", null, String(x.gs.length)),
-        el("td", "c", `${x.L} / ${x.R}`), el("td", null, f2x(x.perG))); return tr; })));
-    box.append(el("p", "note", "The week's schedule and probable starters come straight from MLB when the page opens; clubs name starters a few days ahead, so later days fill in as the week nears. Projected points = starts × his points per start (relievers: the club's games × how often he's pitched × his points per relief outing; hitters: games × points per game), this season, under the scoring picked on the Fantasy page. vs LHP / RHP counts the opposing probable starters named so far. ★ = starred."));
-  }
-  let trResize;
-  window.addEventListener("resize", () => { if (state.mode !== "trends") return; clearTimeout(trResize); trResize = setTimeout(render, 150); });
-  function renderEligibility() {
-    const box = $("eboard"); box.innerHTML = "";
-    // add a position: find a player, then pick from what he hasn't earned
-    const adder = el("div", "eadder");
-    adder.append(el("h3", null, "Add a position"));
-    const row = el("div", "prow");
-    const search = el("div", "xsearch"); const inp = el("input"); inp.type = "search"; inp.placeholder = "Find a player on this season's board…"; inp.autocomplete = "off"; inp.value = state.eq || "";
-    const hits = el("ul", "addlist xlist"); hits.hidden = true; search.append(inp, hits); row.append(search);
-    const draw = () => {
-      hits.innerHTML = ""; const q = (state.eq || "").trim().toLowerCase();
-      const found = q.length < 2 ? [] : DATA.players.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 8);
-      hits.hidden = !found.length;
-      for (const p of found) {
-        const li = el("li"); const b = el("button", null); b.type = "button"; b.append(el("b", null, p.name), ` ${p.team} · ${p.type === "P" ? pitcherRoles(p).join(", ") : eligiblePositions(p).join(", ")}`);
-        b.addEventListener("click", () => { state.epick = p.id; state.eq = ""; render(); }); li.append(b); hits.append(li);
-      }
-    };
-    inp.addEventListener("input", () => { state.eq = inp.value; draw(); });
-    draw();
-    const pick = state.epick ? DATA.players.find((p) => p.id === state.epick) : null;
-    if (pick) { const who = el("div", "epick"); who.append(el("b", null, pick.name), ` ${pick.team} · earned: ${pick.type === "P" ? pitcherRoles(pick).join(", ") : eligiblePositions(pick).join(", ")}`, renderAddPos(pick)); row.append(who); }
-    adder.append(row); box.append(adder);
-    const ids = Object.keys(state.extraPos);
-    if (!ids.length) { box.append(Object.assign(el("p", "xempty"), { innerHTML: "No added positions yet.<br><b>Find a player above</b> and add a position to extend his 2027 eligibility; it shows up here." })); return; }
-    const list = el("div", "elist");
-    for (const id of ids) {
-      const p = DATA.players.find((q) => q.id === Number(id)) || { id: Number(id), name: `Player ${id}`, team: "", type: "H", pos: {}, ctx: {} };
-      const row = el("div", "erow");
-      row.append(headshot(p.id, p.name));
-      const mid = el("div"); mid.append(el("div", "ename", p.name));
-      const nat = p.type === "P" ? pitcherRoles({ ...p, id: -1 }).join(", ") : eligiblePositions({ ...p, id: -1 }).join(", ");
-      mid.append(el("div", "emeta", `${p.team} · earned: ${nat}`)); row.append(mid);
-      const tags = el("div", "addpos");
-      for (const x of state.extraPos[id]) { const t = el("span", "tag", x); const b = el("button", "unadd", "×"); b.type = "button"; b.title = `Remove ${x}`; b.addEventListener("click", () => { removePos(Number(id), x); render(); }); t.append(b); tags.append(t); }
-      row.append(tags); list.append(row);
-    }
-    box.append(list);
-  }
   function renderTextModal() {
     const modal = $("modal"), body = $("modal-body"), tm = state.textModal;
     modal.hidden = false; lockPage(true); parkControls(); body.innerHTML = "";
@@ -5132,7 +4622,7 @@
     if (state.panel === "table" && listNow) { renderTablePanel(); return; }
     if (state.panel === "team" && listNow) { renderTeamPanel(); return; }
     if (state.panel === "lists" && state.mode === "rankings") { renderListsPanel(); return; }
-    if (state.panel === "cmpstats" && state.mode === "compare") { renderCmpPick(); return; }
+    
     if (state.panel === "cmp2" && state.cmp2.on && cardNow) { renderCmpPanel(); return; }
     if (state.panel) { state.panel = null; parkControls(); }
     state.colPick = false;
@@ -5900,7 +5390,7 @@
   // yes/no or single-line-input dialogs drawn in the page
   function ask(title, message, onYes, input) { state.textModal = { title, hint: message, ask: true, input, onSubmit: onYes }; render(); }
   function renderDraftTools() {
-    { const on = false, ns0 = 0; const b = $("draftstars"); b.hidden = true; b.textContent = state.starOnly ? `★ Starred only (${ns0})` : `☆ Starred (${ns0})`; b.classList.toggle("on", state.starOnly); }
+    { const ns0 = 0; const b = $("draftstars"); b.hidden = true; b.textContent = state.starOnly ? `★ Starred only (${ns0})` : `☆ Starred (${ns0})`; b.classList.toggle("on", state.starOnly); }
     const on = state.mode === "draft";
     $("drafttools").hidden = !on;
     lgDraftChip();   // linked to a league's draft (the League tab, 11 Nov 2026)
@@ -6192,7 +5682,7 @@
     const more = (txt) => foldNote(C, txt, () => fxNoteOpen, (v) => { fxNoteOpen = v; });
     ensureHist(fxPrevKey());   // last season: the base in the vs-last mode, the credibility's witness otherwise (both sides)
     if (!prevMode) ensureDays(side);
-    const W = prevMode ? String(Y) : wlab, f1 = (x) => (x == null ? "–" : x.toFixed(1));
+    const W = prevMode ? String(Y) : wlab;
     // the Player column freezes right after Rk; the board's pinned header reserves the over row's height, so a phone has one too
     const pin = (t) => requestAnimationFrame(() => { const rk = t.querySelector("tbody td.f1"), ov = t.querySelector("tr.over"); if (rk) t.style.setProperty("--sbw1", rk.offsetWidth + "px"); if (ov) t.style.setProperty("--overh", ov.offsetHeight + "px"); });
     if (side === "H") {
@@ -6371,7 +5861,7 @@
     C.count.textContent = view === "rot" ? "Projected rotations" : "Projected lineups";
     mkEnsure(); luEnsure();
     if (!mkReady()) { page.append(el("p", "note", "Loading the 2027 projections…")); setTimeout(() => { if (state.mode === "bullpens" && /^#depth/.test(location.hash)) render(); }, 900); return; }
-    const D = depthTeams(), f1 = (x) => (x == null ? "–" : x.toFixed(1));
+    const D = depthTeams();
     const who = (x, sub) => { const w = el("div", "dcell"), b = el("button", "linkbtn pbname", x.name); b.type = "button"; b.addEventListener("click", () => openPlayer(x.p, {}));
       const il = ilBadge(x.p); w.append(b); if (il) w.append(" ", il);
       if (x.p && x.p.moved && x.p.moved.tm && x.p.moved.tm === x.team) { const mv = el("span", "dnew", "NEW"); mv.title = moveWords(x.p.moved); w.append(" ", mv); }
@@ -6536,11 +6026,6 @@
     // search and the four page buttons all repeated the header, so they went)
     const hero = el("p", "hline", `${m.season} MLB · games through ${dayName} · updated ${whenBuilt(m.built)}`); box.append(hero);
     const grid = el("div", "hgrid"); box.append(grid);
-    const card = (title, sub, link, linkLab) => {
-      const c = el("section", "hcard"), hd = el("div", "hhead"); hd.append(el("h3", null, title));
-      if (link) { const a = el("a", "hmore", linkLab || "See all →"); a.href = link; hd.append(a); }
-      c.append(hd); if (sub) c.append(el("p", "hnote", sub)); grid.append(c); return c;
-    };
     // the off-season (Sean, 1 Oct 2026): from November to mid-March home leads with next year's draft prep
     if (offSeason()) {
       // in the leaders' dress (Sean, 1 Nov 2026: "make the draft prep thing have hard edges and the shadows and give it the same like header thingy
@@ -6555,7 +6040,7 @@
     // B-Ref tables (Sean, 9 Oct 2026, from the Home boards on the B-Ref Style Tables canvas: "implement all of those home page ones"): the last game
     // day leads as two boxed tables (hitters, starts) under a red-ruled title, then leaders, Trending and Movers side by side (stacked on a phone),
     // each a hitter table over a pitcher table in the season table's dress — the value column filled with its percentile colour
-    const f3 = (x) => (x == null ? "–" : fmtX(x)), f2 = (x) => (x == null ? "–" : x.toFixed(2)), f0 = (x) => (x == null ? "–" : String(Math.round(x)));
+    const f2 = (x) => (x == null ? "–" : x.toFixed(2));
     const puOf = (p) => V(p).m.nera;   // nERA (Sean, 4 Oct 2026: "Replace uERA with nERA"); in a window V() re-derives it from the day rows
     const inWin = (w, fn) => withWindow(w, () => withSplit(NONE, fn));
     const PH = mobileView();
@@ -6604,12 +6089,7 @@
         const v = inWin(NOWIN, () => V(p)), il = ilOf(p), isH = p.type === "H", val = isH ? v.m.xwd : puOf(p);
         rows.push({ p, mine, il, isH, val, pc: pcOf(isH ? refH : refP, val, !isH) }); }
       rows.sort((a, b) => (b.mine - a.mine) || ((b.il ? 1 : 0) - (a.il ? 1 : 0)) || ((b.pc || 0) - (a.pc || 0)));
-      if (false && rows.length) { /* Your players taken off home (Sean, 16 Dec 2026) */
-        const wb = section(box.firstChild ? document.createElement("div") : box, "Your players", `${rows.length} watched${lgOwn ? " · " + (lgOwn.name || "your league") : ""}`);
-        const host = wb.closest("section"); box.insertBefore(host, grid);
-        table(wb, { label: "Watch list and my team", cols: [["Player", null, "nm"], ["Tm", 44, "c"], ["Who", 54, "c"], ["Status", 78, "c"], ["xwOBA / nERA", 92, "heat"]], ends: [3],
-          rows: rows.slice(0, PH ? 12 : 20).map((r) => [{ p: r.p }, r.p.team, r.mine ? "mine" : "watch", r.il ? "IL" + r.il.code.slice(1) : "active", { v: r.val == null ? "–" : r.isH ? fmtX(r.val) : r.val.toFixed(2), pc: r.pc }]) });
-      } }
+       }
     const NB = PH ? 4 : 5, NH = 4, NP = 4;   // four a list (Sean, 7 Oct 2026: "the top 4 for each")
     const nm = (p, tab, win) => ({ p, tab, win });
     // the lists: hist/home.js until the day rows are in (homeLists); a file that's missing, stale or off the defaults asks for the day rows instead,
@@ -6802,8 +6282,6 @@
     aopt: "Arsenal optimization: how far his pitch usage leans toward his own swing-and-miss pitches. Each pitch's expected whiff rate (the Stuff model's xWhiff) averaged by how often he actually throws it, minus the same pitches averaged at the league's typical usage of those pitch types. In whiff-per-swing points: +3 means his mix gets three more whiffs per 100 swings than the same pitches thrown in a typical mix would. Each point has come with about a point of real Whiff%. Whiffs only — a sinkerballer who leans on his sinker for ground balls reads negative on purpose.",
     pitch: "Pitching+: Stuff+ plus Command+ minus 100 — what his pitches do (velocity, spin, movement, release, extension, arm angle, each pitch against his fastball, graded against the league's pitches of the same type) and how well he finds the strike zone and avoids walks, in runs (100 = average, each point 1% of runs). Whiff+ is its whiff half and Batted-ball+ the rest, carrying the command. Before 13 Nov 2026 the second part was Location+, where the pitches crossed the plate on swings and contact; it forecast next season worse than Stuff+ alone, and Command+ doesn't.",
     wgap: "Whiff vs expected: his Whiff% minus the Pitching+ model's expected whiff rate on his swings, with the expected rate stretched to the league's real spread first (the models compress to ~80% of it, so the top whiff pitchers always read over without that). + = more whiffs than the pitches deserve. About half of a gap tends to come back the next season and about half is his: measured on seasons the models had not seen (2015-19) the gap repeats at r .5, and a pitcher 2-4 points over fell back 1.6 points on average (74% fell), 4+ over 2.8 (92%).",
-    ppn: "Pitching+ (new): the review's model (18 Nov 2026) of next season's runs allowed — shrunk Stuff+, expected whiff rate and Location+ from pitch-level models that never saw the pitcher, plus his K%, BB%, GB%, Whiff%, CSW%, last season's SIERA and age. 100 = the league's RA9, each point 1% of runs. On the 2025 → 2026 test it beat SIERA, K-BB% and FIP at next season's RA9 and K-BB%.",
-    tra9: "Projected RA9: the runs per nine Pitching+ (new) expects next season.",
     pjwhf: "Projected Whiff%: next season's whiff rate — the average of his actual Whiff% and the model's expected rate on the league's spread. On 2021-26 pairs the average forecasts next season at r .76-.81 against .74-.76 for either alone.",
     puera: "Pitching uERA: Stuff uERA's twin from the Pitching+ models — the location-aware xWhiff (over his swings) in place of his Whiff%, its xGB and xPU (over his balls in play) in place of his ground balls and popups, walks from his actual Strike% as in uERA. What his pitches, in the spots he throws them, say his ERA should be this season.",
     pera: "pERA: next season's ERA from his pitches. Its K% and BB% (pK%, pBB%) are fits trained on the following season's rates — from his whiffs, strikes, swings, Stuff+, Location+, the location model's expected whiff rate, his mix and age, never his actual K% or BB% — on the ground-ball / popup mix his pitches project for next year (pGB%, pPU%). Held out by season it beats his own rates at next year's K% and BB% (starters 2.5 vs 2.8 K% points, 1.3 vs 1.4 BB%) and his ERA, FIP, SIERA and nERA at next year's ERA (r .44 vs .27-.39). A pitcher whose pERA sits under his ERA is one to expect more from next year; over it, less.",
@@ -7101,14 +6579,14 @@
       if (state.panel === "cmp2" && state.cmp2.on && cardNow) { $("modal").classList.remove("pcard", "pagecard"); renderCmpPanel(); }
       return;
     }
-    if (compare) { renderCompare(); renderModal(); return; }
-    if (elig) { renderEligibility(); if (xPop) renderExplore(); return; }
-    if (state.mode === "trends") { renderTrends(); return; }
-    if (state.mode === "callups") { renderCallups(); renderModal(); return; }
-    if (state.mode === "planner") { renderPlanner(); renderModal(); if (xPop) renderExplore(); return; }
+    
+    
+    
+    
+    
     if (rankLand) { renderRankLanding(); renderModal(); if (xPop) renderExplore(); return; }
     if (state.mode === "mock") { renderMock(); renderModal(); if (xPop) renderExplore(); return; }   // his page over the draft room (27 Nov 2026)
-    if (state.mode === "claude") { renderClaude(); renderModal(); if (xPop) renderExplore(); return; }
+    
     if (state.mode === "bullpens") { renderBullpens(); renderModal(); if (xPop) renderExplore(); return; }   // Bullpens (28 Oct 2026)
     if (state.mode === "flaws") { renderFlaws(); renderModal(); if (xPop) renderExplore(); return; }
     if (pitches) { renderPitchBoard(); renderModal(); if (xPop) renderExplore(); return; }
@@ -7215,7 +6693,6 @@
   const div = (a, b) => (b ? a / b : null);
   const f1 = (x) => (x == null ? "–" : x.toFixed(1)), f2 = (x) => (x == null ? "–" : x.toFixed(2)), f0 = (x) => (x == null ? "–" : String(Math.round(x)));
   const fDelta = (x) => (x == null ? "–" : (x >= 0 ? "+" : "") + x.toFixed(1));
-  const fERA = (er, ip) => (ip ? f2(er * 9 / ip) : "–"), fWHIP = (o) => (o.IP ? f2((o.H + o.BB) / o.IP) : "–");
 
   // rows for a season: every player of the group with fantasy stats, plus the preset's points
   function fRows(y, grp) {
@@ -7517,7 +6994,7 @@
   // ----- page -----
   function renderFantasy() {
     const box = $("fboard"); box.innerHTML = "";
-    const f = state.f, y = f.year, T = window.DRAFT_THEMES;
+    const f = state.f, y = f.year;
     fEnsure(y);
     // the Fantasy pages' bar (Sean, 29 Oct 2026: "with the fantasy page do kind of the same thing. Add one bar up top to that which allows you to
     // switch between the different fantasy pages and options"): the page picker first — Rankings · Fantasy leaderboard · Bullpens · Mock draft ·
@@ -8064,14 +7541,7 @@
     };
     customizer(row, segOf, T, cur);   /* the ready-made schemes' swatches are gone (Sean, 1 Nov 2026: "get rid of the ready made schemes") */
     row("Light or dark", null, segOf("Light or dark", [["system", "Match device"], ["light", "Light"], ["dark", "Dark"]], cur.theme, (v) => { T.set({ theme: v }); renderSettings(); }));
-    if (false) {   // seasonal effects, off for good (17 Nov 2026) (31 Oct 2026): Auto by the date, Off, or a season picked
-      const sel = el("select", "seasonsel"); sel.setAttribute("aria-label", "Seasonal effects");
-      const now = seasonFor(new Date());
-      for (const [v, l] of [["auto", `Auto (now: ${SEASONS[now].name})`], ["off", "Off"], ...SEASON_ORDER.map((k) => [k, SEASONS[k].name])]) { const o = el("option", null, l); o.value = v; sel.append(o); }
-      sel.value = SEASON_PREF.get();
-      sel.addEventListener("change", () => { SEASON_PREF.set(sel.value); seasonFx.sync(); HDR.sync(); });
-      row("Seasonal effects", "A few drifting pumpkins, leaves, snowflakes, hearts … over the pages. Auto follows the calendar (Halloween, fall, Thanksgiving, Christmas, winter, New Year's, Valentine's, St. Patrick's, spring, Easter, summer, the Fourth); pick one to keep it, or Off. Nothing on the page moves or changes colour, and a device set to reduce motion never draws them.", sel);
-    }
+    
     {   // header themes (2 Nov 2026): a tile per look, the header itself as the preview
       const grid = el("div", "hdrpick"), cur2 = HDR.get();
       for (const [v, l] of HDR.LIST) {
@@ -8427,7 +7897,7 @@
     const others = pl.ref.map(cnt).filter(Boolean);
     const avg = (o) => o.c.reduce((a, n, i) => a + (use[i] ? n * (val(MIX_B[i][1]) || 0) : 0), 0) / o.n;   // his average ball's league value
     const box = el("div", "rollbox uerabox mixbox mixtab");
-    const hd = el("div", "rollhd"), mw = pv.m.mixw, st = pl.stats.get(p.type + p.id);
+    const hd = el("div", "rollhd"), st = pl.stats.get(p.type + p.id);
     hd.append(el("span", "rollname", "Batted-ball mix"), el("span", "rollsub", `${mine.n} balls in play, no bunts`));
     box.append(hd);
     const grid = el("div", "mixgrid mixgrid5");
@@ -8449,25 +7919,9 @@
     const tot = el("span", "mv lg"), chip = el("span", "uchip", fmtX(me));
     paintBar(chip, pct); chip.style.color = "#fff"; tot.append(chip);
     grid.append(el("span", "mdiv"), el("span", "ml mtot", "Mix wOBA"), svTrack(pct), el("span", "mv mn", pct == null ? "" : ordinal(pct)), tot);
-    // Avg EV by batted-ball type under the mix (Sean, 8 Oct 2026: "below it can you just show avg ev by FB LD and GB"): his percentile bar
-    // among the pool's qualifiers (the pool's own rank, else placed among them), his exit velocity on that type and the league's mean —
-    // m.evfb / evld / evgb (a window re-derives them from the day sums; "–" on a file built before 7 Oct 2026, and no block at all)
-    // and Barrel% by type under it (Sean, 8 Oct 2026: "add barrel rate by each category too so fb, ld, and gb"): barrels over the same tracked
-    // balls of each type (m.brfb / brld; no block on a file built before them). The ground-ball row came off the same day (Sean: "get rid of
-    // gb% barrel rate too") — a barrel needs 8°+ of launch, so it sat near zero for everyone; m.brgb is still built and a column
-    const typeBlock = (title, unit, rows) => {
-      if (!rows.some(([k]) => pv.m[k] != null)) return;
-      grid.append(el("span", "mdiv"), el("span", "ml mtot", title), el("span"), el("span", "mh", unit), el("span", "mh", "Lg"));
-      for (const [k, name] of rows) {
-        const v = pv.m[k], vals = pl.ref.map((q) => V(q).m[k]).filter((z) => z != null).sort((a, b) => a - b);
-        const pc = st && st.pct && st.pct[k] != null ? st.pct[k] : v != null && vals.length >= 20 ? insertPct(vals, v) : null;
-        const lg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : null;
-        grid.append(el("span", "ml", name), svTrack(pc), el("span", "mv", v == null ? "–" : v.toFixed(1) + (unit === "%" ? "%" : "")), el("span", "mv lg", lg == null ? "" : lg.toFixed(1) + (unit === "%" ? "%" : "")));
-      }
-    };
     // the Avg EV / Barrel% by type blocks moved to the Batted Ball Quality tab (Sean, 10 Oct 2026: "get rid of the same batted ball quality stats
     // at the bottom of the batted ball mix tab"); typeBlock stays for the record
-    if (false) { typeBlock("Avg EV", "EV", [["evfb", "Fly balls"], ["evld", "Line drives"], ["evgb", "Ground balls"]]); typeBlock("Barrel%", "%", [["brfb", "Fly balls"], ["brld", "Line drives"]]); }
+    
     box.append(grid);
     return box;
   }
@@ -8494,7 +7948,7 @@
     // oppo, but line drives show no direction (Sean, the same day: "remove direction from line drives"); a pulled grounder .198 against .306 centre / .354
     // oppo, so GB Pull% is blue-high (lower is better)
     const share = (fn, i) => (q) => { const a = fn(V(q).ctx || {}); if (!a) return null; const n = a.reduce((x, y) => x + y, 0); return n >= 10 ? 100 * a[i] / n : null; };
-    const fbA = (c) => (c.mix ? [c.mix[5], c.mix[6], c.mix[7]] : null), ldA = (c) => (c.mix ? [c.mix[2], c.mix[3], c.mix[4]] : null), gbA = (c) => c.gbdir;
+    const fbA = (c) => (c.mix ? [c.mix[5], c.mix[6], c.mix[7]] : null), gbA = (c) => c.gbdir;
     const fromFn = (k, label, fn, hib, gloss) => {
       const v = fn(p), vals = pl.ref.map(fn).filter((z) => z != null).sort((a, b) => a - b);
       let pc = v != null && vals.length >= 20 ? insertPct(vals, v) : null; if (pc != null && !hib) pc = 100 - pc;
@@ -8664,40 +8118,6 @@
       : "The site's own rates for each part of the season."));
     return box;
   }
-  /* By month (Sean, 11 Dec 2026: "add in the splits tab for fantasy a by month split and have it show xwoba wOBA ops and fantasy points per game and per PA
-     for each month"): his season's games by calendar month (March folded into April and October into September, as most sites print them), each month's
-     official line from the game logs (G, PA, OPS) and its fantasy points under the card's preset, and the site's wOBA and xwOBA for the same days
-     (V() under that window — the xwOBA regressed on a month's sample like any date window). xwOBA is filled by its place among the season's 300+ PA
-     hitters, as on the season table. */
-  function splitMonths(p, all, w, y) {
-    const sec = el("div", "splitmonths"), MN = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const hd = el("div", "rollhd"); hd.append(el("span", "rollname", "By month")); sec.append(hd);
-    const iso = (d) => { const t = String(d); return `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}`; };
-    const grpOf = (d) => { const m = Math.floor(d / 100) % 100; return m <= 4 ? 4 : m >= 9 ? 9 : m; };
-    const by = new Map(); for (const g of all) { const k = grpOf(g.date); if (!by.has(k)) by.set(k, []); by.get(k).push(g); }
-    const heads = [["Month", "l f1"], ["G"], ["PA"], ["wOBA"], ["xwOBA"], ["OPS"], ["Pts/G", "", "Fantasy points per game"], ["Pts/PA", "", "Fantasy points per plate appearance"]];
-    const { tb, fin, wrap } = brTable([["", 1], [`${y} · ${fpreset().name}`, heads.length - 1]], heads); wrap.querySelector("tr.over th").classList.add("f1");
-    const full = (fn) => withWindow(NOWIN, () => withSplit(NONE, fn)), xs = (full(() => pool("H")).sorted || {}).xwd;
-    const ops = (o) => { const d1 = o.AB + o.BB + (o.HBP || 0) + (o.SF || 0); return o.AB && d1 ? fmtX((o.H + o.BB + (o.HBP || 0)) / d1 + o.TB / o.AB) : "–"; };
-    const row = (lab, games, win, cls) => {
-      const o = fSum(games, "H"), tot = fPts(w, o), tr = el("tr", cls || null);
-      const pv = win ? withWindow(win, () => withSplit(NONE, () => V(p))) : full(() => V(p)), m = (pv && pv.m) || {};
-      const x3 = (v) => (v == null || Number.isNaN(v) ? "–" : fmtX(v));
-      const xc = el("td", null, x3(m.xwd)); if (m.xwd != null && xs && xs.length) heatTd(xc, insertPct(xs, m.xwd));
-      tr.append(el("td", "l f1", lab), el("td", null, String(o.G)), el("td", null, String(Math.round(o.PA))), el("td", null, fmtX(m.woba)), xc, el("td", null, ops(o)),
-                el("td", null, o.G ? f2(tot / o.G) : "–"), el("td", null, o.PA ? (tot / o.PA).toFixed(3) : "–"));
-      return fin(tr);
-    };
-    for (const k of [...by.keys()].sort((a, b) => a - b)) {
-      const g = by.get(k), lab = k === 4 ? "Mar/Apr" : k === 9 ? "Sep/Oct" : MN[k];
-      tb.append(row(lab, g, { from: iso(g[0].date), to: iso(g[g.length - 1].date), last: "" }));
-    }
-    tb.append(row("Full season", all, null, "tot first"));
-    sec.append(wrap);
-    sec.append(el("p", "note", "Each month's G, PA, OPS and points are his official game logs under the scoring picked on the Fantasy tab; wOBA and xwOBA are the site's for those days, with xwOBA pulled toward the league on a month's sample. xwOBA's colour is its place among the season's 300+ PA hitters."));
-    return sec;
-  }
-  const needsRowsFor = (rows) => rows.some(([, sp]) => sp.hand !== "all" || sp.venue !== "all" || sp.role !== "all");
   function renderVsPitchTab(p, g) {
     const pv = V(p), vpt = pv.ctx && pv.ctx.vpt, box = el("div", "rollbox brbox vsptbox");
     const hd = el("div", "rollhd"); hd.append(el("span", "rollname", "vs Pitch type")); box.append(hd);
@@ -8815,7 +8235,7 @@
   // so nothing from 2 mph over (they leave any part of the park) and more for soft hitters. Next season .576 → .579, second half .439 → .442
   const PULL_EV = { at: 0.06, mph: -0.03 };
   const pullFit = (w, bx, lg) => (w.pfb == null || bx.ev90 == null || !lg || lg.ev90 == null ? w : Object.assign({}, w, { pfb: Math.max(0, PULL_EV.at + PULL_EV.mph * (bx.ev90 - lg.ev90)) }));
-  const TW_HF = { c: 0.096, w: { evfb: 1.364, ev90: 0.822, pfb: 0.097 } }, TW_USE_EV = true;   // true again since 14 Nov 2026: exit velocity alone is the HR piece and the xHR/FB tab's fit (barrels left it — see the 14 Nov note above)
+  const TW_HF = { c: 0.096, w: { evfb: 1.364, ev90: 0.822, pfb: 0.097 } };   // true again since 14 Nov 2026: exit velocity alone is the HR piece and the xHR/FB tab's fit (barrels left it — see the 14 Nov note above)
   // The xwOBA build-up review (Sean, 12 Nov 2026: "ok do them all", the five fixes of the review):
   // TW_WIN — a date window's skills numbers regressed toward the league by PA / (PA + k), the final number only; the pieces stay the window's own,
   // so Movers compares a window's pieces with the season's like for like (the 12 Nov piece shrink had pulled the window's xBABIP toward the league
@@ -8824,7 +8244,6 @@
   // (slope of the next 60 days' wOBA on it 1.04 against 0.34 unregressed, r .287 → .294; halves 0.96, .392 → .399), xSLG 200 (1.09 / 1.02), xISO
   // 125 (1.02 / 0.96), xBABIP 250 (1.04 / 0.88). A window covering his whole season isn't regressed (same PA, same answer)
   const TW_WIN = { xw: 200, xslg: 200, xiso: 125, xbab: 250 };
-  const TW_WIN_ON = false;   /* Sean, 16 Nov 2026: no regression of small samples; a window reads its own numbers */
   // TW_GB — ground balls (the review's item 5): what the pieces leave out. Over every 300+ PA hitter-season 2015-26 the most ground-ball-heavy
   // fifth beat its xwOBA by 4 points and the most fly-ball-heavy fifth fell 5 short, in every season (the fixed linear weights price a grounder's
   // hits and a fly ball's outs a little off); +0.45 wOBA points a point of GB% against the season's 300+ PA hitters, added after the scale. Fitted
@@ -8918,7 +8337,7 @@
     const bx = { evfb: m.evfb, brfb: m.brfb, brld: m.brld, pfb: I.pfb, brl: m.brl, ev90: m.ev90 };
     // exit velocity alone, as the xHR/FB tab's (Sean, 14 Nov 2026: "remove barrel rate from the xwoba build up ... and the xHR to fb ratio as well"):
     // the 16 Oct barrel fit (XHRFB.d) is the fallback for a file without FB EV / EV90 / pull share
-    const ev = TW_USE_EV && Object.keys(TW_HF.w).every((k) => bx[k] != null && L.twh && L.twh[k] != null), f = ev ? pullFit(TW_HF.w, bx, L.twh) : hrfbFit(bx, L.hr); if (!f) return null;
+    const ev = Object.keys(TW_HF.w).every((k) => bx[k] != null && L.twh && L.twh[k] != null), f = ev ? pullFit(TW_HF.w, bx, L.twh) : hrfbFit(bx, L.hr); if (!f) return null;
     let xhf = L.hr.hrfb + (ev ? TW_HF.c : 0); const dh = {}; for (const k in f) { dh[k] = f[k] * (bx[k] - (ev ? L.twh : L.hr)[k]); xhf += dh[k]; } xhf = Math.max(0, xhf);
     const hrb = xhf / 100 * I.fbs;
     // the home runs Extra power is measured against are the plain fit's, without the soft-hitter pull credit (PULL_EV): taken off here too, that
@@ -9170,7 +8589,7 @@
       tag(c) { tb.lastElementChild.classList.add(c); },
       // the last row's components as rows of their own under it, opened and shut by tapping its name (Sean, 17 Nov 2026: "make it so the xwoba
       // build up drop downs are the actual components themselves in a row and show the impact of that component")
-      kids(list) { const tr = tb.lastElementChild, td = tr.firstElementChild;
+      kids(list) { const tr = tb.lastElementChild;
         const mk = (row, items, depth) => { const c0 = row.firstElementChild, lab = c0.textContent.replace(/^[▸▾] /, ""); c0.textContent = "";
           const bt = el("button", "knotebtn kfold", "▸ " + lab); bt.type = "button"; bt.setAttribute("aria-expanded", "false"); c0.append(bt);
           const kids = []; let at = row;
@@ -9394,7 +8813,6 @@
     const step = (to) => { const c = R3(to), d = c - prev; prev = c; return d; };
     b.row("League", null, run, fwv, null, "→", run, `the season's 300+ PA hitters' own pieces — their K%, BB%, intentional walks, HBP, fly balls, HR/FB, bases per hit and BABIP — put together the same way, scaled to their real wOBA (${L.woba != null ? f3(L.woba) : "–"}): where the build-up starts, the same row the wOBA build-up opens on`);
     const pc = (k, h, dir) => { const vals = []; for (const q of pool("H").ref) { const x = V(q).tal; if (x && x[k] != null) vals.push(x[k]); } return pctAmong(vals, h, dir); };
-    const order = "Each piece's ± is its share of the trip from the league, averaged over every order the pieces could be swapped in, so the column doesn't depend on the order of the rows";
     const steps = [
       ["K%", "xk", lg.xk, pct1, -1, `half his actual K% (${m.k != null ? pct1(m.k) : "–"}${t.pk && t.pk.k ? `, less his parks' ${sg1(t.pk.k)} on it` : ""}), half his xK% (${pct1(t.xkFit)}: the strikeout rate his whiffs, swing decisions and the strikes he sees come with) — a season's K% is mostly skill, and the half-and-half forecast next season's K% better than either alone`],
       ["BB%", "xbb", lg.xbb, pct1, 1, `half his actual BB% (${m.bb != null ? pct1(m.bb) : "–"}${t.pk && t.pk.bb ? `, less his parks' ${sg1(t.pk.bb)} on it` : ""}), half his xBB% (${pct1(t.xbbFit)}: the walk rate his chase rate, zone swings, contact, the share of pitches he sees in the zone, his fouls per contact and his intentional walks come with) — the half-and-half forecast next season's BB% better than either alone. Intentional walks included: the IBB row takes his back off`],
@@ -10386,7 +9804,7 @@
     ["Swing decisions and contact", ["swing", "osw", "zcon", "s2sw"]], ["Batted-ball mix", ["gb", "pu"]], ["Velocity and stuff grades", ["fbv", "ext", "pitch", "sloc", "stuff"]]];
   function renderXkFit(p, st) {
     const stuff = stuffSide(), v = V(p), m = v.m, pj = projRates(p), sr = stuffRates(p), ex = arsenalExtras(p, m), L = xKLeague();
-    const q = stuff && XN_STUFF ? sr : pj;   /* the same expected whiff rate xks (the bar, the column, xnERA) feeds the fit */
+    const q = pj;   /* the same expected whiff rate xks (the bar, the column, xnERA) feeds the fit */
     const inp = Object.assign({}, m, ex, { xw: q ? q.xw : null, xws: sr ? sr.xw : null });
     if (stuff && q) { const x = xkParts(m, q.xw, foulChance(p)); if (x && x.cstr != null) Object.assign(inp, x); }
     if (stuff && q) {   /* the stuff side's xK% is the four-input model (XKS, 1 Dec 2026): xWhiff%, xCalled strikes, xFoul% of contact and xBB% — one row each, landing on the card's xK% */
@@ -10486,7 +9904,7 @@
     const t0 = wrap.querySelector("thead tr"); t0.children[0].classList.add("ge"); t0.children[2].classList.add("ge");
     let band = false;
     const dCell = (v) => { const td = el("td", "kd", v == null ? "–" : sg(v)); if (v != null && !band) { const s2 = Math.abs(v) < 0.05 ? { bg: "rgb(214,212,206)", fg: "var(--ink)" } : signStyle(v); td.style.background = s2.bg; td.style.color = s2.fg; td.classList.add("heat"); } return td; };
-    const hisCell = (v, sgn, pc) => { const td = el("td", null, v == null ? "–" : sgn ? sg(v) : f1(v)); return band ? td : heatTd(td, pc); };
+    const hisCell = (v, sgn, pc) => { const td = el("td", null, v == null ? "–" : sgn ? sg(v) : f1(v)); return heatTd(td, pc); };
     const row = (cls, lab, h, l, d, running, tip, sgn, pc) => { const tr = el("tr", cls || null); if (tip) tr.title = tip;
       tr.append(el("td", "l nm", lab), h === undefined ? el("td") : hisCell(h, sgn, pc), el("td", "xact", l == null ? "" : sgn ? sg(l) : f1(l)), d, el("td", "krk", running == null ? "" : f1(running))); tb.append(fin(tr)); };
     let runK = base, sum = 0;
@@ -10504,7 +9922,7 @@
     // the models' K% is the repeatable row, landing on xK% (marked), then the luck row carries it to his actual K% — the same rows, the same end
     if (stuff) { runK += rest; row("", "Everything else, repeatable", undefined, null, dCell(rest), runK, "what the four don't explain of the K% his stuff earns");
       expMark(tb, "Expected K%"); }   /* ends at xK%: no luck row or actual K% (Sean, 30 Nov 2026) */
-    else { const w = wOf("rest"), rep = w * rest, lk = rest - rep;
+    else { const w = wOf("rest"), rep = w * rest;
       runK += rep; row("", "Everything else, repeatable", undefined, null, dCell(rep), runK, `the share of what the four don't explain that carries to next season: ${Math.round(100 * w)}% of it at ${bf} batters faced`);
       expMark(tb, "Expected K%"); }
     appendWrap(box, wrap);
@@ -10533,7 +9951,7 @@
     const pct = (k) => (st && st.pct && st.pct[k] != null ? st.pct[k] : null);
     const dCell = (v) => { const td = el("td", "kd", v == null ? "–" : sg(v)); if (v != null && !band) { const s2 = Math.abs(v) < 0.05 ? { bg: "rgb(214,212,206)", fg: "var(--ink)" } : signStyle(v); td.style.background = s2.bg; td.style.color = s2.fg; td.classList.add("heat"); } return td; };
     const row = (cls, lab, h, l, d, running, tip, pc) => { const tr = el("tr", cls || null); if (tip) tr.title = tip;
-      tr.append(el("td", "l nm", lab), h === undefined ? el("td") : (band ? el("td", null, f1(h)) : heatTd(el("td", null, f1(h)), pc)), el("td", "xact", l == null ? "" : f1(l)), d, el("td", "krk", running == null ? "" : f1(running))); tb.append(fin(tr)); };
+      tr.append(el("td", "l nm", lab), h === undefined ? el("td") : (heatTd(el("td", null, f1(h)), pc)), el("td", "xact", l == null ? "" : f1(l)), d, el("td", "krk", running == null ? "" : f1(running))); tb.append(fin(tr)); };
     const base = L.bb + BBCONV.strk * (m.strk - L.strk);
     let run = base, sum = 0;
     row("", "Strike%", m.strk, L.strk, el("td", "xact", "→"), run, `BB% = the league's ${f1(L.bb)} − 0.786 a point of Strike% over the league's, across every 100+ BF pitcher-season 2020-26`, pct("strk"));
@@ -10546,7 +9964,7 @@
       if (e != null) { sum += e; run += e; }
       row("", lab, m[k], L[k], dCell(e), e == null ? null : run, tip, pct(k));
     }
-    const rest = m.bb - base - sum, w = bf / (bf + BBCONV.rest), rep = w * rest, lk = rest - rep;
+    const rest = m.bb - base - sum, w = bf / (bf + BBCONV.rest), rep = w * rest;
     run += rep; row("", "Everything else, repeatable", undefined, null, dCell(rep), run, `the share of what the four don't explain that carries to next season: ${Math.round(100 * w)}% of it at ${bf} batters faced`);
     expMark(tb, "Expected BB%");
     appendWrap(box, wrap);
@@ -10696,7 +10114,6 @@
       typeXCache.set(key, C); }
     const arr = C[r.pt] && C[r.pt][k]; return arr && arr.length >= 10 ? insertPct(arr, v) : null;
   }
-  const GLOSS_NEW = "Pitching+ (new): fitted on next season's runs allowed from shrunk Stuff+, expected whiffs and Command+ plus his K%, BB%, GB%, Whiff%, CSW%, last season's SIERA and age. Held-out 2025 to 2026: r .29 with next RA9 against nERA .26 and SIERA .27; .54 with next K-BB% against .41 and .50. It includes his own results, so it is a forecast, not pure stuff.";
   // the xnERA build-up (Sean, 25 Nov 2026: "have the pitching+ tab ... be xnERA and ... below the table ... it shows the build up of xnERA"):
   // expectedNERA's own arithmetic, one input swapped from the league's to his at a time — the league (with the season's calibration shift), his
   // xK% (the stuff models' whiffs and fouls through the K% fit), his xBB% (his strike rates), his expected batted-ball mix (Mix xwOBA from the
@@ -10705,13 +10122,13 @@
   // expected batted-ball mix, through expectedNERA, plus the season pool's calibration shift (sh)
   function xnShift(p) { return pool(p.primary === "SP" ? "SP" : "RP").sorted.xneraShift || 0; }
   function xnCore(p, sh, o = {}) {   // o.pull false: a single outing (Game Logs) keeps its raw shares, as its nERA does
-    const pv = V(p), m = pv.m, sr = XN_STUFF ? stuffRates(p) : projRates(p); if (!sr) return null;
+    const pv = V(p), m = pv.m, sr = projRates(p); if (!sr) return null;
     const xk = xKStuff(m, sr.xw, (stuffRates(p) || sr).xw, foulChance(p));
     // in a date window, xBB% pulled toward his season's by batters faced (50): a start's 3-ball strike rate rests on a handful of pitches — Sheehan's
     // 7 Sep 2026 had three, all balls, and read xBB% 22.4 (25 Nov 2026)
     let xb = m.xbbf;
     let xk2 = xk;
-    if (xnWin()) { const S0 = withWindow(NOWIN, () => withSplit(NONE, () => { const v0 = V(p), r0 = XN_STUFF ? stuffRates(p) : projRates(p); return { b: v0.m.xbbf, k: r0 ? xKStuff(v0.m, r0.xw, (stuffRates(p) || r0).xw, foulChance(p)) : null }; })), bf = pv.bf || 0;
+    if (xnWin()) { const S0 = withWindow(NOWIN, () => withSplit(NONE, () => { const v0 = V(p), r0 = projRates(p); return { b: v0.m.xbbf, k: r0 ? xKStuff(v0.m, r0.xw, (stuffRates(p) || r0).xw, foulChance(p)) : null }; })), bf = pv.bf || 0;
       if (xb != null && S0.b != null) xb = (bf * xb + 50 * S0.b) / (bf + 50);
       if (xk2 != null && S0.k != null) xk2 = (bf * xk2 + 50 * S0.k) / (bf + 50); }   // xK% the same way: the K% fit reads two-strike and count rates a start barely samples
     const e = expectedNERA(pv, xk2, xbHalf(xb), sr.xg, sr.xp, o); return e == null ? null : e + sh;
@@ -10751,7 +10168,7 @@
     return b.done();
   }
   function renderXnBuild(p, st, g) {
-    const pv = V(p), m = pv.m, L = lgRatesP(), pl = pool(g), sr = XN_STUFF ? stuffRates(p) : projRates(p), c = K();
+    const pv = V(p), m = pv.m, L = lgRatesP(), pl = pool(g), sr = projRates(p), c = K();
     if (!sr || L.k == null || L.bb == null || L.gb == null || L.pu == null) return null;
     const xk = xKStuff(m, sr.xw, (stuffRates(p) || sr).xw, foulChance(p)), xb = m.xbbf, mx = mixOfShares(sr.xg, sr.xp, pl.sorted), lmx = mixOfShares(L.gb / 100, L.pu / 100, pl.sorted);
     const S = xnWin() ? xnSeason(p) : null, sh = S ? S.sh : pl.sorted.xneraShift || 0, E = (k, b, gb, pu, o = { pull: false }) => { const v = expectedNERA(pv, k, b, gb, pu, o); return v == null ? null : v + sh; };
@@ -10889,43 +10306,15 @@
         d.append(el("b", null, `Rating ${rt} · xRating ${xr}`), el("span", null, ` — xStrikeout 60, Control 20, Mix xwOBA 20 against the Rating's Strikeout 60, Control 20, Mix wOBA 20: the same skills with the whiffs, fouls and mix taken from what his stuff and spots say instead of his results.${Math.abs(gap) >= 8 ? ` His Rating runs ${Math.abs(gap)} ${gap > 0 ? "over" : "under"} what his pitches say; about half of a gap like that has closed the next season.` : " The two agree."}`));
         d.title = "xRating: xStrikeout 60, Control 20, Mix xwOBA 20 over percentiles — the whiffs, fouls and batted-ball mix his stuff and spots say he should have, with his own strike-throwing.";
         box.append(d); }
-      // the xK% breakdown table came off (Sean, 6 Oct 2026: the tables under the arsenal "look a bit busy"); it repeated the All pitches pairs. renderXkBreakdown stays
-      const asSP = null;   // As a starter (xRating among starters) stays off with the xRating
       if (roleNorm(SPLIT)) { const d = el("div", "aopt spnorm");
         d.append(el("b", null, "All innings as a starter"), el("span", null, ": every pitch he threw, with the days he relieved read as a starter — their expected whiff, ground-ball and popup rates moved by the reliever-to-starter effect from history (about −0.9 whiff points, −0.8 ground-ball points and +0.1 popup points for a typical reliever, more the better his relief numbers). So xWhiff / xGB / xPU here and in the Pitching+ table, Mix xwOBA, xRating and the whiff check are what the whole season says about him in the rotation; his actual rates, Pitching+ and the start days are as they were."));
         box.append(d); }
       const xb = renderXnBuild(p, st, g); if (xb) box.append(xb);   // the xnERA build-up (25 Nov 2026; the K% / BB% build-ups moved to their own tab); was the strikeout profile, then the walk build-up (9 Oct 2026);: archetype, skill / noise (6 Oct 2026)
       }   // the whiff check and the notes under the tab are off (Sean, 6 Oct 2026: "i dont think we need any of that wording below")
-    // how well his usage leans on his whiff pitches (arsenalOpt), with where that ranks among the season's pitchers
-    const EXTRAS = false;   // Arsenal Opt. and Stuff uERA under the table are off (Sean, 6 Oct 2026: "just have a stuff+ tab that shows expected whiff rates and gb% and pop up%")
-    if (EXTRAS && !P) { const o = arsenalOpt(R0);
-      if (o) {
-        const all = DS.players.filter((q) => q.type === "P" && q.ip >= 20).map((q) => { const r = arsenalRows(q); const x = r && arsenalOpt(r); return x ? x.opt : null; }).filter((x) => x != null).sort((a, b) => a - b);
-        const pc = all.length ? Math.round(100 * all.filter((x) => x < o.opt).length / all.length) : null;
-        const d = el("div", "aopt"), sgn = o.opt >= 0 ? "+" : "−";
-        const big = el("b", null, `Arsenal Opt. ${sgn}${Math.abs(o.opt).toFixed(1)}`); if (pc != null) { paint(big, pc); big.classList.add("chip"); }
-        d.append(big, el("span", null, ` xWhiff points${pc != null ? ` · ${ordinal(pc)} percentile` : ""}. His mix gets ${o.act.toFixed(1)}% whiffs per swing from these pitches; at a typical usage of the same pitches it would be ${o.base.toFixed(1)}%. ` +
-          (o.opt >= 1 ? "He leans on his swing-and-miss pitches more than most." : o.opt <= -1 ? "He throws his lower-whiff pitches more than most — sometimes by design (a sinker for grounders)." : "About a typical mix.")));
-        d.title = "Arsenal optimization: each pitch's xWhiff averaged by how often he throws it, minus the same pitches averaged at the league's typical usage of those pitch types (pitches he throws 3%+ of the time). Each point has come with about a point of real Whiff%.";
-        box.append(d);
-      } }
+    
     // Stuff uERA under the table, laid out like the uERA tab: expected against actual, then the mix his stuff projects
-    if (EXTRAS && !P && su) {
-      const w = el("div", "eratab stuffera");
-      const ub = renderUeraBox(p, st, { title: "Stuff uERA", uera: su.uera, pct: su.pct, ukbb: su.ik, ukb: su.ukb });
-      const mx = renderMixBox(p, g, { title: "Expected batted-ball mix", shares: su.shares, mera: su.mera });
-      if (ub) { ub.title = "uERA with his stuff's expected rates in place of his real ones: xWhiff for Whiff% (K% through uK%), xGB and xPU for his ground balls and popups — the rest of his air balls split into line drives and fly balls at the league's share — and walks from his actual Strike% as in uERA, since the stuff model can't tell who throws strikes. Exp is what his stuff projects; Act is what happened."; w.append(ub); }
-      if (mx) { mx.title = "The batted-ball mix his stuff projects: xGB and xPU from the model, the rest of the air balls split at the league's line-drive share. Each bar is where that rate would rank among the season's pitchers (100 = best)."; w.append(mx); }
-      if (w.childNodes.length) box.append(w);
-    }
-    if (P && pu && false) {                                          // Pitching uERA under the table came off (Sean, 4 Oct 2026)
-      const w = el("div", "eratab stuffera");
-      const ub = renderUeraBox(p, st, { title: "Pitching uERA", uera: pu.uera, pct: pu.pct, ukbb: pu.ik, ukb: pu.ukb });
-      const mx = renderMixBox(p, g, { title: "Expected batted-ball mix (with location)", shares: pu.shares, mera: pu.mera });
-      if (ub) { ub.title = "uERA with the Pitching+ models' expected rates in place of his real ones: the location-aware xWhiff (over his swings) for Whiff%, xGB and xPU (over his balls in play) for his ground balls and popups, walks from his actual Strike% as in uERA. Exp is what his pitches, where he throws them, project; Act is what happened."; w.append(ub); }
-      if (mx) { mx.title = "The batted-ball mix the location-aware model projects on his balls in play, the rest of the air balls split at the league's line-drive share."; w.append(mx); }
-      if (w.childNodes.length) box.append(w);
-    }
+    
+    
     if (!P) box.append(el("p", "note", P ? "Pitching+ is Stuff+'s twin from a second pair of models that also see where each pitch crossed the plate — the same pitch graded in the spot it was thrown, against the league's pitches of its own type (100 = average for its type). Whiff+ and BB+ are its halves; Command+ is his walk side in runs, added to the stuff. xWhiff is over the pitches swung at and xGB / xPU over the balls in play, with what actually happened under each. Each point is 1% of runs; the table and the headline follow the card's dates and splits. The whiff check under the table is his Whiff% against the model's expected rate — over it, the extra whiffs tend to come back the next season; under it, they tend to come."
       : "Each pitch is graded against the league's pitches of its own type — 100 is an average four-seamer for a four-seamer, an average curveball for a curveball — and All pitches (and the Stuff+ above) averages those by how often he throws each. " +
       "Graded on the pitch's traits alone — velocity, spin, movement, release, extension, arm angle and its gap to his fastball, plus how much he uses it and how many pitches he throws — never where it was thrown (the Pitching+ tab grades the same pitch with its location). Each point is 1% of runs; whiffs weigh the most, as they do in uERA. Under each x-rate is what actually happened. xFoul is the share of contact the foul model expects to go foul — from the pitch's traits, where it crossed and the batter's swing on it; a four-seamer with ride runs high, a sinker or changeup low — against his actual rate per contact (actuals per pitch arrive with the next build). The table and the headline follow the card's dates and splits."));
@@ -11582,19 +10971,7 @@
         const groups = sections.map(([title, keys]) => ({ title, rows: rowsOf(keys) })).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return g; }).filter((x) => x.rows.some((r) => !r.gap));
         if (groups.length) sets.push(groups);
       }
-      if (false) {                // the older look: a heading per section over plain meter rows (Appearance) — off the site since the standard rows (6 Oct 2026)
-        cols.classList.add("pctclassic");
-        for (const gs of sets) {
-          const c = el("div", "pctccol");
-          for (const g of gs) {
-            const sec = el("section", "xsec"), hd = el("div", "sechd"); hd.append(el("span", "secname", g.title)); sec.append(hd);
-            const box = el("div", "meters");
-            for (const r of g.rows) { if (r.gap) continue; const row = meterRow(Object.assign({}, r.m, { label: r.label }), r.v, r.pct); if (r.v != null) row.querySelector(".val").textContent = fmt(r.v, r.m); box.append(row); }   // the value with its unit, as it was
-            sec.append(box); c.append(sec);
-          }
-          cols.append(c);
-        }
-      } else sets.forEach((gs, i) => cols.append(pctChart(gs, i, false)));   // no Poor / Average / Great row (Sean, 6 Oct 2026); Savant's charts again (Sean, 6 Oct 2026, from a screenshot: "go back to these percentile bars"); pctRows below is the plain-rows alternative
+      sets.forEach((gs, i) => cols.append(pctChart(gs, i, false)));   // no Poor / Average / Great row (Sean, 6 Oct 2026); Savant's charts again (Sean, 6 Oct 2026, from a screenshot: "go back to these percentile bars"); pctRows below is the plain-rows alternative
       return cols;
     }
   }
@@ -11644,7 +11021,7 @@
       out.push([(style + skill) / 2, r, style, skill]);
     }
     out.sort((a, b) => a[0] - b[0]);
-    const seen = new Set(), top = [];
+    const top = [];
     for (const o of out) { top.push(o); if (top.length === N) break; }   /* every season shown, a player as often as he matches (Sean, 17 Nov 2026) */   // each player once, his closest season
     return top;
   }
@@ -12139,21 +11516,10 @@
      theme of the site") ---------- */
   const POS_WORD = { C: "Catcher", "1B": "First Baseman", "2B": "Second Baseman", "3B": "Third Baseman", SS: "Shortstop", OF: "Outfielder", LF: "Left Fielder", CF: "Center Fielder",
                      RF: "Right Fielder", DH: "Designated Hitter", SP: "Starting Pitcher", RP: "Relief Pitcher", P: "Pitcher", TWP: "Two-Way Player" };
-  const handWord = (h) => ({ L: "Left", R: "Right", S: "Switch", B: "Switch" }[h] || h || "?");
   const joinAnd = (xs) => (xs.length < 2 ? xs.join("") : xs.length === 2 ? xs.join(" and ") : xs.slice(0, -1).join(", ") + " and " + xs[xs.length - 1]);
   const posWords = (p) => joinAnd(playedLabel(p).split(/,\s*/).map((c) => POS_WORD[c] || c));
   const longDate = (iso) => { const d = iso ? new Date(iso + "T12:00:00Z") : null; return d && !isNaN(d) ? d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }) : null; };
-  // height as 5-8, with the metric in brackets the way B-Ref writes it
-  const htWtLine = (b) => {
-    if (!b || !b.ht) return null;
-    const m = String(b.ht).match(/(\d+)\D+(\d+)/), ft = m ? +m[1] : null, inch = m ? +m[2] : 0;
-    const cm = ft != null ? Math.round(ft * 30.48 + inch * 2.54) : null, kg = b.wt ? Math.round(b.wt * 0.4536) : null;
-    const hw = (m ? `${ft}-${inch}` : String(b.ht)) + (b.wt ? `, ${b.wt}lb` : "");
-    const met = [cm ? cm + "cm" : null, kg ? kg + "kg" : null].filter(Boolean).join(", ");
-    return met ? `${hw} (${met})` : hw;
-  };
   const LEVEL_WORD = { MLB: "majors", AAA: "Triple-A", AA: "Double-A", "A+": "High-A", A: "Single-A" };
-  const SB_CLUB_ROWS = false;   // the season table's per-club / per-league totals (off since 9 Oct 2026)
   const AL_TEAMS = new Set(["BAL", "BOS", "NYY", "TB", "TOR", "CWS", "CLE", "DET", "KC", "MIN", "HOU", "LAA", "ATH", "OAK", "SEA", "TEX"]);
   const leagueOf = (t) => (AL_TEAMS.has(teamCode(t)) ? "AL" : "NL");
   // his official lines from hist/career.js: the season's (a traded player's TOT), and the career row
@@ -12295,17 +11661,12 @@
     // all of them in one bar of their own above the band that sticks to the top as the page scrolls (Sean, 9 Oct 2026: "make it so there is a
     // single row header above the player card header that just has all the filter buttons and scrolls down with you") — the fixed spot (pinFix) and
     // the phone pitcher's stack are history; slim stays false
-    const slim = false, inWin = [];
-    const fx = el("div", "pgfix" + (slim ? " stack" : "")), pk = title._picks;
+    const inWin = [];
+    const fx = el("div", "pgfix" + ("")), pk = title._picks;
     // the year and level moved out of the bar into the "2026 MLB Percentiles" title over the bars (Sean, 9 Oct 2026: "make it so that is where you
     // filter by the year and by level so we no longer need the year button in the header or the level button") — playerView reads top._picks
     top._picks = pk;
-    if (slim) {
-      const side = (state.cardSide || "raw") === "stuff" ? "stuff" : "raw", sg = el("div", "seg"); sg.setAttribute("role", "group"); sg.setAttribute("aria-label", "Raw or stuff");
-      for (const [k, l] of [["raw", "Raw"], ["stuff", "Stuff"]]) { const bt = el("button", "segbtn small", l); bt.type = "button"; bt.setAttribute("aria-pressed", String(k === side));
-        bt.addEventListener("click", (e) => { e.stopPropagation(); if (k !== side) { state.cardSide = k; savePrefs(); render(); } }); sg.append(bt); }
-      inWin.push(["Raw / Stuff", sg]);
-    }
+    
     const twoWay = typeSeg(p);
     if (o.entry && !isMulti(o.key)) fx.append(filtersTog(p, true));   /* no Raw ▾ beside Filters any more: a pitcher picks his side over the season table (Sean, 25 Oct 2026) */
     // the bar runs the screen's full width with his name at the left (Sean, 9 Oct 2026: "make it go across the screen fully and add the player
@@ -12426,11 +11787,6 @@
     r.classList.toggle("pgfoot", max > 0 && window.scrollY > max / 2);   // every page since 2 Nov 2026: the top bounce is the header's colour
   }
   window.addEventListener("scroll", () => requestAnimationFrame(() => { stickSync(); footSync(); }), { passive: true, capture: true });   // capture: the popup's own scroll too
-  // Leaf piles (Sean, 2 Nov 2026: "Don't put the chunks in areas where there is text, put it in like blank spaces"): in the fall look, heaps of
-  // colourful leaves are set into the page's empty space only. After a draw settles, the page (and an open popup or draft room) is measured: every
-  // piece of text, every picture / chart / control and every framed or filled box is marked on an 8px grid, and a heap goes only where a box round it
-  // is clear — spaced apart, in an order seeded by the page so they don't jump between draws. They sit in a layer over the page that takes no taps.
-  const LEAFC = ["#ffd23f", "#b5122b", "#7a9a2e", "#f5b301", "#6d2a5c", "#e3262b", "#7a1430", "#b7c63a", "#e2557a", "#ffe066", "#8a4b1f", "#c21d3a", "#e8662a", "#f08c2a"];
   // a pile's own mix, the warm colours of a raked heap (yellows, golds, oranges, reds) with a little green and crimson
   const PILEC = ["#ffd23f", "#f5b301", "#ffe066", "#f08c2a", "#e8662a", "#e3262b", "#c21d3a", "#7a9a2e", "#b7c63a", "#f5b301", "#e8662a", "#ffd23f"];
   const PILE_W = 104, PILE_H = 58;
@@ -12666,9 +12022,6 @@
   // season_bb), loaded the first time a Statcast table is picked; per device
   let sbTable = (() => { try { const v = localStorage.getItem("draft2027.sbtable"); return ["std", "bbq", "bbd", "pd", "br"].includes(v) ? v : "std"; } catch (e) { return "std"; } })();
   const SB_VIEWS = [["std", "Standard", "Standard batting"], ["bbq", "Batted Ball Quality", "Batted ball quality"], ["bbd", "Batted Ball Distribution", "Batted ball distribution"], ["pd", "Plate Discipline", "Plate discipline"], ["br", "Baserunning", "Baserunning"]];
-  // a pitcher has no tables to switch between, so that spot carries his Raw / Stuff instead (Sean, 25 Oct 2026: "for pitchers make the raw vs
-  // stuff button be that exact same thing and in that exact same area so it no longer sits on the header")
-  const SIDE_VIEWS = [["raw", "Raw"], ["stuff", "Stuff"]];
   // column → its key in the file (hi: higher is better, lo: lower, neither: no heat map); "pa" columns are weighted by PA in a sum, the rest by BBE
   const SBX = { "Avg EV": { k: "ev", hi: 1 }, EV90: { k: "ev90", hi: 1 }, "Max EV": { k: "maxev", hi: 1, max: 1 }, "Hard-Hit%": { k: "hh", hi: 1 }, "Barrel%": { k: "brl", hi: 1 },
     "Sweet-Spot%": { k: "ss", hi: 1 }, "Bat Speed": { k: "bs", hi: 1 }, "FB EV": { k: "evfb", hi: 1 }, "LD EV": { k: "evld", hi: 1 }, "GB EV": { k: "evgb", hi: 1 },
@@ -12835,7 +12188,6 @@
   // a pitcher's table (Sean, 9 Oct 2026: "ERA, FIP, nERA, and SIERA then a line break / Then G, GS, IP, line break / Then k%, bb%, popup%, gb% then a
   // line break / Then whiff% and xBB% and then a line break and the position one at the end"); nERA / SIERA / PU% / xBB% come from career-bb.js's pp
   const SB_P = ["SIERA", "nERA", "xnERA", "Z-O", "IP/GS", "P/IP", "P/PA", "G", "GS", "IP", "K%", "BB%", "K-BB%", "PU%", "GB%", "Whiff%", "xBB%", "fWAR", "bWAR"];   // + his pitching WAR before Pos (Sean, 14 Oct 2026)   // K-BB% after BB%, heat-mapped; FIP gone, nERA and SIERA kept (Sean, 9 Oct 2026)
-  const SB_BEST_HI = { H: new Set(["G", "PA", "HR", "R", "RBI", "SB", "BB%", "ISO", "HR/FB", "BABIP", "AVG", "OBP", "SLG", "OPS", "wOBA", "xwOBA", "wRC+", "Sprint", "fWAR", "bWAR"]), P: new Set(["W", "G", "GS", "IP", "K", "K%", "K-BB%", "Whiff%", "Strike%", "GB%", "fWAR", "bWAR"]) };
   const SB_BEST_LO = { H: new Set(["K%"]), P: new Set(["ERA", "FIP", "WHIP", "BB%"]) };
   // a line's value for a column: the record's counts, the rates recomputed for a sum, our numbers from its adv
   // a hitter's wOBA: ours where the season is built (2015 on), FanGraphs' before it
@@ -13223,7 +12575,6 @@
       tr.append(th);
     }
     thead.append(tr); table.append(thead);
-    const ncol = 3 + (lev ? 1 : 0) + cols.length + 1 + (post ? 0 : 1);   // every column, for a row that spans the table
     const tbody = el("tbody");
     const cell = (txt, cls) => { const td = el("td", cls || null); if (txt instanceof Node) td.append(txt); else td.textContent = txt; return td; };
     // Pos (Sean, 8 Oct 2026: "all the positions they played that year"): a hitter's from the record's fielding lines (DH included), most games
@@ -13370,25 +12721,7 @@
       }
       const clubs = [...byClub].filter(([t]) => t && t !== "TOT");
       // the club and league rows came off (Sean, 9 Oct 2026: "get rid of the non total career/years and 162 game total rows at the bottom") —
-      // the foot is N Yrs and 162 Game Avg alone; the block stays behind SB_CLUB_ROWS
-      if (SB_CLUB_ROWS && !post && clubs.length) {
-        // the club rows, then the league rows, each group after a thin gap — always shown, B-Ref's spacing (Sean, 8 Oct 2026: "dont make the by
-        // league or team splits a drop down anymore, and format them exactly like this row spacing wise"; the fold was the same day's)
-        // a gap as B-Ref draws it (Sean, 8 Oct 2026: "make the break between sections in the total area be exactly like baseball references"):
-        // a strip a shade darker than the totals, no column rules, only the frozen Season / Team edge running through it — so the frozen
-        // pair are cells of their own and the rest is one cell
-        const gap = () => {
-          const g = el("tr", "gap");
-          g.append(el("td", "f1"), el("td", "f2"), el("td", "f3"));
-          const rest = el("td"); rest.colSpan = ncol - 3; g.append(rest); tbody.append(g);
-        };
-        gap();
-        for (const [t, ls] of clubs) { const yrs = new Set(ls.map((x) => x.season)).size; const cl = sbCombine(H, ls); if (sx || (bxOn && sbxReadyFor(p.id))) cl.bx = sbxCombine(ls); row([`${t} (${yrs} Yr${yrs > 1 ? "s" : ""})`], cl, "tot sub"); }
-        const byLg = new Map();
-        for (const [t, ls] of clubs) { const lg = leagueOf(t); (byLg.get(lg) || byLg.set(lg, []).get(lg)).push(...ls); }
-        gap();
-        for (const [lg, ls] of byLg) { const yrs = new Set(ls.map((x) => x.season)).size; const cl = sbCombine(H, ls); if (sx || (bxOn && sbxReadyFor(p.id))) cl.bx = sbxCombine(ls); row([`${lg} (${yrs} Yr${yrs > 1 ? "s" : ""})`], cl, "tot sub"); }
-      }
+      
     }
     table.append(tbody);
     const sc = el("div", "sbscroll"); sc.append(table); if (!(post && !mlb.length)) box.append(sc);
@@ -13846,143 +13179,10 @@
     return img;
   }
 
-  /* ---------- Compare: players side by side ---------- */
-  const MAXC = 6;
-  function renderCompare() {
-    ensureIndex();
-    renderSearchList($("clist"), state.cq, (e) => {
-      if (state.cmp.players.length >= MAXC) { state.cq = ""; $("cq").value = ""; render(); return; }
-      const t = state.cmp.players.length ? state.cmp.type : primaryType(e);
-      const first = e.s.find((sv) => sv[2] === t) || e.s[0];
-      if (!state.cmp.players.length) state.cmp.type = first[2];
-      state.cmp.players.push({ id: e.id, ds: first[0] }); state.cq = ""; $("cq").value = ""; savePrefs(); render();
-    });
-    $("cq").disabled = state.cmp.players.length >= MAXC;
-    $("cq").placeholder = state.cmp.players.length >= MAXC ? `Up to ${MAXC} players` : "Add a player to compare…";
-    // hitting / pitching for the page
-    const seg = $("ctype"); seg.innerHTML = "";
-    for (const [t, l] of [["H", "Hitting"], ["P", "Pitching"]]) {
-      const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String(state.cmp.type === t));
-      b.addEventListener("click", () => { if (state.cmp.type !== t) { state.cmp.type = t; savePrefs(); render(); } });
-      seg.append(b);
-    }
-    const sb = $("csplit"); sb.innerHTML = ""; sb.append(renderSplitBar({ type: state.cmp.type }));
-    const box = $("cboard"); box.innerHTML = "";
-    const type = state.cmp.type;
-    if (!indexReady()) { box.append(el("p", "cempty", "Loading player index…")); return; }
-    if (!state.cmp.players.length) { box.append(Object.assign(el("p", "cempty"), { innerHTML: `Add up to six columns above to compare side by side — different players, or the same player's seasons (add him, then use “+ season” on his column).<br>Each column is that player's season, ranked against that season's league.` })); return; }
-    // resolve each column: index entry, season, dataset, values + percentiles
-    const cols = state.cmp.players.map((c) => {
-      const entry = window.DRAFT_INDEX.players.find((e) => e.id === c.id);
-      if (!entry) return { c, missing: true };
-      const seasons = entry.s.filter((sv) => sv[2] === type);
-      const cur = seasons.find((sv) => sv[0] === c.ds) || seasons[0];
-      if (!cur) return { c, entry, seasons, none: true };
-      if (cur[0] !== c.ds) c.ds = cur[0];
-      ensureHist(cur[0]);
-      const ds = histDataset(cur[0]);
-      if (!ds) return { c, entry, seasons, cur, loading: true };
-      return withDataset(ds, () => withSplit(state.split, () => {
-        const p = ds.players.find((q) => q.id === c.id && q.type === type);
-        if (!p) return { c, entry, seasons, cur, none: true };
-        if (needsDays() && !DS.ready(p.type)) { DS.load(p.type); return { c, entry, seasons, cur, loading: true }; }
-        const g = p.type === "H" ? "H" : p.primary;
-        const st = pool(g).stats.get(p.type + p.id) || rankIn(g, p);
-        return { c, entry, seasons, cur, p, ds, g, st, v: V(p), n: pool(g).ref.length };
-      }));
-    });
-    const wrap = el("div", "cwrap");
-    const grid = el("div", "cgrid"); grid.style.setProperty("--np", cols.length);
-    const mobile = document.documentElement.dataset.view === "mobile";
-    const avail = Math.max(320, (box.clientWidth || document.documentElement.clientWidth) - 32);
-    const cw = mobile ? 150 : Math.max(160, Math.min(246, Math.floor((avail - 132 - 22 * cols.length) / Math.max(1, cols.length))));
-    grid.style.setProperty("--cw", cw + "px");
-    grid.append(el("div", "ccorner"));                        // corner (sticky with the header row)
-    cols.forEach((col, i) => {
-      const cellHd = el("div", "chead"); const hd = el("div", "plate"); cellHd.append(hd);
-      const top = el("div", "cmeta");
-      const x = el("button", "unadd big", "×"); x.type = "button"; x.title = "Remove"; x.addEventListener("click", () => { state.cmp.players.splice(i, 1); savePrefs(); render(); });
-      hd.append(headshot(col.c.id, col.entry ? col.entry.name : "?"));
-      hd.append(el("h3", null, col.entry ? col.entry.name : "?"));
-      if (col.seasons && col.seasons.length) {
-        hd.append(renderSeasonPicker(col.seasons, col.cur[0], (key) => { col.c.ds = key; savePrefs(); render(); }, true));
-        if (col.seasons.length > 1 && state.cmp.players.length < MAXC) {
-          const used = new Set(state.cmp.players.filter((q) => q.id === col.c.id).map((q) => q.ds));
-          const next = col.seasons.find((sv) => !used.has(sv[0]));
-          if (next) { const add = el("button", "linkbtn cadd", `+ ${seasonTag(next)}`); add.type = "button"; add.title = "Add another column for this player's next season"; add.addEventListener("click", () => { state.cmp.players.splice(i + 1, 0, { id: col.c.id, ds: next[0] }); savePrefs(); render(); }); top.append(add); }
-        }
-      }
-      if (col.none) top.append(el("span", null, `No ${type === "H" ? "hitting" : "pitching"} seasons`));
-      else if (col.loading) top.append(el("span", null, "Loading…"));
-      else top.append(el("span", null, `${type === "H" ? col.v.pa + " PA" : fmtIP(col.v.ip) + " IP"} · ${col.v.ctx && col.v.ctx.G != null ? col.v.ctx.G + " G · " : ""}${col.p.age != null ? "age " + col.p.age : ""}`));
-      top.append(x); hd.append(top);
-      grid.append(cellHd);
-    });
-    const groups = type === "H" ? CARD : CARD_P;
-    const cell = (m, col) => {
-      const d = el("div", "ccell");
-      if (!col.st) { d.classList.add("na"); d.append(svTrack(null), el("div", "val", "–")); return d; }
-      const v = metricValue(m, col.v, col.st), pct = col.st.pct[m.key];
-      const track = svTrack(pct);
-      if (pct == null) d.classList.add("na");
-      d.append(track, el("div", "val", v == null ? "–" : fmt(v, m)));
-      d.title = `${col.entry.name} ${col.cur[1]} — ${m.label}: ${v == null ? "n/a" : fmt(v, m)} (${pct == null ? "n/a" : ordinal(pct) + " pctl"})`;
-      return d;
-    };
-    const chosen = cmpKeys(type), SUBS = type === "H" ? SUB : SUB_P;
-    for (const grp of groups) {
-      const ms = grp.metrics.filter((m) => chosen.has(m.key));
-      if (!ms.length) continue;
-      grid.append(el("div", "cgroup", grp.group));
-      for (const m of ms) {
-        const lbl = el("div", "clbl", m.label);
-        const subs = (SUBS[m.key] || []).filter((sm) => chosen.has(sm.key));
-        const isOpen = !!state.open[m.key];
-        if (subs.length) {
-          const t = el("button", "fold", isOpen ? "▾" : "▸"); t.type = "button"; t.title = `${isOpen ? "Hide" : "Show"} ${subs.map((x) => x.label).join(" / ")}`; t.setAttribute("aria-expanded", String(isOpen));
-          t.addEventListener("click", () => { state.open[m.key] = !isOpen; savePrefs(); render(); });
-          lbl.append(t);
-        }
-        grid.append(lbl);
-        for (const col of cols) grid.append(cell(m, col));
-        if (isOpen) for (const sm of subs) { grid.append(el("div", "clbl sub", sm.label)); for (const col of cols) grid.append(cell(sm, col)); }
-      }
-    }
-    wrap.append(grid); box.append(wrap);
-    box.style.setProperty("--ctb-h", $("ctoolbar").offsetHeight + "px");
-    box.append(el("p", "note", `Each column is ranked against its own season's qualifiers (hitters ${REF_PA}+ PA; pitchers by that season's usage). Splits apply to every column; date ranges live on the player cards.`));
-  }
 
   // Compare: which stats are on the grid (every card stat and fold-out unless chosen otherwise)
   const cmpAll = (type) => { const seen = new Set(); for (const grp of (type === "H" ? CARD : CARD_P)) for (const m of grp.metrics) for (const x of [m, ...((type === "H" ? SUB : SUB_P)[m.key] || [])]) seen.add(x.key); return [...seen]; };
   const cmpKeys = (type) => new Set(state.cmpCols[type] || cmpAll(type));
-  function renderCmpPick() {
-    parkControls();
-    const modal = $("modal"), body = $("modal-body"); modal.hidden = false; lockPage(true); body.innerHTML = "";
-    const type = state.cmp.type, pit = type === "P";
-    const w = el("div", "textmodal colpick");
-    const h2 = el("h2", null, `Stats to compare · ${pit ? "pitchers" : "hitters"}`); h2.id = "modal-title"; w.append(h2);
-    w.append(el("p", "note", "Tick the stats to show on the Compare grid; fold-out stats sit under their parent with an arrow."));
-    const cur = cmpKeys(type);
-    const setKeys = (keys) => { state.cmpCols[type] = keys; savePrefs(); };
-    const grid = el("div", "colgrid"), seen = new Set();
-    for (const grp of (pit ? CARD_P : CARD)) {
-      const sec = el("div", "colgroup"); sec.append(el("h4", null, grp.group));
-      for (const m of grp.metrics) for (const x of [m, ...((pit ? SUB_P : SUB)[m.key] || [])]) {
-        if (seen.has(x.key)) continue; seen.add(x.key);
-        const l = el("label", "toggle" + (x === m ? "" : " subt")); const c = el("input"); c.type = "checkbox"; c.checked = cur.has(x.key);
-        c.addEventListener("change", () => { const now = cmpKeys(type); if (c.checked) now.add(x.key); else now.delete(x.key); setKeys(cmpAll(type).filter((k) => now.has(k))); renderCompare(); });
-        l.append(c, " ", x.label); sec.append(l);
-      }
-      grid.append(sec);
-    }
-    w.append(grid);
-    const row = el("div", "row");
-    const done = el("button", "btn", "Done"); done.type = "button"; done.addEventListener("click", () => closePanel(false));
-    const all = el("button", "btn btn-quiet", "Everything"); all.type = "button"; all.addEventListener("click", () => { delete state.cmpCols[type]; savePrefs(); render(); });
-    const none = el("button", "btn btn-quiet", "None"); none.type = "button"; none.addEventListener("click", () => { setKeys([]); render(); });
-    row.append(done, all, none); w.append(row); body.append(w);
-  }
   $("cstats").addEventListener("click", () => { state.panel = "cmpstats"; render(); });
 
   // what the two toolbar buttons are set to, in one line
@@ -13990,7 +13190,6 @@
     const g = groupFor(state.pos), pit = isPitcherGroup(g), unit = pit ? "IP" : "PA";
     const sortSel = $("sort"), opt = sortSel.options[sortSel.selectedIndex];
     const stats = [customOrder() ? "my order" : opt ? `by ${opt.textContent.replace(/ pctl$/, "")}` : "", boardOn() ? "" : `${colsFor(g).length} stats`].filter(Boolean).join(" · ");   // the board shows no stats
-    const mob = document.documentElement.dataset.view === "mobile";
     const bits = [];
     if (state.mode === "leaderboard") { if (state.lbSplit.hand !== "all") bits.push(`vs ${state.lbSplit.hand}H${pit ? "B" : "P"}`); if (state.lbSplit.venue !== "all") bits.push(state.lbSplit.venue); }
     if (state.mode === "trending") { const t = trendCfg(); bits.push(t.unit === "days" ? `last ${t.days} days` : `last ${t[t.unit]} ${unit}`); bits.push(`${trendMin()}+ ${unit} in span`); }
@@ -14343,7 +13542,7 @@
   // the ⋯ More menu of 29 Sep 2026 is gone; one header button opens the Settings page (renderSettings) with the glossary, Appearance, the colour
   // key and the how-to as its tabs. Made here because index.html doesn't round-trip.
   { const nav = document.querySelector(".modes");
-    if (false && nav && !nav.querySelector('a[data-mode="league"]')) { const l = el("a", null, "League"); l.href = "#league"; l.dataset.mode = "league"; l.title = "Your fantasy league: your team, the standings, the free agents and the draft"; nav.append(l); }   // the League tab (11 Nov 2026)
+       // the League tab (11 Nov 2026)
     if (nav && !nav.querySelector('a[data-mode="settings"]')) { const a = el("a", null, "Settings"); a.href = "#settings"; a.dataset.mode = "settings"; a.title = "Stat glossary, appearance, the colour key and how the pages work"; nav.append(a); } }
   /* ---------- Mock Draft (Sean, 2 Oct 2026: "practice mock drafts ... snake and auction ... function very very similar to espns") ----------
      A draft room against computer teams. The order everyone drafts from is a 2027 consensus: the site's own points projection
@@ -14411,7 +13610,6 @@
   /* simulate the rest of an unfinished draft, every seat (yours too) played by the computer, so it finishes and is saved as the last mock (Sean, 29 Nov 2026) */
   /* pinned mock drafts (Sean, 29 Nov 2026): a finished draft kept under a name of his own, per device */
   const mkPins = () => { const p = load("draft2027.mockpins", []); return Array.isArray(p) ? p : []; };
-  const mkPinSave = (p) => { try { localStorage.setItem("draft2027.mockpins", JSON.stringify(p)); } catch {} };
   let mkSimming = false;
   /* simulating the rest: silent, behind a "please wait" window that is painted before the work starts (Sean, 3 Dec 2026) */
   /* a centred popup that sits over everything, built with its own inline styles so it never depends on the room's stylesheet (Sean, 5 Dec 2026) */
@@ -14529,8 +13727,7 @@
     if (k === "log") { mkUI.boardView = "pick"; k = "board"; }
     if (mob) mkUI.tab = k; else mkUI.side = k;
     if (mob) {
-      /* tabs never pause (Sean, 6 Dec 2026): only the Pause button does */ if (false) { }
-      else if (k === "players" && was !== "players") { const held = mkUI.setHold; mkUI.setHold = false; if (held && mk && mk.paused && mk.status !== "done" && !mkUI.leave && !mkUI.rewind) { mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } }
+      /* tabs never pause (Sean, 6 Dec 2026): only the Pause button does */ if (k === "players" && was !== "players") { const held = mkUI.setHold; mkUI.setHold = false; if (held && mk && mk.paused && mk.status !== "done" && !mkUI.leave && !mkUI.rewind) { mk.paused = false; mkLast = Date.now(); mkSave(); mkTick(true); } }
     } else if (k === "settings" && was !== "settings") { /* no pause */ }
     else if (!mob && k !== "settings" && was === "settings") mkResumeHold("setHold");
     mkDraw();
@@ -14646,7 +13843,6 @@
   function mkAssignMax(players, roster) {
     const slots = mkSlotList(roster), own = new Array(slots.length).fill(-1);
     const order = players.map((_, i) => i).sort((a, b) => (players[b].espn || 0) - (players[a].espn || 0));
-    const tryP = (i, seen) => { for (let s = 0; s < slots.length; s++) { if (seen[s] || !mkFits(players[i], slots[s])) continue; seen[s] = true; if (own[s] < 0 || tryP(own[s], seen)) { own[s] = i; return true; } } return false; };
     // starters before the bench: a player only lands on the bench if no starting slot can be freed for him
     const nb = slots.filter((s) => s !== "BN").length;
     const tryStart = (i, seen) => { for (let s = 0; s < nb; s++) { if (seen[s] || !mkFits(players[i], slots[s])) continue; seen[s] = true; if (own[s] < 0 || tryStart(own[s], seen)) { own[s] = i; return true; } } return false; };
@@ -15082,19 +14278,6 @@
   document.addEventListener("visibilitychange", () => { if (document.hidden) mkAway(); });
   window.addEventListener("pagehide", mkAway);
   const mkAudio = () => null;   /* no sounds at all (Sean, 9 Dec 2026): any Web Audio context pauses his music / video on an iPhone */
-  const mkAudioOld = () => {
-    try {
-      if (mkCtx && mkCtx.state !== "running" && mkCtx.state !== "suspended") { try { mkCtx.close(); } catch {} mkCtx = null; mkOut = null; }   /* "interrupted" after a phone call or the Home Screen: build a fresh one */
-      if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
-      if (!mkCtx) {
-        mkCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const comp = mkCtx.createDynamicsCompressor(); comp.threshold.value = -18; comp.knee.value = 6; comp.ratio.value = 8; comp.attack.value = 0.002; comp.release.value = 0.12;
-        const gain = mkCtx.createGain(); gain.gain.value = 2.5; comp.connect(gain); gain.connect(mkCtx.destination); mkOut = comp;
-      }
-      if (mkCtx.state === "suspended") mkCtx.resume();
-    } catch {}
-    return mkCtx;
-  };
   function mkTone(f, at, dur, vol = 0.6, type = "sine") {
     const c = mkCtx; if (!c) return; const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
     o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.min(1, vol), t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -15173,7 +14356,6 @@
     try { render(); } catch (err) { console.warn("render", err); try { mkRoomSync(); } catch {} }
   }
   function mkNameWin() {
-    const done = () => { const h = mkHist(), e = h.find((x) => x.id === mk.started); return e; };
     const fin = mkNameFin;
     const bg = el("div", "mksetbg"); bg.style.zIndex = "500"; bg.addEventListener("click", () => mkNameFin(""));
     const w = el("div", "mktimer mksetwin mkleave"); w.setAttribute("role", "dialog"); w.setAttribute("aria-label", "Name this draft"); Object.assign(w.style, { position: "fixed", left: "50%", top: "40%", transform: "translate(-50%, -50%)", zIndex: "501", pointerEvents: "auto", touchAction: "manipulation" });
@@ -15244,25 +14426,10 @@
   const mkHsort = { team: { k: "slot", d: 1 }, all: { k: "cost", d: -1 } };
   const mkHFmt = (at) => new Date(at).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   const mkHName = (e) => e.name || "Mock draft · " + mkHFmt(e.at);
-  /* the pair beside the page picker (Sean, 1 Dec 2026: "a mock draft and history button to the right of the ... selection button ... how we switch
-     between prior results or going to a new mock draft"): Mock draft = the draft page / a new draft's setup, History = the past drafts */
-  const mkTabs = (hist) => {
-    const go = (h) => { mkHview = h ? "list" : null; mkHteam = null; render(); };
-    // a phone gets one dropdown in their place (Sean, 1 Dec 2026: "it can also be a drop down on mobile if that make it fit easier")
-    if (document.documentElement.getAttribute("data-view") === "mobile") {
-      const b = el("button", "sbview mksep", (hist ? "History" : "Mock draft") + " ▾"); b.type = "button"; b.setAttribute("aria-haspopup", "listbox");
-      b.addEventListener("click", (e) => { e.stopPropagation(); ddOpenOn(b, [["m", "Mock draft"], ["h", "History"]], hist ? "h" : "m", (v) => go(v === "h"), { keyboard: e.detail === 0 }); });
-      return [b];
-    }
-    return [["Mock draft", false], ["History", true]].map(([t, h], n) => { const b = el("button", "sbview" + (n === 0 ? " mksep" : "") + (hist === h ? " on" : ""), t); b.type = "button"; b.setAttribute("aria-pressed", String(hist === h));
-      b.addEventListener("click", (e) => { e.stopPropagation(); go(h); }); return b; });
-  };
   /* the Mock draft | History pair is a bar of its own beside the picker's, white space between (Sean, 1 Dec 2026) */
   /* the Mock draft | History pair is gone from every page (Sean, 2 Dec 2026): the home page chooses. Setup and History get a way back to it. */
   const mkBarWith = (hist, extra) => { const c = mkChrome(extra); return c.row; };
   const mkXRow = () => { const r = el("div", "mkxrow"), b = el("button", "mkhubx", "×"); b.type = "button"; b.setAttribute("aria-label", "Close"); b.addEventListener("click", () => { mkHview = null; mkHteam = null; mkScreen = "home"; render(); }); r.append(b); return r; };
-  const mkHomeBtn = () => { const b = el("button", "sbview", "‹ Mock draft home"); b.type = "button"; b.addEventListener("click", (e) => { e.stopPropagation(); mkHview = null; mkHteam = null; mkScreen = "home"; render(); }); return b; };
-  const mkHistBtn = () => mkTabs(false)[1];
   function mkHRows(d) {   // each team's roster placed in its slots, starters first
     const pickN = new Map(d.log.map((l) => [l.k, l.n]));
     return d.teams.map((t, ti) => { const ps = t.picks.map((q) => mkP(q.k)), a = mkAssign(ps, d.set.roster), rows = [];
@@ -15598,7 +14765,7 @@
     // a new bid updates this panel in place (Sean, 2 Oct 2026: the buttons shouldn't move and a bid coming in shouldn't wipe what he's
     // typing): the amounts, labels and disabled states change, the elements and the typed bid stay; the typed bid also survives a
     // full redraw (mkUI.cust, per lot), and the buttons hold their width whatever the digits
-    const x = mkP(A.k), hi = mk.teams[A.high]; w.dataset.k = String(A.k);
+    const x = mkP(A.k); w.dataset.k = String(A.k);
     const head = el("div", "mkaucp2"); const nb = el("button", "linkbtn mkpname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); { const nm = el("div", "mkaucnm"); nm.append(nb, el("small", null, `${x.team} \u2022 ${mkPosTag(x)}`)); head.append(nm); }
     const amt = el("span", "mkbamt"), who = el("span", "mkbwho"), bid = el("div", "mkbid"); bid.append(amt, who);
     const ctl = el("div", "mkbctl");
@@ -15666,7 +14833,7 @@
     const rs = el("button", "mkfreset", "Reset"); rs.type = "button"; rs.addEventListener("click", () => { mkUI.pos = "ALL"; mkUI.col = "per"; mkUI.q = ""; mkUI.sort = "adp"; mkUI.hide = false; mkUI.qOpen = false; mkDraw(); });
     const sb2 = el("button", "mkfsearch"); sb2.type = "button"; sb2.setAttribute("aria-label", "Search players"); sb2.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"></circle><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>';
     sb2.addEventListener("click", () => { mkUI.qOpen = !mkUI.qOpen; if (!mkUI.qOpen) mkUI.q = ""; mkDraw(); if (mkUI.qOpen) { const i = document.getElementById("mkq"); if (i) i.focus(); } });
-    if (false) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "seg mkplsw"); for (const [v, l] of [["board", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String((mkUI.plView || "board") === v)); b.addEventListener("click", () => { mkUI.plView = v; mkDraw(); }); sw.append(b); } row.append(sw); }
+    
     /* the Draft board | Queue switch back in the filters bar, in the season table's Regular Season / Playoffs dress (Sean, 11 Dec 2026) */
     if (mobileView()) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "mkqsw");
       for (const [v, l] of [["board", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const on = (mkUI.plView || "board") === v, b = el("button", "mkqswb" + (on ? " on" : ""), l); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { if ((mkUI.plView || "board") !== v) { mkUI.plView = v; mkUI.tab = "players"; mkDraw(); } }); sw.append(b); }
@@ -15710,27 +14877,19 @@
     if (mkUI.sort === "proj") rows.sort((a, b) => b.mine - a.mine); else if (mkUI.sort === "val") rows.sort((a, b) => mkVal(b.k) - mkVal(a.k) || a.adp - b.adp);
     rows = rows.slice(0, 250);
     if (qv) rows = mk.queue.filter((k) => !taken.has(k)).map((k) => mkP(k)).filter(Boolean);
-    const qedit = false;   /* the queue is always the reorderable list, as ESPN's is (Sean, 3 Dec 2026) */
     const t = el("table", "sbt brt mktable" + (qv ? " mkqv" : "") + (myTurn ? " myturn" : "") + (auc ? " auc" : "")), th = el("thead"), hr = el("tr");   // B-Ref's table (Sean, 11 Oct 2026); myturn widens the last column for the Draft / Nominate button, else it's just the star
     for (const [h, c] of (qv ? [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], ["Proj", null], ["", "mkqh"], ["", "mkqh"]] : [[auc ? "$" : "ADP", null], ["Player", "l"], ["Tm", null], ["Pos", null], [mkUI.col === "season" ? "Season" : mkUI.col === "adp" ? "ADP" : "Proj", null], ["", null]])) { const h0 = el("th", c, h); if (h === "Proj") h0.title = "FanGraphs 2027 projections averaged over every system out: wOBA for hitters, K-BB% for pitchers"; hr.append(h0); }
     th.append(hr); t.append(th); const tb = el("tbody");
     const addRow = (x) => {
       const tr = el("tr"); const gone = taken.has(x.k); if (gone) tr.className = "mkgone";
       tr.dataset.k = x.k; if (mk.auc && mk.auc.phase === "bid" && mk.auc.k === x.k) { tr.classList.add("mknom"); if (!qv) tb._nom = tr; }   /* the player up for bid stands out (Sean, 16 Dec 2026) */
-      if (qedit) {   /* edit mode: name, next year's position(s), ↑ ↓ × and nothing else (Sean, 3 Dec 2026) */
-        const i = rows.indexOf(x), who = el("td", "l nm"); who.append(el("span", null, x.name));
-        const cell = (txt, ttl, dis, fn) => { const td = el("td", "mkqc"), b = el("button", "linkbtn", txt); b.type = "button"; b.title = ttl; b.disabled = dis; b.addEventListener("click", fn); td.append(b); return td; };
-        const mv = (d) => { const j = mk.queue.indexOf(x.k), p = mk.queue.indexOf(rows[i + d].k); [mk.queue[j], mk.queue[p]] = [mk.queue[p], mk.queue[j]]; mkSave(); mkDraw(); };
-        tr.append(who, el("td", "c", mkPosTag(x)), cell("↑", "Move up", !i, () => mv(-1)), cell("↓", "Move down", i === rows.length - 1, () => mv(1)), cell("×", "Take out of your queue", false, () => { mk.queue = mk.queue.filter((z) => z !== x.k); mkSave(); mkDraw(); }));
-        tb.append(tr); return;
-      }
+      
       const who = el("td", "l nm"); const nb = el("button", "linkbtn pbname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); who._upb = el("span", "mkupbid", "UP FOR BID");
       const sub = el("span", "mksub", (x.team || "") + " \u2022 ");   /* every 2027 position he's eligible at, whatever the filter (Sean, 9 Dec 2026) */
       for (const ps of (x.elig && x.elig.length ? x.elig : ["–"])) { const tag = el("span", "mkptag", ps); tag.style.background = POSCLR[ps] || "#5d6d7e"; sub.append(tag, " "); }
       if (x.type === "H") { const Lp = luReady() ? luOf(x) : null; if (Lp && Lp.platoon) { const fl = el("span", "mkplat", "PLAT"); fl.title = `Platooned in ${CUR.season}: started ${Math.round(Lp.lsp)}% of games against lefties and ${Math.round(Lp.rsp)}% against righties`; sub.append(fl); } }   /* the playing-time box's platoon flag (Sean, 9 Dec 2026) */
       who.append(nb, who._upb, sub);
       const pj = mkUI.col === "season" ? String(Math.round(x.mine)) : mkUI.col === "adp" ? String(x.adp) : mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
-      const dcell = () => el("td", null, mkVal(x.k) ? `$${mkVal(x.k)}` : "–");
       if (qv) { const rk = el("td", "rk"); rk.append(auc ? (mkVal(x.k) ? `$${mkVal(x.k)}` : "–") : String(x.adp)); tr.append(rk, who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell); }   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
       else {
         /* on your turn the ADP cell holds a round + that nominates / drafts him, so the action column keeps only the Queue pill (Sean, 3 Dec 2026) */
@@ -16842,9 +16001,6 @@
   $("trendn").addEventListener("change", (e) => { const t = trendCfg(); t[t.unit] = Math.max(1, Math.round(Number(e.target.value) || 1)); savePrefs(); state.expanded = null; render(); });
   $("trendmin").addEventListener("change", (e) => { const t = trendCfg(); (t.min || (t.min = {}))[t.unit] = Math.max(0, Math.round(Number(e.target.value) || 0)); savePrefs(); render(); });
   for (const id of ["trendn", "trendmin"]) $(id).addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
-  $("cq").addEventListener("input", (e) => { state.cq = e.target.value; renderCompare(); });
-  $("cq").addEventListener("keydown", (e) => { if (e.key === "Enter") { const first = $("clist").querySelector("button"); if (first) first.click(); } if (e.key === "Escape") { state.cq = ""; e.target.value = ""; renderCompare(); } });
-  $("cclear").addEventListener("click", () => { state.cmp.players = []; savePrefs(); render(); });
   $("gq").addEventListener("focus", () => { ensureIndex(); if (!state.gq) renderGlobalSearch(); });   // empty: the recent players
   $("gq").addEventListener("input", (e) => { state.gq = e.target.value; ensureIndex(); renderGlobalSearch(); });
   $("gq").addEventListener("keydown", (e) => {
@@ -17136,7 +16292,6 @@
     summer: { name: "Summer", em: ["☀️", "🌻", "🍉", "🌴", "⚾"], dir: -1, sway: 0.9 },
     july4: { name: "Fourth of July", em: ["🎆", "⭐", "🇺🇸", "✨", "🎇"], dir: -1, sway: 0.8 },
   };
-  const SEASON_ORDER = ["halloween", "fall", "thanksgiving", "christmas", "winter", "newyear", "valentine", "stpat", "spring", "easter", "summer", "july4"];
   const SEASON_PREF = {
     get() { return "off"; },   /* seasonal effects off for good (Sean, 17 Nov 2026) */
     set(v) { try { if (v === "auto") localStorage.removeItem("draft2027.season"); else localStorage.setItem("draft2027.season", v); } catch (e) {} },
