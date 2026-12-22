@@ -32,6 +32,7 @@ function minorsId() {
   const mid = QUICK ? null : minorsId();
   let failed = 0, steps = 0;
   for (const [name, vp] of [["phone", PHONE], ["desktop", DESK]]) {
+    if (process.env.VIEW && process.env.VIEW !== name) continue;   // VIEW=phone or desktop: one size, so the two can run side by side
     const ctx = await browser.newContext(vp), pg = await ctx.newPage(), errs = [];
     pg.on("dialog", (d) => d.accept());   // a confirm() (ending a mock draft) is answered yes
     // pictures and fonts from elsewhere aren't the site's to check, and they slow it down; MLB's API (a bio, a game log) stays
@@ -89,14 +90,6 @@ function minorsId() {
       await step("a player popup", async () => { await pg.reload({ waitUntil: "load" }); await hash("#leaderboard"); await count("#rows > li.row", 20);
         await pg.evaluate(() => document.querySelector("#rows > li.row .name, #rows > li.row .who").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
         await simTap(); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); });
-      // Rankings is a room (27 Nov 2026): the landing offers presets; a new one is named and entered, the room has Rankings | Draft mode, search and position pills, and × saves and leaves
-      if (false) await step("rankings", async () => { await hash("#rankings"); await count(".rlpage .rlnew", 1, 60000);
-        await pg.evaluate(() => document.querySelector(".rlnew").click()); await count("#modal input", 1);
-        await pg.evaluate(() => { document.querySelector("#modal input").value = "Check board"; [...document.querySelectorAll("#modal button")].find((x) => /Create and enter/.test(x.textContent)).click(); });
-        await count("body.rankroom #rows li", 5, 60000); await count("#rrfind .rrpill", 8); await count("#rrfind input", 1); });
-      if (false) await step("draft mode", async () => { await pg.evaluate(() => document.querySelector("#rankroomtop .rrsave").click()); await count(".rrwin", 1); await pg.evaluate(() => [...document.querySelectorAll(".rrwin .btn")].find((x) => /Draft mode/.test(x.textContent)).click()); await count("body.rankroom #rows li", 5, 60000);
-        await pg.evaluate(() => document.querySelector("#rankroomtop .rrx").click()); await count(".rlpage .rlitem.on", 1);
-        await pg.evaluate(() => { const o = JSON.parse(localStorage.getItem("draft2027.rankSets") || "{}"); delete o["Check board"]; localStorage.setItem("draft2027.rankSets", JSON.stringify(o)); localStorage.removeItem("draft2027.ranks"); localStorage.removeItem("draft2027.tiers"); }); });
     }
     // the Leaders bar (29 Oct 2026): the board draws the Leaderboard's bar with the page picker first; a pick (Role → SP) marks its button and
     // narrows the rows; the picker's list moves between the three pages
@@ -118,36 +111,6 @@ function minorsId() {
         await until(([t, k]) => document.querySelector('#pitchboard .lbviews .sbview[data-pick="team"]')?.getAttribute("aria-label") === "Team: " + t && document.querySelectorAll(".bppage table tbody tr").length >= k, [tm === "All teams" ? "All teams" : tm, n], 60000);
         if (tm === "NYY") { await pg.evaluate(() => document.querySelector(".bppage table tbody tr .pbname").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
           await until(() => location.hash === "#bullpens" && !!document.querySelector("#xboard.xpop .xpopx")); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); } } });
-    // the Fantasy pages' bar (29 Oct 2026): the picker says the page, Window → Recent games and back, the picker to Scoring settings and back
-    // the League tab (11 Nov 2026): the connect form, then — with ESPN's API answered by the made-up league in tools/league_fixture.cjs, so no one's
-    // real league and no network — a connection, his team, the four views with their tables, a name's popup, and removing the league again
-    if (false) await step("league", async () => {
-      const FIX = JSON.stringify(require("./league_fixture.cjs").league({ points: true, auction: true }));
-      await pg.route(/lm-api-reads\.fantasy\.espn\.com/, (r) => r.fulfill({ status: /seasons\/\d{4}\//.test(r.request().url()) && !r.request().url().includes(`/seasons/${FIX.match(/"seasonId":(\d+)/)[1]}/`) ? 404 : 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: FIX }));
-      await pg.evaluate(() => { localStorage.removeItem("draft2027.league"); localStorage.removeItem("draft2027.leagueui"); });
-      await hash("#league"); await count("#hub .lgform input", 1);
-      if (!QUICK) {
-        await pg.fill("#hub .lgform input", "https://fantasy.espn.com/baseball/league?leagueId=424242"); await pg.evaluate(() => document.querySelector("#hub .lgform button").click());
-        await count("#hub .lgteams .lgteam", 8, 30000); await pg.evaluate(() => document.querySelectorAll("#hub .lgteams .lgteam")[2].click());
-        await until(() => location.hash === "#league/team" && document.querySelectorAll("#hub table.lgt tbody tr").length >= 15, null, 60000);
-        for (const v of ["league", "fa", "draft"]) { await hash("#league/" + v); await until(() => document.querySelectorAll("#hub table.lgt tbody tr").length >= 8, null, 60000); }
-        await pg.evaluate(() => document.querySelector("#hub table.lgt .pbname").click());
-        await until(() => !!document.querySelector("#xboard.xpop .xpopx") && !!document.querySelector("#xboard.xpop table.sbt tbody tr"), null, 90000);
-        await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop") && location.hash === "#league/draft");
-      }
-      await pg.evaluate(() => { localStorage.removeItem("draft2027.league"); localStorage.removeItem("draft2027.leagueui"); });
-      await pg.unroute(/lm-api-reads\.fantasy\.espn\.com/);
-    });
-    if (false) await step("fantasy", async () => { await hash("#fantasy"); await count("#fboard table tbody tr", 10, 90000);
-      await until(() => document.querySelector("#fboard .pgrow .lbviews .pgpick .pgcur")?.textContent.trim() === "Fantasy leaderboard" && document.querySelectorAll('#fboard .lbviews .sbview[data-pick]').length >= 5);
-      await pg.evaluate(() => { document.querySelector('#fboard .lbviews .sbview[data-pick="win"]').click(); [...document.querySelectorAll(".ddmenu .ddi")].find((x) => x.textContent === "Recent games").click(); });
-      await until(() => location.hash === "#fantasy/trending" && document.querySelector('#fboard .lbviews .sbview[data-pick="win"]')?.classList.contains("set")); await count("#fboard table tbody tr", 5, 90000);
-      await pg.evaluate(() => { document.querySelector('#fboard .lbviews .sbview[data-pick="win"]').click(); [...document.querySelectorAll(".ddmenu .ddi")].find((x) => x.textContent === "Full season").click(); });
-      await until(() => location.hash === "#fantasy/leaders"); await count("#fboard table tbody tr", 10, 90000);
-      await pg.evaluate(() => { document.querySelector("#fboard .lbviews .pgpick").click(); [...document.querySelectorAll(".ddmenu .ddi")].find((x) => x.textContent === "Scoring settings").click(); });
-      await until(() => location.hash === "#fantasy/settings" && document.querySelector("#fboard .pgrow .lbviews .pgpick .pgcur")?.textContent.trim() === "Scoring settings" && !!document.querySelector("#fboard .fpresets"));
-      await pg.evaluate(() => { document.querySelector("#fboard .lbviews .pgpick").click(); [...document.querySelectorAll(".ddmenu .ddi")].find((x) => x.textContent === "Fantasy leaderboard").click(); });
-      await until(() => location.hash === "#fantasy/leaders"); await count("#fboard table tbody tr", 10, 90000); });
     await step("phone bar", async () => {   // the bottom bar on a phone (29 Oct 2026): Home · Leaders · Fantasy · League · Settings since 11 Nov 2026; three tabs on 30 Oct (Search and Settings moved to the top bar) — Leaders and Fantasy plain links to the page last open in their group, no sheets — and the search from the bar; hidden on a desktop
       const shown = await pg.evaluate(() => { const b = document.querySelector(".pbar"); return b ? getComputedStyle(b).display !== "none" : null; });
       if (shown === null) throw new Error("no .pbar");

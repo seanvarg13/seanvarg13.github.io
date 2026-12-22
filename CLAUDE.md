@@ -123,7 +123,7 @@ last publish, the Mac keeps its copy and the repo's lands in `logs/tools-conflic
 | `data.js` | **generated** — `window.DRAFT_DATA`, the current season |
 | `days-h.js`, `days-p.js` | **generated** — `window.DRAFT_DAYS`, per-game rows for splits and date windows, hitters' and pitchers' (with the `:er` rows) in a file each (16.6 / 12.0 MB since 20 Oct 2026; one `days.js` before), each loaded only when a view needs that side |
 | `fantasy.js` | **generated** — official counting stats + game logs for the fantasy pages |
-| `hist/` | **generated** — one file per past season/level, plus `index.js` (search index), `career.js`, `minors.js`, `ids.js` (the League tab's player-ID crosswalk); a finished season's day and arsenal files are gzipped, `hist/days-2025.js.gz` (§8, "The site under 1 GB") |
+| `hist/` | **generated** — one file per past season/level, plus `index.js` (search index), `career.js`, `minors.js`; a finished season's day and arsenal files are gzipped, `hist/days-2025.js.gz` (§8, "The site under 1 GB") |
 | `build.json` | `{build, at}` — the running page polls it and reloads itself when the id moves |
 | `sw.js` | the service worker (28 Oct 2026): the versioned files from its cache, the page network first with the cached copy as the offline fallback; registered by `app.js` on the live site only (`registerSW`; `?sw=1` tries it anywhere); round-trips like `app.js` (`sync_tools.py`) |
 | `manifest.json`, `icons/` | home-screen web app |
@@ -569,8 +569,6 @@ Statcast's.
 | `tools/check_site.cjs` | the page check, every page at phone and desktop size; repo only, run on pull requests (`check.yml`) and before each cloud publish |
 | `tools/build_injuries.py` | today's injured list from every club's 40-man roster → `hist/injuries.js`; repo only, run by `cloud_daily.py` |
 | `tools/pack_hist.py` | gzips a finished season's `hist/days-*.js` / `hist/ars-*.js` into `.js.gz` and removes the plain copy; run by `cloud_daily.restamp()` and the Mac's `publish.py` |
-| `tools/build_ids.py` | the League tab's player-ID crosswalk (ESPN / Fantrax ids → MLB ids) → `hist/ids.js`, from Smart Fantasy Baseball's Player ID map; repo only, run by `cloud_daily.py` with the MLB build (weekly) |
-| `tools/league_fixture.cjs` | a made-up ESPN fantasy league for testing the League tab; repo only, used by `check_site.cjs` |
 | `tools/mock_check.cjs` | the Mock draft against Sean's real 2026 auction: plays N whole 14 × $200 auctions on the room's own logic in headless Chrome and sets them beside his draft (§8, "The Mock draft against Sean's 2026 auction"); repo only, run by hand after a change to the room's pricing or a big ranking refresh |
 | `tools/mock_board2026.json` | the 2026 preseason ADP of every player Sean's room sold (FantasyPros' 2026 page, ESPN's column), which `mock_check.cjs` measures his room's nomination order against; static |
 
@@ -1104,11 +1102,19 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   **The test is the device, not the pointer (Sean, 18 Dec 2026, still missing on his computer)**: the row shows unless the browser is an iPhone, iPad or Android phone (user agent, and an iPad posing as a Mac by touch points).
 
 * **Clean-up (Sean, 22 Dec 2026: "Delete any other left over useless code and stuff and clean up the site")**: nothing a reader sees changed.
-  - **`app.js`** 1.78 → 1.69 MB: the unreachable pages (League Trends, Call-up Watch, Compare, Weekly Planner, Claude rankings, Eligibility, Notes, the Pitching+ board), every `if (false)` / constant-off branch (`XN_STUFF`, `EXTRAS`, `SB_CLUB_ROWS`, `TW_WIN_ON`, `PHONE_ALL` …) and what only they used (`MILB_X`, `MILB_EQ`, `splitMonths` …). **Kept though off the menus**: Rankings / Draft mode, the Fantasy leaderboard, Scoring settings and the League page (hidden 16 Dec 2026).
+  - **`app.js`** 1.78 → 1.69 MB: the unreachable pages (League Trends, Call-up Watch, Compare, Weekly Planner, Claude rankings, Eligibility, Notes, the Pitching+ board), every `if (false)` / constant-off branch (`XN_STUFF`, `EXTRAS`, `SB_CLUB_ROWS`, `TW_WIN_ON`, `PHONE_ALL` …) and what only they used (`MILB_X`, `MILB_EQ`, `splitMonths` …). The four pages hidden on 16 Dec 2026 followed the same day (next entry).
   - **`styles.css`** 1.58 → 1.01 MB: rules whose class or page no longer exists, declarations a stronger rule with the same selector always beat, and the specificity padding rewritten at the same weight — `:root` × N is `:root:not(._._…)` (one `._` a root) and `:not(#a1):not(#a2)…` is `:not(#_#_…)` (one `#_` an id). Write new overrides that way. `_` is never a real class or id.
   - **Files**: `hist/trends.js` + `tools/build_trends.py` and its steps in the daily job, `hist/talent.js` (226 KB loaded on every visit for the retired `ppn` / `tra9`), `hist/claude-2027.js`, `tools/mock_paid.cjs`, `icons/logo-tile.png`, 21 stray screenshots. All in git before this commit.
   - **`tools/check_site.cjs`** passes in full again (40 steps): its Mock draft and bar steps still expected the November room. `MAXWAIT` shortens its waits, `ONLY=^(home|mock)` picks steps (keep `home`, it opens the site).
   - **How it was checked**: every element's computed style (208 properties, before / after pseudo-elements too) under the old and new stylesheet in 400+ page states — phone and desktop, light and dark, four colour schemes, both looks — no difference; page content old against new in 36 states, the same.
+
+* **The four hidden pages are gone, and a phone redraws far less (Sean, 22 Dec 2026: "get rid of those hidden pages too", "Any other improvements the site can make?")**:
+  - **Out**: Rankings / Draft mode, the Fantasy leaderboard, Scoring settings and the League page (hidden 16 Dec), with their styles, `hist/ids.js`, `tools/build_ids.py` (and its step in the daily job) and `tools/league_fixture.cjs`; also the card's Watch button (home's list it fed went on 16 Dec). `app.js` 1.69 → 1.45 MB, `styles.css` 1.01 → 0.95 MB. Their old links land on the Mock draft. Home's draft-prep links are Mock draft and Bullpens (two had pointed at the removed pages).
+  - **Nothing saved is touched**: his rankings lists, drafted players, league and scoring presets stay in the browser and in `SYNC_KEYS`; the card's and the Mock draft's scoring menus still offer his saved presets, but nothing on the site edits one any more. To bring a page back: git, before this commit.
+  - **One redraw for a bunch of files** (`drawSoon`, called by `ensureScript`): a player's page asks for twenty-odd files and each one redrew the whole page. The files the page is waiting on (his career, a season, day rows) still draw at once; the garnish (`hist/lg/*`, lineups, Similar, awards, `xngap` …) shares a redraw at most every 0.7 s. On a phone-speed test (Chrome slowed 4×) the time frozen on Judge's page fell from ~11 s to 2-3 s and on Skenes's from ~9 s to 2-3 s, the season table no later. A new file nothing waits on goes in that list.
+  - **The Leaderboard** no longer counts players at every position for a menu that hasn't shown since October (`renderTabs`, `renderFilterPanel` out): its rows are up in ~1.7 s against ~2.8 s in the same test.
+  - The day files on the Leaderboard and player pages are the 4-second background warm-up (28 Oct 2026), on purpose — not a page asking for them.
+  - `tools/check_site.cjs` takes `VIEW=phone` or `VIEW=desktop`, so the two sizes can run side by side.
 
 ## 9. Things only Sean can do
 
