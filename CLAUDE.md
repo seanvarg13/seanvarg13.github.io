@@ -787,6 +787,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **The Leaderboard's heat map is on the sorted column alone (Sean, 22 Dec 2026: "make it so the heat maps on the leaders page tables only show up on the sorted column")**: the light tint of that morning is off with its switch, and a saved full heat map was turned off once on every device (`state.lb.heatSorted`). Table format has one switch, Heat map on every column. `softHeat` stays for Lineups and Rotations. `tools/check_site.cjs` counts the colored columns.
   - The columns are measured again when the web font lands, and a name that fits one line for a few pixels more gets them ("xwOBA neutral" had wrapped on a phone).
 
+* **The end of every page clears the bottom bar (Sean, 22 Dec 2026, a photo of Caminero's Overview: "some of the percentile bars are covered by the bottom tab thing")**: the room for the bar had been the tabs' section's bottom padding, and that section stopped being last when the tabs moved up, so in the popup xBABIP and the Similar line sat under the bar. The room is the page's own now (`#xboard::after`: 28px over the bar on a phone, 40 on a computer), whichever tab is open.
+  - **`tools/check_site.cjs` scrolls everything to its end** (`END`, after every step and on every popup, tab and Mock draft page): the last line has to clear the bar, or the 34px home strip where there's no bar; a table's window has to show more than a couple of rows; a full-screen page's × has to be there still. It failed on the version he photographed. Its phone is his now: the home-screen app has 393 x 793 (iOS draws its own status bar, so nothing is ever behind the clock) with the home strip set through Chrome's safe-area override.
+  - **What it found besides**: the Mock draft's setup page let its × scroll away, and Trends' table was two rows tall on his phone (the page scrolls now, `body.mkflow`, and the table keeps eleven).
+  - **Movers' window**: its xwOBA build-up has the look it has on his page (`.fxbuild`). Those styles hang on `#xboard`, so it had always had the browser's gray buttons, rounded cells and no column gaps there; an opened note had stretched the table off the screen.
+  - The build-up's xHR/FB note still listed barrels, out of the formula since 14 November; it and xBABIP's no longer name tabs that are sections now.
+  - `tools/css_same.cjs` had been stuck on the Mock draft's History page and never compared Trends, setup or the draft room, without saying so. It leaves each by its × now and prints MISSED for a button it can't find; the draft room was compared again across the day's theme build, no difference.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

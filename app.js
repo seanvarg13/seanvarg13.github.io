@@ -3805,7 +3805,7 @@
     const wit = r.witness ? ` · ${DATA.meta.season - 1}: ${r.flaw.f(r.prior)} (${r.witness === "for" ? "backs the move" : r.witness === "against" ? "the other way" : "in between"})` : "";
     head.append(nm, el("span", "fxsub", `${r.p.team || ""} · ${wsLab("xwOBA")} ${fw(r.xw)} → ${fw(r.held)} if his ${r.flaw.lab} held at ${r.flaw.f(r.now)} (+${Math.round(wrcOn() ? wrcPts(r.gain / 1000) : r.gain)}) · credibility ${Math.round(100 * r.cred)}%${wit} · elite at ${r.elite.map((e) => e.lab).join(" and ")}`));
     const body = el("div", "pop-body phwinbody fxbody"), cols = el("div", "pctcols");
-    for (const [G, i] of [[G1, 0], [G2, 1]]) { const c = el("div", "fxcol"); c.append(G.hd, pctChart(G, i, false)); if (G.bu) { const bx = el("div", "fxbuild"); bx.append(G.bu); c.append(bx); } cols.append(c); }
+    for (const [G, i] of [[G1, 0], [G2, 1]]) { const c = el("div", "fxcol"); c.append(G.hd, pctChart(G, i, false)); if (G.bu) { const bx = el("div", "fxbuild"); bx.append(G.bu); bx.querySelectorAll("table.sbt").forEach(gapWatch); c.append(bx); } cols.append(c); }
     body.append(cols);
     win.append(x, head, body);
     const ov = el("div", "phmodal fxmodal"); ov.append(win); document.body.append(ov);
@@ -4778,7 +4778,7 @@
     if (!window.DRAFT_IL && window.DRAFT_BUILD && window.DRAFT_BUILD["hist/injuries.js"]) ensureScript("hist/injuries.js", () => !!window.DRAFT_IL);   // ~10 KB: the IL badges
     if (!window.DRAFT_MOVES && window.DRAFT_BUILD && window.DRAFT_BUILD["hist/moves.js"]) ensureScript("hist/moves.js", () => !!window.DRAFT_MOVES);   // the winter's moves (28 Oct 2026)
     applyMoves();
-    if (state.mode !== "mock") { mkRoom = false; document.body.classList.remove("mkhubon"); mkRoomSync(); } else mkCardSync();   // the draft room is the Mock draft page's (29 Oct 2026)
+    if (state.mode !== "mock") { mkRoom = false; document.body.classList.remove("mkhubon", "mkflow"); mkRoomSync(); } else mkCardSync();   // the draft room is the Mock draft page's (29 Oct 2026)
     if (state.pos === "EVERY") state.pos = "ALL";   /* a saved "All players" (the rankings room's) reads as all hitters */
     const player = state.mode === "player", home = state.mode === "home", appear = state.mode === "settings", pitches = ["mock", "flaws", "bullpens"].includes(state.mode), other = pitches || player || home || appear;
     if (xPop && !POP_MODES.includes(state.mode)) xPop = false;   // another page: the popup goes with the list it came from
@@ -6576,9 +6576,9 @@
       ["IBB", "ibb", lg.ibb, pct1, -1, "intentional walks per 100 plate appearances, his and the league's. wOBA leaves them out of both the walks and the plate appearances, and since 12 Nov 2026 so does xwOBA: the BB% row counted every walk, this row takes his intentional ones back off with the plate appearances they took. Before, xwOBA counted them as walks and wOBA didn't, so a feared hitter's xwOBA sat over his wOBA for bookkeeping alone (Yordan 2026: .435 against .429)"],
       ["HBP", "hbp", lg.hbp, (x) => pct1(100 * x), 1, "his own hit-by-pitch rate per plate appearance — there's no process to model, so it stands as it is"],
       ["Fly balls", "fbs", lg.fbs, (x) => pct1(100 * x), 1, "fly balls + popups per ball in play: how often xHR/FB gets its chance"],
-      ["xHR/FB", "xhf", lg.xhf, pct1, 1, `home runs per fly ball + popup his contact deserves — the xHR/FB tab's fit: FB EV, Barrel% on fly balls and on line drives, pulled fly balls — against the season's own HR / (fly balls + popups), so it can sit a few tenths off the tab's, which is over fly balls alone`],
+      ["xHR/FB", "xhf", lg.xhf, pct1, 1, `home runs per fly ball + popup his contact deserves — from how hard he hits his fly balls (FB EV), his 90th-percentile EV and his pulled fly balls, which count for more the softer he hits — against the season's own HR / (fly balls + popups), so it can sit a few tenths off his xHR/FB elsewhere, which is over fly balls alone`],
       ["Extra power", "tph", lg.tph, (x) => x.toFixed(2), 1, `bases per hit that isn't a home run, from the batted-ball model's xSLG and xBA once the home runs xHR/FB credits are taken out — so it is mostly the model seeing more (or less) home-run power than xHR/FB does: it tracks his actual bases per non-HR hit at only r .18, and the gap between the two HR reads at −.52. Re-centered on the season's real bases per non-HR hit (12 Nov 2026), which the model's own level drifted off (1.09 against a real 1.27 in 2015); it was called Extra bases until then${m.slg != null && m.ba != null && t.I && t.I.hr != null && v.ab && m.ba * v.ab - t.I.hr > 0 ? ` (his actual: ${((m.slg * v.ab - 4 * t.I.hr) / (m.ba * v.ab - t.I.hr)).toFixed(2)})` : ""}`],
-      ["xBABIP", "xbab", lg.xbab, f3, 1, `the xBABIP tab's nine drivers (line drives, popups, grounder and liner EV, grounder and liner pull, speed on grounders, oppo, fly balls) with no Noise or Luck row (his actual BABIP: ${m.babip != null ? f3(m.babip) : "–"})`]];
+      ["xBABIP", "xbab", lg.xbab, f3, 1, `built from nine drivers: line drives, popups, grounder and liner EV, grounder and liner pull, speed on grounders, oppo and fly balls (his actual BABIP: ${m.babip != null ? f3(m.babip) : "–"})`]];
     /* one row per stat again (Sean, 19 Nov 2026: "go back to just showing the stats that build up to it instead of words"): the 17 Nov word rows
        (Strikeouts, Walks, Home runs …) and their fold-outs are gone; each row is the stat itself, his against the league's, its Shapley share;
        the ground-ball lean is its own GB% row after xBABIP (the math is unchanged — Sean kept it, 19 Nov 2026) */
@@ -6634,8 +6634,8 @@
     R("BB%", "xbb", t.xbb, L.bb, pct1, -1, `half his actual BB% (${m.bb != null ? pct1(m.bb) : "–"}), half his xBB% (${pct1(t.xbbFit)}) — the xwOBA build's. A walk isn't an at-bat, so it moves ISO only a little and only one way: the fewer at-bats end in a ball in play, the bigger the share of them his strikeouts take`);
     R("HBP, sacrifices", "ho", t.hbp + X.o, L.hbp + (L.o || 0), (x) => pct1(100 * x), -1, `his hit-by-pitches and the sacrifice flies and bunts (${pct1(100 * X.o)}), per plate appearance — like a walk, none of them is an at-bat`, (x) => (x.xs ? x.hbp + x.xs.o : null));
     R("Fly balls", "fbs", t.fbs, L.fbs, (x) => pct1(100 * x), 1, "fly balls + popups per ball in play: how often xHR/FB gets its chance");
-    R("xHR/FB", "xhf", t.xhf, L.hr.hrfb, pct1, 1, "home runs per fly ball + popup his contact deserves — the xHR/FB tab's fit (FB EV, Barrel% on fly balls and on line drives, pulled fly balls), the xwOBA build's. A home run is three extra bases, ISO's biggest piece");
-    R("xBABIP", "xbab", t.xbab, L.xbabip, f3, 1, `the xBABIP tab's nine drivers — hits on the balls in play that aren't home runs (his actual BABIP: ${m.babip != null ? f3(m.babip) : "–"}). A single adds nothing to ISO, so these count only through the doubles and triples among them`);
+    R("xHR/FB", "xhf", t.xhf, L.hr.hrfb, pct1, 1, "home runs per fly ball + popup his contact deserves — the xwOBA build's: how hard he hits his fly balls (FB EV), his 90th-percentile EV and his pulled fly balls, which count for more the softer he hits. A home run is three extra bases, ISO's biggest piece");
+    R("xBABIP", "xbab", t.xbab, L.xbabip, f3, 1, `hits on the balls in play that aren't home runs, from the xwOBA build's nine drivers (his actual BABIP: ${m.babip != null ? f3(m.babip) : "–"}). A single adds nothing to ISO, so these count only through the doubles and triples among them`);
     R("Extra bases · skills", "sk", X.sk, L.tphA, (x) => x.toFixed(2), 1, `half of the extra-bases piece — bases per hit that isn't a home run: the ones his GB% (${m.gb != null ? pct1(m.gb) : "–"}), sprint speed (${m.spd != null ? m.spd.toFixed(1) : p.m && p.m.spd != null ? p.m.spd.toFixed(1) : "–"} ft/s), LD EV (${m.evld != null ? m.evld.toFixed(1) : "–"}) and Pull% (${m.pullp != null ? pct1(m.pullp) : "–"}) come with — a fit over every 300+ PA season 2015-26 (it calls next season's bases per hit better than his own rate does)`, (x) => x.xs && x.xs.sk);
     R("Extra power · model", "tm", X.tm, L.tphA, (x) => x.toFixed(2), 1, "the other half: the xwOBA build's Extra power — the batted-ball model's bases per non-HR hit once xHR/FB's home runs are out of its xSLG, re-centered on the league's real number; mostly the model seeing more (or less) home-run power than xHR/FB does", (x) => x.xs && x.xs.tm);
     // a date window's xISO regressed toward the league's ISO by its at-bats' plate appearances (TW_WIN.xiso, the review's item 1)
@@ -11225,6 +11225,8 @@
     mkRoomSync();
     document.body.classList.remove("mkhone");
     document.body.classList.toggle("mkhubon", !!((mkHview || (mkScreen === "setup" && !mk)) && !mkRoom && mkReady()));
+    /* the setup page, and Trends on a phone, scroll as pages with the × row held at the top; the rest fit their screen (an opened draft: mkhone) */
+    document.body.classList.toggle("mkflow", document.body.classList.contains("mkhubon") && (mkHview ? mkHview === "trends" && mobileView() : true));
     if (!mkReady()) { box.replaceChildren(mkChrome([]).row, el("p", "note", "Loading players, projections and the 2027 rankings…")); return; }
     if (mk && mk.status === "done" && !mkRoom) { mk = null; mkSave(); }   /* a finished draft lives in History; leaving its room lands on the home page (Sean, 2 Dec 2026) */
     if (mkHview === "trends" && !mkRoom) { mkDrawTrends(box); return; }
@@ -11553,7 +11555,7 @@
     w.append(rs);
     { const s = el("select", "mksel"); for (const p of fpresets()) { const o = el("option", null, p.name); o.value = p.id; o.selected = p.id === mkScoring().id; s.append(o); }
       s.addEventListener("change", () => { mkSet.scoring = s.value; mkSaveSet(); });
-      row("Scoring", s, "Your saved scoring settings : the Proj column, the draft order every team follows and the final standings all use it."); }
+      row("Scoring", s, "The points the draft runs on: the Proj column, the order every team follows and the final standings all use them."); }
     const go = el("button", "btn mkgo", "Start draft"); go.type = "button"; go.disabled = !mkSlotList(mkSet.roster).length; go.addEventListener("click", mkStart); w.append(go);
     { const AD = window.DRAFT_ADP27; if (AD) { const s = el("details", "mksrc"); s.append(el("summary", null, "Where the 2027 ADP comes from"));
       const espn = (AD.sources || []).some((x) => x.key === "espnadp") && (!AD.only || AD.only.includes("espnadp"));
