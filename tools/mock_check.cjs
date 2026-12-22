@@ -79,6 +79,16 @@ function profile(log) {
     const xs = Object.values(pr).filter((x) => x.adp >= a && x.adp <= b), one = (v) => (v.length ? `$${f(m(v.map((x) => x.val)), 1)} / $${f(m(v.map((x) => m(x.c))), 1)}` : "–");
     console.log(`  ADP ${(a + "-" + b).padEnd(8)} ${one(xs).padEnd(16)} ${one(xs.filter((x) => x.pos === "H")).padEnd(16)} ${one(xs.filter((x) => x.pos === "SP")).padEnd(16)} ${one(xs.filter((x) => x.pos === "RP"))}`);
   }
+  // what each room pays at a spot on its board, by kind (Sean, 22 Dec 2026): the measure the $ values are built on (MK_SLOT / MK_NTH in app.js). His spots are the
+  // 2026 preseason ADP's rank among the players he sold, the mock's its own ADP's; the 2027 board has fewer starters near the top, so theirs run above his spot for spot
+  { const A = new Map(JSON.parse(fs.readFileSync(path.join(__dirname, "mock_board2026.json"), "utf8")).lots);
+    const sl = (v) => { v.sort((x, y) => x.a - y.a).forEach((x, i) => { x.s = i + 1; }); return v; };
+    const RR = sl(realLog.filter((l) => A.has(l.n)).map((l) => ({ a: A.get(l.n), c: l.cost, pos: l.pos }))), SS = sims.flatMap((s) => sl(s.log.map((l) => ({ a: l.adp, c: l.cost, pos: l.pos }))));
+    const sd = (v) => { const l = v.map((x) => Math.log(x)), u = m(l); return Math.sqrt(m(l.map((x) => (x - u) ** 2))); };
+    console.log("\naverage price at each stretch of the board, real / mock (spread = sd of log price, real / mock):");
+    for (const [lo, hi] of [[1, 4], [5, 12], [13, 30], [31, 60], [61, 100], [101, 150], [151, 200], [201, 260], [261, 350]]) {
+      const g = (v, k) => v.filter((x) => x.s >= lo && x.s <= hi && (!k || x.pos === k)).map((x) => x.c), one = (k) => { const a = g(RR, k), b = g(SS, k); return a.length || b.length ? `$${f(m(a), 1)} / $${f(m(b), 1)}` : "–"; };
+      console.log(`  spots ${(lo + "-" + hi).padEnd(8)} ${one().padEnd(16)} spread ${f(sd(g(RR)), 2)} / ${f(sd(g(SS)), 2)}   H ${one("H").padEnd(16)} SP ${one("SP").padEnd(16)} RP ${one("RP")}`); } }
   // the board order: each lot's board slot = his ADP's rank among the players sold; on slot = within 15% of it (slot / lot), early = 15%+ before it
   const rb = JSON.parse(fs.readFileSync(path.join(__dirname, "mock_board2026.json"), "utf8")).lots, realAdp = new Map(rb);
   const R0 = realLog.filter((l) => realAdp.has(l.n)).map((l) => ({ n: l.n, cost: l.cost, a: realAdp.get(l.n) }));

@@ -1818,6 +1818,12 @@ is deploy-limited.
   - nERA re-tested the same day (K%, GB%, walk and popup pulls, the contact-by-profile slopes): nothing better than .002; left alone. Hitters' xwOBA: ~100 one-at-a-time changes, none worth taking.
   - Regenerated: `hist/xngap.js` (the season table's xnERA), `hist/lg/*`.
 
+* **The Mock draft's auction prices rebuilt on his 2026 room (Sean, 22 Dec 2026: "review the mock draft bidding logic and ensure it is as accurate as possible for my draft in 2026")**: the earlier fits matched the n-th dearest price, not who it went to. Set against his 2026 prices by board spot and kind (`tools/mock_board2026.json`), starters at spots 13-100 sold ~35% over his room, hitters at 31-60 for $14 against $19, his $70 ace came out $47, and the curve pooled his 2025 and 2026 drafts (14 Dec).
+  - **`$` value** (`mkValues`, read by `mkMarket` and the $ column): his 2026 room's average price at that board spot for that kind (`MK_SLOT`) averaged geometrically with the price of his kind's n-th dearest (`MK_NTH`), scaled to the room's money. Relievers by their own order alone (his 15 Dec ask: Miller $17, Smith $13 …). 2026 only.
+  - **A lot's price** (`mkNominate`): his $ × this draft's draw (`MK_SPREAD`, the spread his room's prices had at that spot; partly the draw that sets when he comes up) × the computer teams' money left (`mkInflation`, your seat left out) × bias; a cheap player is $1 or a small fight (`MK_FIGHT`). The second-keenest team that can afford him goes to that price. This replaces `MK_POOLED`, `MK_CAL`, `MK_FIT`, `MK_PAID`, `mkPace`, `mkRpMul` / `mkSpMul`, slips, wars and the star ceiling, so **the entries above that tune those are history** and `tools/mock_paid.cjs` no longer applies.
+  - **60 drafts, real / mock**: spots 1-4 $83.5 / 84.0, 5-12 48.0 / 44.5, 13-30 29.2 / 30.5, 31-60 17.9 / 18.1, 61-100 10.2 / 10.3, 101-150 5.3 / 5.4, 151-200 2.4 / 2.4; top-20 average 50.5 / 50.0; $1 players 157 / 154; the $ column within ~$1 of the average paid at every stretch. `mock_check.cjs` prints this table; to re-fit, change `MK_SLOT` / `MK_NTH` / `MK_SPREAD`, not a correction on top.
+  - **Still apart, on purpose**: nominations follow the board (his asks of 10-15 Dec), so lots 101-150 average $5.2 against $7.1; starters take 29% of the money against 32% because the 2027 board has one in its top 12 where 2026's had three.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
