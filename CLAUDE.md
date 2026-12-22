@@ -762,6 +762,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **A file that loads without what was asked for isn't asked for again** (`ensureScript`): a page wanting 2026's `fantasy.js` while the file held 2025 had fetched it 29 times in seven seconds.
   - **`tools/build_xngap.cjs`** makes the season table's xnERA for the season being built, every morning; it had been made by hand.
   - **To rehearse a morning**: a scratch clone whose origin is another scratch clone, `REHEARSE_DAY=2026-03-28 python tools/cloud_daily.py --end 2026-03-28 --steps auto` (Python 3.14 with `versions.json`'s packages, the models in `../model-workspace`). MLB's season lines come back as of today, so the league ERA is wild unless `mlb_people` reads `byDateRange`.
+  - **A player's club in data.js** is his current MLB club in season (his last one when MLB lists a minor-league club or none for him), and after the season's last day the club he finished it with; `hist/moves.js` puts the winter's moves on top. Rebuilt in November, 319 players had read FA: "From FA" on home's Winter moves, and their saves missing from Bullpens.
   - Two small ones on the player's page: a pitcher's header has his career nERA (a dash until now; by batters faced, the season table's own), and Bio and the box beside it stay side by side on a 1280-wide window (they had wrapped for want of 18px).
 
 ## 9. Things only Sean can do

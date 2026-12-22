@@ -1852,7 +1852,8 @@ def mlb_people(ids, game_logs: bool = True) -> dict:
                 prim = "DH"
             people[p["id"]] = {
                 "name": p.get("fullName"),
-                "team": abbr.get(p.get("currentTeam", {}).get("id"), "FA"),
+                # a man optioned to Triple-A has a minor-league club as his current one, which isn't in abbr: he keeps his last MLB club (he read FA; 22 Dec 2026)
+                "team": abbr.get(p.get("currentTeam", {}).get("id")) or (season_team if p.get("currentTeam") else None) or "FA",
                 "primary": prim,
                 "pos": pos_games,
                 "age": p.get("currentAge"),
@@ -2267,6 +2268,11 @@ def main():
     hit_ids = hit[hit.PA >= MIN_PA_HITTER].index
     pit_ids = pit[pit.BF >= MIN_BF_PITCHER].index
     people = mlb_people(sorted(set(hit_ids) | set(pit_ids)))
+    # a rebuild after the season: MLB's "current club" is next year's by then, or none (319 of 1,500 players read FA in a November rebuild, so home's Winter
+    # moves said "From FA" and Bullpens lost their saves). His last club of the season, as in the finished files; hist/moves.js puts the winter on top
+    if str(dt.date.today()) > seasons.dates(SEASON)["end"]:
+        for q in people.values():
+            q["team"] = q.get("seasonTeam") or q["team"]
     # minor-league games by position for hitters who spent part of the year down (ESPN counts them for eligibility)
     few = [i for i in hit_ids if i in people and sum(people[i]["pos"].values()) < MILB_MAX_MLB_GAMES]
     log(f"    minors positions for {len(few)} hitters")
