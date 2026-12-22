@@ -1817,10 +1817,16 @@
      the Pitching+ models' xWhiff% (.9125 a point), expected called strikes (.4692), expected Foul% of contact (.4345) and xBB% (-.3328), each against the
      league's own (BF-weighted, 20+ BF); ridge fit over every 100+ BF pitcher-season 2020-26, each input centred on its season. Held out by season: same-season
      K% error 3.21 (the old stuff-side fit 3.54), next season's 3.81 (3.96; his own K% 3.74) */
-  const XKS = { w: { xw: 0.9125, nc: 0.4692, nf: 0.4345, xb: -0.3328 } };
+  /* purely the pitch models since 22 Dec 2026 (Sean: "i want xnERA to be purely stuff related and expectations"): xBB% left it and the stuff-only xWhiff%
+     (his pitches' traits, no location) came in. xWhiff% .426, stuff-only xWhiff% .382, expected called strikes .410, expected Foul% of contact .463,
+     fitted to the NEXT season's K% (every back-to-back 200+ BF pair 2015-26, held out by season: r .685 against .668 for the inputs before) */
+  const XKS = { w: { xw: 0.426, xs: 0.382, nc: 0.410, nf: 0.463 } };
+  /* xnERA's walks: his xBB% counts at half its distance from the league's (it repeats at about half), so a small sample's strike rates don't run away */
+  const XBW = 0.5;
+  const xbHalf = (xb) => { const l = lgXw().xnb; return xb == null || l == null ? xb : l + XBW * (xb - l); };
   const xKStuff = (m, xw, xws, xf) => {
-    const L = xKLeague(), nc = m.ncstr, xb = m.xbbf; if (xw == null || xf == null || nc == null || xb == null || L.k == null || L.xw == null || L.xnc == null || L.xnf == null || L.xnb == null) return null;
-    return Math.round(10 * (L.k + XKS.w.xw * (xw - L.xw) + XKS.w.nc * (nc - L.xnc) + XKS.w.nf * (xf - L.xnf) + XKS.w.xb * (xb - L.xnb))) / 10;
+    const L = xKLeague(), nc = m.ncstr; if (xw == null || xws == null || xf == null || nc == null || L.k == null || L.xw == null || L.xws == null || L.xnc == null || L.xnf == null) return null;
+    return Math.round(10 * (L.k + XKS.w.xw * (xw - L.xw) + XKS.w.xs * (xws - L.xws) + XKS.w.nc * (nc - L.xnc) + XKS.w.nf * (xf - L.xnf))) / 10;
   };
   // the league rates + expected whiff levels merged once per view, not once per pitcher (the pool runs this ~1,400 times a build)
   let xkL = null, xkLKey = null;
@@ -1936,7 +1942,7 @@
   function expectedNERA(pv, xk, xbb, xg, xp, o = {}) {
     const c = K(), ctx = pv.ctx || {};
     if (!c.bbw || c.wbb == null || c.whbp == null || !ctx.PAw || xk == null || xbb == null || xg == null || xp == null) return null;
-    const n = ctx.PAw, sK = xk / 100, sB = xbb / 100, sH = (ctx.HBP || 0) / n, rest = Math.max(0, 1 - sK - sB - sH);
+    const n = ctx.PAw, sK = xk / 100, sB = xbb / 100, sH = c.nsh && c.nsh.sH != null ? c.nsh.sH : (ctx.HBP || 0) / n, rest = Math.max(0, 1 - sK - sB - sH);   /* hit batters at the league's rate: a season's own is nearly all noise, and a result (22 Dec 2026) */
     let s = { n, sK, sB, sH, sG: rest * xg, sP: rest * xp, sA: rest * Math.max(0, 1 - xg - xp), sU: 0 };
     /* the sample-size pull is off for xnERA (Sean, 30 Nov 2026): if (c.nsh && o.pull !== false) s = nShrink(s, c.nsh, XSH); */
     return Math.round(100 * nPrice(s, c)) / 100;
@@ -2079,7 +2085,7 @@
       // xnERA (6 Oct 2026): nERA on Pitching+ xK%, xBB% and Mix xwOBA — then centred so the pool's BF-weighted xnERA averages its nERA. The fixed
       // models read a season they never saw a point or two hot (2026: Pitching+ xK% ~2 over K%, so the raw xnERA sat 0.5 under nERA for everyone);
       // the shift keeps the spread and the order the models give and puts the number on nERA's scale. sorted.xneraShift for statsFor
-      const xnRaw = list.map((p, i) => { const q = XN_STUFF ? srs[i] : pjs[i], k = q ? xKStuff(V(p).m, q.xw, srs[i] ? srs[i].xw : null, foulChance(p)) : null, b = V(p).m.xbbf; return q ? expectedNERA(V(p), k, b, q.xg, q.xp) : null; });
+      const xnRaw = list.map((p, i) => { const q = XN_STUFF ? srs[i] : pjs[i], k = q ? xKStuff(V(p).m, q.xw, srs[i] ? srs[i].xw : null, foulChance(p)) : null, b = V(p).m.xbbf; return q ? expectedNERA(V(p), k, xbHalf(b), q.xg, q.xp) : null; });
       { let sn = 0, sx = 0, w = 0; list.forEach((p, i) => { const n = V(p).m.nera; if (xnRaw[i] == null || n == null) return; sn += n * p.bf; sx += xnRaw[i] * p.bf; w += p.bf; }); sorted.xneraShift = w ? Math.round(100 * (sn - sx) / w) / 100 : 0; }
       // the expected whiff rate stretched to the real spread (7 Oct 2026): the models compress — expected sd ~0.80 of actual every season — so a
       // high-whiff pitcher always read "over his expected" by construction; calP (centre + spread ratio, the K estimate's calibration) puts the
@@ -2211,7 +2217,7 @@
     nx.xkw = xk0 == null || V(p).m.whf == null ? null : Math.round(10 * (V(p).m.whf - xk0)) / 10;
     nx.xkws = nx.xks == null || nx.nwhf == null ? null : Math.round(10 * (nx.nwhf - nx.xks)) / 10;
     { const x = pj ? xkParts(V(p).m, pj.xw, foulChance(p)) : null; Object.assign(nx, { nswstr: x ? x.swstr : null, ncsw: x ? x.csw : null, ns2whf: x ? x.s2whf : null, nfoul: x ? x.foul : null }); }
-    nx.nfpc = foulChance(p); { const q = XN_STUFF ? sr : pj, e = q ? expectedNERA(V(p), xKStuff(V(p).m, q.xw, sr ? sr.xw : null, foulChance(p)), V(p).m.xbbf, q.xg, q.xp) : null; { const v = xnFinal(p, e, pl.sorted.xneraShift || 0); nx.xnera = v == null ? null : Math.round(100 * v) / 100; } }
+    nx.nfpc = foulChance(p); { const q = XN_STUFF ? sr : pj, e = q ? expectedNERA(V(p), xKStuff(V(p).m, q.xw, sr ? sr.xw : null, foulChance(p)), xbHalf(V(p).m.xbbf), q.xg, q.xp) : null; { const v = xnFinal(p, e, pl.sorted.xneraShift || 0); nx.xnera = v == null ? null : Math.round(100 * v) / 100; } }
     for (const k of Object.keys(nx)) pct[k] = nx[k] == null || !pl.sorted[k] ? null : insertPct(pl.sorted[k], k === "pera" || k === "nbb" || k === "wgap" || k === "nmix" || k === "xnera" ? -nx[k] : nx[k]);
     nx.ksklx = pct.nwhf != null && pct.ns2whf != null && pct.nfoul != null ? Math.round((pct.nwhf + pct.ns2whf + pct.nfoul) / 3) : null; pct.ksklx = nx.ksklx;
     { const W = XRW, tot = Object.values(W).reduce((a, b) => a + b, 0) || 1, ks = Object.keys(W);   // xRating: xStrikeout 60 / Control 20 / Mix xwOBA 20
@@ -6739,9 +6745,9 @@
     xkw: "Whiff% − xK%: the whiffs his strike rates haven't turned into strikeouts — fouls, called strikes, strikes thrown, two-strike whiffs. A high number on a high Whiff% is the breakout shape (Cade Cavalli 2025: whiffs 27.9, xK% 18.2, +9.7): K% beyond whiffs is about half skill and half noise, year to year r .5, so believe the whiffs and about half of this. Steady over seasons it is his (Tyler Anderson, Corbin high every year; Pivetta, Sale, Wheeler low).",
     xkws: "xWhiff% − xK%: the same gap on the stuff side — the whiff rate the model expects from his pitches against the xK%.",
     xkbb: "x(K-BB)%: xK% minus xBB% — the strikeout-minus-walk rate his rates say he should have (both fits on this season's process; higher is better).",
-    xks: "xK% on the stuff side: the K% fit with the strikes expected instead of actual — the Pitching+ model's expected whiff rate, the swinging strikes and two-strike whiffs it implies, the command models' expected called strikes from his spots and counts, and the foul model's chance on the contact that's left. Forecasts next season's K% a little better than his own K% does, and K% above it tends to come down (below it, up). The xRating's K input.",
+    xks: "xK% on the stuff side: the strikeout rate his pitches alone say he should have — the league's K% moved by the pitch models' expected whiffs (with and without location), called strikes and fouls. No actual strikeouts, whiffs or walks. Fitted to the next season's K%.",
     cstr: "Called Strike%: called strikes per pitch — the strikes he gets without a swing. With SwStr% and Foul% it is one of the three strikes that keep a plate appearance alive, which is how xK% reads them.",
-    xnera: "xnERA: nERA on what his pitches say — the stuff models' strikeout rate (xK%) for his K%, xBB% (his strike rates) for his BB%, the ground balls and popups the stuff models expect on his balls in play, his hit batters as they were — with the walks, hit batters and popups pulled toward the league by how long each takes to settle (460, 1,098 and 50 plate appearances: an expected popup rate settles fast), every ball at the league's value for its type, then centred so the pool's pitchers average the same xnERA as nERA. It also credits a pitcher who keeps beating his stuff: 0.8 × his nERA − xnERA over this season and his last two, weighted by batters faced and pulled toward zero by 200. Next season's ERA r .43 and next nERA .66, against nERA's .41 / .63, SIERA's .39 / .58 and the old xnERA's .40 / .59, every pitcher-season 2015-26 with 50+ IP in both. Lower is better; nERA − xnERA is how much his results beat his pitches.",
+    xnera: "xnERA: the ERA his stuff says he should have, with no actual results in it. Strikeouts are xK% (the pitch models' whiffs, called strikes and fouls); walks are xBB% (his strike rates) at half its distance from the league's; ground balls and popups are what the models expect on his pitches; hit batters are the league's rate; every ball in play is worth the league's value for its type. Centred so the pool averages the same xnERA as nERA. Lower is better; nERA under it means his results have beaten his stuff.",
     nfpc: "xFoul% of contact: the foul models' share of his contact that goes foul — the pitch's traits, where it crossed and the batter's swing on it (where tracked) — the Stuff side of Foul% of contact. League ~51%.",
     fpc: "Foul% of contact: of the swings that touched the ball, the share that went foul rather than in play — Foul% ÷ (Swing% × (1 − Whiff%)). League ~51%; ride four-seamers run 55-60, sinkers and changeups 45-48. It is what turns whiffs into strikeouts: a foul keeps the plate appearance alive (free with two strikes), a ball in play ends it — with Called Strike% it explains about two thirds of why a K% runs over or under what the Whiff% alone implies, and about half of that gap carries to the next season.",
     foul: "Foul%: the share of his pitches fouled off — the strikes that were neither called, swung through nor put in play. It is what turns whiffs and strikes into strikeouts: contact that goes foul keeps the plate appearance alive, a ball in play ends it. With it, K% is explained to within half a point; without it, pitchers like Skenes read as over-performers and Webb / Phillips as under-performers. Repeats year to year like Strike%.",
@@ -10384,11 +10390,11 @@
     const inp = Object.assign({}, m, ex, { xw: q ? q.xw : null, xws: sr ? sr.xw : null });
     if (stuff && q) { const x = xkParts(m, q.xw, foulChance(p)); if (x && x.cstr != null) Object.assign(inp, x); }
     if (stuff && q) {   /* the stuff side's xK% is the four-input model (XKS, 1 Dec 2026): xWhiff%, xCalled strikes, xFoul% of contact and xBB% — one row each, landing on the card's xK% */
-      const xf = foulChance(p), nc = m.ncstr, xb = m.xbbf;
-      if (xf != null && nc != null && xb != null && L.k != null && L.xw != null && L.xnc != null && L.xnf != null && L.xnb != null) {
+      const xf = foulChance(p), nc = m.ncstr, sw = sr ? sr.xw : null;
+      if (xf != null && nc != null && sw != null && L.k != null && L.xw != null && L.xws != null && L.xnc != null && L.xnf != null) {
         const f1 = (x) => (x == null ? "\u2013" : x.toFixed(1)), sg1 = (x) => (Math.abs(x) < 0.05 ? "0.0" : (x > 0 ? "+" : "\u2212") + Math.abs(x).toFixed(1));
         const b = buildUp("xK% build-up", "the league's K% moved by the four expected inputs of the xK% model", "K%", f1, sg1, 2.5, false);
-        const rows = [["xWhiff%", q.xw, L.xw, XKS.w.xw, st && st.pct ? st.pct.nwhf : null, "the Pitching+ models' expected whiff rate per swing"], ["xCalled Strike%", nc, L.xnc, XKS.w.nc, st && st.pct ? st.pct.ncstr : null, "expected called strikes per pitch"], ["xFoul% of contact", xf, L.xnf, XKS.w.nf, st && st.pct ? st.pct.nfpc : null, "the foul model's share of contact that goes foul"], ["xBB%", xb, L.xnb, XKS.w.xb, st && st.pct ? st.pct.xbbf : null, "the walk rate his Strike%, 1st-pitch and 3-ball strike rates imply (more walks, fewer strikeouts)"]];
+        const rows = [["xWhiff%", q.xw, L.xw, XKS.w.xw, st && st.pct ? st.pct.nwhf : null, "the pitch models' expected whiffs per swing, his pitches where he threw them"], ["xWhiff%, stuff alone", sw, L.xws, XKS.w.xs, null, "the same without location: his pitches' traits only"], ["xCalled Strike%", nc, L.xnc, XKS.w.nc, st && st.pct ? st.pct.ncstr : null, "expected called strikes per pitch"], ["xFoul% of contact", xf, L.xnf, XKS.w.nf, st && st.pct ? st.pct.nfpc : null, "the foul model's share of contact that goes foul"]];
         let run = L.k; b.row("League", null, null, f1, null, "\u2192", L.k, "the league's K% (20+ BF pitchers)");
         rows.forEach(([lab, h, l, w, pc, tip], i) => { const d = w * (h - l); run += d; b.row(lab, h, l, f1, pc, Math.round(100 * d) / 100, run, `${tip}: weight ${w.toFixed(3)} K% per point × (his ${f1(h)} \u2212 the league's ${f1(l)})`); if (i === rows.length - 1) b.mark("xK%"); });
         return b.done();
@@ -10705,10 +10711,10 @@
     // 7 Sep 2026 had three, all balls, and read xBB% 22.4 (25 Nov 2026)
     let xb = m.xbbf;
     let xk2 = xk;
-    if (xnWin()) { const S0 = withWindow(NOWIN, () => withSplit(NONE, () => { const v0 = V(p), r0 = stuffRates(p); return { b: v0.m.xbbf, k: r0 ? xKStuff(v0.m, r0.xw, r0.xw, foulChance(p)) : null }; })), bf = pv.bf || 0;
+    if (xnWin()) { const S0 = withWindow(NOWIN, () => withSplit(NONE, () => { const v0 = V(p), r0 = XN_STUFF ? stuffRates(p) : projRates(p); return { b: v0.m.xbbf, k: r0 ? xKStuff(v0.m, r0.xw, (stuffRates(p) || r0).xw, foulChance(p)) : null }; })), bf = pv.bf || 0;
       if (xb != null && S0.b != null) xb = (bf * xb + 50 * S0.b) / (bf + 50);
       if (xk2 != null && S0.k != null) xk2 = (bf * xk2 + 50 * S0.k) / (bf + 50); }   // xK% the same way: the K% fit reads two-strike and count rates a start barely samples
-    const e = expectedNERA(pv, xk2, xb, sr.xg, sr.xp, o); return e == null ? null : e + sh;
+    const e = expectedNERA(pv, xk2, xbHalf(xb), sr.xg, sr.xp, o); return e == null ? null : e + sh;
   }
   // the nERA build-up (Sean, 25 Nov 2026: "add in the nERA build up tab next to xnERA tab"): nERA's own share arithmetic, one input swapped
   // from the league's to his at a time — the league, his K%, his BB%, his batted-ball mix (his ground balls and popups, the rest in the air) —
@@ -10749,7 +10755,7 @@
     if (!sr || L.k == null || L.bb == null || L.gb == null || L.pu == null) return null;
     const xk = xKStuff(m, sr.xw, (stuffRates(p) || sr).xw, foulChance(p)), xb = m.xbbf, mx = mixOfShares(sr.xg, sr.xp, pl.sorted), lmx = mixOfShares(L.gb / 100, L.pu / 100, pl.sorted);
     const S = xnWin() ? xnSeason(p) : null, sh = S ? S.sh : pl.sorted.xneraShift || 0, E = (k, b, gb, pu, o = { pull: false }) => { const v = expectedNERA(pv, k, b, gb, pu, o); return v == null ? null : v + sh; };
-    const e0 = E(L.k, L.bb, L.gb / 100, L.pu / 100), e1 = E(xk, L.bb, L.gb / 100, L.pu / 100), e2 = E(xk, xb, L.gb / 100, L.pu / 100), e3 = E(xk, xb, sr.xg, sr.xp), e4 = c.nsh ? E(xk, xb, sr.xg, sr.xp, {}) : e3;
+    const X = lgXw(), lb = X.xnb != null ? X.xnb : L.bb, xh = xbHalf(xb), e0 = E(L.k, lb, L.gb / 100, L.pu / 100), e1 = E(xk, lb, L.gb / 100, L.pu / 100), e2 = E(xk, xh, L.gb / 100, L.pu / 100), e3 = E(xk, xh, sr.xg, sr.xp), e4 = e3;
     if ([e0, e1, e2, e3, e4].some((v) => v == null)) return null;
     const adj = S ? S.adj : xnAdj(p, e4), r2 = (x) => Math.round(100 * x) / 100, sg = (d) => (d > 0 ? "+" : d < 0 ? "\u2212" : "") + Math.abs(d).toFixed(2);
     const b = buildUp("xnERA build-up", "the league's nERA moved by what his pitches say, one piece at a time", "ERA", (x) => x.toFixed(2), sg, 0.5, true);
@@ -10759,24 +10765,17 @@
     const step = (lab, his, lg, f, k, nx, tip) => { const v = r2(nx); b.row(lab, his, lg, f, pc(k), r2(v - run), v, tip); run = v; };
     step("xK%", xk, L.k, (x) => x.toFixed(1), "xks", e1, "the strikeout rate his stuff earns: the stuff models' whiff and foul chances on his pitches, through the K% fit");
     { const perK = Math.abs(xk - L.k) > 1e-6 ? (e1 - e0) / (xk - L.k) : 0, f1 = (x) => x.toFixed(1), sg1 = (x) => (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(1);
-      const lfpc = L.foul != null && L.swing && L.whf != null ? 100 * L.foul / (L.swing * (1 - L.whf / 100)) : null;
-      const H = { whf: st ? st.nwhf : null, fpc: st ? st.nfpc : null, cstr: m.ncstr, s2d: st && st.ns2whf != null && st.nwhf != null ? st.ns2whf - st.nwhf : null, bb: xb },
-            G = { whf: L.whf, fpc: lfpc, cstr: L.cstr, s2d: L.s2whf != null && L.whf != null ? L.s2whf - L.whf : null, bb: L.bb };
-      const Wt = { fpc: KCONV.fpc, cstr: KCONV.cstr, s2d: KCONV.d2, bb: KCONV.bb };
-      if (H.whf != null && G.whf != null && perK) {
-        const kp = [{ k: "whf", lab: "xWhiff%", pts: kImplied(H.whf) - L.k, tip: "the K% his expected whiff rate alone implies (−0.8 + 0.926 × xWhiff%), against the league's K%" }];
-        for (const [k, lab, tip] of [["fpc", "xFouls / contact", "fouls keep a strikeout alive: +0.57 K% a point"], ["cstr", "xCalled Strike%", "called strikes: +0.78 K% a point"], ["s2d", "x2-strike finishing", "his expected two-strike whiff rate over his overall: +0.36 K% a point"], ["bb", "xBB%", "walks end plate appearances that could have been strikeouts: −0.35 K% a point"]])
-          if (H[k] != null && G[k] != null) kp.push({ k, lab, pts: Wt[k] * (H[k] - G[k]), tip, sgn: k === "s2d" });
-        kp.push({ lab: "Everything else", pts: xk - L.k - kp.reduce((a, z) => a + z.pts, 0), tip: "what the five don't explain of the K% fit's answer" });
-        b.kids(kp.map((z) => ({ lab: z.lab, his: z.k ? H[z.k] : null, lg: z.k ? G[z.k] : null, f: z.sgn ? sg1 : f1, pc: z.k ? pc({ whf: "nwhf", fpc: "nfpc", cstr: "ncstr", bb: "xbbf" }[z.k]) : null,
-          d: Math.round(100 * z.pts * perK) / 100, tip: `${z.tip} · ${sg1(z.pts)} K%` }))); } }
-    step("xBB%", xb, L.bb, (x) => x.toFixed(1), "xbbf", e2, "the walk rate his Strike%, 1st-pitch and 3-ball strike rates say he should have");
-    { const perB = Math.abs(xb - L.bb) > 1e-6 ? (e2 - e1) / (xb - L.bb) : 0, f1 = (x) => x.toFixed(1), sg1 = (x) => (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(1);
+      const sw = (stuffRates(p) || sr).xw, xf = foulChance(p);
+      if (perK) b.kids([["xWhiff%", sr.xw, X.xw, XKS.w.xw, "nwhf", "the pitch models' whiffs per swing, his pitches where he threw them"], ["xWhiff%, stuff alone", sw, X.xws, XKS.w.xs, null, "the same without location: his pitches' traits only"],
+                        ["xCalled Strike%", m.ncstr, X.xnc, XKS.w.nc, "ncstr", "expected called strikes per pitch"], ["xFouls / contact", xf, X.xnf, XKS.w.nf, "nfpc", "the foul model's share of contact that goes foul"]]
+        .filter((z) => z[1] != null && z[2] != null).map(([lab, h, l, w, k, tip]) => ({ lab, his: h, lg: l, f: f1, pc: k ? pc(k) : null, d: Math.round(100 * w * (h - l) * perK) / 100, tip: `${tip} · ${sg1(w * (h - l))} K%` }))); }
+    step("xBB%", xb, lb, (x) => x.toFixed(1), "xbbf", e2, "the walk rate his Strike%, 1st-pitch and 3-ball strike rates say he should have, counted at half its distance from the league's: about half of it carries over to the next season");
+    { const perB = Math.abs(xb - lb) > 1e-6 ? (e2 - e1) / (xb - lb) : 0, f1 = (x) => x.toFixed(1), sg1 = (x) => (x > 0 ? "+" : x < 0 ? "\u2212" : "") + Math.abs(x).toFixed(1);
       if (perB) {
         const bp = [];
         for (const [k, lab, tip] of [["strk", "Strike%", "strikes per pitch: −0.55 BB% a point"], ["fstrk", "1st-pitch Strike%", "first-pitch strikes: −0.03 BB% a point"], ["b3strk", "3-ball Strike%", "strikes with three balls: −0.23 BB% a point"]])
           if (m[k] != null && L[k] != null) bp.push({ k, lab, pts: XBBF[k] * (m[k] - L[k]), tip });
-        bp.push({ lab: "Everything else", pts: xb - L.bb - bp.reduce((a, z) => a + z.pts, 0), tip: "the formula's own league level against the league's BB%" });
+        { const d0 = xb - lb - bp.reduce((a, z) => a + z.pts, 0); if (Math.abs(d0 * perB) >= 0.005) bp.push({ lab: "Rounding", pts: d0, tip: "what rounding leaves" }); }
         b.kids(bp.map((z) => ({ lab: z.lab, his: z.k ? m[z.k] : null, lg: z.k ? L[z.k] : null, f: f1, pc: z.k ? pc(z.k) : null, d: Math.round(100 * z.pts * perB) / 100, tip: `${z.tip} · ${sg1(z.pts)} BB%` }))); } }
     step("Batted balls", mx, lmx, (x) => x.toFixed(3), "nmix", e3, "Mix xwOBA: what the ground balls and popups his stuff should get are worth on balls in play (lower is better)");
     if (c.nsh && Math.abs(r2(e4) - run) >= 0.005) step("Sample-size pull", null, null, (x) => x, null, e4, PULL_TIP(XSH, true));

@@ -1811,6 +1811,13 @@ is deploy-limited.
   - **Hard pull hitters** (top-third EV90 and Pull FB%, 269 pairs) ran 6.7 points over next season, now 5.2. About 5 of that is ordinary regression any high xwOBA has (next season = 0.73 × this one); beyond it they were 1.8 ± 1.9 over, now 0.8. Pushing the raw number to zero would underrate them for the season they had — don't.
   - **Paredes** 2022-26: .346 / .364 / .331 / .366 / .360 → .345 / .367 / .334 / .366 / .361; next-season lean −0.2 → −1.5 points, mean miss 22.7 → 23.0 (23.9 before 22 Dec). Soft pull hitters 0.9 → 0.8 under.
 
+* **xnERA purely stuff and expectations (Sean, 22 Dec 2026: "i want xnERA to be purely stuff related and expectations, is there a way to keep that?")**: the review found xnERA forecasting worse than nERA (next ERA r .350 against .409). Offered and refused by that ask: blending his actual K% / BB% in (.430). Built instead, with no strikeouts, walks, whiffs, hit batters or ERA of his in it:
+  - **xK%** (`XKS`, the Stuff side's bar / column / build-up and xnERA alike) = the league's K% + .426 xWhiff% + .382 stuff-only xWhiff% + .410 expected called strikes + .463 expected Foul% of contact, each against the league's; xBB% left it. Fitted to the next season's K%.
+  - **Walks**: xBB% (his strike rates: the one input read off what he threw rather than off a model) at half its distance from the league's (`XBW`, `xbHalf`); the xBB% bar itself is unchanged. **Hit batters**: the league's rate. Batted balls: the models' GB / PU as before. No sample-size pull, no beats-his-stuff credit.
+  - Every pitcher-season 2015-26, back-to-back 200+ BF (2,261 pairs, scratch `py/`): next ERA r .350 → **.387** (better in 10 of 11 seasons), next nERA .540 → **.632** (11 of 11); since 2021 .360 → .423 and .569 → .688, against nERA's .416 / .656. xK% → next K% .668 → .688. The spread is narrower (400+ BF sd .53 → .44): stuff alone separates pitchers less than results do. The Stuff models' folds have seen some of the following season's pitches, so expect live seasons a little under this.
+  - nERA re-tested the same day (K%, GB%, walk and popup pulls, the contact-by-profile slopes): nothing better than .002; left alone. Hitters' xwOBA: ~100 one-at-a-time changes, none worth taking.
+  - Regenerated: `hist/xngap.js` (the season table's xnERA), `hist/lg/*`.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
