@@ -4649,18 +4649,16 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pbfantband { border-top: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x border-box, var(--paper) !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard > .pgrule { display: block !important; height: var(--hstripeh) !important; margin-bottom: 0 !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard > .pgbar.stuck { border-bottom-color: transparent !important; }   /* the pinned bar's own line doubled the stripe's top one */
-  /* and nothing under a name: a title's, the Bio and Playing time boxes', a group of percentile bars', a group's in the Stats panel or in Settings ("do it
-     baseball reference style and just not have those lines be there below the headers of a table or section", the same day, after a stripe there with square
-     ends and with pointed ones). It sits right on what it names */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.hsech, .sbhead, .rollhd, .mkhomeh) { border-bottom: 0 !important; padding-bottom: 0 !important; margin-bottom: 8px !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead { margin-bottom: 0 !important; }   /* the block has a gap of its own */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead + .sbviews { margin-top: 4px !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfohd { border-bottom: 0 !important; background: none !important; padding: 12px 14px 0 !important; font: 700 19px/1.1 var(--display) !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view="mobile"] body #xboard .pbinfo .pbinfohd { padding: 12px 12px 0 !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfobd { padding-top: 7px !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbplbd { padding-top: 10px !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .svpct .svsecrule { display: none !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.czroles > h4.czgroup, .colgroup h4) { border-bottom: 0 !important; padding-bottom: 0 !important; font-weight: 700 !important; }
+  /* and a plain light blue line under a name, like the ones in the player's header: a title's, the Bio and Playing time boxes', a group of percentile bars', a
+     group's in the Stats panel or in Settings ("bring back the lines again everywhere we just removed them but instead of making them unc style let's just do them
+     as like a light blue", the same day, after the checkered stripe there and an hour with nothing) */
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.hsech, .sbhead, .rollhd, .mkhomeh) { border-bottom: 2px solid var(--uj) !important; padding-bottom: 5px !important; margin-bottom: 12px !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead { margin-bottom: 4px !important; }   /* the block's own gap is the other 8 */
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead + .sbviews { margin-top: 0 !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfohd { border-bottom: 2px solid var(--uj) !important; background: none !important; padding: 10px 14px 8px !important; font: 700 19px/1.1 var(--display) !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view="mobile"] body #xboard .pbinfo .pbinfohd { padding: 10px 12px 8px !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .svpct .svsecrule { fill: var(--uj) !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.czroles > h4.czgroup, .colgroup h4) { border-bottom: 1px solid var(--uj) !important; font-weight: 700 !important; }
   /* the thin lines in the player's header are the jersey's light blue, not gray ("let's not remove the grey bars on the player page header, maybe just make it a
      light blue instead of grey", 23 Dec 2026): over and under the year / MLB / Filters row, under the filter chips and between the groups of numbers */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar3 > .pgbrk { background: var(--uj) !important; }
