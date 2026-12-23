@@ -4649,16 +4649,13 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pbfantband { border-top: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x border-box, var(--paper) !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard > .pgrule { display: block !important; height: var(--hstripeh) !important; margin-bottom: 0 !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard > .pgbar.stuck { border-bottom-color: transparent !important; }   /* the pinned bar's own line doubled the stripe's top one */
-  /* and a plain light blue line under a name, like the ones in the player's header: a title's, the Bio and Playing time boxes', a group of percentile bars', a
-     group's in the Stats panel or in Settings ("bring back the lines again everywhere we just removed them but instead of making them unc style let's just do them
-     as like a light blue", the same day, after the checkered stripe there and an hour with nothing) */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.hsech, .sbhead, .rollhd, .mkhomeh) { border-bottom: 2px solid var(--uj) !important; padding-bottom: 5px !important; margin-bottom: 12px !important; }
+  /* and a plain navy line under a title and across the Bio and Playing time boxes, white on a dark page ("bring back the lines again everywhere we just removed
+     them but instead of making them unc style ...", then "make them the color they were prior to us making the checkered line change", the same day) */
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.hsech, .sbhead, .rollhd, .mkhomeh) { border-bottom: 2px solid var(--nwi) !important; padding-bottom: 5px !important; margin-bottom: 12px !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead { margin-bottom: 4px !important; }   /* the block's own gap is the other 8 */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead + .sbviews { margin-top: 0 !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfohd { border-bottom: 2px solid var(--uj) !important; background: none !important; padding: 10px 14px 8px !important; font: 700 19px/1.1 var(--display) !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfohd { border-bottom: 2px solid var(--nwi) !important; background: none !important; padding: 10px 14px 8px !important; font: 700 19px/1.1 var(--display) !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view="mobile"] body #xboard .pbinfo .pbinfohd { padding: 10px 12px 8px !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .svpct .svsecrule { fill: var(--uj) !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.czroles > h4.czgroup, .colgroup h4) { border-bottom: 1px solid var(--uj) !important; font-weight: 700 !important; }
   /* the thin lines in the player's header are the jersey's light blue, not gray ("let's not remove the grey bars on the player page header, maybe just make it a
      light blue instead of grey", 23 Dec 2026): over and under the year / MLB / Filters row, under the filter chips and between the groups of numbers */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar3 > .pgbrk { background: var(--uj) !important; }
