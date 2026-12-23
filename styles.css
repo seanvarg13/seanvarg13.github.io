@@ -4585,10 +4585,11 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar .pgctl, :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar .pgctl * { background: #1f2a44 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid #ffffff !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar .pgx { background: #1f2a44 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; border-color: #1f2a44 !important; }
-  /* the lines across the banner, under his name, over the Summary and over the draft room's 2027 boxes: the same stripe as .pgrule's under it, which pins with the
-     bar (they were thin and silver for an hour: "The thin grey lines can those be replaced with the double navy one", 22 Dec 2026) */
-  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar3 > .pgbrk { height: 0 !important; background: none !important; border-top: 6px double #1f2a44 !important; }
-  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard :is(.pbsum, .pbfantband) { border-top: 6px double #1f2a44 !important; }
+  /* the lines inside the banner, over and under the year / MLB / Filters row: thin and silver (the double stripe there was "too busy", 22 Dec 2026). The banner's
+     edges carry the stripe: the top bar's foot, .pgrule under the banner, which pins with the bar, and the draft room's between the Summary and his 2027 boxes */
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pgbar3 > .pgbrk { background: #cfd4dd !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pbsum { border-top-color: #cfd4dd !important; }
+  :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pbfantband { border-top: 6px double #1f2a44 !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard .pbsrow .sep { border-left-color: #cfd4dd !important; }
   :root[data-scheme="navywhite"]:not([data-dk]) body #xboard.xboard > .pgrule { display: block !important; height: 6px !important; margin-bottom: 0 !important; background: linear-gradient(#1f2a44 0 2px, #ffffff 2px 4px, #1f2a44 4px 6px) !important; }
   /* his tabs */
