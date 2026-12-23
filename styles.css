@@ -4647,23 +4647,22 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni] body #pitchboard .mkhist :is(.sbscroll, .brscroll) { border-color: var(--xl) !important; }
   :root[data-scheme="unc-main"][data-uni]:not([data-view="mobile"]) body .flawpage table.flawt tbody td:is(.ge, .f3) { border-right-color: var(--xl) !important; }   /* a computer's Movers and Bullpens: between the groups */
 }
-/* HOME, AND THE PLAYER PAGE'S BOXES: every table is a box like Bio and Playing time (Sean, 23 Dec 2026, A of three mockups, then "yeah do the split too": hitters and pitchers each in their own):
+/* HOME: every table is a box like Bio and Playing time (Sean, 23 Dec 2026, A of three mockups, then "yeah do the split too": hitters and pitchers each in their own):
    its name on the box's own paper, the checkered stripe under it closed by the sides, one row of column names, the players. The names are light blue with a navy edge
    ("can those be light blue with dark blue border"). --hhp the head's paper, --hht the name on it, --hhn the note and the link, --hnb the row of column names,
-   --hnt its type; --hfr the box's outline, --hxl a table's line, --hln the one between two rows. The rules that name #xboard too are the player page's boxes (.tbx),
-   whose own block is the last but one of this file */
+   --hnt its type; --hfr the box's outline, --hxl a table's line, --hln the one between two rows */
 @layer now {
-  :is(#hub.home, #xboard) { --hhp: var(--band2, var(--accent-2)); --hht: var(--band2-type, #ffffff); --hhn: color-mix(in srgb, var(--hht) 84%, var(--hhp)); --hnb: var(--band2, var(--accent-2)); --hnt: var(--band2-type, #ffffff);
+  #hub.home { --hhp: var(--band2, var(--accent-2)); --hht: var(--band2-type, #ffffff); --hhn: color-mix(in srgb, var(--hht) 84%, var(--hhp)); --hnb: var(--band2, var(--accent-2)); --hnt: var(--band2-type, #ffffff);
     --hfr: var(--nvl, var(--nv, var(--xl, #13294b))); --hxl: var(--xl, #1c1c1c); --hln: var(--hh, var(--hair)); --hpd: 12px; }
   #hub.home { max-width: 1180px !important; margin: 0 auto !important; padding: 20px 0 28px !important; }
-  :root[data-uni] :is(#hub.home, #xboard) { --hhp: var(--hpap); --hht: var(--hink); --hhn: var(--hmut); --hnb: var(--uj); --hnt: #ffffff; }
-  :root[data-scheme="unc-main"] :is(#hub.home, #xboard) { --hht: var(--uj); }
-  :root[data-scheme="cowboys"][data-dk] :is(#hub.home, #xboard) { --hhp: var(--paper); --hht: #ffffff; --hhn: #c3cad8; }   /* its headers stay navy on a dark page, Bio's too */
-  :root[data-scheme="custom"] :is(#hub.home, #xboard) { --hhp: var(--tbl, var(--paper, var(--surface))); --hht: var(--heading, var(--ink)); --hhn: var(--muted); --hfr: var(--xlt, var(--xl)); --hxl: var(--xlt, var(--xl)); --hln: var(--xl); }   /* the customizer's own picks, down here and at the end */
-  :root[data-view="mobile"] :is(#hub.home, #xboard) { --hpd: 10px; }
+  :root[data-uni] #hub.home { --hhp: var(--hpap); --hht: var(--hink); --hhn: var(--hmut); --hnb: var(--uj); --hnt: #ffffff; }
+  :root[data-scheme="unc-main"] #hub.home { --hht: var(--uj); }
+  :root[data-scheme="cowboys"][data-dk] #hub.home { --hhp: var(--paper); --hht: #ffffff; --hhn: #c3cad8; }   /* its headers stay navy on a dark page, Bio's too */
+  :root[data-scheme="custom"] #hub.home { --hhp: var(--tbl, var(--paper, var(--surface))); --hht: var(--heading, var(--ink)); --hhn: var(--muted); --hfr: var(--xlt, var(--xl)); --hxl: var(--xlt, var(--xl)); --hln: var(--xl); }   /* the customizer's own picks, down here and at the end */
+  :root[data-view="mobile"] #hub.home { --hpd: 10px; }
   :root[data-view="mobile"] #hub.home { padding: 14px 2px 20px !important; }   /* the player page's 12px at the sides */
   #hub .hc { margin: 0 !important; }
-  :is(#hub .hc, #xboard#xboard .tbx) { min-width: 0 !important; background: var(--paper, var(--surface)) !important; border: 2px solid var(--hfr) !important; border-radius: 0 !important; box-shadow: 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
+  #hub .hc { min-width: 0 !important; background: var(--paper, var(--surface)) !important; border: 2px solid var(--hfr) !important; border-radius: 0 !important; box-shadow: 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
   /* the hitters' box and the pitchers' under it, closer together on a phone than two sections are; side by side only where both tables keep their names whole:
      the narrow ones from 800px, the two broad pairs (.wide) from 1130; from 1200 the three middle pairs are columns, hitters across one row and pitchers across the next */
   #hub :is(.hgrid, .hpair) { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 24px !important; align-items: start !important; }
@@ -4675,23 +4674,23 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
     :root:not([data-view="mobile"]) #hub .hgrid { grid-template: auto auto / repeat(3, minmax(0, 1fr)) !important; grid-auto-flow: column !important; }
     :root:not([data-view="mobile"]) #hub .hgrid > .hpair { display: contents !important; }
   }
-  :root[data-flat] :is(#hub .hc, #xboard#xboard .tbx) { border-color: transparent !important; box-shadow: none !important; }
-  /* the head: the name, a note and a link, and the line under it that a player's boxes have */
-  :is(#hub .hcb, #xboard#xboard .tbx > :is(.sbhead, .rollhd)) { display: flex !important; align-items: baseline !important; gap: 10px !important; padding: 10px var(--hpd) 8px !important; background: var(--hhp) !important; border-bottom: 2px solid var(--stripe-line, var(--hfr)) !important; }
-  :root[data-uni] :is(#hub .hcb, #xboard#xboard .tbx > :is(.sbhead, .rollhd)) { border-bottom: 4px double var(--ust) !important; }
-  :root[data-scheme="cowboys"][data-dk] :is(#hub .hcb, #xboard#xboard .tbx > :is(.sbhead, .rollhd)) { border-bottom-color: var(--xl) !important; }
-  :root[data-scheme="unc-main"][data-uni] :is(#hub .hcb, #xboard#xboard .tbx > :is(.sbhead, .rollhd)) { border-bottom: var(--tstripeh) solid transparent !important; background: var(--tstripe) 0 100% / auto var(--tstripeh) repeat-x border-box, var(--hhp) !important; }
+  :root[data-flat] #hub .hc { border-color: transparent !important; box-shadow: none !important; }
+  /* the head: the name, a note and a link, and the line under it that Bio and Playing time have */
+  #hub .hcb { display: flex !important; align-items: baseline !important; gap: 10px !important; padding: 10px var(--hpd) 8px !important; background: var(--hhp) !important; border-bottom: 2px solid var(--stripe-line, var(--hfr)) !important; }
+  :root[data-uni] #hub .hcb { border-bottom: 4px double var(--ust) !important; }
+  :root[data-scheme="cowboys"][data-dk] #hub .hcb { border-bottom-color: var(--xl) !important; }
+  :root[data-scheme="unc-main"][data-uni] #hub .hcb { border-bottom: var(--tstripeh) solid transparent !important; background: var(--tstripe) 0 100% / auto var(--tstripeh) repeat-x border-box, var(--hhp) !important; }
   #hub .hcb h2 { white-space: nowrap !important; }
-  :is(#hub .hcb h2, #xboard#xboard .tbx > :is(.sbhead, .rollhd) > :is(.sbtitle, .rollname)) { margin: 0 !important; font: 700 24px/1.05 var(--display) !important; letter-spacing: 0 !important; color: var(--hht) !important; -webkit-text-fill-color: var(--hht) !important; }
-  :root[data-view="mobile"] :is(#hub .hcb h2, #xboard#xboard .tbx > :is(.sbhead, .rollhd) > :is(.sbtitle, .rollname)) { font-size: 22px !important; }
-  :root[data-scheme="unc-main"] :is(#hub .hcb h2, #xboard#xboard .tbx > :is(.sbhead, .rollhd) > :is(.sbtitle, .rollname)) { letter-spacing: .02em !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; }
+  #hub .hcb h2 { margin: 0 !important; font: 700 24px/1.05 var(--display) !important; letter-spacing: 0 !important; color: var(--hht) !important; -webkit-text-fill-color: var(--hht) !important; }
+  :root[data-view="mobile"] #hub .hcb h2 { font-size: 22px !important; }
+  :root[data-scheme="unc-main"] #hub .hcb h2 { letter-spacing: .02em !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; }
   #hub .hcb > span { flex: 0 1 auto !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; font-size: 13px !important; color: var(--hhn) !important; }
-  :is(#hub .hcb .hcl, #xboard#xboard .tbx > .sbhead > .sblink) { flex: none !important; margin: -8px 0 !important; padding: 8px 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font: 400 13px/1.4 var(--body) !important; color: var(--hhn) !important; text-decoration: underline !important; text-decoration-thickness: 1px !important; text-underline-offset: 3px !important; white-space: nowrap !important; cursor: pointer !important; }
-  :root[data-uni] :is(#hub .hcb .hcl, #xboard#xboard .tbx > .sbhead > .sblink) { color: var(--hink) !important; }
-  :root[data-scheme="cowboys"][data-dk] :is(#hub .hcb .hcl, #xboard#xboard .tbx > .sbhead > .sblink) { color: #ffffff !important; }
-  :root[data-uni="unc"] :is(#hub .hcb .hcl, #xboard#xboard .tbx > .sbhead > .sblink) { text-decoration-color: var(--uj) !important; text-decoration-thickness: 1.5px !important; }
-  #hub#hub .hcb > :not(.hcl) + .hcl { margin-left: auto !important; }
-  :is(#hub .hcb .hcl, #xboard#xboard .tbx > .sbhead > .sblink):hover { text-decoration-thickness: 2px !important; }
+  #hub .hcb .hcl { flex: none !important; margin: -8px 0 !important; padding: 8px 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font: 400 13px/1.4 var(--body) !important; color: var(--hhn) !important; text-decoration: underline !important; text-decoration-thickness: 1px !important; text-underline-offset: 3px !important; white-space: nowrap !important; cursor: pointer !important; }
+  :root[data-uni] #hub .hcb .hcl { color: var(--hink) !important; }
+  :root[data-scheme="cowboys"][data-dk] #hub .hcb .hcl { color: #ffffff !important; }
+  :root[data-uni="unc"] #hub .hcb .hcl { text-decoration-color: var(--uj) !important; text-decoration-thickness: 1.5px !important; }
+  #hub .hcb > :not(.hcl) + .hcl { margin-left: auto !important; }
+  #hub .hcb .hcl:hover { text-decoration-thickness: 2px !important; }
   /* its table */
   #hub .hcx > .hnote { margin: 0 !important; padding: 10px var(--hpd) !important; font-size: 13px !important; color: var(--muted) !important; }
   #hub#hub .htab { width: 100% !important; margin: 0 !important; table-layout: fixed !important; border-collapse: separate !important; border-spacing: 0 !important; font: 400 13px/1.3 var(--body) !important; font-variant-numeric: tabular-nums !important; color: var(--ink) !important; background: none !important; }
@@ -4713,11 +4712,11 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #hub#hub#hub .htab td.up { padding-left: 2px !important; font-weight: 600 !important; color: var(--delta-ink, #c8102e) !important; text-overflow: clip !important; }
   #hub#hub#hub .htab :is(th, td):last-child { padding-right: var(--hpd) !important; }
   #hub#hub .htab td.heat { font-weight: 700 !important; }
-  :root[data-tbl] :is(#hub .hc, #xboard#xboard .tbx), :root[data-tbl] #hub#hub .htab tbody tr:not(._._) { background: var(--tbl) !important; }
+  :root[data-tbl] #hub .hc, :root[data-tbl] #hub#hub .htab tbody tr:not(._._) { background: var(--tbl) !important; }
   :root[data-tbl] #hub#hub#hub .htab td:not(.heat) { background: none !important; color: var(--tbl-ink) !important; }
   :root[data-sorthd] #hub#hub .htab thead tr > th.heat { background: var(--sorthd) !important; color: var(--sorthd-ink) !important; -webkit-text-fill-color: var(--sorthd-ink) !important; }
-  :root[data-ref] :is(#hub .hcb .hcl, #xboard#xboard .tbx > .sbhead > .sblink) { color: var(--ref) !important; }
-  :root[data-refbold] :is(#hub .hcb .hcl, #xboard#xboard .tbx > .sbhead > .sblink) { font-weight: 700 !important; }
+  :root[data-ref] #hub .hcb .hcl { color: var(--ref) !important; }
+  :root[data-refbold] #hub .hcb .hcl { font-weight: 700 !important; }
   /* the off-season's three ways in */
   #hub .hpz { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
   #hub .hpz a { display: grid !important; gap: 2px !important; align-content: start !important; padding: 12px 15px !important; color: var(--ink) !important; text-decoration: none !important; }
@@ -4728,76 +4727,70 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-view="mobile"] #hub .hpz b { font-size: 18px !important; }
   #hub .hpz span { font-size: 12.5px !important; line-height: 1.35 !important; color: var(--muted) !important; }
 }
-/* THE PLAYER PAGE: every table is a box (Sean, 23 Dec 2026, of home's: "is there any way we can do something similar with the tables on the player pages?"): the season
-   table and the projections, and every table in the tabs. Its name on the head, the checkered stripe closed by the sides, its bars, the table from side to side, what
-   explains it at the foot. The frame, the head and the colors are home's (:is(#hub .hc, … .tbx), in the block above). A box is .tbx: its head first, .sbhead or
-   .rollhd, then .sbviews, .brscroll or .sbscroll, .note. .tbset is a column of boxes; .tbpair puts them two abreast on a computer, .tbwide takes the whole row */
+/* THE PLAYER PAGE (Sean, 23 Dec 2026: its tables stood in boxes like home's for an afternoon, then "lets get rid of the boxes outlining the table stuff"): a table stands open.
+   Its name over it with the thin gray line, its bars, the table in its own navy lines from side to side, what explains it under that. That's a .tbx: the head first, .sbhead or
+   .rollhd, then .sbviews, .brscroll or .sbscroll, .note. .tbset is a column of them; .tbpair puts them two abreast on a computer, .tbwide takes the whole row. Bio, Playing
+   time and Workload are boxes still */
 @layer now {
-  #xboard#xboard .tbx { display: block !important; max-width: none !important; margin-top: 0 !important; margin-bottom: 0 !important; padding: 0 !important; overflow: visible !important; }
-  #xboard#xboard .sblock.tbx { margin-top: 24px !important; }
-  :root[data-view="mobile"] #xboard#xboard .sblock.tbx { margin-left: 12px !important; margin-right: 12px !important; }
-  /* the head: a note that doesn't fit beside the name goes under it */
-  #xboard#xboard .tbx > :is(.sbhead, .rollhd) { flex-wrap: wrap !important; justify-content: flex-start !important; gap: 3px 10px !important; margin: 0 !important; }
-  #xboard#xboard .tbx > :is(.sbhead, .rollhd) > .rollsub { margin: 0 !important; padding: 0 !important; font: 400 13px/1.35 var(--body) !important; color: var(--hhn) !important; text-align: left !important; }
-  #xboard#xboard .tbx > .sbhead > .sbtitle + .sblink { margin-left: auto !important; }
+  #xboard#xboard .tbx:not(.sblock), #xboard#xboard :is(.yoybox, .springbr, .fantbox) { display: block !important; max-width: none !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+  /* the name, and a note that goes under it when it doesn't fit beside it */
+  #xboard#xboard :is(.tbx:not(.sblock), .yoybox, .springbr, .fantsec) > .rollhd { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; justify-content: flex-start !important; gap: 3px 10px !important; margin: 0 0 14px !important; }
+  #xboard#xboard :is(.tbx:not(.sblock), .yoybox, .springbr, .fantsec) > .rollhd > :is(.rollname, .rollsub) { margin: 0 !important; }
+  #xboard#xboard .tbx > .rollhd > .rollsub { padding: 0 !important; font: 400 13px/1.35 var(--body) !important; text-align: left !important; }
   /* its bars, side by side on a computer */
-  #xboard#xboard .tbx > .sbviews { display: inline-flex !important; vertical-align: top !important; box-sizing: border-box !important; width: auto !important; max-width: calc(100% - 2 * var(--hpd)) !important; margin: 10px 0 0 var(--hpd) !important; box-shadow: none !important; }
-  :root[data-view="mobile"] #xboard#xboard .tbx > .sbviews { display: flex !important; }
-  /* the table: the box's sides are its sides, so it draws a top line only under a bar and a bottom one only over a note */
-  #xboard#xboard .tbx > :is(.sbscroll, .brscroll) { width: 100% !important; max-width: 100% !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; overflow-x: auto !important; overflow-y: hidden !important; }
-  #xboard#xboard .tbx > .sbviews + :is(.sbscroll, .brscroll) { margin-top: 10px !important; }
+  #xboard#xboard .tbx > .sbviews { display: inline-flex !important; vertical-align: top !important; box-sizing: border-box !important; width: auto !important; max-width: 100% !important; margin: 0 12px 14px 0 !important; }
+  :root[data-view="mobile"] #xboard#xboard .tbx > .sbviews { display: flex !important; margin: 0 0 12px !important; }
+  /* the table, as wide as its column; its frame is a pixel outside it, and the tab cuts off what's past its sides */
+  #xboard#xboard .tbx > :is(.sbscroll, .brscroll) { width: 100% !important; max-width: 100% !important; margin: 0 !important; }
+  #xboard#xboard .btabbody .tbx > :is(.sbscroll, .brscroll) { width: calc(100% - 2px) !important; margin: 0 1px !important; }
   #xboard#xboard .tbx > :is(.sbscroll, .brscroll) > table.sbt { width: 100% !important; margin: 0 !important; }
-  #xboard#xboard .tbx > :is(.sbhead, .rollhd) + :is(.sbscroll, .brscroll) > table.sbt > thead > tr:first-child > :is(td, th):not(.gapc) { box-shadow: inset 0 -1px 0 0 var(--xl) !important; }
-  #xboard#xboard .tbx > :is(.sbscroll, .brscroll):last-child > table.sbt > tbody > tr:last-child > :is(td, th) { box-shadow: none !important; }
   #xboard#xboard .btabbody .tbx table.sbt.brt > tbody > tr:not(:last-child) > .f1 { box-shadow: none !important; }   /* the frozen name's line, one pixel like the rest */
-  /* what's in it besides: notes, the season table's key, a build-up's marked numbers (words beside the row until now, outside the table), bars, a button */
-  #xboard#xboard .tbx > :is(.note, .sbkey, .kmarks) { max-width: 80ch !important; margin: 0 !important; padding: 9px var(--hpd) 10px !important; }
-  #xboard#xboard .tbx > .kmarks + .note { padding-top: 0 !important; }
-  :root:not([data-view="mobile"]) #xboard#xboard .tbx > .sbkey { max-width: none !important; }
+  /* what's under it: notes, a build-up's marked numbers (words beside the row once, with no room for them two abreast), bars, a button */
+  #xboard#xboard .tbx:not(.sblock) > :is(.note, .kmarks) { max-width: 80ch !important; margin: 0 !important; padding: 10px 0 0 !important; }
   #xboard#xboard .tbx > .kmarks { display: flex !important; flex-wrap: wrap !important; gap: 4px 16px !important; font-size: 12.5px !important; color: var(--ink) !important; }
   #xboard#xboard .tbx > .kmarks .kmk { display: inline-flex !important; align-items: center !important; gap: 6px !important; white-space: nowrap !important; }
   #xboard#xboard .tbx > .kmarks .kmsw { display: inline-block !important; width: 13px !important; height: 13px !important; border: 1px solid rgba(0,0,0,.18) !important; box-sizing: border-box !important; }
   #xboard#xboard .tbx table.sbt.kbuild td.krk.kexp::after { content: none !important; }
-  #xboard#xboard .tbx > :is(.pcttab, .mixgrid) { margin: 0 !important; padding: 10px var(--hpd) !important; }
-  #xboard#xboard .tbx > .btn { margin: 10px var(--hpd) !important; }
-  /* a tab's boxes, 24px apart, 16 on a phone; two abreast from the width where both tables fit */
-  #xboard#xboard .tbset { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 24px !important; align-items: start !important; }
-  :root[data-view="mobile"] #xboard#xboard .tbset { gap: 16px !important; }
+  #xboard#xboard .tbx > :is(.pcttab, .mixgrid) { margin: 0 !important; padding: 0 !important; }
+  #xboard#xboard .tbx > .btn { margin: 12px 0 0 !important; }
+  /* a tab's tables; two abreast from the width where both fit */
+  #xboard#xboard .tbset { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 36px 32px !important; align-items: start !important; }
+  :root[data-view="mobile"] #xboard#xboard .tbset { gap: 30px !important; }
   #xboard#xboard .tbset > .note { grid-column: 1 / -1 !important; margin: 0 !important; }
   #xboard#xboard .tbset > .bbqtab { display: contents !important; }   /* Batted balls: the mix, its bars beside it, the seasons under both */
   #xboard#xboard .tbset > .bbqtab > .pctcols { margin: 0 !important; padding: 0 !important; }
   @media (min-width: 1180px) {
     :root:not([data-view="mobile"]) #xboard#xboard .tbset.tbpair { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     :root:not([data-view="mobile"]) #xboard#xboard .tbpair .tbwide { grid-column: 1 / -1 !important; }
-    :root:not([data-view="mobile"]) #xboard#xboard .tbset:not(.tbpair) > .kbox { width: calc(50% - 12px) !important; }
+    :root:not([data-view="mobile"]) #xboard#xboard .tbset:not(.tbpair) > .kbox { width: calc(50% - 16px) !important; }
     :root:not([data-view="mobile"]) #xboard#xboard .tbpair > .bbqtab > .pctcols { grid-template-columns: minmax(0, 1fr) !important; }
     /* the xwOBA tab: the two build-ups down the left, the parks beside them */
     :root:not([data-view="mobile"]) #xboard#xboard .xwtab { grid-template-rows: auto 1fr !important; }
     :root:not([data-view="mobile"]) #xboard#xboard .xwtab > .kbox { grid-column: 1 !important; }
     :root:not([data-view="mobile"]) #xboard#xboard .xwtab > .pwbox { grid-column: 2 !important; grid-row: 1 / span 2 !important; }
-    :root:not([data-view="mobile"]) #xboard#xboard .fantbox { max-width: none !important; }
   }
-  /* Year over year's line and Fantasy's two headings stand over boxes, open, with the thin gray line; the note right after the name */
-  #xboard#xboard :is(.yoybox, .springbr, .fantbox) { padding: 0 !important; overflow: visible !important; }
-  #xboard#xboard :is(.yoybox, .springbr, .fantsec) > .rollhd { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; justify-content: flex-start !important; gap: 3px 10px !important; margin: 0 0 14px !important; }
-  #xboard#xboard :is(.yoybox, .springbr, .fantsec) > .rollhd > :is(.rollname, .rollsub) { margin: 0 !important; }
+  /* Year over year's line, with its tables under it; Fantasy's boxes */
   #xboard#xboard :is(.yoybox, .springbr) > .sbviews, #xboard#xboard .fantbox > .fanttop { margin: 0 0 14px !important; }
   #xboard#xboard :is(.yoybox, .springbr) > .note { max-width: 80ch !important; margin: 16px 0 0 !important; }
   #xboard#xboard .fantsec .outline27 { margin-bottom: 0 !important; }
-  /* a folded section is a closed box */
-  #xboard#xboard .tabfold { margin: 16px 0 0 !important; padding: 0 !important; border: 0 !important; }
-  #xboard#xboard .tabfold > summary { display: flex !important; align-items: center !important; gap: 8px !important; padding: 9px var(--hpd) 8px !important; background: var(--hhp) !important; border: 2px solid var(--hfr) !important; box-shadow: 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; font: 700 20px/1.1 var(--display) !important; color: var(--hht) !important; -webkit-text-fill-color: var(--hht) !important; }
-  :root[data-flat] #xboard#xboard .tabfold > summary { border-color: transparent !important; box-shadow: none !important; }
-  #xboard#xboard .tabfold[open] > summary { margin-bottom: 16px !important; }
+  /* the percentiles' name, first thing in their own tab */
+  #xboard#xboard > .ptabs + .pcthd { margin-top: 26px !important; padding-top: 0 !important; }
+  /* a folded section is a name with the same line */
+  #xboard#xboard .tabfold { margin: 30px 0 0 !important; padding: 0 !important; border: 0 !important; }
+  #xboard#xboard .tabfold + .tabfold { margin-top: 18px !important; }
+  #xboard#xboard .tabfold[open] + .tabfold { margin-top: 36px !important; }
+  #xboard#xboard .tabfold > summary { display: flex !important; align-items: center !important; gap: 8px !important; padding: 0 0 7px !important; border: 0 !important; border-bottom: 1px solid var(--hh, var(--hair)) !important; background: none !important; box-shadow: none !important; font: 700 20px/1.1 var(--display) !important; }
+  #xboard#xboard .tabfold[open] > summary { margin-bottom: 18px !important; }
   /* a filter that's on, at the top of his header ("Jun 1 – Sep 27 ×"), is dressed as what's picked: light blue in a navy outline, white letters with a navy edge ("Make it so it
      is navy outline, light blue fill, white text with navy outline inside", 23 Dec 2026) */
   :root[data-uni] #xboard#xboard .pgchiprow .fchip { height: 30px !important; padding: 0 2px 0 10px !important; gap: 0 !important; background: var(--uj) !important; border: 2px solid var(--uo) !important; border-radius: 0 !important; font: 600 16px/1 var(--display) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   :root[data-uni] #xboard#xboard .pgchiprow .fchipx { align-self: stretch !important; padding: 0 9px !important; font: 600 19px/1 var(--display) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   :root[data-scheme="unc-main"] #xboard#xboard .pgchiprow .fchip { border-color: #13294b !important; -webkit-text-stroke: .12em #13294b !important; paint-order: stroke fill !important; letter-spacing: .03em !important; }
-  /* Bio: his whole name in the titles' lettering ("make the player name bold text in the player bio box be the same light blue navy outline style too"); Bio's name and
-     Playing time's are the size of the boxes' under them */
-  #xboard#xboard .pbinfo .pbinfohd { padding: 10px var(--hpd) 8px !important; font: 700 24px/1.05 var(--display) !important; }
-  :root[data-view="mobile"] #xboard#xboard .pbinfo .pbinfohd { font-size: 22px !important; }
+  /* the Filters window's own ×, which clears the dates: it was white on almost white, and 13px wide on a phone */
+  .phmodal .unadd { flex: none !important; width: 28px !important; height: 28px !important; border: 1px solid var(--uo, var(--ink)) !important; background: transparent !important; font: 400 17px/1 var(--body) !important; color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
+  /* Bio: his whole name in the titles' lettering ("make the player name bold text in the player bio box be the same light blue navy outline style too") */
+  #xboard#xboard .pbinfo .pbinfohd { padding: 10px 12px 8px !important; font: 700 24px/1.05 var(--display) !important; }
+  :root[data-view="mobile"] #xboard#xboard .pbinfo .pbinfohd { padding: 10px 10px 8px !important; font-size: 22px !important; }
   #xboard#xboard .pbinfo .pbfull { margin-bottom: 4px !important; font: 700 19px/1.15 var(--display) !important; letter-spacing: 0 !important; }
   :root[data-scheme="unc-main"] #xboard#xboard .pbinfo .pbfull { color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
 }
