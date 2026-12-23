@@ -188,7 +188,8 @@ def restamp():
     html = re.sub(r'\?v=[0-9a-f]{10}"', '"', html)
     with open("index.html", "w") as f:
         f.write(html)
-    wanted = [r for r in TOP if os.path.exists(r)] + sorted(f"hist/{n}" for n in os.listdir("hist") if n.endswith((".js", ".js.gz")))
+    fonts = sorted(f"fonts/{n}" for n in os.listdir("fonts") if n.endswith(".woff2")) if os.path.isdir("fonts") else []
+    wanted = [r for r in TOP if os.path.exists(r)] + fonts + sorted(f"hist/{n}" for n in os.listdir("hist") if n.endswith((".js", ".js.gz")))
     ver = {rel: sha1(rel)[:10] for rel in wanted}
     # the career files' buckets (hist/c/, hist/m/ — 128 files each; 28 Oct 2026) take one version a folder, the hash of every bucket's hash,
     # which app.js's vsrc reads for a bucket; an entry apiece would weigh the page down. The league files (hist/lg/<season>.js) are few and

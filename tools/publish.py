@@ -44,7 +44,7 @@ def say(msg):
 
 def sync():
     """Mirror the site files (not the build scripts or caches) into the deploy folder."""
-    for sub in ("hist", "hist/c", "hist/m", "hist/lg", "icons"):
+    for sub in ("hist", "hist/c", "hist/m", "hist/lg", "icons", "fonts"):
         os.makedirs(os.path.join(DEPLOY, sub), exist_ok=True)
     try:                                                   # a finished season's day / arsenal files go up gzipped (pack_hist.py,
         import pack_hist                                   # 20 Oct 2026), so the site stays under GitHub Pages' 1 GB
@@ -65,6 +65,10 @@ def sync():
         for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
             if name.endswith(".js"):
                 wanted[f"hist/{sub}/{name}"] = os.path.join(d, name)
+    d = os.path.join(HERE, "fonts")                        # the type (23 Dec 2026); without the folder styles.css falls back to Google's copies
+    for name in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if name.endswith(".woff2"):
+            wanted["fonts/" + name] = os.path.join(d, name)
     copied = 0
     for rel, src in wanted.items():
         dst = os.path.join(DEPLOY, rel)

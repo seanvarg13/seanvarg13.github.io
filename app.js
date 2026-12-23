@@ -5386,7 +5386,6 @@
       segOf("Tables", [["bref", "Baseball-Reference"], ["classic", "Classic"]], window.DRAFT_TABLES.get(), (v) => {
         window.DRAFT_TABLES.set(v); for (const k in headFont) delete headFont[k]; statColsMemo.clear(); renderSettings(); }));
     // type: one line per font, set in that font
-    T.preloadFonts();
     const fg = el("div", "fonts");
     for (const [id, f] of Object.entries(T.fonts)) {
       const b = el("button", "fontcard"); b.type = "button"; b.title = f.blurb || ""; b.setAttribute("aria-pressed", String(id === cur.font));

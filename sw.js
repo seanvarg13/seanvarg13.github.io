@@ -5,7 +5,8 @@
 //     from the cache first and fetched only on a miss, the copy kept (a day file's stream and a gzipped past season included);
 //   * the page itself (index.html, with or without the ?b= a build reload adds) is network first — a reload after a publish must see the new
 //     stamps — and the cached copy is the fallback, so the home-screen app opens offline on the last page it saw;
-//   * everything else (build.json, MLB's API, the fonts) goes straight through.
+//   * everything else (build.json, MLB's API) goes straight through.
+// The fonts (fonts/, 23 Dec 2026) are versioned files too, and never trimmed: without them the tab names of an app opened offline ran into each other.
 // One cache: one copy a file (a new build's stamp retires the old one), trimmed to the newest KEEP entries, and a copy that won't fit (iOS's
 // quota) is just not kept.
 const CACHE = "seans-site-v1", KEEP = 160;
@@ -39,6 +40,6 @@ async function put(c, r, res) {
   try {
     const ks = await c.keys(), path = typeof r === "string" ? null : new URL(r.url).pathname;
     for (const k of ks) if (path && k.url !== r.url && new URL(k.url).pathname === path) await c.delete(k);   // one copy a file: a new build's stamp retires the old one (a day file is 12-17 MB)
-    const left = await c.keys(); for (const k of left.slice(0, Math.max(0, left.length - KEEP))) await c.delete(k);   // and the newest KEEP of the rest
+    const left = (await c.keys()).filter((k) => !/\/fonts\//.test(k.url)); for (const k of left.slice(0, Math.max(0, left.length - KEEP))) await c.delete(k);   // and the newest KEEP of the rest
   } catch (e) {} finally { trimming = false; }
 }
