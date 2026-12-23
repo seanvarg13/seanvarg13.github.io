@@ -2250,7 +2250,7 @@
     // white ink on anything darker than a mid tone (the mid reds from ~70th and the blues from ~30th), dark on the pale ends and the teal
     // middle — by contrast ratio alone dark ink won on the mid reds and Sean couldn't read it (6 Oct 2026: "black on dark red")
     const ink = lum(fill) < 0.35 ? white : dark;
-    const s = { bg: `rgb(${fill.join(",")})`, fg: `rgb(${ink.join(",")})` };
+    const s = { bg: `rgb(${fill.join(",")})`, fg: ink === white ? "rgb(255,255,255)" : "var(--hk, rgb(21,24,26))" };   /* --hk: navy in the UNC pair */
     colorCache.set(p, s);
     return s;
   }
@@ -2311,7 +2311,7 @@
   function paintBar(node, pct) {
     if (pct == null) return;
     const bg = savantStyle(pct).bg, c = bg.match(/\d+/g).map(Number), dark = [21, 24, 26];
-    node.style.background = bg; node.style.color = contrast(c, dark) >= contrast(c, [255, 255, 255]) ? "rgb(21,24,26)" : "#fff";
+    node.style.background = bg; node.style.color = contrast(c, dark) >= contrast(c, [255, 255, 255]) ? "var(--hk, rgb(21,24,26))" : "#fff";
   }
 
   /* ---------- formatting ---------- */
@@ -5345,6 +5345,16 @@
       for (const [v, l] of opts) { const b = el("button", "segbtn", l); b.type = "button"; b.setAttribute("aria-pressed", String(v === on)); b.addEventListener("click", () => pick(v)); seg.append(b); }
       return seg;
     };
+    {   // the uniforms (Sean, 22 Dec 2026: "do two versions UNC Main and UNC Alternate ... and save the current color scheme as Cowboys")
+      const grid = el("div", "unipick");
+      for (const k of ["unc-main", "unc-alt", "cowboys"]) {
+        const b = el("button", "uniopt" + (cur.scheme === k ? " on" : "")), two = (cls, x, y) => { const i = el("i", cls); i.append(el("em", null, x), el("em", null, y)); return i; };
+        b.type = "button"; b.dataset.k = k; b.setAttribute("aria-pressed", String(cur.scheme === k));
+        b.append(el("i", "unitop"), two("unihead", "Player", "xwOBA"), two("unirow", "Yordan Alvarez", ".422"), two("unirow", "Juan Soto", ".390"), el("span", null, T.schemes[k].name));
+        b.addEventListener("click", () => { T.set({ scheme: k }); renderSettings(); }); grid.append(b);
+      }
+      row("Color scheme", null, grid);
+    }
     customizer(row, segOf, T, cur);   /* the ready-made schemes' swatches are gone (Sean, 1 Nov 2026: "get rid of the ready made schemes") */
     row("Light or dark", null, segOf("Light or dark", [["system", "Match device"], ["light", "Light"], ["dark", "Dark"]], cur.theme, (v) => { T.set({ theme: v }); renderSettings(); }));
     
@@ -5894,7 +5904,7 @@
        ["xwOBA", "", "The batted-ball model's xwOBA on them: each ball in play priced by its speed, angle and direction, strikeouts and walks at their value"],
        ["vs all", "", "That xwOBA minus his xwOBA on every pitch, in wOBA points: what this group costs him (−) or gives him (+)"]]);
     wrap.querySelector("tr.over th").classList.add("f1");
-    const signStyle = (d) => { const t = Math.min(1, Math.abs(d) / 60), mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * t)); const c = mix([214, 212, 206], d > 0 ? [216, 33, 41] : [54, 97, 173]); return { bg: `rgb(${c.join(",")})`, fg: t > (d > 0 ? 0.25 : 0.45) ? "#fff" : "rgb(21,24,26)" }; };
+    const signStyle = (d) => { const t = Math.min(1, Math.abs(d) / 60), mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * t)); const c = mix([214, 212, 206], d > 0 ? [216, 33, 41] : [54, 97, 173]); return { bg: `rgb(${c.join(",")})`, fg: t > (d > 0 ? 0.25 : 0.45) ? "#fff" : "var(--hk, rgb(21,24,26))" }; };
     const cell = (txt, k) => { const td = el("td", null, txt); if (k && pct[k] != null) heatTd(td, pct[k]); return td; };
     const row = (lab, a, k, tot, base, cls) => {
       const tr = el("tr", cls || null), x = xw(a), w = wo(a), h = wh(a), bx = base ? xw(base) : null, d = !tot && x != null && bx != null ? Math.round(1000 * (x - bx)) : null;
@@ -6322,7 +6332,7 @@
   function buildUp(title, sub, unit, fmt, fmtD, full, flip) {   // flip: a move up is the bad way (a hitter's K%), so its ± reads blue
     const box = el("div", "rollbox uerabox brbox kbox"), hd = el("div", "rollhd");
     hd.append(el("span", "rollname", title), el("span", "rollsub", sub)); box.append(hd);
-    const signStyle = (v0) => { const v = flip ? -v0 : v0; const t = Math.min(1, Math.abs(v) / full), mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * t)); const c = mix([214, 212, 206], v > 0 ? [216, 33, 41] : [54, 97, 173]); return { bg: `rgb(${c.join(",")})`, fg: t > (v > 0 ? 0.25 : 0.45) ? "#fff" : "rgb(21,24,26)" }; };
+    const signStyle = (v0) => { const v = flip ? -v0 : v0; const t = Math.min(1, Math.abs(v) / full), mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * t)); const c = mix([214, 212, 206], v > 0 ? [216, 33, 41] : [54, 97, 173]); return { bg: `rgb(${c.join(",")})`, fg: t > (v > 0 ? 0.25 : 0.45) ? "#fff" : "var(--hk, rgb(21,24,26))" }; };
     const { tb, fin, gap, wrap, ends } = brTable(null, [["Step", "l"], ["His", ""], ["Lg", ""], ["± " + unit, ""], [unit, ""]], "kbuild");
     ends.add(0); ends.add(2);
     const t0 = wrap.querySelector("thead tr"); t0.children[0].classList.add("ge"); t0.children[2].classList.add("ge");
@@ -6799,7 +6809,7 @@
        ["There", "", "his xwOBA with half his plate appearances at that park and the rest at a neutral park — the same skills, the park's residuals on each piece at half weight"], ["vs now", "", "against his xwOBA as the site shows it now, in points"]]);
     wrap.querySelector("tr.over th").classList.add("f1");
     const sg = (x, d = 1) => (x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d));
-    const signStyle = (d) => { const tt = Math.min(1, Math.abs(d) / 40), mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * tt)); const c = mix([214, 212, 206], d > 0 ? [216, 33, 41] : [54, 97, 173]); return { bg: `rgb(${c.join(",")})`, fg: tt > (d > 0 ? 0.25 : 0.45) ? "#fff" : "rgb(21,24,26)" }; };
+    const signStyle = (d) => { const tt = Math.min(1, Math.abs(d) / 40), mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * tt)); const c = mix([214, 212, 206], d > 0 ? [216, 33, 41] : [54, 97, 173]); return { bg: `rgb(${c.join(",")})`, fg: tt > (d > 0 ? 0.25 : 0.45) ? "#fff" : "var(--hk, rgb(21,24,26))" }; };
     for (const r of rows) {
       const tr = el("tr", r.code === home ? "cur" : null), nm = el("td", "l f1", parkName(r.code, Y)), tag = r.code === home ? (was ? "new club" : "his park") : r.code === was ? "left" : "";
       if (tag) { const c = el("span", "pwtag", tag); nm.append(" ", c); }
@@ -7252,12 +7262,12 @@
     const TIP = { whf: `${K} = −0.8 + 0.926 × Whiff% across every 100+ BF pitcher-season 2020-26`, s2d: "a whiff with two strikes is the strikeout itself — his two-strike whiff rate against his overall", cstr: "called strikes per pitch — a called strike keeps the count moving without contact", fpc: "the share of his contact that goes foul — a foul keeps the strikeout alive, a ball in play ends the plate appearance", bb: "a walk ends the plate appearance without a strikeout" };
     // signed cells by sign, not by the percentile scale (Sean, 6 Oct 2026, Schlittler's +0.4 reading "light blue"): the scale's middle is a
     // pale teal, so a small plus looked like a minus. Neutral grey at 0, red deepening with a plus, blue with a minus, full at ±2.5 K% points.
-    const signStyle = (v) => { const t = Math.min(1, Math.abs(v) / 2.5), mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * t)); const grey = [214, 212, 206], red = [216, 33, 41], blue = [54, 97, 173]; const c = mix(grey, v > 0 ? red : blue); return { bg: `rgb(${c.join(",")})`, fg: t > (v > 0 ? 0.25 : 0.45) ? "#fff" : "rgb(21,24,26)" }; };   // white sooner on the red side — ink on a mid red was hard to read (Sean, 6 Oct 2026)
+    const signStyle = (v) => { const t = Math.min(1, Math.abs(v) / 2.5), mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * t)); const grey = [214, 212, 206], red = [216, 33, 41], blue = [54, 97, 173]; const c = mix(grey, v > 0 ? red : blue); return { bg: `rgb(${c.join(",")})`, fg: t > (v > 0 ? 0.25 : 0.45) ? "#fff" : "var(--hk, rgb(21,24,26))" }; };   // white sooner on the red side — ink on a mid red was hard to read (Sean, 6 Oct 2026)
     const { tb, fin, gap, wrap, ends } = brTable(null, [["Step", "l"], ["His", ""], ["Lg", ""], ["± K%", "", "K% points this moves him from the K% his whiffs alone imply"], ["K%", ""]], "kbuild");
     ends.add(0); ends.add(2);
     const t0 = wrap.querySelector("thead tr"); t0.children[0].classList.add("ge"); t0.children[2].classList.add("ge");
     let band = false;
-    const dCell = (v) => { const td = el("td", "kd", v == null ? "–" : sg(v)); if (v != null && !band) { const s2 = Math.abs(v) < 0.05 ? { bg: "rgb(214,212,206)", fg: "rgb(21,24,26)" } : signStyle(v); td.style.background = s2.bg; td.style.color = s2.fg; td.classList.add("heat"); } return td; };
+    const dCell = (v) => { const td = el("td", "kd", v == null ? "–" : sg(v)); if (v != null && !band) { const s2 = Math.abs(v) < 0.05 ? { bg: "rgb(214,212,206)", fg: "var(--hk, rgb(21,24,26))" } : signStyle(v); td.style.background = s2.bg; td.style.color = s2.fg; td.classList.add("heat"); } return td; };
     const hisCell = (v, sgn, pc) => { const td = el("td", null, v == null ? "–" : sgn ? sg(v) : f1(v)); return heatTd(td, pc); };
     const row = (cls, lab, h, l, d, running, tip, sgn, pc) => { const tr = el("tr", cls || null); if (tip) tr.title = tip;
       tr.append(el("td", "l nm", lab), h === undefined ? el("td") : hisCell(h, sgn, pc), el("td", "xact", l == null ? "" : sgn ? sg(l) : f1(l)), d, el("td", "krk", running == null ? "" : f1(running))); tb.append(fin(tr)); };
@@ -12154,7 +12164,7 @@
     const bar = document.querySelector("nav.pbar"), bh = bar && bar.offsetHeight;
     if (bh) { de.style.setProperty("--pbar-h", bh + "px"); de.style.setProperty("--appvh", Math.round((window.visualViewport && visualViewport.scale <= 1.01 ? Math.max(innerHeight, visualViewport.height) : innerHeight)) + "px"); }
     else { de.style.removeProperty("--pbar-h"); de.style.removeProperty("--appvh"); } };
-  if (window.ResizeObserver) { const ro = new ResizeObserver(setTb); ro.observe(tb); ro.observe(hd, { box: "border-box" }); const pb = document.querySelector("nav.pbar"); if (pb) ro.observe(pb); } else window.addEventListener("resize", setTb);
+  if (window.ResizeObserver) { const ro = new ResizeObserver(setTb); ro.observe(tb); ro.observe(hd, { box: "border-box" }); const pb = document.querySelector("nav.pbar"); if (pb) ro.observe(pb, { box: "border-box" }); } else window.addEventListener("resize", setTb);
   window.addEventListener("resize", setTb); window.addEventListener("orientationchange", () => setTimeout(setTb, 300));
   if (window.visualViewport) visualViewport.addEventListener("resize", setTb);
   [300, 1000, 2500].forEach(t => setTimeout(setTb, t));
@@ -12213,9 +12223,9 @@
   // Diamonds, Sunset), or any season's art kept all year. The art is an SVG tile over a gradient, set as --hdrbg with data-hdr on <html>.
   const HDR = (() => {
     const svg = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${body}</svg>`)}") repeat center / ${w}px ${h}px`;
-    /* white lines on the scheme's band; on navy and white's white header (22 Dec 2026) navy lines on white */
-    const art = (v) => { const rt = document.documentElement, wh = rt.dataset.scheme === "navywhite" && !rt.hasAttribute("data-dk");
-    const W = wh ? "rgba(31, 42, 68, " : "rgba(255, 255, 255, ", band = wh ? "#ffffff" : "var(--band2, var(--accent-2))";
+    /* white lines on the scheme's band; on a uniform's white header (22 Dec 2026) lines in its own color, white ones on its dark page's header */
+    const art = (v) => { const rt = document.documentElement, wh = rt.hasAttribute("data-uni") && !rt.hasAttribute("data-dk");
+    const W = wh ? `rgba(${rt.dataset.scheme === "cowboys" ? "31, 42, 68" : rt.dataset.scheme === "unc-main" ? "23, 25, 28" : "106, 182, 220"}, ` : "rgba(255, 255, 255, ", band = wh ? "#ffffff" : rt.hasAttribute("data-uni") ? "var(--phsep)" : "var(--band2, var(--accent-2))";
     const styles = {
       plain: band,
       pinstripes: `repeating-linear-gradient(90deg, transparent 0 15px, ${W}.22) 15px 16px), ${band}`,
@@ -12239,7 +12249,7 @@
       if (barbg) { root.style.setProperty("--pbarart", barbg); root.dataset.pbarart = "1"; } else { root.style.removeProperty("--pbarart"); delete root.dataset.pbarart; }
       root.style.removeProperty("--hdrc");
       const meta = document.querySelector('meta[name="theme-color"]'), band2 = getComputedStyle(root).getPropertyValue("--band2").trim();   // the iPhone's status bar: the band
-      if (meta && band2) meta.content = root.dataset.view === "mobile" || root.dataset.scheme === "navywhite" ? (getComputedStyle(root).getPropertyValue("--phsep").trim() || "#c8102e") : band2;
+      if (meta && band2) meta.content = root.dataset.view === "mobile" || root.hasAttribute("data-uni") ? (getComputedStyle(root).getPropertyValue("--phsep").trim() || "#c8102e") : band2;
     }
     new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ["data-scheme", "data-dk"] });   /* light to dark, or another scheme: the art's ground changes */
     return { LIST, get, set, sync, preview: art };   /* preview: a look's background on its own (the Appearance tiles) */
