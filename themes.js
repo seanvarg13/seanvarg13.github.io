@@ -63,8 +63,32 @@ window.DRAFT_THEMES = (function () {
       light: { accent: "#13294b", "accent-2": "#7bafd4", ...onLight("#13294b", "rgba(19, 41, 75, 0.85)"), "accent-2-text": "#2b6ea6", pop: "#ffffff", rule: "#13294b", "stripe-line": "transparent", "accent-wash": "rgba(123, 175, 212, 0.24)", ink: "#13294b", "ink-2": "#3a4a66", hover: "#eaf2f9", band: "#13294b" },
       dark: { accent: "#9cc6e8", "accent-2-ink": "#0f213d", "accent-2-dim": "rgba(15, 33, 61, 0.85)", "on-fill-line": "rgba(15, 33, 61, 0.35)", "tab-ink": "#0f213d", "accent-2-text": "#9cc6e8", ink: "#edf3fa", "ink-2": "#b7c5d8", hover: "#1b2b45", "accent-wash": "rgba(123, 175, 212, 0.22)" },
     },
-    navywhite: {
-      name: "Navy and white", blurb: "White headers with navy stripes, the navy jersey's type and buttons.",   /* the default since 22 Dec 2026: styles.css's data-scheme="navywhite" block has the rest */
+    /* the uniforms: `uni` sets data-uni on <html>, and styles.css's data-uni rules read each one's own colors. White headers (the helmet), the jersey's color on
+       table heads and whatever's picked, a white page (the pants) */
+    "unc-main": {
+      name: "UNC Main", uni: "unc", blurb: "Carolina blue and white, navy type and black outlines, the helmet's argyle for every double line.",
+      light: { "flat-ink": "#13294b", phsep: "#ffffff", accent: "#13294b", "accent-2": "#6ab6dc", ...onDark(), "accent-2-text": "#13294b", pop: "#ffffff", rule: "#17191c", "stripe-line": "transparent", "accent-wash": "rgba(106, 182, 220, 0.14)",
+               ink: "#13294b", "ink-2": "#3a4a66", hover: "#eef7fc", page: "#ffffff", surface: "#ffffff", "surface-2": "#ffffff", hair: "#cfdce5", rail: "#a9bcc8", stripe: "#ffffff", band: "#6ab6dc", plate: "#cfdce5", muted: "#56647d",
+               btn: "#ffffff", "btn-ink": "#13294b", "btn-line": "#17191c", "tab-fill": "#ffffff", "tab-ink": "#13294b",
+               ground: "#ffffff", "line-soft": "#cfdce5", frame: "#17191c", secrule: "#17191c", "accent-ink": "#13294b", "band-ink": "#ffffff", svtext: "#13294b", svrule: "#cfdce5", pctrack: "#e4edf3", outline: "#17191c" },
+      dark: { phsep: "#182026", accent: "#ffffff", "accent-2": "#6ab6dc", "accent-2-text": "#9fd4ee", pop: "#1b242b", rule: "#ffffff", ink: "#ffffff", "ink-2": "#d2dbe1", hover: "#23303a", "accent-wash": "rgba(106, 182, 220, 0.18)",
+              page: "#0f1418", surface: "#182026", "surface-2": "#1f2a32", hair: "#33434e", rail: "#4a5e6b", stripe: "#141b20", band: "#182026", plate: "#33434e", muted: "#a5b4be",
+              btn: "#ffffff", "btn-ink": "#13294b", "btn-line": "#ffffff", "tab-fill": "#ffffff", "tab-ink": "#13294b", ground: "#0f1418", "line-soft": "#33434e", frame: "#4a5e6b", secrule: "#ffffff", pctrack: "#33434e", svrule: "#33434e",
+              svtext: "#ffffff", "accent-ink": "#ffffff", "flat-ink": "#ffffff" },
+    },
+    "unc-alt": {
+      name: "UNC Alternate", uni: "unc", flat: true, blurb: "Carolina blue and white and nothing else, the type too: no outlines.",
+      light: { "flat-ink": "#2580b4", phsep: "#ffffff", accent: "#2580b4", "accent-2": "#6ab6dc", ...onDark(), "accent-2-text": "#2580b4", pop: "#ffffff", rule: "#6ab6dc", "stripe-line": "transparent", "accent-wash": "rgba(106, 182, 220, 0.14)",
+               ink: "#2580b4", "ink-2": "#356f8f", hover: "#eef7fc", page: "#ffffff", surface: "#ffffff", "surface-2": "#ffffff", hair: "#d3e8f4", rail: "#b9d9ea", stripe: "#ffffff", band: "#6ab6dc", plate: "#d3e8f4", muted: "#4f7d96",
+               btn: "#ffffff", "btn-ink": "#2580b4", "btn-line": "#d3e8f4", "tab-fill": "#ffffff", "tab-ink": "#2580b4",
+               ground: "#ffffff", "line-soft": "#d3e8f4", frame: "#cbe4f1", secrule: "#6ab6dc", "accent-ink": "#2580b4", "band-ink": "#ffffff", svtext: "#2580b4", svrule: "#d3e8f4", pctrack: "#e3f0f7", outline: "transparent" },
+      dark: { phsep: "#152630", accent: "#ffffff", "accent-2": "#6ab6dc", "accent-2-text": "#9fd4ee", pop: "#172a35", rule: "#6ab6dc", ink: "#ffffff", "ink-2": "#cfe0ea", hover: "#1f3644", "accent-wash": "rgba(106, 182, 220, 0.18)",
+              page: "#0d1a22", surface: "#152630", "surface-2": "#1b303d", hair: "#29424f", rail: "#3c5a6b", stripe: "#11202a", band: "#152630", plate: "#29424f", muted: "#9db7c5",
+              btn: "#ffffff", "btn-ink": "#2580b4", "btn-line": "transparent", "tab-fill": "#ffffff", "tab-ink": "#2580b4", ground: "#0d1a22", "line-soft": "#29424f", frame: "#29424f", secrule: "#6ab6dc", pctrack: "#29424f", svrule: "#29424f",
+              svtext: "#ffffff", "accent-ink": "#ffffff", "flat-ink": "#ffffff" },
+    },
+    cowboys: {
+      name: "Cowboys", uni: "cowboys", blurb: "White headers with navy stripes, the navy jersey's type and buttons.",   /* the default for 22 Dec 2026 */
       light: { "flat-ink": "#1f2a44", phsep: "#ffffff", accent: "#1f2a44", "accent-2": "#1f2a44", ...onDark(), "accent-2-text": "#1f2a44", pop: "#ffffff", rule: "#1f2a44", "stripe-line": "transparent", "accent-wash": "rgba(31, 42, 68, 0.06)",
                ink: "#1f2a44", "ink-2": "#414b62", hover: "#f3f4f7", page: "#ffffff", surface: "#ffffff", "surface-2": "#ffffff", hair: "#cfd4dd", rail: "#aeb6c4", stripe: "#ffffff", band: "#1f2a44", plate: "#cfd4dd", muted: "#5d6679",
                btn: "#ffffff", "btn-ink": "#1f2a44", "btn-line": "#1f2a44", "tab-fill": "#ffffff", "tab-ink": "#1f2a44",
@@ -294,8 +318,8 @@ window.DRAFT_THEMES = (function () {
   };
 
   const LS = { scheme: "draft2027.scheme", font: "draft2027.font", theme: "draft2027.theme", view: "draft2027.view" };
-  const DEFAULTS = Object.assign({ scheme: "navywhite", font: "studio", theme: "system", view: "auto" }, window.DRAFT_DEFAULTS || {});
-  if (!S[DEFAULTS.scheme]) DEFAULTS.scheme = "navywhite";
+  const DEFAULTS = Object.assign({ scheme: "unc-main", font: "studio", theme: "system", view: "auto" }, window.DRAFT_DEFAULTS || {});
+  if (!S[DEFAULTS.scheme]) DEFAULTS.scheme = "unc-main";
   if (!F[DEFAULTS.font]) DEFAULTS.font = "studio";
   const get = (k) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch { return null; } };
   const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } };
@@ -309,6 +333,8 @@ window.DRAFT_THEMES = (function () {
   /* navy and white (Sean, 22 Dec 2026, the Cowboys' home uniform: "I LOVE that aesthetic"): the same move once more; his own colours stay saved in the
      customizer */
   try { if (!localStorage.getItem("draft2027.navywhite1")) { localStorage.setItem("draft2027.navywhite1", "1"); localStorage.removeItem(LS.scheme); } } catch { /* private mode */ }
+  /* UNC Main (Sean, 23 Dec 2026: "make the unc main one live"): and once more. Navy and white is saved as Cowboys, in Settings ▸ Appearance */
+  try { if (!localStorage.getItem("draft2027.uncmain1")) { localStorage.setItem("draft2027.uncmain1", "1"); localStorage.removeItem(LS.scheme); } if (get(LS.scheme) === "navywhite") put(LS.scheme, "cowboys"); } catch { /* private mode */ }
   const current = () => ({
     scheme: S[get(LS.scheme)] ? get(LS.scheme) : DEFAULTS.scheme,
     font: F[get(LS.font)] ? get(LS.font) : DEFAULTS.font,
@@ -378,8 +404,9 @@ window.DRAFT_THEMES = (function () {
       else if (k in tokens) root.style.setProperty("--" + k, tokens[k]); else root.style.removeProperty("--" + k);
     }
     root.dataset.scheme = cur.scheme;
+    if (sc.uni) root.dataset.uni = sc.uni; else delete root.dataset.uni;   // a uniform (Cowboys, UNC Main, UNC Alternate): styles.css's data-uni rules, each with its own colors
     root.toggleAttribute("data-dk", isDark());   // the page is drawn dark, whoever asked for it: navy and white's headers are white in the light and navy in the dark
-    root.toggleAttribute("data-flat", !!sc.flat);   // the Jets look: styles.css takes every outline off under it
+    root.toggleAttribute("data-flat", !!sc.flat && !sc.uni);   // the Jets look: styles.css takes every outline off under it
     const f = F[cur.font];
     root.style.setProperty("--display", f.display);
     root.style.setProperty("--body", f.body);
@@ -394,7 +421,7 @@ window.DRAFT_THEMES = (function () {
     // colour and all, so the home-screen app no longer draws under it (index.html says the same; was black-translucent from 2 Nov 2026)
     const sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (sb) sb.content = "default";
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.content = root.dataset.view === "mobile" ? (root.style.getPropertyValue("--phsep").trim() || "#c8102e") : cur.scheme === "navywhite" ? tokens.phsep : (root.style.getPropertyValue("--hdrc").trim() || tokens["accent-2"]);   /* a phone's status area is white (the page surface), 14 Nov 2026 */   // a header theme's own colour when one is on (app.js HDR)
+    if (meta) meta.content = root.dataset.view === "mobile" ? (root.style.getPropertyValue("--phsep").trim() || "#c8102e") : sc.uni ? tokens.phsep : (root.style.getPropertyValue("--hdrc").trim() || tokens["accent-2"]);   /* a phone's status area is white (the page surface), 14 Nov 2026 */   // a header theme's own colour when one is on (app.js HDR)
   }
 
   // preview every font at once (the Appearance page only)
