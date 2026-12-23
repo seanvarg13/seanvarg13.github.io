@@ -4649,13 +4649,14 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pbfantband { border-top: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x border-box, var(--paper) !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard > .pgrule { display: block !important; height: var(--hstripeh) !important; margin-bottom: 0 !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard > .pgbar.stuck { border-bottom-color: transparent !important; }   /* the pinned bar's own line doubled the stripe's top one */
-  /* and a plain navy line under a title and across the Bio and Playing time boxes, white on a dark page ("bring back the lines again everywhere we just removed
-     them but instead of making them unc style ...", then "make them the color they were prior to us making the checkered line change", the same day) */
+  /* a smaller one across the boxes, under Bio, Playing time and Workload */
+  :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --tstripe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9'%3E%3Cpath fill='%2317191c' d='M0 0h9v9H0z'/%3E%3Cpath fill='%236ab6dc' d='M0 1.2h9v6.6H0z'/%3E%3Cpath fill='%23ffffff' d='M0 4.5L4.5 1.9L9 4.5L4.5 7.1z'/%3E%3Cpath fill='none' stroke='%2317191c' stroke-width='0.45' stroke-dasharray='1.5 1.1' d='M4.5 4.5L9 1.9M4.5 4.5L9 7.1M4.5 4.5L0 1.9M4.5 4.5L0 7.1'/%3E%3C/svg%3E"); --tstripeh: 9px; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfohd { border-bottom: var(--tstripeh) solid transparent !important; background: var(--tstripe) 0 100% / auto var(--tstripeh) repeat-x border-box, var(--paper) !important; }
+  /* a title has a plain navy line, white on a dark page ("make them the color they were prior to us making the checkered line change", then "but the ones inside of
+     boxes keep those as the checkered lines", the same day) */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.hsech, .sbhead, .rollhd, .mkhomeh) { border-bottom: 2px solid var(--nwi) !important; padding-bottom: 5px !important; margin-bottom: 12px !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead { margin-bottom: 4px !important; }   /* the block's own gap is the other 8 */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead + .sbviews { margin-top: 0 !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfohd { border-bottom: 2px solid var(--nwi) !important; background: none !important; padding: 10px 14px 8px !important; font: 700 19px/1.1 var(--display) !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view="mobile"] body #xboard .pbinfo .pbinfohd { padding: 10px 12px 8px !important; }
   /* the thin lines in the player's header are the jersey's light blue, not gray ("let's not remove the grey bars on the player page header, maybe just make it a
      light blue instead of grey", 23 Dec 2026): over and under the year / MLB / Filters row, under the filter chips and between the groups of numbers */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar3 > .pgbrk { background: var(--uj) !important; }
