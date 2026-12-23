@@ -1598,8 +1598,8 @@ body:not(._._._._._._)::before, body:not(._._._._._._)::after { display: none !i
 /* frames → hairlines; corners → rounded where it is a surface you hold */
 main.wrap:not(._._._._._._), body:not(._._._._._._) main.wrap { border: 1px solid var(--hair) !important; background: var(--surface) !important; box-shadow: none !important; }
 :root:not([data-view="mobile"]):not(._._._._._) body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap { border: 0 !important; background: transparent !important; }
-:is(#bscroll, .board-scroll, #pitchboard, .pbscroll, .fscroll, .gframe, .kconv, .karch, .home .card, .hgrid > *):not(#_#_#_._._._._._._) { border-color: var(--hair) !important; outline-color: var(--hair) !important; box-shadow: none !important; }
-:is(.home .card, .hgrid > *, .gframe):not(._._._._._._) { border-radius: 16px; overflow: hidden; }
+:is(#bscroll, .board-scroll, #pitchboard, .pbscroll, .fscroll, .gframe, .kconv, .karch):not(#_#_#_._._._._._._) { border-color: var(--hair) !important; outline-color: var(--hair) !important; box-shadow: none !important; }
+.gframe:not(._._._._._._) { border-radius: 16px; overflow: hidden; }
 :is(#bscroll, .board-scroll, .pbscroll, .fscroll):not(#_#_#_._._._._._._) { border-radius: 16px; }
 /* these scroll: never overflow: hidden on them (it froze the Leaderboard, 6 Oct 2026) */
 #modal:not(#_#_#_._._._._._._) .card, #modal:not(#_#_#_._._._._._._) > div, #modal-body:not(#_#_#_._._._._._._) { border-color: var(--hair) !important; box-shadow: none !important; }
@@ -1752,7 +1752,7 @@ body[data-mode="leaderboard"]:not(#_#_#_._._._._._._) #rows > .row { border-bott
 .gsearch:not(._._._._._._) input, .gsearch:not(._._._._._._), #gq:not(#_#_#_._._._._._._), header.top:not(._._._._._._) .btn { border-radius: 4px !important; }
 .pop:not(._._._._._._), #pop:not(#_#_#_._._._._._._), .phwin:not(._._._._._._) { border-radius: 6px !important; }
 main.wrap:not(._._._._._._), body:not(._._._._._._) main.wrap { border-radius: 6px; }
-:is(.home .card, .hgrid > *, .gframe, #bscroll, .board-scroll, .pbscroll, .fscroll):not(#_#_#_._._._._._._) { border-radius: 6px; }
+:is(.gframe, #bscroll, .board-scroll, .pbscroll, .fscroll):not(#_#_#_._._._._._._) { border-radius: 6px; }
 :root:not([data-view="mobile"]):not(#_#_#_._._._._._) #modal .card { border-radius: 6px; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._) #modal .card { border-radius: 6px 6px 0 0; }
 .pnav:not(._._._._._._) button, .pnavrow:not(._._._._._._) button { min-height: 24px; }
@@ -4555,10 +4555,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-alt"][data-view="mobile"] { --hstripe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' viewBox='0 0 12 10'%3E%3Cpath fill='%236ab6dc' d='M0 0h12v10H0z'/%3E%3Cpath fill='%23ffffff' d='M0 5L6 1.2L12 5L6 8.8z'/%3E%3C/svg%3E"); --hstripeh: 10px; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] body header.top { border-bottom: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 100% / auto var(--hstripeh) repeat-x border-box, var(--hdrbg, var(--phsep)) !important; box-shadow: none !important; }
   /* the page you're on, blue (in Main with the black outline round it) */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body header.top .modes > a[aria-current] { box-shadow: inset 0 -1.5px 0 0 #17191c, inset 0 -5px 0 0 #6ab6dc, inset 0 -6.5px 0 0 #17191c !important; }
   :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] body header.top .modes > a[aria-current] { box-shadow: inset 0 -5px 0 0 #6ab6dc !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] body .pbar > :is([aria-current="page"], button[aria-expanded="true"]) svg { color: #6ab6dc !important; overflow: visible !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view]:not([data-dk]) body .pbar > :is([aria-current="page"], button[aria-expanded="true"]) svg :is(path, circle, rect, polygon) { stroke: #17191c !important; stroke-width: 2.2px !important; paint-order: stroke fill !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] body #pagerbot select, :root[data-uni="unc"][data-scheme][data-uni][data-view] body #pagerbot select option { color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; }
   /* a table head's names are bold, white on the blue */
   :root[data-uni="unc"][data-scheme][data-uni][data-view] body :is(#hub, #xboard, #pitchboard, #pboard, #mkroom, .fxwin, .modal, .pop) table thead :is(th, td), :root[data-uni="unc"][data-scheme][data-uni][data-view] body #colhead .h, :root[data-uni="unc"][data-scheme][data-uni][data-view] body table tr.gmhd th { font-weight: 700 !important; }
@@ -4583,9 +4581,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .phtop .phthrua span.phthru { background: var(--uj) !important; border-color: var(--uid) !important; }
   /* the bottom bar's other tabs in navy like the type ("make the bottom tab colors that aren't selected be navy too"), the draft room's as well; the open one is
      the blue icon with the black outline */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view]:not([data-dk]) body .pbar > :is(a, button), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] #mkroom > .mknav > .mknavb { color: var(--uid) !important; opacity: 1 !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] #mkroom > .mknav > .mknavb[aria-current="page"] svg { color: #6ab6dc !important; overflow: visible !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] #mkroom > .mknav > .mknavb[aria-current="page"] svg :is(path, circle, rect) { stroke: #17191c !important; stroke-width: 1.8px !important; paint-order: stroke fill !important; }
   /* the jersey's numbers: white with a black outline, on every blue fill */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(#hub, #xboard, #pitchboard, #pboard, #mkroom, .fxwin, .modal, .pop) table thead :is(th, td):not(.lit):not(.sorted), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body table tr.gmhd th, :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #colhead .h:not([aria-sort]) { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body table tr.tot:not(.mkmine) :is(td, th), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.dnew, .bpchip.comm, td.krk.kexp:not(.kneut)) { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; }
@@ -4643,22 +4638,29 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni] body #pitchboard .mkhist :is(.sbscroll, .brscroll) { border-color: var(--xl) !important; }
   :root[data-scheme="unc-main"][data-uni]:not([data-view="mobile"]) body .flawpage table.flawt tbody td:is(.ge, .f3) { border-right-color: var(--xl) !important; }   /* a computer's Movers and Bullpens: between the groups */
 }
-/* HOME: every section is a box like Bio and Playing time (Sean, 23 Dec 2026, A of three mockups: "make that go live"): its name on the box's own paper, the checkered
-   stripe under it closed by the sides, then its tables with one row of names each. The names are light blue with a navy edge ("can those be light blue with dark
-   blue border"). --hhp the head's paper, --hht the name on it, --hhn the note and the links, --hnb the row of column names, --hnt its type, --hns its small print; --hfr the box's outline, --hxl a table's line, --hln the one between two rows */
+/* HOME: every table is a box like Bio and Playing time (Sean, 23 Dec 2026, A of three mockups, then "yeah do the split too": hitters and pitchers each in their own):
+   its name on the box's own paper, the checkered stripe under it closed by the sides, one row of column names, the players. The names are light blue with a navy edge
+   ("can those be light blue with dark blue border"). --hhp the head's paper, --hht the name on it, --hhn the note and the link, --hnb the row of column names,
+   --hnt its type; --hfr the box's outline, --hxl a table's line, --hln the one between two rows */
 @layer now {
-  #hub.home { --hhp: var(--band2, var(--accent-2)); --hht: var(--band2-type, #ffffff); --hhn: color-mix(in srgb, var(--hht) 84%, var(--hhp)); --hnb: var(--band2, var(--accent-2)); --hnt: var(--band2-type, #ffffff); --hns: color-mix(in srgb, var(--hnt) 84%, var(--hnb));
+  #hub.home { --hhp: var(--band2, var(--accent-2)); --hht: var(--band2-type, #ffffff); --hhn: color-mix(in srgb, var(--hht) 84%, var(--hhp)); --hnb: var(--band2, var(--accent-2)); --hnt: var(--band2-type, #ffffff);
     --hfr: var(--nvl, var(--nv, var(--xl, #13294b))); --hxl: var(--xl, #1c1c1c); --hln: var(--hh, var(--hair)); --hpd: 12px; max-width: 1180px !important; margin: 0 auto !important; padding: 20px 0 28px !important; }
-  :root[data-uni] #hub.home { --hhp: var(--hpap); --hht: var(--hink); --hhn: var(--hmut); --hnb: var(--uj); --hnt: #ffffff; --hns: #dfe5ef; }
-  :root[data-uni="unc"] #hub.home { --hns: #13294b; }
+  :root[data-uni] #hub.home { --hhp: var(--hpap); --hht: var(--hink); --hhn: var(--hmut); --hnb: var(--uj); --hnt: #ffffff; }
   :root[data-scheme="unc-main"] #hub.home { --hht: var(--uj); }
   :root[data-scheme="custom"] #hub.home { --hhp: var(--tbl, var(--paper, var(--surface))); --hht: var(--heading, var(--ink)); --hhn: var(--muted); --hfr: var(--xlt, var(--xl)); --hxl: var(--xlt, var(--xl)); --hln: var(--xl); }   /* the customizer's own picks, down here and at the end */
   :root[data-view="mobile"] #hub.home { --hpd: 10px; padding: 14px 2px 20px !important; }   /* the player page's 12px at the sides */
-  #hub .hc { min-width: 0 !important; margin: 0 0 24px !important; background: var(--paper, var(--surface)) !important; border: 2px solid var(--hfr) !important; border-radius: 0 !important; box-shadow: 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
-  :root[data-view="mobile"] #hub .hc { margin-bottom: 18px !important; }
-  #hub .hgrid { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 24px !important; align-items: start !important; margin: 0 0 24px !important; }
-  :root[data-view="mobile"] #hub .hgrid { gap: 18px !important; margin-bottom: 18px !important; }
-  #hub#hub .hgrid .hc, #hub#hub .hc:last-child { margin: 0 !important; }
+  #hub .hc { min-width: 0 !important; margin: 0 !important; background: var(--paper, var(--surface)) !important; border: 2px solid var(--hfr) !important; border-radius: 0 !important; box-shadow: 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
+  /* the hitters' box and the pitchers' under it, closer together on a phone than two sections are; side by side only where both tables keep their names whole:
+     the narrow ones from 800px, the two broad pairs (.wide) from 1130; from 1200 the three middle pairs are columns, hitters across one row and pitchers across the next */
+  #hub :is(.hgrid, .hpair) { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 24px !important; align-items: start !important; }
+  #hub > :is(.hc, .hgrid, .hpair):not(:last-child) { margin: 0 0 24px !important; }
+  :root[data-view="mobile"] #hub .hpair { gap: 14px !important; }
+  @media (min-width: 800px) { :root:not([data-view="mobile"]) #hub .hpair:not(.wide) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+  @media (min-width: 1130px) { :root:not([data-view="mobile"]) #hub .hpair.wide { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
+  @media (min-width: 1200px) {
+    :root:not([data-view="mobile"]) #hub .hgrid { grid-template: auto auto / repeat(3, minmax(0, 1fr)) !important; grid-auto-flow: column !important; }
+    :root:not([data-view="mobile"]) #hub .hgrid > .hpair { display: contents !important; }
+  }
   :root[data-flat] #hub .hc { border-color: transparent !important; box-shadow: none !important; }
   /* the head: the name, a note and a link, and the line under it that a player's boxes have */
   #hub .hcb { display: flex !important; align-items: baseline !important; gap: 10px !important; padding: 10px var(--hpd) 8px !important; background: var(--hhp) !important; border-bottom: 2px solid var(--stripe-line, var(--hfr)) !important; }
@@ -4673,31 +4675,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"] #hub .hcb .hcl { text-decoration-color: var(--uj) !important; text-decoration-thickness: 1.5px !important; }
   #hub .hcb > :not(.hcl) + .hcl { margin-left: auto !important; }
   #hub .hcb .hcl:hover { text-decoration-thickness: 2px !important; }
-  /* its tables: one over the other, or side by side in a wide one on a computer */
-  #hub .hcx { display: flex !important; flex-direction: column !important; min-width: 0 !important; }
-  #hub .hcx > .hct { flex: none !important; min-width: 0 !important; }
-  #hub .hcx > .hct + .hct { border-top: 1px solid var(--hxl) !important; }
+  /* its table */
   #hub .hcx > .hnote { margin: 0 !important; padding: 10px var(--hpd) !important; font-size: 13px !important; color: var(--muted) !important; }
-  /* side by side only where both tables keep their names whole: the two narrow pairs from 800px, Winter moves and Last game day from 1130 */
-  @media (min-width: 800px) {
-    :root:not([data-view="mobile"]) #hub :is(.hc.pair, .hgrid > .hc:nth-child(3)) > .hcx { flex-direction: row !important; }
-    :root:not([data-view="mobile"]) #hub :is(.hc.pair, .hgrid > .hc:nth-child(3)) > .hcx > .hct { flex: 1 1 0 !important; }
-    :root:not([data-view="mobile"]) #hub :is(.hc.pair, .hgrid > .hc:nth-child(3)) > .hcx > .hct + .hct { border-top: 0 !important; border-left: 2px solid var(--hfr) !important; }
-    :root:not([data-view="mobile"]) #hub .hgrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
-    :root:not([data-view="mobile"]) #hub .hgrid > .hc:nth-child(3) { grid-column: 1 / -1 !important; }
-  }
-  @media (min-width: 1130px) {
-    :root:not([data-view="mobile"]) #hub .hc.wide > .hcx { flex-direction: row !important; }
-    :root:not([data-view="mobile"]) #hub .hc.wide > .hcx > .hct { flex: 1 1 0 !important; }
-    :root:not([data-view="mobile"]) #hub .hc.wide > .hcx > .hct + .hct { border-top: 0 !important; border-left: 2px solid var(--hfr) !important; }
-  }
-  @media (min-width: 1200px) {
-    :root:not([data-view="mobile"]) #hub .hgrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-    :root:not([data-view="mobile"]) #hub .hgrid > .hc:nth-child(3) { grid-column: auto !important; }
-    :root:not([data-view="mobile"]) #hub .hgrid > .hc:nth-child(3) > .hcx { flex-direction: column !important; }
-    :root:not([data-view="mobile"]) #hub .hgrid > .hc:nth-child(3) > .hcx > .hct { flex: none !important; }
-    :root:not([data-view="mobile"]) #hub .hgrid > .hc:nth-child(3) > .hcx > .hct + .hct { border-left: 0 !important; border-top: 1px solid var(--hxl) !important; }
-  }
   #hub#hub .htab { width: 100% !important; margin: 0 !important; table-layout: fixed !important; border-collapse: separate !important; border-spacing: 0 !important; font: 400 13px/1.3 var(--body) !important; font-variant-numeric: tabular-nums !important; color: var(--ink) !important; background: none !important; }
   #hub#hub .htab :is(th, td) { height: 28px !important; padding: 0 6px !important; border: 0 !important; border-bottom: 1px solid var(--hln) !important; border-radius: 0 !important; text-align: right !important; vertical-align: middle !important; white-space: nowrap !important; box-shadow: none !important; }
   :root[data-view="mobile"] #hub#hub .htab :is(th, td) { height: 30px !important; padding: 0 5px !important; }
@@ -4707,14 +4686,11 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #hub#hub .htab thead tr { background: var(--hnb) !important; }
   #hub#hub .htab thead tr > th { height: 30px !important; border-bottom: 1px solid var(--hxl) !important; background: var(--hnb) !important; font: 700 12px/1.2 var(--body) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--hnt) !important; -webkit-text-fill-color: var(--hnt) !important; }
   #hub#hub .htab thead tr > th.heat { background: #ffffff !important; color: var(--ui, var(--ink-day, #13294b)) !important; -webkit-text-fill-color: var(--ui, var(--ink-day, #13294b)) !important; -webkit-text-stroke: 0 !important; box-shadow: inset 0 0 0 2px var(--hxl) !important; }
-  #hub#hub#hub .htab th.lab { padding-left: var(--hpd) !important; text-align: left !important; }
-  #hub#hub .htab th.lab b { font: 700 16px/1 var(--display) !important; letter-spacing: .02em !important; }
-  #hub#hub .htab th.lab small { font-size: 12px !important; font-weight: 600 !important; color: var(--hns) !important; -webkit-text-fill-color: var(--hns) !important; -webkit-text-stroke: 0 !important; }
   #hub#hub#hub .htab :is(th, td):is(.c, .rk) { padding: 0 2px !important; text-align: center !important; text-overflow: clip !important; }
   :root[data-view="mobile"] #hub#hub .htab td.mv { font-size: 12.5px !important; }
   #hub#hub#hub .htab td.rk { padding-left: 6px !important; color: var(--muted) !important; }
-  #hub#hub#hub .htab td.nm { padding-right: 2px !important; text-align: left !important; }
-  #hub#hub#hub .htab td.nm:first-child { padding-left: var(--hpd) !important; }
+  #hub#hub#hub .htab .nm { padding-right: 2px !important; text-align: left !important; }
+  #hub#hub#hub .htab .nm:first-child { padding-left: var(--hpd) !important; }
   #hub#hub .htab td.nm .pbname { display: block !important; width: 100% !important; min-height: 27px !important; padding: 0 !important; border: 0 !important; background: none !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; text-align: left !important; font: inherit !important; color: inherit !important; text-decoration: none !important; cursor: pointer !important; }
   #hub#hub .htab td.nm .pbname:hover { text-decoration: underline !important; }
   #hub#hub#hub .htab td.up { padding-left: 2px !important; font-weight: 600 !important; color: var(--delta-ink, #c8102e) !important; text-overflow: clip !important; }
@@ -4734,4 +4710,31 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #hub .hpz b { font: 600 19px/1.2 var(--display) !important; color: var(--ink) !important; }
   :root[data-view="mobile"] #hub .hpz b { font-size: 18px !important; }
   #hub .hpz span { font-size: 12.5px !important; line-height: 1.35 !important; color: var(--muted) !important; }
+}
+/* LIGHT BLUE LETTERS WITH A NAVY EDGE (Sean, 23 Dec 2026: "make on both mobile and desktop the tab selector area have light blue inside with navy border", "and make all
+   of the header or bolder navy text now be light blue with a navy outline/border"): in UNC Main every title, box name and tab wears the lettering home's boxes have,
+   and the open tab is a light blue box in a navy border with white letters. Type of 13px and under stays navy: the edge fills it in */
+@layer now {
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] :is(body, #_) :is(h2, h3, .rollname, .pbinfohd, .tabfold > summary, .mkbamt > span, #hub .hpz b) { color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] :is(body, #_) :is(.segbtn:not(.phfilt):not([aria-pressed="true"]), .mkpill:not([aria-pressed="true"]), .btn:not(.mkdraft):not(.mkpause):not(.mkstep):not(.mkresume):not(.on), .mkpzb, .mkfbtn):not(:disabled) { color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body .svpct .svsecname { fill: var(--uj) !important; stroke: #13294b !important; stroke-width: 1.5px !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
+  /* the computer's page links */
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes { gap: 8px !important; align-items: center !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes > a { align-self: center !important; height: 32px !important; padding: 0 12px !important; color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes > a:hover { box-shadow: inset 0 0 0 1.5px #13294b !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes > a[aria-current] { background: var(--uj) !important; box-shadow: inset 0 0 0 2px #13294b !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  /* the phone's bar, and the draft room's: icons and names alike */
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a, #mkroom > .mknav > .mknavb) { font: 600 15px/1 var(--display) !important; gap: 1px !important; opacity: 1 !important; letter-spacing: .03em !important; color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a, #mkroom > .mknav > .mknavb) svg { width: 23px !important; height: 23px !important; color: var(--uj) !important; overflow: visible !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a, #mkroom > .mknav > .mknavb) svg :is(path, circle, rect, polygon) { stroke: #13294b !important; stroke-width: 2px !important; paint-order: stroke fill !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a, #mkroom > .mknav > .mknavb) > span { font-size: 15px !important; line-height: 17px !important; overflow: visible !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body .pbar { padding-top: 2px !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view][data-view="mobile"] #mkroom > .mknav { padding: 3px 3px calc(3px + env(safe-area-inset-bottom, 0px)) !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view][data-view="mobile"] #mkroom > .mknav > .mknavb { height: 48px !important; min-height: 0 !important; justify-content: center !important; padding: 0 2px !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body .pbar > a { height: 46px !important; margin: 0 1px !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) { background: var(--uj) !important; box-shadow: inset 0 0 0 2px #13294b !important; border-radius: 0 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) svg { color: #ffffff !important; }
+  /* the player page's tabs and Settings' */
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(#xboard, #modal, #pboard) .btabs .btab { border-color: #13294b !important; color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; letter-spacing: .03em !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(#xboard, #modal, #pboard) .btabs .btab:is(.on, [aria-selected="true"], [aria-current]) { background: var(--uj) !important; box-shadow: none !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
 }
