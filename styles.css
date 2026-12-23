@@ -4652,6 +4652,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pbfantband { border-top: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x border-box, var(--paper) !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard > .pgrule { display: block !important; height: var(--hstripeh) !important; margin-bottom: 0 !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard > .pgbar.stuck { border-bottom-color: transparent !important; }   /* the pinned bar's own line doubled the stripe's top one */
+  /* the date pill in the phone's top bar ("make the final thru sep 27 fill color be the light blue with navy text and borders", 23 Dec 2026) */
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .phtop .phthrua span.phthru { background: var(--uj) !important; border-color: var(--uid) !important; }
   /* the bottom bar's other tabs in navy like the type ("make the bottom tab colors that aren't selected be navy too"), the draft room's as well; the open one is
      the blue icon with the black outline */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view]:not([data-dk]) body .pbar > :is(a, button), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] #mkroom > .mknav > .mknavb { color: var(--uid) !important; opacity: 1 !important; }
