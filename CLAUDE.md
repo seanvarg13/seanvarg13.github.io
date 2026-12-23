@@ -820,7 +820,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **A plain navy line under every title, the checkered stripe inside the boxes (Sean, 23 Dec 2026: "bring back the lines again everywhere we just removed them but instead of making them unc style", "make them the color they were prior to us making the checkered line change", "but the ones inside of boxes keep those as the checkered lines")**: UNC Main. A title (home, the season table and the projections, every tab, the Mock draft's page) has 2px of the page's ink under it (`--nwi`: navy, white on a dark page), and so does a new one. Bio, Playing time and Workload keep the stripe across the box, where the box's sides close it (`--tstripe`).
   - A title's stripe was open at both ends, which he disliked. That morning he had it drawn square, pointed and edge to edge, had it off altogether ("baseball reference style"), then a light blue line, then this. The groups of percentile bars, the Stats panel's and Appearance's keep the thin gray line they always had; UNC Alternate and Cowboys their double lines.
-  - **The thin lines in the player's header are the jersey's light blue** (`--uj`), not gray ("let's not remove the grey bars on the player page header, maybe just make it a light blue instead of grey"): over and under the year / MLB / Filters row, under the filter chips, and the dividers between groups of numbers.
+  - **The thin lines in the player's header stay gray** (`--hh`): over and under the year / MLB / Filters row and between groups of numbers. He tried them off, then light blue, and wanted "the grey color they used to be" back the same day.
 
 ## 9. Things only Sean can do
 
