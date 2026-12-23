@@ -990,9 +990,10 @@
   // twenty redraws of 0.4 s on a phone's chip, the page stuttering for ten seconds (22 Dec 2026). The first draws at once, the ones that land
   // within 0.7 s of a redraw share the next; any other redraw in between (a tap) takes them along (render() clears the wait).
   let drawT = 0, drawnAt = -1e9;
-  /* a list he has open, or a box he's typing in: a late file's redraw took it down under his finger, so it waits (22 Dec 2026); a file the page is
-     waiting on only waits for a list or a date half typed, or Enter on "last 100 PA" would sit there with the box still focused */
-  const midPick = (now) => !!ddOpen || dateBusy || (!now && !!(document.activeElement && document.activeElement.matches(".phmodal input, .pop input")));
+  /* a list he has open, or a box he's typing in: a late file's redraw took it down under his finger, so it waits (22 Dec 2026). A file the page is waiting on waits for a list, a
+     number or a date (23 Dec 2026: the day file is asked for the moment "Last N PA" is picked, and landing after the 1 of 150 it left "last 1 PA"), not for the panels' search boxes */
+  const inBox = (sel) => { const a = document.activeElement; return !!(a && a.matches(sel)); };
+  const midPick = (now) => !!ddOpen || dateBusy || inBox("input[type=number], input[type=date]") || (!now && inBox(".phmodal input, .pop input"));
   function drawSoon(now) {   // now: a file the page is waiting on (his career, a season, the day rows), not a garnish — drawn the moment it lands
     if (drawT && !now) return;
     const go = () => { clearTimeout(drawT); if (midPick(now)) { drawT = setTimeout(go, 250); return; } drawT = 0; render(); if (state.gq) renderGlobalSearch(); drawnAt = performance.now(); }, left = drawnAt + 700 - performance.now();
@@ -1004,7 +1005,7 @@
     // only a file that carries values (day rows, a season or level, an arsenal file, fantasy lines) empties the value and pool caches —
     // the search index, career tables, Similar, trends and the draft lists don't, and each arrival used to throw the pool away and
     // recompute it (~1.2 s on a desktop, 3-4 s on a phone), which read as a list that drew, froze and drew again (Sean, 5 Oct 2026)
-    const arrived = () => { loading.delete(src); if (/\/parks\.js/.test(src)) dropProvisional(); else if (!/\/(?:index|career|career-bb|awards|similar|minors|trends|home|topxw|injuries|adp-\d+|proj-\d+|fgproj-\d+|fantasy-lines|lineups(?:-\d+)?|moves|teamcolors|ids|c\/\d+|m\/\d+|lg\/\d+)\.js/.test(src)) { valCache.clear(); poolCache.clear(); rankCache.clear(); } drawSoon(!/\/(?:lg\/\d+|lineups(?:-\d+)?|similar|awards|xngap|injuries|moves|teamcolors|fgproj-\d+|topxw)\.js/.test(src)); };   /* the park table only changes what a window computed (its exposure) */
+    const arrived = () => { loading.delete(src); if (/\/parks\.js/.test(src)) dropProvisional(); else if (!/\/(?:index|career|career-bb|awards|similar|minors|trends|home|topxw|injuries|adp-\d+|proj-\d+|fgproj-\d+|fantasy-lines|lineups(?:-\d+)?|moves|teamcolors|ids|c\/\d+|m\/\d+|lg\/\d+)\.js/.test(src)) { valCache.clear(); poolCache.clear(); rankCache.clear(); dropViews(); } drawSoon(!/\/(?:lg\/\d+|lineups(?:-\d+)?|similar|awards|xngap|injuries|moves|teamcolors|fgproj-\d+|topxw)\.js/.test(src)); };   /* the park table only changes what a window computed (its exposure) */
     // a failed download (a phone on a weak signal, a publish mid-deploy) is tried twice more before it's given up on — career.js once failed
     // for the whole visit and the season table said it hadn't been built (Sean's phone, 9 Oct 2026)
     const fail = (sc) => { loading.delete(src); if (sc) sc.remove(); const n = (tries.get(src) || 0) + 1; tries.set(src, n);
@@ -1147,7 +1148,10 @@
     return m;
   }
   const provisional = { val: new Set(), pool: new Set(), rank: new Set() };   // cache keys that depend on the day rows (see ensureDays)
-  function dropProvisional() { for (const k of provisional.val) valCache.delete(k); for (const k of provisional.pool) poolCache.delete(k); for (const k of provisional.rank) rankCache.delete(k); provisional.val.clear(); provisional.pool.clear(); provisional.rank.clear(); }
+  function dropProvisional() { for (const k of provisional.val) valCache.delete(k); for (const k of provisional.pool) poolCache.delete(k); for (const k of provisional.rank) rankCache.delete(k); provisional.val.clear(); provisional.pool.clear(); provisional.rank.clear(); dropViews(); }
+  /* the other lists filed by view (the column leaders, the league's expected rates, HR/FB) are built on V() and go when it does. Drawn before the day rows were in, the leaders kept
+     the season's bests under "last 100 PA" and marked whoever happened to match one (23 Dec 2026) */
+  const viewMaps = [], viewMap = () => { const m = new Map(); viewMaps.push(m); return m; }, dropViews = () => { for (const m of viewMaps) m.clear(); xkLKey = null; };
   function V(p) {
     const key = viewKey() + ":" + p.type + p.id;
     if (valCache.has(key)) return lineFill(hrfbFill(fantFill(valCache.get(key), p), p), p);
@@ -1472,7 +1476,7 @@
     if (g === "P") return p.type === "P";
     return p.type === "P" && pitcherRoles(p).includes(g);
   }
-  function poolsChanged() { poolVersion++; poolCache.clear(); rankCache.clear(); }
+  function poolsChanged() { poolVersion++; poolCache.clear(); rankCache.clear(); dropViews(); }
 
   // pandas-style average-rank percentile: 100 * rank / n, ties share their mean rank; null stays null
   function percentiles(vals) {
@@ -1698,7 +1702,7 @@
                { c: 0.0344, w: { whf: 0.2597, csw: 0.6591, swstr: 0.4945, strk: 0.3133, swing: -0.1659, zcon: -0.1805, zone: -0.0257, osw: 0.0125, fstrk: -0.086, b3strk: 0.0916, s2sw: -0.2138, s2zone: 0.1, fbv: 0.2602, ext: 0.4881 } },
                { c: 0, w: { whf: 0.8913, strk: 0.8331, swing: -0.5133, zcon: -0.1645, zone: 0.0667, osw: -0.0687 } }];   // refit without 2-strike Whiff% (Sean, 25 Nov 2026): next K% r .724 → .728, xnERA → next nERA .598 → .601
   // the league's expected whiff rates (location-aware over swings, stuff-only over pitches) for the centring — every 20+ BF pitcher, by BF, per view
-  const lgXwCache = new Map();
+  const lgXwCache = viewMap();
   function lgXw() {
     const key = viewKey(); if (lgXwCache.has(key)) return lgXwCache.get(key);
     let a = 0, b = 0, c = 0, na = 0, nb = 0, nc = 0;
@@ -2507,19 +2511,29 @@
   }
   // the card's own Dates control (presets + custom range); season-level past seasons have it disabled
   const touchScreen = () => matchMedia("(pointer: coarse)").matches;
+  /* The boxes he types in, in Filters and the panels. What's typed counts when the box is left or on Enter, and the page draws after the click or tap that left it (drawLeft): a draw
+     between its press and its release loses it. render() takes a waiting draw along. leaveBox: before a draw takes a box away or moves it, it is left, so what's in it counts then and
+     not halfway through: Chrome fires "change" in the middle of the draw (a script error, and a cancelled number stood), an iPhone nothing at all (23 Dec 2026) */
+  let leftT = 0; const drawLeft = () => { clearTimeout(leftT); leftT = setTimeout(render, 200); };
+  const leaveBox = () => { const a = document.activeElement; if (a && a.matches("input[type=number], input[type=date]") && a.closest(".phmodal, .pop")) a.blur(); };
+  function numBox(i, put) {
+    let enter = false;
+    i.addEventListener("keydown", (e) => { if (e.key === "Enter") { enter = true; i.blur(); enter = false; } });
+    i.addEventListener("change", () => { put(Math.max(0, Math.round(Number(i.value) || 0))); if (enter) render(); else drawLeft(); });
+  }
   /* A date box. A date picked from the calendar counts at once. One typed on a keyboard counts when the box is left or Enter is pressed: "change" fires at every digit (the
      month's first one is January, 06/01/2 is the year 2), so the card's box took that, redrew and dropped the rest, and the Leaderboard's dragged the other end of the window
-     along (23 Dec 2026). Tabbing to the other box draws nothing until that one is left too. leave: on a phone a picked date waits for the box to be left as well: iOS fires
-     "change" the moment its wheel opens (it fills in today), and a redraw would pull the box out from under it. cur() is the date in effect, put(v) sets it */
+     along (23 Dec 2026). Tabbing to the other box draws nothing until that one is left too. On a phone a picked date waits for the box to be left as well: iOS fires "change" the
+     moment its calendar opens (it fills in today), and a redraw would pull the box out from under it. cur() is the date in effect, put(v) sets it */
   let dateDraw = false, dateBusy = false;   // dateBusy: one is being typed, so a file landing meanwhile holds its redraw (midPick)
-  function dateBox(i, cur, put, leave) {
-    let typed = false, due = false; const draw = () => { dateDraw = false; render(); };
+  function dateBox(i, cur, put) {
+    let typed = false, due = false;
     i.addEventListener("keydown", (e) => { if (e.key === "Enter") i.blur(); else if (e.key !== "Tab" && e.key !== "Escape") typed = dateBusy = true; });
-    i.addEventListener("change", () => { if (typed || (leave && touchScreen() && document.activeElement === i)) { due = true; return; } due = false; put(i.value); draw(); });
+    i.addEventListener("change", () => { if (typed || (touchScreen() && document.activeElement === i)) { due = true; return; } due = false; put(i.value); render(); });
     i.addEventListener("blur", (e) => {
       if (due) { if (i.value && i.value < "1900") i.value = cur(); if (i.value !== cur()) { put(i.value); dateDraw = true; } }   /* a year not typed whole goes back */
       typed = due = dateBusy = false;
-      if (dateDraw && !(e.relatedTarget && e.relatedTarget.type === "date")) { if (touchScreen()) draw(); else setTimeout(draw, 200); }   /* after the click that left it: a redraw between the press and the release would lose it */
+      if (dateDraw && !(e.relatedTarget && e.relatedTarget.type === "date")) drawLeft();
     });
   }
   function renderCardDates(p) {
@@ -2530,7 +2544,7 @@
       const i = el("input"); i.type = "date"; i.min = seasonFirst(); i.max = seasonLast(); i.value = state.cardWin[k] || "";
       i.setAttribute("aria-label", k); i.disabled = !can; i.title = can ? (k === "from" ? "Blank = season start" : "Blank = season end") : "Day-by-day data isn't built for this season";
       i.addEventListener("click", (e) => e.stopPropagation());
-      dateBox(i, () => state.cardWin[k] || "", (val) => { state.cardWin[k] = val; if (k === "from" && val) state.cardWin.last = ""; if (state.cardWin.from && state.cardWin.to && state.cardWin.from > state.cardWin.to) state.cardWin[k === "from" ? "to" : "from"] = val; }, true);
+      dateBox(i, () => state.cardWin[k] || "", (val) => { state.cardWin[k] = val; if (k === "from" && val) state.cardWin.last = ""; if (state.cardWin.from && state.cardWin.to && state.cardWin.from > state.cardWin.to) state.cardWin[k === "from" ? "to" : "from"] = val; });
       if (k === "from" && lastN(state.cardWin)) { i.disabled = true; i.title = "Clear Last to use a start date"; }
       if (k === "to") box.append(el("span", "to", "to"));
       box.append(i);
@@ -2542,8 +2556,7 @@
     const li = el("input", "lastin"); li.type = "number"; li.min = 0; li.step = unit === "IP" ? 5 : 25; li.inputMode = "numeric"; li.placeholder = "all"; li.value = state.cardWin.last || ""; li.disabled = !can;
     li.setAttribute("aria-label", `Last ${unit}`); li.title = can ? `Only his most recent ${unit === "IP" ? "innings" : "plate appearances"}` : "Day-by-day data isn't built for this season";
     li.addEventListener("click", (e) => e.stopPropagation());
-    li.addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
-    li.addEventListener("change", (e) => { const v = Math.max(0, Math.round(Number(e.target.value) || 0)); state.cardWin.last = v ? String(v) : ""; if (v) state.cardWin.from = ""; render(); });
+    numBox(li, (v) => { state.cardWin.last = v ? String(v) : ""; if (v) state.cardWin.from = ""; });
     row2.append(li, el("span", "to", unit));
     if (state.cardWin.from || state.cardWin.to || lastN(state.cardWin)) { const x = el("button", "unadd", "×"); x.type = "button"; x.title = "Full season"; x.addEventListener("click", (e) => { e.stopPropagation(); state.cardWin = { from: "", to: "", last: "" }; render(); }); row2.append(x); }
     return box;
@@ -2616,7 +2629,7 @@
     if (keys.length) out.add(keys[keys.length - 1]);
     return out;
   }
-  const BRLEAD = new Map();
+  const BRLEAD = viewMap();
   function brLeaders(g, ms) {
     const pl = pool(g), key = DS.key + "|" + g + "|" + viewKey() + "|" + ms.map((m) => m.key).join(",");
     if (BRLEAD.has(key)) return BRLEAD.get(key);
@@ -4714,6 +4727,7 @@
   const noteList = () => { listAt = { mode: state.mode, y: window.scrollY, s: listScrollers().map((e) => [e.scrollTop, e.scrollLeft]) }; };
   function render() {
     if (drawT) { clearTimeout(drawT); drawT = 0; drawnAt = window.performance.now(); }   // what drawSoon was waiting to draw is in this one
+    if (!state.keepPop) leaveBox(); clearTimeout(leftT); leftT = 0; dateDraw = false;
     document.querySelectorAll(state.mode === "flaws" && !xPop ? ".phmodal:not(.fxmodal)" : ".phmodal").forEach((x) => x.remove());   // the Filters window is rebuilt with the page's header; Movers' own window stays when a late file redraws the page (22 Dec 2026)
 
     const keep = keepScroll();
@@ -4884,7 +4898,7 @@
                         w: { H: { TB: 1, R: 1, RBI: 1, SB: 1, BB: 1, K: -1 }, P: { IP: 3, W: 2, L: -2, HD: 2, SV: 5, ER: -2, H: -1, K: 1, BB: -1 } } };
   const FLS = "draft2027.fantasy";
   const fstore = Object.assign({ presets: [], current: "espn", ui: {} }, load(FLS, {}));
-  const fsave = () => { fantGen++; poolCache.clear(); rankCache.clear(); save(FLS, fstore); };   // re-scores the points columns
+  const fsave = () => { fantGen++; poolCache.clear(); rankCache.clear(); dropViews(); save(FLS, fstore); };   // re-scores the points columns
   const fpresets = () => [ESPN_PRESET, ...fstore.presets];
   const fpreset = () => fpresets().find((p) => p.id === fstore.current) || ESPN_PRESET;
   const NOWIN = { from: "", to: "", last: "" };
@@ -6546,7 +6560,7 @@
   // does"): home runs from the day rows, fly balls = his fly balls + popups from the Mix buckets (MLB's count is Statcast's fly balls +
   // popups with his line-drive homers added; a minors file can't tell which homers were liners, so they aren't), FB EV / Barrel% by type off
   // the view. The level's league is the same numbers summed over the card's reference pool, so the build-up is self-consistent
-  const HFV = new Map();
+  const HFV = viewMap();
   function hrfbView(p) {
     const key = viewKey() + ":" + p.id; if (HFV.has(key)) return HFV.get(key);
     const v = V(p), mx = v.ctx && v.ctx.mix, m = v.m || {};
@@ -10240,7 +10254,7 @@
     state.panel = name; state.colPick = name === "stats"; render();
   }
   function closePanel(cancel) {
-    $("pop").hidden = true;
+    leaveBox(); if (cancel) clearTimeout(minTimer); $("pop").hidden = true;
     if (cancel && state.panelSnap && (state.panel === "stats" || state.panel === "splits" || state.panel === "dates" || state.panel === "filters" || state.panel === "team")) { const snap = JSON.parse(state.panelSnap); for (const k of PANEL_KEYS) state[k] = snap[k]; savePrefs(); poolsChanged(); }
     state.panelSnap = null; state.panel = null; state.colPick = false; parkControls(); render();
   }
@@ -10428,8 +10442,7 @@
   });
   window.addEventListener("resize", placePop);
   window.addEventListener("scroll", placePop, true);
-  $("ddays").addEventListener("change", (e) => { const n = Math.max(0, Math.round(Number(e.target.value) || 0)); state.win = n ? { from: daysBack(n), to: "", last: "", days: n } : { from: "", to: "", last: "" }; render(); });
-  $("ddays").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+  numBox($("ddays"), (n) => { state.win = n ? { from: daysBack(n), to: "", last: "", days: n } : { from: "", to: "", last: "" }; });
 
   /* ---------- wiring ---------- */
   // the header's two dropdowns: the draft + fantasy pages, and the two leaderboards
@@ -11536,7 +11549,7 @@
     const num = (val, min, max, on, step = 1) => { const i = el("input", "mknum"); i.type = "number"; i.min = min; i.max = max; i.step = step; i.value = val; i.addEventListener("change", () => { const v = Math.max(min, Math.min(max, Math.round(+i.value || min))); i.value = v; on(v); mkSaveSet(); }); return i; };
     row("Mode", seg([["mock", "Mock"], ["offline", "Offline"]], mkSet.offline ? "offline" : "mock", (v) => { mkSet.offline = v === "offline"; }), "Offline: you enter every pick, the team and the price, at no pace.");
     row("Draft type", seg([["snake", "Snake"], ["auction", "Auction"]], mkSet.type, (v) => { mkSet.type = v; }));
-    row("Teams", num(mkSet.teams, 4, 16, (v) => { mkSet.teams = v; if (mkSet.slot !== "random" && +mkSet.slot > v) mkSet.slot = "random"; mkDrawSetup(box); }));
+    row("Teams", num(mkSet.teams, 4, 16, (v) => { mkSet.teams = v; if (mkSet.slot !== "random" && +mkSet.slot > v) mkSet.slot = "random"; setTimeout(() => { if (box.isConnected) mkDrawSetup(box); }, 200); }));   // after the click that left the box, or Start would need two
     // the slot as a row of buttons, every one in sight (Sean, 2 Oct 2026: "let me select my draft slot")
     { const s = el("div", "mkslots"); for (const v of ["random", ...Array.from({ length: mkSet.teams }, (_, i) => String(i + 1))]) { const o = el("button", "mkpill", v === "random" ? "Random" : v); o.type = "button"; o.setAttribute("aria-pressed", String(String(mkSet.slot) === v));
         o.addEventListener("click", () => { mkSet.slot = v; mkSaveSet(); mkDrawSetup(box); }); s.append(o); }
@@ -12071,8 +12084,7 @@
   for (const [id, k] of [["dfrom", "from"], ["dto", "to"]]) dateBox($(id), () => state.win[k] || "", (v) => {
     state.win[k] = v; delete state.win.days; if (k === "from" && v) state.win.last = ""; if (state.win.from && state.win.to && state.win.from > state.win.to) state.win[k === "from" ? "to" : "from"] = v; });
   $("dclear").addEventListener("click", () => { state.win = { from: "", to: "", last: "" }; render(); });
-  $("dlast").addEventListener("change", (e) => { const v = Math.max(0, Math.round(Number(e.target.value) || 0)); state.win.last = v ? String(v) : ""; if (v) state.win.from = ""; render(); });
-  $("dlast").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
+  numBox($("dlast"), (v) => { state.win.last = v ? String(v) : ""; if (v) state.win.from = ""; });
   $("gq").addEventListener("focus", () => { ensureIndex(); if (!state.gq) renderGlobalSearch(); });   // empty: the recent players
   $("gq").addEventListener("input", (e) => { state.gq = e.target.value; ensureIndex(); renderGlobalSearch(); });
   $("gq").addEventListener("keydown", (e) => {
