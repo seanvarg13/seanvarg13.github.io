@@ -36,6 +36,16 @@ const END = (strip) => {
   const xb = one("#xboard"), card = xb && xb.querySelector(":scope > .cardtop"), tabs = xb && xb.querySelector(":scope > .ptabs"), hd = one("header.top");
   if (card && tabs && R(tabs).top < R(card).bottom - 2) bad.push(`his tabs start ${Math.round(R(card).bottom - R(tabs).top)} px up inside his banner`);
   if (card && hd && xb.matches(".xpop") && Math.abs(R(xb).top - R(hd).bottom) > 1) bad.push(`his window starts ${Math.round(R(xb).top - R(hd).bottom)} px from the top bar`);
+  // the Leaderboard's names stand over their own numbers (23 Dec 2026: with the fonts already in, the first draw's header was measured in another typeface than its rows)
+  const ch = one("#colhead"), row = ch && one("#rows > li.row:not(.brgap):not(.brtot) .row-main");
+  if (row) { const cells = (e) => [...e.children].flatMap((c) => (cs(c).display === "contents" ? [...c.children] : [c])).filter((c) => R(c).width > 1), H = cells(ch), C = cells(row);
+    const off = H.find((h, i) => C[i] && Math.max(Math.abs(R(h).left - R(C[i]).left), Math.abs(R(h).right - R(C[i]).right)) > 1.5); if (off) bad.push(`the column name "${off.textContent.trim()}" is out of line with its numbers`); }
+  // nothing springs back at its end on an iPhone, and a swipe that starts on a table that only goes sideways still scrolls the page (23 Dec 2026)
+  if (cs(document.documentElement).overscrollBehaviorY !== "none") bad.push("the page itself bounces");
+  for (const e of root.querySelectorAll("*")) { const c = cs(e), y = /auto|scroll/.test(c.overflowY), x = /auto|scroll/.test(c.overflowX); if ((!x && !y) || !shown(e)) continue;
+    const sx = x && e.scrollWidth > e.clientWidth + 1, sy = y && e.scrollHeight > e.clientHeight + 1, who = `${e.tagName.toLowerCase()}.${String(e.getAttribute("class") || "").split(" ").slice(0, 2).join(".")}`;
+    if ((sx && c.overscrollBehaviorX !== "none") || (sy && c.overscrollBehaviorY !== "none")) bad.push(`${who} bounces at its end`);
+    if (sx && !sy && c.overscrollBehaviorY !== "auto" && first === doc && doc.scrollHeight > innerHeight + 1 && !e.closest("header, .pbar, .pop, .phwin")) bad.push(`a swipe on ${who} can't scroll the page`); }
   // every table on his page is in a box, and nothing in a box sticks out of its sides (23 Dec 2026)
   if (xb) { for (const t of xb.querySelectorAll("table.sbt")) if (shown(t) && !t.closest(".tbx")) bad.push(`a table outside a box: "${t.textContent.trim().slice(0, 28)}"`);
     for (const e of [...xb.querySelectorAll(".tbx")].filter(shown)) { const r = R(e); if (r.left < 0 || r.right > innerWidth + 1) bad.push(`a box runs off the page: "${e.textContent.trim().slice(0, 28)}"`);
@@ -102,7 +112,8 @@ function minorsId() {
       await until(() => !/Loading game-by-game/.test(document.querySelector("#hub").innerText), null, 120000);
       await until(() => ["Barlow Condensed", "Source Sans 3"].every((f) => [...document.fonts].some((x) => x.family.replace(/"/g, "") === f && x.status === "loaded")), null, 20000);   // the title face and the text face, from fonts/
     });
-    await step("leaderboard, hitters", async () => { await hash("#leaderboard"); await count("#rows > li.row", 20);
+    await step("leaderboard, hitters", async () => { await pg.evaluate(() => Promise.all([...document.fonts].map((f) => f.load().catch(() => 0))));   // every face already in, as on a second visit: a font that lands later measures the columns again and hides a bad first draw
+      await hash("#leaderboard"); await count("#rows > li.row", 20); await foot("first draw");
       // the heat map on the sorted column and no other (Sean, 22 Dec 2026)
       const hot = await pg.evaluate(() => [...document.querySelectorAll("#rows > li.row:nth-child(3) :is(.score, .pct)")].filter((x) => x.style.background || x.classList.contains("softheat")).length); if (hot !== 1) throw new Error(`${hot} heat-mapped columns on the Leaderboard, not 1`);
       // the filters are a row of buttons, one per page, each opening its own dropdown (25 Oct 2026)
