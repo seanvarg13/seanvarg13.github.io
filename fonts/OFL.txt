@@ -1,6 +1,6 @@
 The fonts in this folder are the files Google Fonts serves, unmodified, each under the SIL Open Font License 1.1.
 
-Barlow Condensed: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+Barlow Condensed and Barlow Semi Condensed: Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
 Source Sans 3: Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.
 Roboto Condensed: Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)
 Manrope: Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)

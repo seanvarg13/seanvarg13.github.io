@@ -9,6 +9,7 @@
 @font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 600; font-display: swap; src: url("fonts/barlow-condensed-600.woff2?v=4c3bf65b58") format("woff2"), url("https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B4873z3bWuYMBYro.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/barlow-condensed-700.woff2?v=4cdd4b39be") format("woff2"), url("https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2z3bWuYMBYro.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Barlow Condensed"; font-style: normal; font-weight: 800; font-display: swap; src: url("fonts/barlow-condensed-800.woff2?v=35b975ab97") format("woff2"), url("https://fonts.gstatic.com/s/barlowcondensed/v13/HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1z3bWuYMBYro.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Barlow Semi Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/barlow-semi-condensed-700.woff2?v=5debb06bda") format("woff2"), url("https://fonts.gstatic.com/s/barlowsemicondensed/v16/wlpigxjLBV1hqnzfr-F8sEYMB0Yybp0mudRfw6-_B2slqZ6GfQ.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Roboto Condensed"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/roboto-condensed-700.woff2?v=36f445f46d") format("woff2"), url("https://fonts.gstatic.com/s/robotocondensed/v31/ieVo2ZhZI2eCN5jzbjEETS9weq8-_d6T_POl0fRJeyVVpcBO5XxjK9SL.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Manrope"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/manrope-greek.woff2?v=52bc10084b") format("woff2"), url("https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggSxSvfedN62Zw.woff2") format("woff2"); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
 @font-face { font-family: "Manrope"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/manrope.woff2?v=22630002bc") format("woff2"), url("https://fonts.gstatic.com/s/manrope/v23/xn7gYHE41ni1AdIRggexSvfedN4.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -4798,31 +4799,72 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 }
 /* LIGHT BLUE LETTERS WITH A NAVY EDGE (Sean, 23 Dec 2026: "make on both mobile and desktop the tab selector area have light blue inside with navy border", "and make all
    of the header or bolder navy text now be light blue with a navy outline/border"): in UNC Main every title, box name and tab wears the lettering home's boxes have,
-   and the open tab is a light blue box in a navy border with white letters. Type of 13px and under stays navy: the edge fills it in */
+   and the open tab is a light blue box in a navy border with white letters. Type of 13px and under stays navy: the edge fills it in.
+   The face is Barlow Semi Condensed, bigger, with .05em between the letters ("is there a way to make the lightl blue with navy outline text over white more legible? Like maybe
+   another font, some further size increases", then "do b" of four shown him): in the titles' own narrow face, at .02em, 99 edges in 100 ran into the next letter's.
+   It is the lettering's alone; everything else in the title face stays Barlow Condensed */
 @layer now {
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] :is(body, #_) :is(h2, h3, .rollname, .pbinfohd, .tabfold > summary, .mkbamt > span, #hub .hpz b) { color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] :is(body, #_) :is(.segbtn:not(.phfilt):not([aria-pressed="true"]), .mkpill:not([aria-pressed="true"]), .btn:not(.mkdraft):not(.mkpause):not(.mkstep):not(.mkresume):not(.on), .mkpzb, .mkfbtn):not(:disabled) { color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body .svpct .svsecname { fill: var(--uj) !important; stroke: #13294b !important; stroke-width: 1.5px !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
+  :root[data-scheme="unc-main"] { --lett: "Barlow Semi Condensed", "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(h2, h3, .rollname, .pbinfohd, .pbfull, .tabfold > summary, .mkbamt > span, #hub .hpz b, :is(.segbtn:not(.phfilt):not([aria-pressed="true"]), .mkpill:not([aria-pressed="true"]), .btn:not(.mkdraft):not(.mkpause):not(.mkstep):not(.mkresume):not(.on), .mkpzb, .mkfbtn):not(:disabled), header.top .modes > a, .pbar > a, #mkroom > .mknav > .mknavb) { color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: .05em !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .svpct .svsecname { fill: var(--uj) !important; stroke: #13294b !important; stroke-width: 2px !important; paint-order: stroke fill !important; font-family: var(--lett) !important; letter-spacing: .05em !important; font-size: 20px !important; }
+  /* the white letters on a blue fill: the open tab, a picked button, the year / MLB / Filters bar, a filter's tag, Offer and Draft */
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.btabs .btab, .segbtn[aria-pressed="true"]:not(.phfilt), .mkpill[aria-pressed="true"], #xboard .pgctl :is(button, .pgstat), .pgchiprow .fchip, #mkroom :is(.mkstep, .mkpause, .mkdraft, .mkresume)) { font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: .05em !important; }
+  /* sizes, a phone's then a computer's */
+  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) :is(#hub .hcb h2, .pbinfohd, .sbtitle, .pcthd) { font-size: 24px !important; }
+  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) :is(.rollname, #pitchboard h3) { font-size: 22.5px !important; }
+  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) :is(.pgbname, .tabfold > summary, .mkbamt > span) { font-size: 21.5px !important; }
+  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) #hub .hpz b { font-size: 17px !important; }
+  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) .btabs .btab { font-size: 16px !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(.pgbname, .mkbamt > span) { font-size: 29.5px !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(.sbtitle, .pcthd) { font-size: 27.5px !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#hub .hcb h2, .pbinfohd, .rollname) { font-size: 25px !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) #pitchboard h3 { font-size: 22px !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) .tabfold > summary { font-size: 21px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .mkh { font-size: 28px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .ahead { font-size: 30px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .pbfull { font-size: 20px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) #mkroom h3 { font-size: 19px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .sgh { font-size: 18px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) #pboard h3:not(.sgh) { font-size: 16px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .mkpagebtns .btn { font-size: 20px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#pboard .btn, #xboard .btabbody .btn, #mkroom .mkfbtn) { font-size: 17px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#mkroom .mkpzb, .mkset :is(.segbtn, .mkpill)) { font-size: 16px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.segbtn:not(.pgctl *):not(#mkroom *):not(.mkset *), #mkroom .mksetpane .btn) { font-size: 15px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .btab .lc { letter-spacing: inherit !important; }
+  /* a computer's row of tabs sits a little closer, so a pitcher's ten stay on one line, and the Stats panel's five clear its × */
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#xboard, #modal) .btabs { gap: 8px !important; justify-content: flex-start !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#xboard, #modal) .btabs .btab { padding: 0 12px !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) #pop .lbsetbtns .segbtn { padding-left: 9px !important; padding-right: 9px !important; }
   /* the computer's page links */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes { gap: 8px !important; align-items: center !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes > a { align-self: center !important; height: 32px !important; padding: 0 12px !important; color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes > a:hover { box-shadow: inset 0 0 0 1px #13294b !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes > a[aria-current] { background: var(--uj) !important; box-shadow: inset 0 0 0 1px #13294b !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
-  /* the phone's bar, and the draft room's: icons and names alike */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a, #mkroom > .mknav > .mknavb) { font: 600 15px/1 var(--display) !important; gap: 1px !important; opacity: 1 !important; letter-spacing: .03em !important; color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a, #mkroom > .mknav > .mknavb) svg { width: 23px !important; height: 23px !important; color: var(--uj) !important; overflow: visible !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a, #mkroom > .mknav > .mknavb) svg :is(path, circle, rect, polygon) { stroke: #13294b !important; stroke-width: 2px !important; paint-order: stroke fill !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a, #mkroom > .mknav > .mknavb) > span { font-size: 15px !important; line-height: 17px !important; overflow: visible !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body .pbar { padding-top: 2px !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view][data-view="mobile"] #mkroom > .mknav { padding: 3px 3px calc(3px + env(safe-area-inset-bottom, 0px)) !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view][data-view="mobile"] #mkroom > .mknav > .mknavb { height: 48px !important; min-height: 0 !important; justify-content: center !important; padding: 0 2px !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body .pbar > a { height: 46px !important; margin: 0 1px !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes { gap: 8px !important; align-items: center !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes > a { align-self: center !important; height: 32px !important; padding: 0 12px !important; font-size: 18.5px !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes > a:hover { box-shadow: inset 0 0 0 1px #13294b !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes > a[aria-current] { background: var(--uj) !important; box-shadow: inset 0 0 0 1px #13294b !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  /* the phone's bar, and the draft room's: icons and names alike. The phone's five share the width by the length of their names, so "Depth charts" has the room it needs */
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) { font-size: 15.5px !important; line-height: 1 !important; gap: 1px !important; opacity: 1 !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) svg { width: 23px !important; height: 23px !important; color: var(--uj) !important; overflow: visible !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) svg :is(path, circle, rect, polygon) { stroke: #13294b !important; stroke-width: 2px !important; paint-order: stroke fill !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) > span { font: 700 15.5px/17px var(--lett) !important; letter-spacing: .05em !important; overflow: visible !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .pbar { padding-top: 2px !important; }
+  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) #mkroom > .mknav { padding: 3px 3px calc(3px + env(safe-area-inset-bottom, 0px)) !important; }
+  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) #mkroom > .mknav > .mknavb { height: 48px !important; min-height: 0 !important; justify-content: center !important; padding: 0 2px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .pbar > a { flex: 1 1 auto !important; width: auto !important; height: 46px !important; margin: 0 !important; padding: 0 2px !important; }
   /* the open one is plain navy (white on a dark page), icon and name, with no box round it ("go back to the highlighted one just being colored in navy and not like the box thing", 23 Dec 2026) */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) { background: transparent !important; box-shadow: none !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; -webkit-text-stroke: 0 !important; font-weight: 700 !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) svg { color: var(--hink) !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) { background: transparent !important; box-shadow: none !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; -webkit-text-stroke: 0 !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) svg { color: var(--hink) !important; }
   /* the player page's tabs and Settings' */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(#xboard, #modal, #pboard) .btabs .btab { border-color: #13294b !important; color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; letter-spacing: .03em !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(#xboard, #modal, #pboard) .btabs .btab:is(.on, [aria-selected="true"], [aria-current]) { background: var(--uj) !important; box-shadow: none !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#xboard, #modal, #pboard) .btabs .btab { border-color: #13294b !important; color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#xboard, #modal, #pboard) .btabs .btab:is(.on, [aria-selected="true"], [aria-current]) { background: var(--uj) !important; box-shadow: none !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+}
+/* ROOM FOR A LETTER'S EDGE (Sean, 23 Dec 2026, a photo of "James Wood" with the J cut off: "also fix this"): an edge is painted outside the letter, and a J or an x starts right at the
+   left of its box, so a box that cuts off what sticks out shaved it. These have a few pixels of room, taken back by the margin: nothing moves */
+@layer now {
+  :is(body, #_) #xboard .pgbar .pgbtxt { margin-left: -4px !important; padding-left: 4px !important; }
+  :is(body, #_) #xboard .pgbar .pgbnrow { margin: 0 0 -7px -4px !important; padding: 0 0 7px 4px !important; }   /* and under it: the feet of a g, a q and a j were cut off as well */
+  :root:not([data-view="mobile"]) :is(body, #_) #xboard .btabbody { margin-left: -4px !important; margin-right: -4px !important; padding-left: 4px !important; padding-right: 4px !important; }
+  :is(body, #_#_) #pitchboard .mkset.mkhist { max-width: 768px !important; padding-left: 4px !important; padding-right: 4px !important; }   /* a saved draft's name is its title */
+  :root[data-view="mobile"] :is(body, #_#_) #pitchboard .mkset.mkhist { margin-left: 8px !important; margin-right: 8px !important; }
+  body #mkroom#mkroom :is(.mkpk :is(small, b, .who), .mkbc .mkbn) { margin: 0 -1px -2px -2px !important; padding: 0 1px 2px 2px !important; }
 }
 /* THE TYPE (Sean, 23 Dec 2026, of four recommendations: "ok i actually like those changes yeah do them"): column names are 12px on every table, home's size (they had kept
    the 10.5px of their all-capitals days, smaller than the numbers under them); every title, box name and button is in the title face; nothing is under 11px but the
@@ -4875,6 +4917,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"] body.mkroomon .ddmenu { border-color: var(--uid) !important; }
   /* the room's pop-ups are centered on the screen and the gray behind them covers all of it (its panels' 10px side margins had moved both) */
   body #mkroom#mkroom > :is(.mksetbg, .mksetwin) { margin: 0 !important; }
+  /* buttons that stood side by side with a line each stand apart, like the rest: One season / Multiple seasons, and Done / Cancel / Reset at a panel's foot */
+  :is(body, #_#_) .seg.spanseg { gap: 6px !important; }
+  :is(body, #_#_) .popfoot > .btn + .btn { margin-left: 6px !important; }
   /* a table that fills a panel uses the panel's line */
   body #mkroom#mkroom .mkteamlist > table.mkteam :is(thead th, tbody tr:last-child > td) { border-top-width: 0 !important; border-bottom-width: 0 !important; }
   body #mkroom#mkroom .mkteamlist > table.mkteam tr > :first-child { border-left-width: 0 !important; }

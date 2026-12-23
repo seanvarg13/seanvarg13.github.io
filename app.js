@@ -6529,7 +6529,7 @@
     const keys = ["xk", "xbb", ...(ib ? ["ibb"] : []), "hbp", "fbs", "xhf", "tph", "xbab"], S = shapley(keys, lg, his, val);
     const vl = viewLabel("H");
     const W = wrcOn(), fwv = (x) => fw(x), ptsW = W ? (x) => wsD(x) : pts;   /* under the wRC+ switch the running column and the ± print on that scale (16 Oct 2026) */
-    const b = buildUp(wsLab(title || `xwOBA build-up · ${DS.season}${DS.level && DS.level !== "MLB" ? " " + (DS.levelName || DS.level) : ""}`), `${vl && vl !== "full season" ? vl + " · " : ""}${v.pa} PA · ± in ${W ? "wRC+" : "wOBA"} points, against the season's 300+ PA hitters`, W ? "wRC+" : "wOBA", fwv, ptsW, 0.020);
+    const b = buildUp(wsLab(title || `xwOBA build-up · ${DS.season}${DS.level && DS.level !== "MLB" ? " " + (DS.levelName || DS.level) : ""}`), `${vl && vl !== "full season" ? vl + " · " : ""}${v.pa} PA · ± in ${W ? "wRC+" : "wOBA"} points, against 300+ PA hitters`, W ? "wRC+" : "wOBA", fwv, ptsW, 0.020);
     const R3 = (x) => Math.round(x * 1000) / 1000; let run = S.__from, prev = R3(run);
     const step = (to) => { const c = R3(to), d = c - prev; prev = c; return d; };
     b.row("League", null, run, fwv, null, "→", run, `the season's 300+ PA hitters' own pieces — their K%, BB%, intentional walks, HBP, fly balls, HR/FB, bases per hit and BABIP — put together the same way, scaled to their real wOBA (${L.woba != null ? f3(L.woba) : "–"}): where the build-up starts, the same row the wOBA build-up opens on`);
@@ -6587,7 +6587,7 @@
     const his = { xk: t.xk, xbb: t.xbb, ho: 1, fbs: t.fbs, xhf: t.xhf, xbab: t.xbab, sk: X.sk, tm: X.tm };
     const S = shapley(Object.keys(lg), lg, his, (c) => iso(pieces(c)));
     const vl = viewLabel("H"), lv = DS.level && DS.level !== "MLB" ? " " + (DS.levelName || DS.level) : "";
-    const b = buildUp(`xISO build-up · ${DS.season}${lv}`, `${vl && vl !== "full season" ? vl + " · " : ""}${v.ab} AB · ± in ISO points, against the season's 300+ PA hitters`, "ISO", f3, pts, 0.040);
+    const b = buildUp(`xISO build-up · ${DS.season}${lv}`, `${vl && vl !== "full season" ? vl + " · " : ""}${v.ab} AB · ± in ISO points, against 300+ PA hitters`, "ISO", f3, pts, 0.040);
     const R3 = (x) => Math.round(x * 1000) / 1000; let run = S.__from, prev = R3(run);
     const step = (to) => { const c = R3(to), d = c - prev; prev = c; return d; };
     b.row("League", null, run, f3, null, "→", run, `the season's 300+ PA hitters' pieces put together the same way — where the build-up starts (scaled to their real slugging and average${L.iso != null ? `; their ISO: ${f3(L.iso)}` : ""})`);
@@ -6699,7 +6699,7 @@
     const S = shapley(keys, lg, his, val);
     const vl = viewLabel("H");
     const W = wrcOn(), fwv = (x) => fw(x), ptsW = W ? (x) => wsD(x) : pts;
-    const b = buildUp(wsLab(`wOBA build-up · ${DS.season}${DS.level && DS.level !== "MLB" ? " " + (DS.levelName || DS.level) : ""}`), `${vl && vl !== "full season" ? vl + " · " : ""}${v.pa} PA · ± in ${W ? "wRC+" : "wOBA"} points, against the season's 300+ PA hitters`, W ? "wRC+" : "wOBA", fwv, ptsW, 0.020);
+    const b = buildUp(wsLab(`wOBA build-up · ${DS.season}${DS.level && DS.level !== "MLB" ? " " + (DS.levelName || DS.level) : ""}`), `${vl && vl !== "full season" ? vl + " · " : ""}${v.pa} PA · ± in ${W ? "wRC+" : "wOBA"} points, against 300+ PA hitters`, W ? "wRC+" : "wOBA", fwv, ptsW, 0.020);
     const R3 = (x) => Math.round(x * 1000) / 1000; let run = S.__from, prev = R3(run);
     const step = (to) => { const c = R3(to), d = c - prev; prev = c; return d; };
     b.row("League", null, run, fwv, null, "→", run, `the season's 300+ PA hitters' own pieces put together the same way — the xwOBA build-up's League row; their wOBA: ${L.woba != null ? f3(L.woba) : "–"}`);
@@ -7140,7 +7140,7 @@
     }
     if (!stuff && xKRaw(m, L) != null) {   /* the raw side: the same four inputs on his actual rates, landing on the xK% the column shows */
       const f1 = (x) => (x == null ? "\u2013" : x.toFixed(1)), sg1 = (x) => (Math.abs(x) < 0.05 ? "0.0" : (x > 0 ? "+" : "\u2212") + Math.abs(x).toFixed(1));
-      const b = buildUp("xK% build-up", "the league's K% moved by the four inputs of the xK% model, on his actual rates", "K%", f1, sg1, 2.5, false);
+      const b = buildUp("xK% build-up", "the league's K% moved by four of his actual rates", "K%", f1, sg1, 2.5, false);
       const pc = st && st.pct ? st.pct : {};
       const rows = [["Whiff%", m.whf, L.whf, XKR.w.whf, pc.whf, "whiffs per swing"], ["Called Strike%", m.cstr, L.cstr, XKR.w.cstr, pc.cstr, "called strikes per pitch"], ["Foul% of contact", m.fpc, L.fpc, XKR.w.fpc, pc.fpc, "the share of his contact that goes foul"], ["BB%", m.bb, L.bb, XKR.w.bb, pc.bb, "walks per batter faced (more walks, fewer strikeouts)"]];
       let run = L.k; b.row("League", null, null, f1, null, "\u2192", L.k, "the league's K% (20+ BF pitchers)");
