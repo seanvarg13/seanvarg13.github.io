@@ -4773,6 +4773,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #xboard#xboard :is(.yoybox, .springbr) > .sbviews, #xboard#xboard .fantbox > .fanttop { margin: 0 0 14px !important; }
   #xboard#xboard :is(.yoybox, .springbr) > .note { max-width: 80ch !important; margin: 16px 0 0 !important; }
   #xboard#xboard .fantsec .outline27 { margin-bottom: 0 !important; }
+  /* "Loading …" where a tab's content goes, in line with the tabs */
+  #xboard#xboard > .pgload { margin-top: 22px !important; }
+  :root[data-view="mobile"] #xboard#xboard > .pgload { margin-left: 12px !important; margin-right: 12px !important; }
   /* the percentiles' name, first thing in their own tab */
   #xboard#xboard > .ptabs + .pcthd { margin-top: 26px !important; padding-top: 0 !important; }
   /* a folded section is a name with the same line */
