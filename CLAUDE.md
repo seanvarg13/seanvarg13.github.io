@@ -126,6 +126,7 @@ last publish, the Mac keeps its copy and the repo's lands in `logs/tools-conflic
 | `build.json` | `{build, at}` — the running page polls it and reloads itself when the id moves |
 | `sw.js` | the service worker (28 Oct 2026): the versioned files from its cache, the page network first with the cached copy as the offline fallback; registered by `app.js` on the live site only (`registerSW`; `?sw=1` tries it anywhere); round-trips like `app.js` (`sync_tools.py`) |
 | `manifest.json`, `icons/` | home-screen web app |
+| `fonts/` | the typefaces, Google Fonts' own files with their license (23 Dec 2026); named at the top of `styles.css`, stamped by both publishers, kept by `sw.js` |
 | `tools/` | the mirrored build scripts (see §5) |
 | `docs/site-README.md` | the long-form manual Sean wrote the site against — more UI detail than this file |
 
@@ -831,6 +832,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Tabs**: the computer's page links, the phone's bottom bar and the draft room's (icons and names alike, in the title face), the player page's and Settings'. The bars are the size they were. They stay white, his helmet; the whole bar filled light blue was the other reading of his ask, shown to him in a picture.
   - **Still navy**: numbers, player names in a list, running text and small bold type (the count over the Leaderboard, Bio's keys, a menu bar's names), and the date pill, which he asked for in navy.
   - **Where**: "LIGHT BLUE LETTERS" at the end of `styles.css`: one list of titles, one of white buttons (a button with a fill of its own, like Draft, Offer or Pause draft, is left out by class). A new title is an `h2`, an `h3` or `.rollname` and gets it by itself; a new colored button needs its class in the `:not()`s.
+
+* **The type (Sean, 23 Dec 2026: "are there any font change recommendations that would improve the experience of the app/site", then "ok i actually like those changes yeah do them")**: the pair stays, Barlow Condensed for titles, tabs and buttons and Source Sans 3 for everything read; four changes in how it's used.
+  - **Column names are 12px on every table**, home's size. They had kept the 10.5px of their all-capitals days (the capitals went on the 22nd), smaller than the 12 or 13px numbers under them.
+  - **Every title is in the title face**: Bio, Playing time and Workload (20px), the groups of percentile bars (19), Settings' (28), and every `.btn`. The navy edge fills Source Sans in.
+  - **Nothing is under 11px** but the percentile bubbles' digits, which are Savant's: position, PLAT and NEW tags, Queue, the header's stat names, the pick strip. The glossary's paragraphs are 14px, the other help text 13.5.
+  - **The files are the site's own** (`fonts/`, 190 KB, about 110 of it on a page): the three the first screen needs are preloaded in `index.html`, `sw.js` never trims them, and Google's address stands behind each in `styles.css`. They had come from Google on every visit, and an app opened with no signal drew its tab names over each other. A new face, weight or alphabet is a file there and an `@font-face` line; player names have needed only the basic Latin letters. `tools/check_site.cjs` fails on a font asked of Google and on a tab's name wider than its tab.
+  - The rules are "THE TYPE" at the end of `styles.css`. **Tried and left out**: Saira Condensed, Oswald, Big Shoulders, Barlow Semi Condensed, and Graduate's college block letters on the titles (the edge closes the zeros: 2027 reads 2827). He has been through Verdana, Archivo and Manrope and come back each time, so don't offer a new typeface unasked.
 
 ## 9. Things only Sean can do
 

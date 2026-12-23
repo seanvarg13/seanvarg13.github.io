@@ -33,8 +33,7 @@ window.DRAFT_BORDERS = (function () {
 window.DRAFT_LOOK = (function () {
   const KEY = "draft2027.look", root = document.documentElement;
   const get = () => { try { return localStorage.getItem(KEY) === "new" ? "new" : "classic"; } catch (e) { return "classic"; } };
-  const sync = () => { const old = get() === "classic"; root.classList.toggle("oldlook", old);
-    if (!old && !document.getElementById("manrope")) { const l = document.createElement("link"); l.id = "manrope"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap"; document.head.append(l); } };
+  const sync = () => root.classList.toggle("oldlook", get() === "classic");
   const set = (v) => { try { if (v === "new") localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) { /* */ } sync(); };
   sync(); return { get, set };
 })();
@@ -312,8 +311,9 @@ window.DRAFT_THEMES = (function () {
   // (in <head>, before the page paints) rather than index.html, whose template lives on the Mac and isn't synced.
   const F = {
     studio: { name: "Barlow Condensed + Source Sans 3", blurb: "Condensed headings, an easy-reading text face — the same on every page and device.",
-              google: "family=Barlow+Condensed:ital,wght@0,400;0,500;0,600;0,700;0,800;1,800&family=Source+Sans+3:ital,wght@0,400..700;1,400..700&family=Roboto+Condensed:wght@700",   // Roboto: the percentile bubbles' digits only
-              display: '"Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif',
+              /* the files are in fonts/, named at the top of styles.css (23 Dec 2026; they came from Google on every visit), Roboto Condensed for the percentile
+                 bubbles' digits with them. An iPhone has Avenir Next Condensed of its own, so a title keeps its width until the file is in */
+              display: '"Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif',
               body: '"Source Sans 3", "Source Sans Pro", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' },
   };
 
@@ -411,27 +411,11 @@ window.DRAFT_THEMES = (function () {
     root.style.setProperty("--display", f.display);
     root.style.setProperty("--body", f.body);
     root.dataset.font = cur.font;
-    let link = document.getElementById("fontlink");
-    if (f.google) {
-      const href = "https://fonts.googleapis.com/css2?" + f.google + "&display=swap";
-      if (!link) { link = document.createElement("link"); link.id = "fontlink"; link.rel = "stylesheet"; document.head.appendChild(link); }
-      if (link.getAttribute("href") !== href) link.setAttribute("href", href);
-    } else if (link) link.remove();
     // the status bar is iOS's own, filled from theme-color (9 Nov 2026): under a translucent one iOS 27.2 blurs the page it draws over, header
     // colour and all, so the home-screen app no longer draws under it (index.html says the same; was black-translucent from 2 Nov 2026)
     const sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (sb) sb.content = "default";
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.content = root.dataset.view === "mobile" ? (root.style.getPropertyValue("--phsep").trim() || "#c8102e") : sc.uni ? tokens.phsep : (root.style.getPropertyValue("--hdrc").trim() || tokens["accent-2"]);   /* a phone's status area is white (the page surface), 14 Nov 2026 */   // a header theme's own colour when one is on (app.js HDR)
-  }
-
-  // preview every font at once (the Appearance page only)
-  function preloadFonts() {
-    if (document.getElementById("fontpreview")) return;
-    const fams = Object.values(F).filter((f) => f.google).map((f) => f.google).join("&");
-    if (!fams) return;
-    const l = document.createElement("link"); l.id = "fontpreview"; l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?" + fams + "&display=swap";
-    document.head.appendChild(l);
   }
 
   // Mobile / desktop layout. "auto" follows the screen (phones get the compact layout); "desktop" on a phone
@@ -466,5 +450,5 @@ window.DRAFT_THEMES = (function () {
   // the customizer's own calls: the saved colours, and saving a new set (it becomes this device's scheme at once)
   const customCfg = () => readCustom();
   const setCustom = (cfg) => { S.custom = buildCustom(cfg); put("draft2027.custom", cfg); set({ scheme: "custom" }); };
-  return { schemes: S, fonts: F, defaults: DEFAULTS, current, isDark, apply, set, customCfg, setCustom, buildCustom, contrast: ratioOf, preloadFonts, viewPref, applyView, setView, view: () => root.dataset.view, hasOwn, useDefaults };
+  return { schemes: S, fonts: F, defaults: DEFAULTS, current, isDark, apply, set, customCfg, setCustom, buildCustom, contrast: ratioOf, viewPref, applyView, setView, view: () => root.dataset.view, hasOwn, useDefaults };
 })();

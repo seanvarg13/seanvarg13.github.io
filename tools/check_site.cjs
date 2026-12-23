@@ -66,6 +66,7 @@ function minorsId() {
     pg.on("dialog", (d) => d.accept());   // a confirm() (ending a mock draft) is answered yes
     // pictures and fonts from elsewhere aren't the site's to check, and they slow it down; MLB's API (a bio, a game log) stays
     await pg.route(/^https?:\/\//, (r) => { const q = r.request(); return !q.url().startsWith(base) && ["image", "font", "media"].includes(q.resourceType()) ? r.abort() : r.continue(); });
+    pg.on("request", (r) => { if (/^https:\/\/fonts\.(googleapis|gstatic)\.com/.test(r.url())) errs.push("a font asked for from Google: " + r.url().slice(8, 90)); });   // they're in fonts/ (23 Dec 2026)
     pg.on("pageerror", (e) => errs.push("script error: " + e.message.split("\n")[0]));
     pg.on("response", (r) => { const u = r.url(); if (u.startsWith(base) && r.status() >= 400 && !OK_404.test(u.split("?")[0])) errs.push(`HTTP ${r.status()} ${u.slice(base.length).split("?")[0]}`); });
     const hash = async (h) => { await pg.evaluate((x) => { location.hash = x; }, h); await pg.waitForTimeout(300); };
@@ -95,6 +96,7 @@ function minorsId() {
       await pg.goto(base + "#home", { waitUntil: "load", timeout: 120000 });
       await count("#hub .hc table", 6, 90000);
       await until(() => !/Loading game-by-game/.test(document.querySelector("#hub").innerText), null, 120000);
+      await until(() => ["Barlow Condensed", "Source Sans 3"].every((f) => [...document.fonts].some((x) => x.family.replace(/"/g, "") === f && x.status === "loaded")), null, 20000);   // the title face and the text face, from fonts/
     });
     await step("leaderboard, hitters", async () => { await hash("#leaderboard"); await count("#rows > li.row", 20);
       // the heat map on the sorted column and no other (Sean, 22 Dec 2026)
@@ -151,6 +153,8 @@ function minorsId() {
       const shown = await pg.evaluate(() => { const b = document.querySelector(".pbar"); return b ? getComputedStyle(b).display !== "none" : null; });
       if (shown === null) throw new Error("no .pbar");
       if (name.startsWith("phone")) { if (!shown) throw new Error("the phone bar is hidden");
+        const wide = await pg.evaluate(() => [...document.querySelectorAll(".pbar > a")].filter((a) => { const r = document.createRange(); r.selectNodeContents(a.querySelector("span") || a); return r.getBoundingClientRect().width > a.getBoundingClientRect().width; }).map((a) => a.textContent.trim()));
+        if (wide.length) throw new Error("a tab's name is wider than its tab: " + wide.join(", "));
         await until(() => document.querySelectorAll(".pbar > a, .pbar > button").length === 5 && document.querySelectorAll(".pbar > a[data-mode]").length === 5 && !document.querySelector('.pbar > a[href="#league"]') && !document.querySelector(".pbarsheet") && document.querySelector(".phtop .phthru") && getComputedStyle(document.querySelector("#gsearch")).display === "none" && document.querySelector('.pbar > a[href="#settings"]') && document.querySelector('.phtop .psbtn') && document.querySelector('.pbar > a[data-mode="home"] svg') && document.querySelector("header.top").offsetHeight <= 90);   // 14 Nov 2026: no top bar, League inside Fantasy, Search the fourth tab
         // the Leaders tab goes to the Leaders page last open (the steps above left the board or Movers) and lights; once the bar's picker has moved
         // to the Leaderboard, the tab remembers that instead; the Fantasy tab the same for its five pages
