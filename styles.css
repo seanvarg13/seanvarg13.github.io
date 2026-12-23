@@ -4657,12 +4657,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.hsech, .sbhead, .rollhd, .mkhomeh) { border-bottom: 2px solid var(--nwi) !important; padding-bottom: 5px !important; margin-bottom: 12px !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead { margin-bottom: 4px !important; }   /* the block's own gap is the other 8 */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead + .sbviews { margin-top: 0 !important; }
-  /* the thin lines in the player's header are the jersey's light blue, not gray ("let's not remove the grey bars on the player page header, maybe just make it a
-     light blue instead of grey", 23 Dec 2026): over and under the year / MLB / Filters row, under the filter chips and between the groups of numbers */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar3 > .pgbrk { background: var(--uj) !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pbsum { border-top-color: var(--uj) !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar3 > .pgchiprow { border-bottom-color: var(--uj) !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pbsrow .sep { border-left-color: var(--uj) !important; }
   /* the date pill in the phone's top bar ("make the final thru sep 27 fill color be the light blue with navy text and borders", 23 Dec 2026) */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .phtop .phthrua span.phthru { background: var(--uj) !important; border-color: var(--uid) !important; }
   /* the bottom bar's other tabs in navy like the type ("make the bottom tab colors that aren't selected be navy too"), the draft room's as well; the open one is
