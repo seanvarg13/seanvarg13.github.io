@@ -1061,15 +1061,6 @@ body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [dat
   :root:not([data-theme="light"]) body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"], [data-mode="home"]) { background: var(--page); }
 }
 :root[data-theme="dark"] body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"], [data-mode="home"]) { background: var(--page); }
-/* The home page: a dashboard of lifted white cards over the pattern — the hero (when the data runs through */
-.hub.home { max-width: 1180px; margin: 0 auto; padding: 18px 0 28px; }
-.hub.home .hgrid { display: grid; }
-.hub.home .hmore { font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.hub.home .hnote { margin: 4px 0 8px; font-size: 12.5px; color: var(--muted); }
-.hub.home h4 { margin: 10px 0 4px; font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
-.hub.home > .note { margin-top: 14px; padding: 8px 12px; background: var(--surface); border-radius: 0; }
-:root[data-view="mobile"] .hub.home { padding: 10px 10px 20px; }
-:root[data-view="mobile"] .hub.home .hgrid { grid-template-columns: minmax(0, 1fr); }
 body[data-mode="home"] main.wrap > .notes { display: none; }
 /* the phone card never moves sideways or rubber-bands */
 :root[data-view="mobile"] .modal .cardscroll { overflow-x: hidden; overscroll-behavior: none; }
@@ -1372,12 +1363,6 @@ footer.notes:empty { display: none; }
 :root[data-view="mobile"] .phead .hstrip .hbio { display: flex; gap: 12px; }
 :root[data-view="mobile"] .phead .hstrip .hchip.fact b { font-size: 15px; }
 :root[data-view="mobile"] .phead .hstrip .hbio:empty { display: none; }
-/* the off-season's draft-prep card on home: three plain links, the page name over a grey line */
-.hprep { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
-.hpreplink { display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--accent-2); color: var(--ink); text-decoration: none; }
-.hpreplink b { font-family: var(--display); font-size: 18px; }
-.hpreplink span { font-size: 12px; color: var(--ink-2); }
-.hpreplink:hover { background: color-mix(in srgb, var(--accent-2) 18%, transparent); }
 /* a minors card's vs-level / vs-MLB switch sits after Filters */
 /* the card's "Similar" line under the percentile charts: a grey label, then five plain names */
 .simrow { display: flex; flex-wrap: wrap; align-items: baseline; margin: 4px 20px 10px; font-size: 13px; }
@@ -1537,7 +1522,6 @@ body[data-mode="leaderboard"]:not(#_#_#_._._._._) #rows .pct, body[data-mode="le
 .seg:not(._._._._) .segbtn + .segbtn { border-left-color: var(--line-soft); }
 .btab:not(._._._._), .btab:first-child:not(._._._._), .btab:last-child:not(._._._._) { border-color: var(--line-soft); }
 .btab.on:not(._._._._), .btab[aria-selected="true"]:not(._._._._), .btab[aria-pressed="true"]:not(._._._._) { border-color: var(--accent-2); }
-.hub.home:not(._._._._) .hmore { color: var(--ink-2); }
 :root[data-view="mobile"]:not(#_#_#_._._._) body[data-mode="leaderboard"] #pagertop > .tbtns { flex-wrap: nowrap; }
 /* Similar as plain names with dots between (item 10) */
 .simrow:not(._._._._) { gap: 4px 8px; }
@@ -2089,40 +2073,6 @@ body.brlb:not(#_#_#_._._._._._._._._._._._._) #lbtitle span { font: 400 13px var
 body.brlb:not(#_#_#_._._._._._._._._._._._._._) #colhead { align-items: stretch !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._._) #colhead .h { height: auto !important; min-height: 30px !important; padding: 5px 4px !important; line-height: 1.15 !important; text-align: center !important; white-space: normal !important; overflow: visible !important; box-sizing: border-box !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._._) #colhead .h.left { text-align: left !important; }
-/* Home in B-Ref tables: the last game day's two boxed tables under a red-ruled title */
-.hub.home:not(._._._._._._._._._._._._._) .hgrid { grid-template-columns: minmax(0, 1fr); gap: 30px; align-items: start; }
-@media (min-width: 1180px) {
-  :root:not([data-view="mobile"]):not(#_) .hub.home .hgrid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
-}
-.hub.home:not(._._._._._._._._._._._._._) .hsec { border: 0 !important; border-radius: 0 !important; overflow: visible !important; background: none !important; padding: 0 !important; box-shadow: none !important; min-width: 0; }
-.hub.home:not(._._._._._._._._._._._._._) > .hsec { margin: 4px 0 30px; }
-.hub.home:not(._._._._._._._._._._._._._) .hsech { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; border-bottom: 2px solid var(--stripe-line, #c8102e); padding-bottom: 5px; margin-bottom: 10px; }
-.hub.home:not(._._._._._._._._._._._._._) .hsech h2 { margin: 0; font: 700 26px/1 var(--display) !important; color: var(--ink); letter-spacing: 0; text-transform: none; }
-.hub.home:not(._._._._._._._._._._._._._) .hsech > span { font-size: 13px; color: var(--muted); }
-.hub.home:not(#_._) .hsech .hmore { margin-left: auto; font-size: 13px; white-space: nowrap; }
-.hub.home:not(#_._) .hsech .hmore + .hmore { margin-left: 0; }
-/* the Last game day's second link sits beside the first */
-.hub.home:not(._._._._._._._._._._._._._) .hsecb { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
-.hub.home:not(#_._) .hsecb.hlead2 { flex-direction: row; flex-wrap: wrap; gap: 28px; align-items: flex-start; }
-.hub.home:not(._._._._._._._._._._._._._) .hwrap { width: 100%; max-width: 100%; margin: 0; overflow-x: auto; }
-.hub.home:not(#_._) .hlead2 .hwrap { width: max-content; }
-#hub:not(#_#_#_._._._._._._._._._._._._._) .sbt.brt.htb { width: 100%; table-layout: fixed; }
-#hub:not(#_#_#_._._._._._._._._._._._._._) .sbt.brt.htb td { height: 28px; padding: 0 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-#hub:not(#_#_#_._._._._._._._._._._._._._) .sbt.brt.htb th { padding: 0 4px; }
-#hub:not(#_#_#_#_._._) .sbt.brt.htb td.l .pbname { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: left; }
-#hub:not(#_#_#_#_._._) .sbt.brt.htb td.up { color: #c8102e; font-weight: 700; }
-#hub:not(#_#_#_#_._._) .sbt.brt.htb.hlab tr.over th { text-align: left; padding-left: 8px; }
-#hub:not(#_#_#_#_._._) .sbt.brt.htb th.l { text-align: center; }
-:root[data-view="mobile"]:not(#_) .hub.home .hsech h2 { font-size: 22px !important; }
-:root[data-view="mobile"]:not(#_) .hub.home .hlead2 { flex-direction: column; gap: 12px; }
-:root[data-view="mobile"]:not(#_) .hub.home .hlead2 .hwrap { width: 100%; }
-:root[data-view="mobile"]:not(#_#_#_#_._) #hub .sbt.brt.htb td { padding: 0 5px; height: 30px; }
-#hub:not(#_#_#_#_._._) .sbt.brt.htb td.c { padding: 0 3px; text-overflow: clip; }
-@media (min-width: 1180px) {
-  :root:not([data-view="mobile"]):not(#_) .hub.home .hgrid .hsech > span { font-size: 12px; }
-  :root:not([data-view="mobile"]):not(#_) .hub.home .hgrid .hsech { flex-wrap: nowrap; }
-  :root:not([data-view="mobile"]):not(#_) .hub.home .hgrid .hsech > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-}
 .sblock:not(._._._._._._._._._._._._._) .sbt :is(td, th):is(.ge, .f3, .sbl) { border-right-color: var(--stripe-line, #c8102e) !important; }
 .sblock:not(#_._) .sbt tr.tot.first td { border-top-color: var(--stripe-line, #c8102e) !important; }
 /* No rule under the lit column name — the lit wash and bold stay. */
@@ -2415,7 +2365,7 @@ body.xpopon:not(._._._._._._) { overflow: hidden; }
 :root:not([data-view="mobile"]):not(#_#_) header.top .modes > :is(a, ._):hover { background: #f3f7fb !important; color: var(--ink) !important; }
 :root:not([data-view="mobile"]):not(#_._._._._._._._._._._._) header.top .modes > a[aria-current="page"] { border-color: var(--ink) !important; }
 header.top:not(#_._._._._._._._._._._._._) .modes > :is(a, ._) .chev { color: inherit !important; stroke: currentColor; }
-:is(.sbscroll, .brscroll, .fscroll, .pbscroll, .stuffscroll, .rawscroll, .board-scroll, #bscroll, .glogscroll, .colwrap, .mklist, .mkside, .mkboardw, .cwrap, .hub table, .hsecb):not(#_#_#_#_._._._._._._._._._._._) { overscroll-behavior-x: none !important; }
+:is(.sbscroll, .brscroll, .fscroll, .pbscroll, .stuffscroll, .rawscroll, .board-scroll, #bscroll, .glogscroll, .colwrap, .mklist, .mkside, .mkboardw, .cwrap, .hub table):not(#_#_#_#_._._._._._._._._._._._) { overscroll-behavior-x: none !important; }
 :is(body.brlb #bscroll, #board .board-scroll, #pitchboard > .pbscroll, .mklist, .mkside):not(#_#_#_#_._._._._._._._._._._._) { overscroll-behavior-y: none !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_._._._._._._._._._._) #fboard .fscroll { overscroll-behavior-y: none !important; }
 /* Column names as big as the numbers under them */
@@ -2858,19 +2808,10 @@ body.boardon:not(#_#_._._._._._._._._._) main.wrap > .toolbar { display: none !i
 :root[data-view="mobile"]:not(#_#_._._._._._._) .phtop .phmark span.phthru { display: inline-flex !important; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 17px; background: rgba(240, 242, 245, .96); border: .5px solid #ffffff; box-shadow: 0 4px 12px rgba(12, 35, 64, .16); color: #3f6fb0 !important; font: 700 15px/1 var(--body, "Source Sans 3", sans-serif) !important; letter-spacing: 0 !important; text-transform: none !important; overflow: visible; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) .phtop .phmark span.phthru svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* Bengals outlines: in light mode every frame */
-:root:not([data-flat]):not(#b3)[data-theme="light"]:not(#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) :is(.sbscroll, .brscroll, #bscroll, .board-scroll, .fscroll, .pbscroll, .stuffscroll, .rawscroll, .gframe, .pbinfo, #pagerbot.phbot, .sbviews, .sbview, .pbtn, .segbtn, .seg, .tbtn, .btn, .pill, button.scheme, .btab, #mkroom, #pop, .phwin, .ddmenu, .ddlist, input, select, textarea, .pgpick, .phfilt, main.wrap, .hpreplink) { border-color: var(--outline, #111111) !important; }
+:root:not([data-flat]):not(#b3)[data-theme="light"]:not(#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) :is(.sbscroll, .brscroll, #bscroll, .board-scroll, .fscroll, .pbscroll, .stuffscroll, .rawscroll, .gframe, .pbinfo, #pagerbot.phbot, .sbviews, .sbview, .pbtn, .segbtn, .seg, .tbtn, .btn, .pill, button.scheme, .btab, #mkroom, #pop, .phwin, .ddmenu, .ddlist, input, select, textarea, .pgpick, .phfilt, main.wrap) { border-color: var(--outline, #111111) !important; }
 @media (prefers-color-scheme: light) {
-  :root:not([data-flat]):not(#b3):not([data-theme="dark"]):not(#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) :is(.sbscroll, .brscroll, #bscroll, .board-scroll, .fscroll, .pbscroll, .stuffscroll, .rawscroll, .gframe, .pbinfo, #pagerbot.phbot, .sbviews, .sbview, .pbtn, .segbtn, .seg, .tbtn, .btn, .pill, button.scheme, .btab, #mkroom, #pop, .phwin, .ddmenu, .ddlist, input, select, textarea, .pgpick, .phfilt, main.wrap, .hpreplink) { border-color: var(--outline, #111111) !important; }
+  :root:not([data-flat]):not(#b3):not([data-theme="dark"]):not(#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) :is(.sbscroll, .brscroll, #bscroll, .board-scroll, .fscroll, .pbscroll, .stuffscroll, .rawscroll, .gframe, .pbinfo, #pagerbot.phbot, .sbviews, .sbview, .pbtn, .segbtn, .seg, .tbtn, .btn, .pill, button.scheme, .btab, #mkroom, #pop, .phwin, .ddmenu, .ddlist, input, select, textarea, .pgpick, .phfilt, main.wrap) { border-color: var(--outline, #111111) !important; }
 }
-/* The draft prep section: a home section like the leaders' — the red-ruled title — with the two links square */
-.hub.home:not(#_._._._._) > .hprepsec { margin: 4px 0 26px; }
-.hub.home:not(#_._._._._) .hprepsec .hprep { grid-template-columns: repeat(auto-fit, minmax(170px, 260px)); gap: 14px; }
-.hub.home:not(#_._._._._) .hprepsec .hpreplink { border-radius: 0 !important; background: var(--surface); border: 1px solid color-mix(in srgb, var(--ink) 45%, var(--surface)); box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08); padding: 12px 14px; }
-.hub.home:not(#_._._._._) .hprepsec .hpreplink:hover { background: color-mix(in srgb, var(--accent-2) 14%, var(--surface)); }
-:root[data-flat]:not(#_._._._) .hub.home .hprepsec .hpreplink { border-color: transparent; }
-/* the Jets look: the shadow, no edge */
-:root[data-view="mobile"]:not(#_._._._) .hub.home .hprepsec .hprep { grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
-:root[data-view="mobile"]:not(#_._._._) .hub.home .hprepsec .hpreplink { padding: 10px 11px; }
 /* The top bar's logo in the scheme's colour */
 :root[data-view="mobile"]:not(#_#_._._._._._._._) .phtop .phmark img { background: var(--band2, var(--accent-2)); }
 /* The colour customizer: Settings ▸ Appearance ▸ Your colours — the roles, then the team palettes. */
@@ -2992,7 +2933,7 @@ body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) #rows .row-main > :is(.hot, 
 :root[data-view="mobile"]:not(#_#_#_#_#_._._._._._._._._._._) #xboard.xpop { top: env(safe-area-inset-top, 0px) !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_._._._._._._._._._._) #mkroom { top: env(safe-area-inset-top, 0px) !important; }
 /* The customizer's Headings colour */
-:root[data-heading]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) :is(h1, h2, h3, .hpreplink > b, .rollname, .ahead, .pcthd .tsl):not(:is(.pgbar, header, .mplate, .phead, .pagehead, thead, .pbinfohd) *) { color: var(--heading) !important; }
+:root[data-heading]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) :is(h1, h2, h3, .rollname, .ahead, .pcthd .tsl):not(:is(.pgbar, header, .mplate, .phead, .pagehead, thead, .pbinfohd) *) { color: var(--heading) !important; }
 :root[data-heading]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) .svsecname { fill: var(--heading) !important; }
 /* Header themes: data-hdr on <html> with the art in --hdrbg (app.js */
 :root[data-hdr]:not(#_#_#_._._._) header.top, :root[data-hdr][data-view="mobile"]:not(#_#_#_._._) body:not(.psearchon) header.top { background: var(--hdrbg) !important; }
@@ -3027,10 +2968,9 @@ body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._) #rows .row-main > :is(.r
 :root[data-tbl]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._) :is(.sbscroll, .brscroll, .fscroll, .pbscroll, #bscroll, .board-scroll) { background: var(--tbl) !important; }
 :root[data-tbl]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #rows > li.row:not(.brtot):not(.brgap) .row-main, :root[data-tbl]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) #rows > li.row:not(.brtot):not(.brgap) .row-main > :is(.rank, .who):not([style*="background"]) { background: var(--tbl) !important; color: var(--tbl-ink) !important; }
 :root[data-tbl]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) #rows > li.row:not(.brtot):not(.brgap) .row-main :is(.name, .rank, .pct:not(.hot)) { color: var(--tbl-ink) !important; }
-/* Subtitles and References: Subtitles is the scheme's --muted (every grey note and label), plus home's draft-prep blurbs */
-:root[data-scheme="custom"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) .hpreplink > span { color: var(--muted) !important; }
-:root[data-ref]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(.hmore, .linkbtn, .fxmore, .sblink) { color: var(--ref) !important; }
-:root[data-refbold]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(.hmore, .linkbtn, .fxmore, .sblink) { font-weight: 700 !important; }
+/* References: every link to a player's page or a table */
+:root[data-ref]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(.linkbtn, .fxmore, .sblink) { color: var(--ref) !important; }
+:root[data-refbold]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(.linkbtn, .fxmore, .sblink) { font-weight: 700 !important; }
 /* The top bar: logo at the left, the date in the middle. And the customizer's Default button for Subtitles / References. */
 :root[data-view="mobile"]:not(#_#_._._._._._._._._._._._) .phtop .phmark { justify-self: start !important; }
 :root[data-view="mobile"]:not(#_#_._._._._._._._._._._._) .phtop .phthrua { justify-self: center !important; }
@@ -3104,12 +3044,6 @@ header.top:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) { background-colo
 /* The strip under the iPhone's status bar in one colour */
 :root[data-view="mobile"]:not(#_#_._._._._._._._) header.top::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 0; pointer-events: none; background: linear-gradient(to bottom, color-mix(in srgb, var(--hdrc, var(--band2)) 14%, #000) calc(100% - 8px), transparent); }
 :root[data-view="mobile"]:not(#_#_._._._._._._._) header.top > .phtop { position: relative; z-index: 1; }
-#hub.league:not(#_#_#_._._._._._._._._._._._._._._) > .hsec { margin: 0 0 30px; }
-#hub.league:not(#_#_#_#_._._._) .hsech .hmore { font-size: 13px; }
-#hub.league:not(#_#_#_#_._._._) .hsecb > .note { margin: 4px 0 0; max-width: 72ch; font-size: 13px; line-height: 1.5; }
-#hub.league:not(#_#_#_._._._._._._._._._._._._._._) > .note { margin: 0 0 16px; }
-@keyframes lgflash { from { background: color-mix(in srgb, #f4c430 55%, var(--surface)); } to { background: var(--surface); } }
-:root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._._._) #hub.league { padding: 8px 12px 20px; }
 /* The Leaderboard's last column (Pos) closes with the same cell line as every other column; rows no longer blank mid-scroll */
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._) body.brlb #colhead > .brpos, :root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._) body.brlb #rows .row-main > .brpos, body.brlb:not(#_#_#_._._._._._._._._._._._._) #colhead > .brpos, body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main > .brpos { border-right: 1px solid var(--xl, #1c1c1c) !important; }
 :root[data-view="mobile"]:not(#_#_#_) body.brlb #bscroll { -webkit-overflow-scrolling: touch; transform: translateZ(0); }
@@ -3970,10 +3904,6 @@ body:not(#h2):not(#h3):not(#h4):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_
 :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) main.wrap { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 /* the Leaders table: no Result / Process band over the column names */
 :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) #colband { display: none !important; }
-/* last game day: hitters and pitchers on one line */
-:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .hub.home .hsecb.hlead2 { flex-wrap: nowrap !important; gap: 18px !important; align-items: flex-start !important; }
-:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .hub.home .hlead2 .hwrap { flex: 1 1 0 !important; min-width: 0 !important; width: auto !important; }
-:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .hub.home .hlead2 table { width: 100% !important; }
 /* Movers: light blue column names, only the section breaks as lines */
 :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt thead th { background: var(--band2, #7bafd4) !important; background-color: var(--band2, #7bafd4) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border: 0 !important; }
 :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt tbody td { border: 0 !important; }
@@ -4008,8 +3938,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) .
 /* the whole site one shade of white: the page ground, the page cards and the popups all take the surface colour */
 :root:not([data-scheme="custom"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) body, :root:not([data-scheme="custom"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) body main.wrap, :root:not([data-scheme="custom"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) body main.wrap > #pboard, :root:not([data-scheme="custom"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) body main.wrap > #board, :root:not([data-scheme="custom"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) body main.wrap > #fboard, :root:not([data-scheme="custom"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) body #pitchboard, :root:not([data-scheme="custom"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) body #hub, :root:not([data-scheme="custom"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) body .hub.home, :root:not([data-scheme="custom"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) body #xboard.xpop, :root:not([data-scheme="custom"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) body #mkroom, :root:not([data-scheme="custom"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) body #modal-body { background: var(--surface, #fbfaf7) !important; background-color: var(--surface, #fbfaf7) !important; }
 :root:not([data-scheme="custom"]):not(#_#_#_._._._._._._._) html, :root:not([data-scheme="custom"]):not(#_#_#_._._._._._._._) html body { background: var(--surface, #fbfaf7) !important; }
-/* Best seasons sits under the grid with the air the other sections have */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) .hub.home .hsec.hbest { margin-top: 30px !important; }
 /* Mock draft buttons square: every button */
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_) :is(#mkroom, .mkset, .mkcard, .mkoff, .mknav) :is(button, input, select, textarea, a, .btn, .pill, .tbtn, .segbtn, .seg, .sbview, .sbviews, .mkx, .mkresume, .mkq, .mkrw, [class*="mk"]) { border-radius: 0 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._._._._._) :is(#mkroom, .mkset, .mkcard) { border-radius: 0 !important; }
@@ -4249,7 +4177,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._.
 /* navy bars: navy carries every bar and header, Carolina blue marks only what's picked */
 :root:not([data-view="mobile"])[data-scheme="unc-navy"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body header.top .modes a[aria-current] { color: var(--hl, #7bafd4) !important; box-shadow: inset 0 -5px 0 0 var(--hl, #7bafd4) !important; }
 :root[data-scheme="unc-navy"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body #colhead button.h[aria-sort] { background: var(--hl, #7bafd4) !important; color: var(--nv, #13294b) !important; }
-:root[data-scheme="unc-navy"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body #hub .hsec table thead tr:not(.over) th.lit, :root[data-scheme="unc-navy"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body #hub .hsec table thead tr:not(.over) th.sorted { background: var(--hl, #7bafd4) !important; color: var(--nv, #13294b) !important; }
 :root[data-scheme="unc-navy"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body .pnav .pbtn[aria-current] { background: var(--hl, #7bafd4) !important; color: var(--nv, #13294b) !important; }
 :root[data-scheme="unc-navy"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body #pboard .btab[aria-current] { background: var(--hl, #7bafd4) !important; color: var(--nv, #13294b) !important; }
 :root[data-scheme="unc-navy"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body .bpchip.safe { background: var(--hl, #7bafd4) !important; color: var(--nv, #13294b) !important; }
@@ -4297,7 +4224,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #pitchboard .mkhist > .seg { flex: none !important; }
 /* one soft shadow on every table */
 :root:not([data-flat]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body :is(.sblock, .btabbody) :is(.sbscroll, .brscroll) { box-shadow: -1px 0 0 0 var(--xl, #1c1c1c), 1px 0 0 0 var(--xl, #1c1c1c), 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
-:root:not([data-flat]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body .hsec .hwrap { box-shadow: 0 0 0 1px var(--xl, #1c1c1c), 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
 :root:not([data-flat]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body .mkhist :is(.sbscroll, .brscroll) { box-shadow: 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) .btabbody .rollbox:not(.stuffbox) { overflow: visible !important; }
 /* its table fills it to a pixel, so it cut the shadow off at the sides; .btabbody still holds anything wider */
@@ -4376,9 +4302,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #pboard .cztog { justify-self: start !important; }
   #pboard .czteam { grid-template-columns: minmax(0, 1fr) auto !important; align-items: center !important; }
   #pboard .czteam .czth { grid-column: 1 / -1 !important; }
-  /* home in the off-season: the winter's moves */
-  .hub.home .hwall { margin: 12px 0 0 !important; font-size: 13.5px !important; }
-  :root:not([data-view="mobile"]) .hub.home .hprepsec .hprep { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  /* a phone's home has no line round the page */
   :root[data-view="mobile"] body[data-mode="home"] main.wrap { border: 0 !important; border-radius: 0 !important; }
   /* the projections and Bullpens tables */
   table.pjt td.f1 { text-align: left !important; }
@@ -4504,7 +4428,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-alt"][data-theme="dark"] { --nwp: #0d1a22; --nwi: #ffffff; --hpap: #152630; --usmw: #152630; --hink: #ffffff; --hmut: #9db7c5; --hh: #29424f; --hh2: #3c5a6b; --upale: #1f3644; --xl: #2a4454 !important; --rowband: #1c323f !important; --paper: #152630 !important; --delta-ink: #ffffff !important; }
   :root[data-uni] body, :root[data-uni] main.wrap, :root[data-uni] #hub, :root[data-uni] #xboard, :root[data-uni] #pboard, :root[data-uni] #pitchboard { background: var(--nwp) !important; }
   /* what's picked on navy: white with navy type, the jersey's numbers */
-  :root[data-uni] body #colhead button.h[aria-sort], :root[data-uni] body #hub .hsec table thead tr:not(.over) :is(th.lit, th.sorted), :root[data-uni] body :is(#xboard, #modal) .btabs :is(.btab.on, .btab[aria-selected="true"]) { background: #ffffff !important; color: var(--ui) !important; -webkit-text-fill-color: var(--ui) !important; box-shadow: inset 0 0 0 2px var(--uo) !important; }
+  :root[data-uni] body #colhead button.h[aria-sort], :root[data-uni] body :is(#xboard, #modal) .btabs :is(.btab.on, .btab[aria-selected="true"]) { background: #ffffff !important; color: var(--ui) !important; -webkit-text-fill-color: var(--ui) !important; box-shadow: inset 0 0 0 2px var(--uo) !important; }
   :root[data-uni] body :is(#xboard, #modal) .btabs .btab.on :is(b, span) { color: var(--ui) !important; }
   /* ... and on the white page it's navy with white type (Settings' tabs) */
   :root[data-uni] body #pboard .stabs .btab:is(.on, [aria-current]) { background: var(--nwf) !important; color: var(--nwft) !important; -webkit-text-fill-color: var(--nwft) !important; box-shadow: none !important; }
@@ -4518,8 +4442,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni] body #xboard .pgbar3 > .pgchiprow { border-bottom-color: var(--uh2) !important; }
   :root[data-uni]:not([data-view="mobile"]) body header.top .modes a[aria-current] { color: #ffffff !important; box-shadow: inset 0 -5px 0 0 #ffffff !important; }
   /* the pants' two stripes under every title */
-  :root[data-uni] body :is(.hsech, .sbhead, .rollhd, .mkhomeh) { border-bottom: 6px double var(--ustd) !important; padding-bottom: 5px !important; margin-bottom: 12px !important; }
-  :root[data-uni] body :is(.hsech h2, .sbhead h3, .rollhd .rollname, .mkhomeh h3) { color: var(--nwi) !important; -webkit-text-fill-color: var(--nwi) !important; }
+  :root[data-uni] body :is(.sbhead, .rollhd, .mkhomeh) { border-bottom: 6px double var(--ustd) !important; padding-bottom: 5px !important; margin-bottom: 12px !important; }
+  :root[data-uni] body :is(.sbhead h3, .rollhd .rollname, .mkhomeh h3) { color: var(--nwi) !important; -webkit-text-fill-color: var(--nwi) !important; }
   /* the header ends the way the sleeve does: navy, a white band, navy */
   :root[data-uni]:not([data-view="mobile"]) body header.top { box-shadow: 0 3px 0 0 #ffffff, 0 6px 0 0 var(--ust) !important; }
   :root[data-uni] body .phtop .phthrua span.phthru { background: #ffffff !important; }
@@ -4533,8 +4457,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* the build-ups' last number is navy and the park-neutral one silver (yellow and light blue in the other themes) */
   :root[data-uni] body table.sbt.kbuild td.krk.kexp, :root[data-uni] body .kmarks .kmsw { background: var(--nwf) !important; color: var(--nwft) !important; }
   :root[data-uni] body table.sbt.kbuild td.krk.kexp.kneut, :root[data-uni] body .kmarks .kmk.kneut .kmsw { background: color-mix(in srgb, var(--nwi) 24%, var(--nwp)) !important; color: var(--nwi) !important; }
-  /* home's Δ like Movers' */
-  :root[data-uni] body #hub td.up { color: var(--delta-ink) !important; }
   /* the draft room: one navy, the site's light blue bands, "you" in a breath of the navy */
   :root[data-uni] #mkroom > .mktop.mine.mkesp:not(.mkc) { background: var(--uj) !important; }
   :root[data-uni] #mkroom .mkticker { background: #ffffff !important; }
@@ -4654,7 +4576,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfohd { border-bottom: var(--tstripeh) solid transparent !important; background: var(--tstripe) 0 100% / auto var(--tstripeh) repeat-x border-box, var(--paper) !important; }
   /* a title has a thin gray line, the one in the player's header and under the groups of percentile bars ("the grey color they used to be", "what they were
      before the double line change", 23 Dec 2026), 12px over what it names */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.hsech, .sbhead, .rollhd, .mkhomeh) { border-bottom: 1px solid var(--hh) !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.sbhead, .rollhd, .mkhomeh) { border-bottom: 1px solid var(--hh) !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead { margin-bottom: 4px !important; }   /* the block's own gap is the other 8 */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead + .sbviews { margin-top: 0 !important; }
   /* the date pill in the phone's top bar ("make the final thru sep 27 fill color be the light blue with navy text and borders", 23 Dec 2026) */
@@ -4716,8 +4638,100 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni] body table.sbt thead tr.over > :is(td, th):not(.gapc) { border-bottom-color: var(--xl) !important; }
   :root[data-scheme="unc-main"][data-uni] body .btabbody table.sbt thead tr.over > :is(td, th):not(.gapc) { box-shadow: inset 0 1px 0 0 var(--xl) !important; }
   /* and the lines drawn apart from it: round the sorted column's name, over the page numbers under the Leaderboard, a saved draft's frame */
-  :root[data-scheme="unc-main"][data-uni] body :is(#colhead button.h[aria-sort], #hub .hsec table thead tr:not(.over) :is(th.lit, th.sorted)) { box-shadow: inset 0 0 0 2px var(--xl) !important; }
+  :root[data-scheme="unc-main"][data-uni] body #colhead button.h[aria-sort] { box-shadow: inset 0 0 0 2px var(--xl) !important; }
   :root[data-scheme="unc-main"][data-uni][data-view] body #pagerbot { border-top-color: var(--xl) !important; }
   :root[data-scheme="unc-main"][data-uni] body #pitchboard .mkhist :is(.sbscroll, .brscroll) { border-color: var(--xl) !important; }
   :root[data-scheme="unc-main"][data-uni]:not([data-view="mobile"]) body .flawpage table.flawt tbody td:is(.ge, .f3) { border-right-color: var(--xl) !important; }   /* a computer's Movers and Bullpens: between the groups */
+}
+/* HOME: every section is a box like Bio and Playing time (Sean, 23 Dec 2026, A of three mockups: "make that go live"): its name on the box's own paper, the checkered
+   stripe under it closed by the sides, then its tables with one row of names each. The names are light blue with a navy edge ("can those be light blue with dark
+   blue border"). --hhp the head's paper, --hht the name on it, --hhn the note and the links, --hnb the row of column names, --hnt its type, --hns its small print; --hfr the box's outline, --hxl a table's line, --hln the one between two rows */
+@layer now {
+  #hub.home { --hhp: var(--band2, var(--accent-2)); --hht: var(--band2-type, #ffffff); --hhn: color-mix(in srgb, var(--hht) 84%, var(--hhp)); --hnb: var(--band2, var(--accent-2)); --hnt: var(--band2-type, #ffffff); --hns: color-mix(in srgb, var(--hnt) 84%, var(--hnb));
+    --hfr: var(--nvl, var(--nv, var(--xl, #13294b))); --hxl: var(--xl, #1c1c1c); --hln: var(--hh, var(--hair)); --hpd: 12px; max-width: 1180px !important; margin: 0 auto !important; padding: 20px 0 28px !important; }
+  :root[data-uni] #hub.home { --hhp: var(--hpap); --hht: var(--hink); --hhn: var(--hmut); --hnb: var(--uj); --hnt: #ffffff; --hns: #dfe5ef; }
+  :root[data-uni="unc"] #hub.home { --hns: #13294b; }
+  :root[data-scheme="unc-main"] #hub.home { --hht: var(--uj); }
+  :root[data-scheme="custom"] #hub.home { --hhp: var(--tbl, var(--paper, var(--surface))); --hht: var(--heading, var(--ink)); --hhn: var(--muted); --hfr: var(--xlt, var(--xl)); --hxl: var(--xlt, var(--xl)); --hln: var(--xl); }   /* the customizer's own picks, down here and at the end */
+  :root[data-view="mobile"] #hub.home { --hpd: 10px; padding: 14px 2px 20px !important; }   /* the player page's 12px at the sides */
+  #hub .hc { min-width: 0 !important; margin: 0 0 24px !important; background: var(--paper, var(--surface)) !important; border: 2px solid var(--hfr) !important; border-radius: 0 !important; box-shadow: 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
+  :root[data-view="mobile"] #hub .hc { margin-bottom: 18px !important; }
+  #hub .hgrid { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 24px !important; align-items: start !important; margin: 0 0 24px !important; }
+  :root[data-view="mobile"] #hub .hgrid { gap: 18px !important; margin-bottom: 18px !important; }
+  #hub#hub .hgrid .hc, #hub#hub .hc:last-child { margin: 0 !important; }
+  :root[data-flat] #hub .hc { border-color: transparent !important; box-shadow: none !important; }
+  /* the head: the name, a note and a link, and the line under it that a player's boxes have */
+  #hub .hcb { display: flex !important; align-items: baseline !important; gap: 10px !important; padding: 10px var(--hpd) 8px !important; background: var(--hhp) !important; border-bottom: 2px solid var(--stripe-line, var(--hfr)) !important; }
+  :root[data-uni] #hub .hcb { border-bottom: 4px double var(--ust) !important; }
+  :root[data-scheme="unc-main"][data-uni] #hub .hcb { border-bottom: var(--tstripeh) solid transparent !important; background: var(--tstripe) 0 100% / auto var(--tstripeh) repeat-x border-box, var(--hhp) !important; }
+  #hub .hcb h2 { margin: 0 !important; font: 700 24px/1.05 var(--display) !important; letter-spacing: 0 !important; white-space: nowrap !important; color: var(--hht) !important; -webkit-text-fill-color: var(--hht) !important; }
+  :root[data-view="mobile"] #hub .hcb h2 { font-size: 22px !important; }
+  :root[data-scheme="unc-main"] #hub .hcb h2 { letter-spacing: .02em !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; }
+  #hub .hcb > span { flex: 0 1 auto !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; font-size: 13px !important; color: var(--hhn) !important; }
+  #hub .hcb .hcl { flex: none !important; margin: -8px 0 !important; padding: 8px 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font: 400 13px/1.4 var(--body) !important; color: var(--hhn) !important; text-decoration: underline !important; text-decoration-thickness: 1px !important; text-underline-offset: 3px !important; white-space: nowrap !important; cursor: pointer !important; }
+  :root[data-uni] #hub .hcb .hcl { color: var(--hink) !important; }
+  :root[data-uni="unc"] #hub .hcb .hcl { text-decoration-color: var(--uj) !important; text-decoration-thickness: 1.5px !important; }
+  #hub .hcb > :not(.hcl) + .hcl { margin-left: auto !important; }
+  #hub .hcb .hcl:hover { text-decoration-thickness: 2px !important; }
+  /* its tables: one over the other, or side by side in a wide one on a computer */
+  #hub .hcx { display: flex !important; flex-direction: column !important; min-width: 0 !important; }
+  #hub .hcx > .hct { flex: none !important; min-width: 0 !important; }
+  #hub .hcx > .hct + .hct { border-top: 1px solid var(--hxl) !important; }
+  #hub .hcx > .hnote { margin: 0 !important; padding: 10px var(--hpd) !important; font-size: 13px !important; color: var(--muted) !important; }
+  /* side by side only where both tables keep their names whole: the two narrow pairs from 800px, Winter moves and Last game day from 1130 */
+  @media (min-width: 800px) {
+    :root:not([data-view="mobile"]) #hub :is(.hc.pair, .hgrid > .hc:nth-child(3)) > .hcx { flex-direction: row !important; }
+    :root:not([data-view="mobile"]) #hub :is(.hc.pair, .hgrid > .hc:nth-child(3)) > .hcx > .hct { flex: 1 1 0 !important; }
+    :root:not([data-view="mobile"]) #hub :is(.hc.pair, .hgrid > .hc:nth-child(3)) > .hcx > .hct + .hct { border-top: 0 !important; border-left: 2px solid var(--hfr) !important; }
+    :root:not([data-view="mobile"]) #hub .hgrid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+    :root:not([data-view="mobile"]) #hub .hgrid > .hc:nth-child(3) { grid-column: 1 / -1 !important; }
+  }
+  @media (min-width: 1130px) {
+    :root:not([data-view="mobile"]) #hub .hc.wide > .hcx { flex-direction: row !important; }
+    :root:not([data-view="mobile"]) #hub .hc.wide > .hcx > .hct { flex: 1 1 0 !important; }
+    :root:not([data-view="mobile"]) #hub .hc.wide > .hcx > .hct + .hct { border-top: 0 !important; border-left: 2px solid var(--hfr) !important; }
+  }
+  @media (min-width: 1200px) {
+    :root:not([data-view="mobile"]) #hub .hgrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+    :root:not([data-view="mobile"]) #hub .hgrid > .hc:nth-child(3) { grid-column: auto !important; }
+    :root:not([data-view="mobile"]) #hub .hgrid > .hc:nth-child(3) > .hcx { flex-direction: column !important; }
+    :root:not([data-view="mobile"]) #hub .hgrid > .hc:nth-child(3) > .hcx > .hct { flex: none !important; }
+    :root:not([data-view="mobile"]) #hub .hgrid > .hc:nth-child(3) > .hcx > .hct + .hct { border-left: 0 !important; border-top: 1px solid var(--hxl) !important; }
+  }
+  #hub#hub .htab { width: 100% !important; margin: 0 !important; table-layout: fixed !important; border-collapse: separate !important; border-spacing: 0 !important; font: 400 13px/1.3 var(--body) !important; font-variant-numeric: tabular-nums !important; color: var(--ink) !important; background: none !important; }
+  #hub#hub .htab :is(th, td) { height: 28px !important; padding: 0 6px !important; border: 0 !important; border-bottom: 1px solid var(--hln) !important; border-radius: 0 !important; text-align: right !important; vertical-align: middle !important; white-space: nowrap !important; box-shadow: none !important; }
+  :root[data-view="mobile"] #hub#hub .htab :is(th, td) { height: 30px !important; padding: 0 5px !important; }
+  #hub#hub .htab td { overflow: hidden !important; text-overflow: ellipsis !important; background: none; }
+  #hub#hub .htab tbody tr:nth-child(even), #hub#hub .htab tbody tr:nth-child(even) td { background: var(--rowband); }   /* the row too: on a screen at 150% a hairline of the box shows between two cells */
+  #hub#hub .htab tbody tr:last-child td { border-bottom: 0 !important; }
+  #hub#hub .htab thead tr { background: var(--hnb) !important; }
+  #hub#hub .htab thead tr > th { height: 30px !important; border-bottom: 1px solid var(--hxl) !important; background: var(--hnb) !important; font: 700 12px/1.2 var(--body) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--hnt) !important; -webkit-text-fill-color: var(--hnt) !important; }
+  #hub#hub .htab thead tr > th.heat { background: #ffffff !important; color: var(--ui, var(--ink-day, #13294b)) !important; -webkit-text-fill-color: var(--ui, var(--ink-day, #13294b)) !important; -webkit-text-stroke: 0 !important; box-shadow: inset 0 0 0 2px var(--hxl) !important; }
+  #hub#hub#hub .htab th.lab { padding-left: var(--hpd) !important; text-align: left !important; }
+  #hub#hub .htab th.lab b { font: 700 16px/1 var(--display) !important; letter-spacing: .02em !important; }
+  #hub#hub .htab th.lab small { font-size: 12px !important; font-weight: 600 !important; color: var(--hns) !important; -webkit-text-fill-color: var(--hns) !important; -webkit-text-stroke: 0 !important; }
+  #hub#hub#hub .htab :is(th, td):is(.c, .rk) { padding: 0 2px !important; text-align: center !important; text-overflow: clip !important; }
+  :root[data-view="mobile"] #hub#hub .htab td.mv { font-size: 12.5px !important; }
+  #hub#hub#hub .htab td.rk { padding-left: 6px !important; color: var(--muted) !important; }
+  #hub#hub#hub .htab td.nm { padding-right: 2px !important; text-align: left !important; }
+  #hub#hub#hub .htab td.nm:first-child { padding-left: var(--hpd) !important; }
+  #hub#hub .htab td.nm .pbname { display: block !important; width: 100% !important; min-height: 27px !important; padding: 0 !important; border: 0 !important; background: none !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; text-align: left !important; font: inherit !important; color: inherit !important; text-decoration: none !important; cursor: pointer !important; }
+  #hub#hub .htab td.nm .pbname:hover { text-decoration: underline !important; }
+  #hub#hub#hub .htab td.up { padding-left: 2px !important; font-weight: 600 !important; color: var(--delta-ink, #c8102e) !important; text-overflow: clip !important; }
+  #hub#hub#hub .htab :is(th, td):last-child { padding-right: var(--hpd) !important; }
+  #hub#hub .htab td.heat { font-weight: 700 !important; }
+  :root[data-tbl] #hub .hc, :root[data-tbl] #hub#hub .htab tbody tr:not(._._) { background: var(--tbl) !important; }
+  :root[data-tbl] #hub#hub#hub .htab td:not(.heat) { background: none !important; color: var(--tbl-ink) !important; }
+  :root[data-sorthd] #hub#hub .htab thead tr > th.heat { background: var(--sorthd) !important; color: var(--sorthd-ink) !important; -webkit-text-fill-color: var(--sorthd-ink) !important; }
+  :root[data-ref] #hub .hcb .hcl { color: var(--ref) !important; }
+  :root[data-refbold] #hub .hcb .hcl { font-weight: 700 !important; }
+  /* the off-season's three ways in */
+  #hub .hpz { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  #hub .hpz a { display: grid !important; gap: 2px !important; align-content: start !important; padding: 12px 15px !important; color: var(--ink) !important; text-decoration: none !important; }
+  :root[data-view="mobile"] #hub .hpz a { padding: 10px var(--hpd) !important; }
+  #hub .hpz a + a { border-left: 1px solid var(--hxl) !important; }
+  #hub .hpz a:hover { background: var(--rowband) !important; }
+  #hub .hpz b { font: 600 19px/1.2 var(--display) !important; color: var(--ink) !important; }
+  :root[data-view="mobile"] #hub .hpz b { font-size: 18px !important; }
+  #hub .hpz span { font-size: 12.5px !important; line-height: 1.35 !important; color: var(--muted) !important; }
 }

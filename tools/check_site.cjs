@@ -93,7 +93,7 @@ function minorsId() {
     };
     await step("home", async () => {
       await pg.goto(base + "#home", { waitUntil: "load", timeout: 120000 });
-      await count("#hub .hsec table", 6, 90000);
+      await count("#hub .hc table", 6, 90000);
       await until(() => !/Loading game-by-game/.test(document.querySelector("#hub").innerText), null, 120000);
     });
     await step("leaderboard, hitters", async () => { await hash("#leaderboard"); await count("#rows > li.row", 20);
@@ -106,8 +106,8 @@ function minorsId() {
       if (await pg.$("#pagerbot .pbtn[title='Next page']:not([disabled])")) { await pg.evaluate(() => document.querySelector("#pagerbot .pbtn[title='Next page']").click()); await until(() => { const c = document.querySelector("#pagerbot [aria-current]"); return c && c.textContent === "2"; }); } });
     await step("leaderboard, pitchers", async () => { await prefs({ pos: "SP" }); await pg.reload({ waitUntil: "load" }); await count("#rows > li.row", 20); });
     if (!QUICK) {
-      await step("leaderboard, last 100 PA", async () => { await prefs({ pos: "ALL" }); await pg.reload({ waitUntil: "load" }); await hash("#home"); await count("#hub .hsec .hmore", 2);
-        await pg.evaluate(() => { const a = [...document.querySelectorAll("#hub .hsec")].find((s) => /Trending/.test(s.innerText)); a.querySelector(".hmore").click(); });
+      await step("leaderboard, last 100 PA", async () => { await prefs({ pos: "ALL" }); await pg.reload({ waitUntil: "load" }); await hash("#home"); await count("#hub .hc a.hcl", 2);
+        await pg.evaluate(() => { const a = [...document.querySelectorAll("#hub .hc")].find((s) => /^Trending/.test(s.innerText.trim())); a.querySelector(".hcl").click(); });
         await until(() => location.hash === "#leaderboard"); await count("#rows > li.row", 10, 120000);
         await pg.evaluate(() => document.querySelector("#rows > li.row .name, #rows > li.row .who").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
         await simTap(); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); });
