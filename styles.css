@@ -4672,6 +4672,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard :is(.pgctl, .pgx),
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] #mkroom :is(.mkauc .mkaucp2 .mkstep, .mksetwin .btn.mkpause, .mkpk.now, .mkboard .mkbc.now, .mktop.mine.mkesp:not(.mkc), .mkauc.mkmyturn .mkaucl1) { -webkit-text-stroke: .12em #17191c !important; paint-order: stroke fill !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar :is(.pgctl, .pgx) { border: 2px solid #17191c !important; }
+  /* navy between its buttons, not white: the year, the level, a pitcher's Raw / Stuff and Filters (Sean, 23 Dec 2026) */
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid var(--uid) !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pgctl { letter-spacing: .03em !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.ddlist, .ddmenu, .pop), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .ddlist * { -webkit-text-stroke: 0 !important; }
 
