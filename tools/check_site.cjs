@@ -46,6 +46,14 @@ const END = (strip) => {
     const sx = x && e.scrollWidth > e.clientWidth + 1, sy = y && e.scrollHeight > e.clientHeight + 1, who = `${e.tagName.toLowerCase()}.${String(e.getAttribute("class") || "").split(" ").slice(0, 2).join(".")}`;
     if ((sx && c.overscrollBehaviorX !== "none") || (sy && c.overscrollBehaviorY !== "none")) bad.push(`${who} bounces at its end`);
     if (sx && !sy && c.overscrollBehaviorY !== "auto" && first === doc && doc.scrollHeight > innerHeight + 1 && !e.closest("header, .pbar, .pop, .phwin")) bad.push(`a swipe on ${who} can't scroll the page`); }
+  // one thin line round things and no shadows (23 Dec 2026: a table's shadow had made the page beside it a shade darker than the white gaps between its columns). A percentile bubble's
+  // white ring is Savant's, the samples in Appearance draw a uniform's own stripe, and the halo on a colored pill is what makes its white number readable
+  const ink = (q) => !!q && !/, 0\)$|transparent/.test(q);
+  for (const e of root.querySelectorAll("*")) { if (e.closest("svg, .uniopt") || !shown(e) || e === document.activeElement) continue; const c = cs(e), who = () => `${e.tagName.toLowerCase()}.${String(e.getAttribute("class") || "").split(" ").slice(0, 2).join(".")}`;
+    const parts = c.boxShadow === "none" ? [] : [...c.boxShadow.matchAll(/(rgba?\([^)]*\)) (-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (-?[\d.]+)px/g)].filter((m) => ink(m[1]));
+    if (parts.some((m) => +m[4] > 0) || /drop-shadow/.test(c.filter) || (c.textShadow !== "none" && !e.matches(".uchip, .uchip *"))) bad.push(`${who()} has a shadow`);
+    const wide = ["Top", "Right", "Bottom", "Left"].filter((s) => parseFloat(c[`border${s}Width`]) > 1.05 && c[`border${s}Style`] !== "none" && ink(c[`border${s}Color`])).length;
+    if (!e.matches(".bub") && (wide > 1 || parts.some((m) => !+m[2] && !+m[3] && !+m[4] && +m[5] > 1.05))) bad.push(`${who()} has a bold outline`); }
   // every table on his page is in a .tbx, under its own name, and nothing in one sticks out of its sides (23 Dec 2026)
   if (xb) { for (const t of xb.querySelectorAll("table.sbt")) if (shown(t) && !t.closest(".tbx")) bad.push(`a table outside a .tbx: "${t.textContent.trim().slice(0, 28)}"`);
     for (const e of [...xb.querySelectorAll(".tbx")].filter(shown)) { const r = R(e); if (r.left < 0 || r.right > innerWidth + 1) bad.push(`"${e.textContent.trim().slice(0, 28)}" runs off the page`);

@@ -65,11 +65,11 @@ window.DRAFT_THEMES = (function () {
     /* the uniforms: `uni` sets data-uni on <html>, and styles.css's data-uni rules read each one's own colors. White headers (the helmet), the jersey's color on
        table heads and whatever's picked, a white page (the pants) */
     "unc-main": {
-      name: "UNC Main", uni: "unc", blurb: "Carolina blue and white, navy type and black outlines, the helmet's argyle for every double line.",
-      light: { "flat-ink": "#13294b", phsep: "#ffffff", accent: "#13294b", "accent-2": "#6ab6dc", ...onDark(), "accent-2-text": "#13294b", pop: "#ffffff", rule: "#17191c", "stripe-line": "transparent", "accent-wash": "rgba(106, 182, 220, 0.14)",
+      name: "UNC Main", uni: "unc", blurb: "Carolina blue and white, navy type and thin navy outlines, the helmet's argyle for every double line.",
+      light: { "flat-ink": "#13294b", phsep: "#ffffff", accent: "#13294b", "accent-2": "#6ab6dc", ...onDark(), "accent-2-text": "#13294b", pop: "#ffffff", rule: "#13294b", "stripe-line": "transparent", "accent-wash": "rgba(106, 182, 220, 0.14)",
                ink: "#13294b", "ink-2": "#3a4a66", hover: "#eef7fc", page: "#ffffff", surface: "#ffffff", "surface-2": "#ffffff", hair: "#cfdce5", rail: "#a9bcc8", stripe: "#ffffff", band: "#6ab6dc", plate: "#cfdce5", muted: "#56647d",
-               btn: "#ffffff", "btn-ink": "#13294b", "btn-line": "#17191c", "tab-fill": "#ffffff", "tab-ink": "#13294b",
-               ground: "#ffffff", "line-soft": "#cfdce5", frame: "#17191c", secrule: "#17191c", "accent-ink": "#13294b", "band-ink": "#ffffff", svtext: "#13294b", svrule: "#cfdce5", pctrack: "#e4edf3", outline: "#17191c" },
+               btn: "#ffffff", "btn-ink": "#13294b", "btn-line": "#13294b", "tab-fill": "#ffffff", "tab-ink": "#13294b",
+               ground: "#ffffff", "line-soft": "#cfdce5", frame: "#13294b", secrule: "#13294b", "accent-ink": "#13294b", "band-ink": "#ffffff", svtext: "#13294b", svrule: "#cfdce5", pctrack: "#e4edf3", outline: "#13294b" },
       dark: { phsep: "#182026", accent: "#ffffff", "accent-2": "#6ab6dc", "accent-2-text": "#9fd4ee", pop: "#1b242b", rule: "#ffffff", ink: "#ffffff", "ink-2": "#d2dbe1", hover: "#23303a", "accent-wash": "rgba(106, 182, 220, 0.18)",
               page: "#0f1418", surface: "#182026", "surface-2": "#1f2a32", hair: "#33434e", rail: "#4a5e6b", stripe: "#141b20", band: "#182026", plate: "#33434e", muted: "#a5b4be",
               btn: "#ffffff", "btn-ink": "#13294b", "btn-line": "#ffffff", "tab-fill": "#ffffff", "tab-ink": "#13294b", ground: "#0f1418", "line-soft": "#33434e", frame: "#4a5e6b", secrule: "#ffffff", pctrack: "#33434e", svrule: "#33434e",

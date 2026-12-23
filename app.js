@@ -9594,18 +9594,12 @@
   function seasonBlock(p, o) {
     const H = p.type === "H", box = el("section", "sblock tbx");
     const view = H ? sbTable : "std";
-    // the table switch, at the foot of the space over the table (Sean, 8 Oct 2026); a pitcher's Raw / Stuff rides in that same spot, in the
-    // same dress, and is off the band above (Sean, 25 Oct 2026)
+    // the table switch, over the table (Sean, 8 Oct 2026). A pitcher's is Regular Season / Playoffs; his Raw / Stuff is in the header's row (2 Nov 2026)
     const to = (t, kind) => { if (sbTable === t && sbKind === kind) return; sbTable = t; sbKind = kind; try { localStorage.setItem("draft2027.sbtable", t); } catch (er) { /* private window */ } render(); };
-    /* a phone has one bar: the playoffs have only the standard table, so they're one more choice in it, after Standard ("is there a way we can make that only take up one
-       row instead of two on mobile? Like on desktop it's fine", 23 Dec 2026) */
-    const one = H && mobileView();
-    if (one) box.append(viewBar(SB_VIEWS.flatMap(([k, lab]) => (k === "std" ? [[k, lab], ["post", "Playoffs"]] : [[k, lab]])), sbKind === "post" ? "post" : view, (k) => (k === "post" ? to("std", "post") : to(k, "reg"))));
-    else if (H) box.append(viewBar(SB_VIEWS.map(([k, lab]) => [k, lab]), view, (k) => to(k, k === "std" ? sbKind : "reg")));
-    /* a pitcher's Raw / Stuff moved up into the header's row (2 Nov 2026) */
-    // Regular Season / Playoffs: a bar of its own over the table's title, the dress of the bar above it (Sean, 22 Dec 2026: "separate from the rest of
-    // the ... standard stats table"); it had been a strip on the table's top edge since 8 Oct
-    if (!one) { const kb = viewBar([["reg", "Regular Season"], ["post", "Playoffs"]], sbKind, (k) => to(k === "post" ? "std" : sbTable, k)); kb.classList.add("sbkind"); box.append(kb); }
+    /* a hitter has one bar: the playoffs have only the standard table, so they're one more choice in it, after Standard ("make that only take up one row instead of two on mobile",
+       then "one bar on the computer too", 23 Dec 2026) */
+    if (H) box.append(viewBar(SB_VIEWS.flatMap(([k, lab]) => (k === "std" ? [[k, lab], ["post", "Playoffs"]] : [[k, lab]])), sbKind === "post" ? "post" : view, (k) => (k === "post" ? to("std", "post") : to(k, "reg"))));
+    else box.append(viewBar([["reg", "Regular Season"], ["post", "Playoffs"]], sbKind, (k) => to(k === "post" ? "std" : sbTable, k)));
     const sx = view !== "std";   // a Statcast table: regular season only, read from hist/career-bb.js
     ensureCareer(p.id);   // his bucket: the season lines and, for a Statcast table, his seasons' numbers
     const hd = el("div", "sbhead"); hd.append(el("h3", "sbtitle", H ? SB_VIEWS.find((v) => v[0] === view)[2] : "Standard pitching"));
@@ -9904,13 +9898,16 @@
   }
   function ddPlace() {
     if (!ddOpen) return;
-    const { trig, menu, right } = ddOpen, r = trig.getBoundingClientRect();
+    const { trig, menu, right } = ddOpen, bar = trig.closest(".pgctl .dd"), r = (bar || trig).getBoundingClientRect();
     if (!trig.isConnected || (!r.width && !r.height)) { ddClose(); return; }   // its opener went with a redraw
-    menu.style.minWidth = Math.round(r.width) + "px";
+    /* the list shares its opener's line instead of drawing another right under it ("just one outline width everywhere", 23 Dec 2026). The bar in a player's header draws its line
+       round its buttons, not on them, so there it's a pixel further out */
+    const e = bar ? 1 : 0, px = (v) => Math.round(v * devicePixelRatio) / devicePixelRatio + "px";
+    menu.style.minWidth = px(r.width + 2 * e);
     const w = menu.offsetWidth, h = menu.offsetHeight, vw = window.innerWidth, vh = window.innerHeight;
-    const left = Math.max(6, Math.min(right ? r.right - w : r.left, vw - w - 6));
-    const top = r.bottom + h + 6 > vh && r.top - h - 1 > 6 ? r.top - h - 1 : r.bottom + 1;   // no room under it: over it
-    menu.style.left = Math.round(left) + "px"; menu.style.top = Math.round(top) + "px";
+    const left = Math.max(6, Math.min(right ? r.right + e - w : r.left - e, vw - w - 6));
+    const top = r.bottom + h + 6 > vh && r.top - h > 6 ? r.top - h + 1 - e : r.bottom - 1 + e;   // no room under it: over it
+    menu.style.left = px(left); menu.style.top = px(top);
   }
   function ddOpenOn(trig, opts, cur, onPick, o = {}) {
     const was = ddOpen && ddOpen.trig === trig; ddClose(); if (was) return;
@@ -10459,7 +10456,7 @@
   function mkCenterPop(title, text, buttons) {
     const bg = document.createElement("div"), w = document.createElement("div");
     Object.assign(bg.style, { position: "fixed", inset: "0", background: "rgba(0,0,0,.35)", zIndex: "9000" });
-    Object.assign(w.style, { position: "fixed", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: "min(340px, calc(100vw - 40px))", boxSizing: "border-box", background: "#fff", color: "#14171c", borderRadius: "18px", padding: "20px 18px 18px", boxShadow: "0 12px 40px rgba(0,0,0,.35)", zIndex: "9001", textAlign: "center", font: "500 15px/1.4 Manrope, system-ui, sans-serif" });
+    Object.assign(w.style, { position: "fixed", left: "50%", top: "50%", transform: "translate(-50%, -50%)", width: "min(340px, calc(100vw - 40px))", boxSizing: "border-box", background: "#fff", color: "#14171c", borderRadius: "18px", padding: "20px 18px 18px", border: "1px solid var(--uid, #13294b)", zIndex: "9001", textAlign: "center", font: "500 15px/1.4 Manrope, system-ui, sans-serif" });
     w.setAttribute("role", "alertdialog");
     const h = document.createElement("div"); h.textContent = title; Object.assign(h.style, { font: "700 18px Manrope, system-ui, sans-serif", marginBottom: "8px" });
     const p = document.createElement("div"); p.textContent = text; p.style.marginBottom = buttons.length ? "16px" : "4px";
@@ -10467,7 +10464,7 @@
     const close = () => { bg.remove(); w.remove(); };
     for (const [label, fn] of buttons) {
       const b2 = document.createElement("button"); b2.type = "button"; b2.textContent = label;
-      Object.assign(b2.style, { display: "block", width: "100%", height: "46px", margin: "8px 0 0", borderRadius: "999px", border: "1.5px solid #13294b", background: "#fff", color: "#111", font: "600 16px Manrope, system-ui, sans-serif", cursor: "pointer" });
+      Object.assign(b2.style, { display: "block", width: "100%", height: "46px", margin: "8px 0 0", borderRadius: "999px", border: "1px solid var(--uid, #13294b)", background: "#fff", color: "#111", font: "600 16px Manrope, system-ui, sans-serif", cursor: "pointer" });
       b2.addEventListener("click", () => { close(); fn(); }); w.append(b2);
     }
     document.body.append(bg, w);
@@ -11759,11 +11756,11 @@
   }
   /* drag a queued player to a new spot, ESPN's way: grab the handle, the row follows, drop to keep (pointer events, so a finger works too) */
   function mkQDrag(handle, tr, tb) {
-    /* ESPN's lift: the row you grab floats under your finger, tilted and shadowed, while the others slide out of its way (Sean, 3 Dec 2026) */
+    /* ESPN's lift: the row you grab floats under your finger, tilted and in a navy outline (no shadows on the site since 23 Dec), while the others slide out of its way (Sean, 3 Dec 2026) */
     handle.addEventListener("pointerdown", (e) => {
       e.preventDefault(); e.stopPropagation(); mkUI.qdrag = true;
       const box = tr.getBoundingClientRect(), off = e.clientY - box.top, ghost = el("div", "mkqghost");
-      ghost.style.cssText = `position:fixed;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;z-index:500;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;box-sizing:border-box;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--line-soft,#bbb);box-shadow:0 14px 28px rgba(0,0,0,.35),0 4px 8px rgba(0,0,0,.2);transform:perspective(700px) rotateX(7deg) scale(1.04);transform-origin:50% 100%;transition:transform .12s;`;
+      ghost.style.cssText = `position:fixed;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;z-index:500;pointer-events:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px;box-sizing:border-box;background:var(--surface,#fff);color:var(--ink,#111);border:1px solid var(--uid,var(--ink,#111));transform:perspective(700px) rotateX(7deg) scale(1.04);transform-origin:50% 100%;transition:transform .12s;`;
       const who = tr.querySelector("td.nm"), act = tr.querySelector("td.mkact"), hnd = el("span", null, "≡"); hnd.style.cssText = "font-size:28px;margin-left:10px;color:#888";
       const l = el("div"); l.style.cssText = "display:flex;align-items:center;min-width:0;overflow:hidden;white-space:nowrap;font-weight:600"; if (who) l.append(...[...who.childNodes].map((n) => n.cloneNode(true)));
       const r = el("div"); r.style.cssText = "display:flex;align-items:center;flex:none"; if (act) r.append(...[...act.childNodes].map((n) => n.cloneNode(true)));
@@ -11775,7 +11772,7 @@
         tb.insertBefore(tr, ref);
         for (const x of rows) { if (x === tr) continue; const dy = from.get(x) - x.getBoundingClientRect().top; if (!dy) continue; x.style.transition = "none"; x.style.transform = `translateY(${dy}px)`; x.getBoundingClientRect(); x.style.transition = "transform .16s ease"; x.style.transform = ""; } };
       const up = () => { for (const t of ["pointermove", "pointerup", "pointercancel"]) document.removeEventListener(t, t === "pointermove" ? move : up);
-        const t0 = tr.getBoundingClientRect().top; ghost.style.transition = "top .12s, transform .12s, box-shadow .12s"; ghost.style.top = t0 + "px"; ghost.style.transform = "none"; ghost.style.boxShadow = "none";
+        const t0 = tr.getBoundingClientRect().top; ghost.style.transition = "top .12s, transform .12s"; ghost.style.top = t0 + "px"; ghost.style.transform = "none";
         setTimeout(() => { ghost.remove(); tr.style.visibility = ""; mkUI.qdrag = false;
           const order = [...tb.querySelectorAll("[data-k]")].map((x) => x.dataset.k), rest = mk.queue.filter((k) => !order.includes(k)); mk.queue = order.concat(rest); mkSave(); mkDraw(); }, 130); };
       document.addEventListener("pointermove", move, { passive: false }); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
