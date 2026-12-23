@@ -1582,7 +1582,7 @@ body[data-mode="leaderboard"]:not(#_#_#_._._._._._) #colhead .h { padding-top: 1
 .phwin .phtwo .seg { align-self: flex-start; }
 /* fold-out rows under a card bar: the parent's name is the toggle, the sub rows read a step lighter */
 .svpct .svlbl.svfold { cursor: pointer; }
-.svpct:not(._._._._) .svlbl.svsub { fill: var(--ink-2); font-size: 11px; }
+.svpct:not(._._._._) .svlbl.svsub { fill: var(--ink-2); font-size: 12px; font-style: italic; }
 :root[data-view="mobile"] body[data-mode="leaderboard"] .pnavrow .pnav { align-items: center; }
 .drivers .note { margin-top: 10px; }
 /* Whiffs to strikeouts: the Pitching+ tab's conversion table under the arsenal table, and the four-dial summary under it */
@@ -4270,10 +4270,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 @layer now {
   .bootnote { margin: 40px 16px !important; text-align: center !important; }
   .bootnote + main.wrap, .phthrua[hidden] { display: none !important; }
-  /* the draft room: what he's worth to you under the price, and who has the high bid under the amount */
-  #mkroom .mkown { display: block !important; margin-top: 1px !important; font: 600 11px/1.15 var(--display) !important; color: #6b7380 !important; white-space: nowrap !important; }
-  #mkroom .mkown.good { color: #1a7f3c !important; }
-  #mkroom .mkown.bad { color: #b3261e !important; }
+  /* the draft room: who has the high bid, under the amount */
   #mkroom .mkauc .mkhigh { display: flex !important; flex-direction: column !important; align-items: flex-end !important; gap: 1px !important; min-width: 44px !important; line-height: 1.1 !important; }
   #mkroom .mkauc .mkhigh b { font: 700 18px/1 var(--display) !important; }
   #mkroom .mkauc .mkhigh .mkbwho { width: auto !important; max-width: 84px !important; font: 600 11px/1.1 var(--display) !important; color: #6b7380 !important; }
@@ -4281,8 +4278,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* the 2027 outlook boxes: the Fantasy tab's first section and the draft room popup's band */
   .out27 { min-width: 0 !important; }
   .outline27 { margin: 8px 0 4px !important; font-size: 12.5px !important; line-height: 1.45 !important; color: var(--ink-2) !important; }
-  .fanttile.deal-good b { color: #1a7f3c !important; }
-  .fanttile.deal-bad b { color: #b3261e !important; }
   .pbfantband .outline27, .pbfantband .pbfanthd { color: #fff !important; }
   /* the draft room's 2027 boxes keep the page's own margins, under the Summary (they were centered in the old 1144px column) */
   :root:not([data-view="mobile"]) .pbfantband { display: block !important; padding-inline: min(6vw, 96px) !important; }
@@ -4325,7 +4320,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .bppage .penout { margin: 10px 0 0 !important; line-height: 1.6 !important; }
   .bppage .dnew { display: inline-block !important; padding: 0 5px !important; border-radius: 8px !important; background: var(--nvf, var(--nv, #13294b)) !important; color: #fff !important; font: 700 9px/1.5 var(--body) !important; vertical-align: 1px !important; }
   /* whole tables on the player's page: the season table with the minors in and the pitchers' Game Logs scrolled inside a 470px window */
-  body .sblock .sbscroll, body .gamelogbox .brscroll { max-height: none !important; overflow-y: hidden !important; overscroll-behavior: auto !important; touch-action: pan-x pan-y !important; }
+  body .sblock .sbscroll, body .gamelogbox .brscroll { max-height: none !important; overflow-y: hidden !important; overscroll-behavior: none auto !important; touch-action: pan-x pan-y !important; }
   .gamelogbox tr.gmhd th:not(.gapc) { background: var(--band, #13294b) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
   /* a Leaders page's message in place of its table (Movers in the first week) starts under the count, on a phone too */
   :root[data-view="mobile"] .flawpage > p.note { margin-left: 12px !important; margin-right: 12px !important; }
@@ -4794,6 +4789,11 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #xboard#xboard .tabfold > summary { display: flex !important; align-items: center !important; gap: 8px !important; padding: 9px var(--hpd) 8px !important; background: var(--hhp) !important; border: 2px solid var(--hfr) !important; box-shadow: 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; font: 700 20px/1.1 var(--display) !important; color: var(--hht) !important; -webkit-text-fill-color: var(--hht) !important; }
   :root[data-flat] #xboard#xboard .tabfold > summary { border-color: transparent !important; box-shadow: none !important; }
   #xboard#xboard .tabfold[open] > summary { margin-bottom: 16px !important; }
+  /* a filter that's on, at the top of his header ("Jun 1 – Sep 27 ×"), is dressed as what's picked: light blue in a navy outline, white letters with a navy edge ("Make it so it
+     is navy outline, light blue fill, white text with navy outline inside", 23 Dec 2026) */
+  :root[data-uni] #xboard#xboard .pgchiprow .fchip { height: 30px !important; padding: 0 2px 0 10px !important; gap: 0 !important; background: var(--uj) !important; border: 2px solid var(--uo) !important; border-radius: 0 !important; font: 600 16px/1 var(--display) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-uni] #xboard#xboard .pgchiprow .fchipx { align-self: stretch !important; padding: 0 9px !important; font: 600 19px/1 var(--display) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-scheme="unc-main"] #xboard#xboard .pgchiprow .fchip { border-color: #13294b !important; -webkit-text-stroke: .12em #13294b !important; paint-order: stroke fill !important; letter-spacing: .03em !important; }
   /* Bio: his whole name in the titles' lettering ("make the player name bold text in the player bio box be the same light blue navy outline style too"); Bio's name and
      Playing time's are the size of the boxes' under them */
   #xboard#xboard .pbinfo .pbinfohd { padding: 10px var(--hpd) 8px !important; font: 700 24px/1.05 var(--display) !important; }
@@ -4849,4 +4849,24 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :is(body, #_) .gitem p { font-size: 14px !important; }
   :is(body, #_) .gitem > b { font-size: 16px !important; }
   :is(body, #_) :is(.alab p, .sstamp, .asetd, .mkbnote) { font-size: 13.5px !important; line-height: 1.4 !important; }
+}
+/* NO BOUNCE (Sean, 23 Dec 2026: "on all tables and everything on the site get rid of the ios bouncy aspect when you scroll"; asked for the tables on 14 October too): an iPhone
+   stretches whatever you scroll past its end and springs it back unless overscroll-behavior is none (contain keeps the spring). Sideways that's everything. Up and down it's what
+   scrolls that way itself; a table that only goes sideways has to stay auto, or a swipe that starts on it can't scroll the page. The page's own is html's, at the top of this file */
+@layer now {
+  body * { overscroll-behavior-x: none !important; }
+  body :is(main.wrap, #pitchboard, #xboard.xpop, #modal, #modal-body, #pop, #pop-body, #bscroll, #glist, .modal, .pop, .pop-body, .phwin, .phwinbody, .textmodal, .infobody, .cardscroll, .pscroll, .addlist, .ddmenu, .ddlist, .czlist, .board-scroll, .pbscroll),
+  #mkroom, #mkroom :is(.mklist, .mkside, .mkpane, .mkscroll, .mkboardw, .mkleave), .mktrends .sbscroll, .depthpage > .sbscroll { overscroll-behavior-y: none !important; }
+}
+/* THE PAGE NUMBERS under the Leaderboard are the table's own blue, like its head (Sean, 23 Dec 2026: "make the bottom page selector part of the table be a lightl blue fill"): the UNC
+   pair, on a phone and a computer. The numbers sit in white boxes, the open page's in the blue with a navy edge, as every picked thing is */
+@layer now {
+  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot { background: var(--uj) !important; color: #ffffff !important; }
+  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700 !important; }
+  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot :is(.pbtn, select) { background-color: #ffffff !important; color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; -webkit-text-stroke: 0 !important; font-weight: 400 !important; }
+  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot .pbtn[aria-current] { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; box-shadow: inset 0 0 0 2px #ffffff !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot .pbtn { box-shadow: inset 0 0 0 1.5px #13294b !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot select { border-color: #13294b !important; box-shadow: none !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot .pbtn[aria-current] { box-shadow: inset 0 0 0 2px #13294b !important; -webkit-text-stroke: .12em #17191c !important; paint-order: stroke fill !important; font-weight: 700 !important; }
 }

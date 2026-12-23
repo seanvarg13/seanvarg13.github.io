@@ -917,7 +917,7 @@
     // a side's rows landing only empties what was computed from them or while waiting for them (a window, a split, a combined span —
     // `provisional`); a full-season value or pool reads the season's own numbers and is the same with or without the day rows, and on a
     // phone this file arriving a few seconds after Home or a list was redrawing every pool it had (Sean, 5 Oct 2026: "it still drags")
-    const done = () => { delete daysBlob[side]; daysGo[side] = false; daysIn[side] = true; state.daysLoading = daysGo.H || daysGo.P; dropProvisional(); render(); };
+    const done = () => { delete daysBlob[side]; daysGo[side] = false; daysIn[side] = true; state.daysLoading = daysGo.H || daysGo.P; dropProvisional(); drawSoon(true); };
     // a failed download is tried twice more (1.5 s, then 3 s) and then left until the page is reloaded: it used to be asked for again on
     // every redraw, dozens of times a second for as long as the page stayed open (20 Oct 2026)
     const bad = () => { delete daysBlob[side]; if (++daysTry[side] < 3) { setTimeout(() => loadDays(side), 1500 * daysTry[side]); return; }
@@ -991,8 +991,8 @@
   // within 0.7 s of a redraw share the next; any other redraw in between (a tap) takes them along (render() clears the wait).
   let drawT = 0, drawnAt = -1e9;
   /* a list he has open, or a box he's typing in: a late file's redraw took it down under his finger, so it waits (22 Dec 2026); a file the page is
-     waiting on only waits for a list, or Enter on "last 100 PA" would sit there with the box still focused */
-  const midPick = (now) => !!ddOpen || (!now && !!(document.activeElement && document.activeElement.matches(".phmodal input, .pop input")));
+     waiting on only waits for a list or a date half typed, or Enter on "last 100 PA" would sit there with the box still focused */
+  const midPick = (now) => !!ddOpen || dateBusy || (!now && !!(document.activeElement && document.activeElement.matches(".phmodal input, .pop input")));
   function drawSoon(now) {   // now: a file the page is waiting on (his career, a season, the day rows), not a garnish — drawn the moment it lands
     if (drawT && !now) return;
     const go = () => { clearTimeout(drawT); if (midPick(now)) { drawT = setTimeout(go, 250); return; } drawT = 0; render(); if (state.gq) renderGlobalSearch(); drawnAt = performance.now(); }, left = drawnAt + 700 - performance.now();
@@ -2507,6 +2507,21 @@
   }
   // the card's own Dates control (presets + custom range); season-level past seasons have it disabled
   const touchScreen = () => matchMedia("(pointer: coarse)").matches;
+  /* A date box. A date picked from the calendar counts at once. One typed on a keyboard counts when the box is left or Enter is pressed: "change" fires at every digit (the
+     month's first one is January, 06/01/2 is the year 2), so the card's box took that, redrew and dropped the rest, and the Leaderboard's dragged the other end of the window
+     along (23 Dec 2026). Tabbing to the other box draws nothing until that one is left too. leave: on a phone a picked date waits for the box to be left as well: iOS fires
+     "change" the moment its wheel opens (it fills in today), and a redraw would pull the box out from under it. cur() is the date in effect, put(v) sets it */
+  let dateDraw = false, dateBusy = false;   // dateBusy: one is being typed, so a file landing meanwhile holds its redraw (midPick)
+  function dateBox(i, cur, put, leave) {
+    let typed = false, due = false; const draw = () => { dateDraw = false; render(); };
+    i.addEventListener("keydown", (e) => { if (e.key === "Enter") i.blur(); else if (e.key !== "Tab" && e.key !== "Escape") typed = dateBusy = true; });
+    i.addEventListener("change", () => { if (typed || (leave && touchScreen() && document.activeElement === i)) { due = true; return; } due = false; put(i.value); draw(); });
+    i.addEventListener("blur", (e) => {
+      if (due) { if (i.value && i.value < "1900") i.value = cur(); if (i.value !== cur()) { put(i.value); dateDraw = true; } }   /* a year not typed whole goes back */
+      typed = due = dateBusy = false;
+      if (dateDraw && !(e.relatedTarget && e.relatedTarget.type === "date")) { if (touchScreen()) draw(); else setTimeout(draw, 200); }   /* after the click that left it: a redraw between the press and the release would lose it */
+    });
+  }
   function renderCardDates(p) {
     const box = el("div", "datesbar");
     const can = !!DS.days;
@@ -2515,11 +2530,7 @@
       const i = el("input"); i.type = "date"; i.min = seasonFirst(); i.max = seasonLast(); i.value = state.cardWin[k] || "";
       i.setAttribute("aria-label", k); i.disabled = !can; i.title = can ? (k === "from" ? "Blank = season start" : "Blank = season end") : "Day-by-day data isn't built for this season";
       i.addEventListener("click", (e) => e.stopPropagation());
-      const apply = (val) => { state.cardWin[k] = val; if (k === "from" && val) state.cardWin.last = ""; if (state.cardWin.from && state.cardWin.to && state.cardWin.from > state.cardWin.to) state.cardWin[k === "from" ? "to" : "from"] = val; render(); };
-      // a phone's date picker fires "change" the moment it opens (iOS fills in today); redrawing then would pull the box
-      // out from under the picker and shut it, so on a touch screen the date is applied when the box is left instead
-      i.addEventListener("change", (e) => { if (touchScreen() && document.activeElement === i) { i.dataset.pending = "1"; return; } apply(e.target.value); });
-      i.addEventListener("blur", () => { if (i.dataset.pending) { delete i.dataset.pending; if (i.value !== (state.cardWin[k] || "")) apply(i.value); } });
+      dateBox(i, () => state.cardWin[k] || "", (val) => { state.cardWin[k] = val; if (k === "from" && val) state.cardWin.last = ""; if (state.cardWin.from && state.cardWin.to && state.cardWin.from > state.cardWin.to) state.cardWin[k === "from" ? "to" : "from"] = val; }, true);
       if (k === "from" && lastN(state.cardWin)) { i.disabled = true; i.title = "Clear Last to use a start date"; }
       if (k === "to") box.append(el("span", "to", "to"));
       box.append(i);
@@ -2652,7 +2663,7 @@
       // iPhone, Sean 26 Sep 2026). Anywhere the page itself scrolls it sits above the box and sticks to the screen.
       if (FROZEN_MODES.includes(state.mode)) { if (wrapEl.parentNode !== bs) bs.insertBefore(wrapEl, bs.firstChild); }
       else if (wrapEl.parentNode !== board) board.insertBefore(wrapEl, bs); }
-    setStatCols(h, ms); h.style.setProperty("--n", ms.length); h.style.setProperty("--act", "0px"); h.style.setProperty("--colw", ms.some((m) => m.showValue) ? "72px" : "56px");
+    h.style.setProperty("--n", ms.length); h.style.setProperty("--act", "0px"); h.style.setProperty("--colw", ms.some((m) => m.showValue) ? "72px" : "56px");
     const mobile = document.documentElement.dataset.view === "mobile";
     h.style.setProperty("--rankw", (mobile ? "22px" : "44px"));
     // no "Rank" over the numbers (minimal pass 5): they say what they are
@@ -2692,7 +2703,9 @@
       h.append(hb);
     }
     if (BR) h.append(el("div", "h brpos", "Pos"));
-    
+    // the stat columns' widths last, once the names are in: they're measured in the names' own font, and with none there yet the first draw's header was measured in the stand-in's and
+    // the rows in the real one. A font landing afterwards used to put it right; with the fonts already in nothing did, and the names stood out of line (Sean, 23 Dec 2026)
+    setStatCols(h, ms);
     // Result / Process bands over the columns (6 Oct 2026, the proposed layout): outcomes on one side, skills on the other, each
     // contiguous run of columns under one word; the band row is a second grid with the header's own template
     { let band = $("colband"); if (!band) { band = el("div", "colhead grid colband"); band.id = "colband"; }
@@ -5522,21 +5535,19 @@
   }
   const fantTile = (box, big, small, sub, sub2) => { const t = el("div", "fanttile"); t.append(el("b", null, big), el("span", null, small)); if (sub) t.append(el("i", null, sub)); if (sub2) t.append(el("i", "fpos", sub2)); box.append(t); return t; };
   // His 2027 as fantasy boxes (Sean, 22 Dec 2026, items 8 and 16 of the review: the draft room's popup should lead "with 2027 projections, $ and ADP instead of
-  // 2026 points", and the Fantasy tab "put 2027 projected points and $ at the top"): where he goes, what your room pays, what he's worth to you, his projected
+  // 2026 points", and the Fantasy tab "put 2027 projected points and $ at the top"): where he goes, what your room pays, his projected
   // points with his place among the hitters or pitchers and at his positions, points a game / start / outing, and the projected line under them. The room is
   // the draft in progress, else the one last set up; pre is the scoring. "wait" while the files load, null when nobody projects him
   function outlook27(p, pre) {
     ensureScript("hist/proj-2027.js", () => !!window.DRAFT_PROJ27); ensureScript("hist/adp-2027.js", () => !!window.DRAFT_ADP27); fEnsure(String(mkY()));
     if (!mkReady()) return failed.has("hist/proj-2027.js") || failed.has("hist/adp-2027.js") || failed.has(fFile(String(mkY()))) ? null : "wait";
     const pool = mkPool(), x = mkP(p.type + p.id) || pool.find((q) => q.two && q.id === p.id); if (!x) return null;   // Ohtani the pitcher is his one two-way entry
-    const set = mk ? mk.set : mkSet, auc = set.type === "auction", same = JSON.stringify(pre.w) === JSON.stringify(mkScoring().w), w = same ? null : pre.w;
+    const set = mk ? mk.set : mkSet, auc = set.type === "auction", same = JSON.stringify(pre.w) === JSON.stringify(mkScoring().w);
     const pts = (q) => (same ? q.mine : fPts(pre.w[q.type], q.line) + (q.two ? q.two.mine : 0)), mine = pts(x), H = x.type === "H";
     const tiles = el("div", "fanttiles"), list = pool.filter((q) => q.type === x.type).map((q) => [q, pts(q)]);
     const at = (L) => ordinal(rankOf(L.map((r) => r[1]), mine)), roles = H ? x.elig.filter((e) => e !== "DH" || x.elig.length === 1) : [x.role];
     fantTile(tiles, String(x.adp), "ADP", "2027 drafts");
-    const worth = mkWorths(set, w).get(x.k), price = auc ? mkDollars(set).get(x.k) || 0 : x.adp;
-    if (auc) fantTile(tiles, price ? `$${price}` : "–", "your room pays", `${set.teams} teams, $${set.budget}`);
-    if (worth != null) { const t = fantTile(tiles, auc ? `$${Math.max(1, worth)}` : String(worth), auc ? "worth to you" : "where he'd go to you", "by your projections"), c = mkDeal(auc, worth, price); if (c) t.classList.add("deal-" + c); }
+    if (auc) { const price = mkDollars(set).get(x.k); fantTile(tiles, price ? `$${price}` : "–", "your room pays", `${set.teams} teams, $${set.budget}`); }
     fantTile(tiles, f1(mine), "projected points", `${at(list)} of ${list.length}`, roles.map((r) => `${at(list.filter(([q]) => (H ? q.elig.includes(r) : q.role === r)))} at ${r}`).join(" · "));
     if (x.gp > 0) fantTile(tiles, f2(mine / x.gp), H ? "points per game" : x.role === "SP" ? "points per start" : "points per outing", `${Math.round(x.gp)} ${H ? "games" : x.role === "SP" ? "starts" : "games"}`);
     // the line itself: what the points are made of
@@ -8103,8 +8114,8 @@
                        ["Batted-Ball Quality", ["bs", "brl", "evfb", "evld", "evgb"]],   // Avg EV again (Sean, 8 Oct 2026: "swap fb EV with regular avg EV"); EV on FB / LD / GB on the Mix tab and as columns
                       ["Swing Decisions", ["zsw", "osw", "bb", "xbbh"]]],   // 4 left / 3 right (Sean, 16 Dec 2026)
                       /* xISO and xBABIP with the bars behind them folded: seven had been drawn a second or third time (Sean, 22 Dec 2026, item 14) */
-                      [["Contact", ["zcon", "ocon", "whf", "k", "xk"]], ["Batted-Ball Distribution", ["gb", "pu", "ld", "fb", "pullfb", "mixw"]],
-                       ["Expected", [{ k: "xiso", sub: ["mixw", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }]]]];   // Mix xBABIP under Mix wOBA (Sean, 16 Oct 2026)   // Air% back (Sean, 8 Oct 2026)   // Base Running came off the card (Sean, 1 Oct 2026); its stats stay Leaderboard columns
+                      [["Contact", ["zcon", "ocon", "whf", "k", "xk"]], ["Batted-Ball Distribution", ["gb", "pu", "ld", "fb", "pullfb", "mixw", "mixbab"]],
+                       ["Expected", [{ k: "xiso", sub: ["mixw", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }]]]];   // Mix xBABIP under Mix wOBA (Sean, 16 Oct 2026, and again 23 Dec)   // Air% back (Sean, 8 Oct 2026)   // Base Running came off the card (Sean, 1 Oct 2026); its stats stay Leaderboard columns
   // a pitcher's two columns: what he owns before contact on the left, what comes of it on the right
   // Skills first (Sean, 4 Oct 2026: "make the first section called Skills and then add in gb% and popup% and mix woba"): the four rates the
   // Rating weighs plus Mix wOBA; Stuff is the one Pitching+ grade and its parts (Stuff+ no longer shown apart from it)
@@ -8463,7 +8474,7 @@
     // label column through the value — moves 20 left, so it sits 40 in from each side of the section rule (20 + 20 either way);
     // a label wider than its 80 column keeps the room it needs. Section names and rules stay put
     const IND = Math.max(20, pctLabelW(groups) - 80 + 4);   // the rule's width, the value column (room for "118.5" beside a 100 bubble; a phone's bar can't spare as much), the bar's width
-    const x = (p) => 10 + (bar - 10) * Math.max(0, Math.min(100, p)) / 100;
+    const x = (p, w = bar) => 10 + (w - 10) * Math.max(0, Math.min(100, p)) / 100;
     const smp = groups[0] && groups[0].sample;
     // a phone starts the first heading right under the card's band: the 10 up top plus the heading's own headroom read as a
     // blank strip there (the sample line, when there is one, still needs the 10)
@@ -8500,20 +8511,23 @@
         const M = mk("g", { class: "svrow", transform: `translate(0,${ry})` }); ry += 23; const first_ = i === 0; i++;
         M.append(mk("title", {}, r.tip));
         const on = r.pct != null, s = on ? savantStyle(r.pct) : null;
-        const B = mk("g", { transform: "translate(85,0)", opacity: on ? 1 : 0.35 });
-        B.append(mk("rect", { class: "svline", width: bar, height: 5, y: 7.5 }));
-        if (on) B.append(mk("rect", { width: x(r.pct), height: 20, y: 0, fill: s.bg }));
-        for (const tx of [x(50) - 1, 11, bar - 13]) B.append(mk("rect", { class: "svtick", width: 2, height: 20, x: tx }));
+        // a drop-down's bar stands in from the one it belongs to, name and all, and ends where that one does (Sean, 23 Dec 2026: "indented margins so they
+        // arent aligned with their above thing, and make their text italics too")
+        const IN = r.sub ? (W < 420 ? 20 : 26) : 0, bw = bar - IN;
+        const B = mk("g", { transform: `translate(${85 + IN},0)`, opacity: on ? 1 : 0.35 });
+        B.append(mk("rect", { class: "svline", width: bw, height: 5, y: 7.5 }));
+        if (on) B.append(mk("rect", { width: x(r.pct, bw), height: 20, y: 0, fill: s.bg }));
+        for (const tx of [x(50, bw) - 1, 11, bw - 13]) B.append(mk("rect", { class: "svtick", width: 2, height: 20, x: tx }));
         M.append(B);
-        const L = mk("text", { class: "svlbl" + (r.sub ? " svsub" : "") + (r.fold ? " svfold" : ""), x: 80, y: 10, "text-anchor": "end" }, (r.fold ? (r.fold.open ? "▾ " : "▸ ") : "") + r.label);
+        const L = mk("text", { class: "svlbl" + (r.sub ? " svsub" : "") + (r.fold ? " svfold" : ""), x: 80 + IN, y: 10, "text-anchor": "end" }, (r.fold ? (r.fold.open ? "▾ " : "▸ ") : "") + r.label);
         M.append(L);
-        M.append(mk("text", { class: "svlbl svvl", x: 85 + bar + VW, y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
+        M.append(mk("text", { class: "svlbl svvl" + (r.sub ? " svsub" : ""), x: 85 + bar + VW, y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
         // a fold-out parent: tapping the name opens / closes its rows; the bar still opens the note
         M.addEventListener("click", (e) => { e.stopPropagation(); if (r.fold && e.target === L) { state.open[r.fold.key] = !r.fold.open; savePrefs(); render(); return; } statPop(M, r); });
         M.dataset.k = r.who + ":" + g.title + ":" + r.k; if (state.statPopKey === M.dataset.k) setTimeout(() => { if (M.isConnected && state.statPopKey === M.dataset.k) statPop(M, r); }, 0);   // his note was open: open again
         if (!first_) M.append(mk("path", { class: "svdash", d: "M80,-1.5L0,-1.5" }), mk("path", { class: "svdash", d: `M${85 + bar + 5},-1.5L${85 + bar + VW},-1.5` }));
         if (on) {
-          const C = mk("g", { transform: `translate(${85 + x(r.pct)},10)` });
+          const C = mk("g", { transform: `translate(${85 + IN + x(r.pct, bw)},10)` });
           C.append(mk("circle", { class: "svbulb", r: 10, fill: s.bub }));
           C.append(mk("text", { class: "svnum" + (r.pct >= 100 ? " c3" : ""), y: 1 }, r.pct));   // Savant's bubble
           M.append(C);
@@ -10834,29 +10848,6 @@
   }
   const mkMarket = (x) => (!mk || !x ? 1 : Math.max(1, mkValues(mk.set).get(x.k) || 1));
   function mkDollars(set) { const out = new Map(); mkValues(set).forEach((v, k) => out.set(k, v ? Math.max(1, Math.round(v)) : 0)); return out; }
-  // what a player is worth to you (Sean, 22 Dec 2026, item 6 of the review: "add what a player is worth to you beside the $, so bargains stand out"): your
-  // n-th best hitter (starter, reliever) by 2027 projected points over replacement in this scoring, at what the room pays its n-th dearest one, or in a
-  // snake the pick that one goes at. On the room's own prices, so the two numbers compare: straight points-over-replacement dollars are far flatter than any
-  // real room ($34 for the best player against $108) and would call every star an overpay. By kind, so hitters and pitchers keep the room's split
-  const mkKind = (x) => (x.type === "H" ? "H" : x.role === "RP" ? "RP" : "SP");
-  let mkWorthCache = null;
-  function mkWorths(set, w) {   // k -> $ (or pick); w: another scoring's weights than the room's
-    const pool = mkPool(), auc = set.type === "auction", sig = JSON.stringify([set.type, set.teams, set.budget, set.roster, w || 0]);
-    if (mkWorthCache && mkWorthCache.pool === pool && mkWorthCache.sig === sig) return mkWorthCache.m;
-    const L0 = w ? pool.map((x) => Object.assign({}, x, { mine: fPts(w[x.type], x.line) + (x.two ? x.two.mine : 0) })) : pool, vor = mkVOR(L0, set.teams, set.roster, "mine"), V = auc ? mkValues(set) : null, m = new Map();
-    for (const g of ["H", "SP", "RP"]) {
-      const L = L0.filter((x) => mkKind(x) === g), at = L.map((x) => (auc ? V.get(x.k) || 0 : x.adp)).sort((a, b) => (auc ? b - a : a - b));
-      L.sort((a, b) => vor.get(b.k) - vor.get(a.k) || b.mine - a.mine).forEach((x, i) => m.set(x.k, Math.round(at[i])));
-    }
-    mkWorthCache = { pool, sig, m }; return m;
-  }
-  const mkWorth = (x) => (mk && x ? mkWorths(mk.set).get(x.k) : null);
-  // "good" when he is worth clearly more than the room's price (or goes clearly later than he should), "bad" the other way
-  function mkDeal(auc, worth, price) {
-    if (worth == null || !price) return "";
-    const d = auc ? worth - price : price - worth, need = auc ? Math.max(3, 0.25 * price) : Math.max(8, 0.2 * price);
-    return d >= need ? "good" : d <= -need ? "bad" : "";
-  }
   // computer teams draft with a style each (stars and scrubs, balanced, bargain hunters, early spenders, pitching- or hitting-heavy),
   // like the teams in a real room
   const MK_STYLES = ["stars", "balanced", "balanced", "value", "spender", "pitching", "hitting", "stars", "balanced"];
@@ -11575,9 +11566,8 @@
       const espn = (AD.sources || []).some((x) => x.key === "espnadp") && (!AD.only || AD.only.includes("espnadp"));
       s.append(el("p", "note", `The draft order is the middle of these lists, each its own set of drafts, ${espn ? "with ESPN's counting as much as the others together" : "one vote each"}. NFBC and Fantrax drafts are mostly category leagues, so a closer or a base stealer can sit higher than a points league would have him. A player no list names is placed by his projection, behind the listed players.`));
       const ul = el("ul"); for (const x of AD.sources) { if (AD.only && !AD.only.includes(x.key)) continue; const li = el("li"); const a = el("a", null, x.name); a.href = x.url; a.target = "_blank"; a.rel = "noopener"; li.append(a, ` · ${fmtDate(x.date)}`); ul.append(li); } s.append(ul); w.append(s); }
-      const J = window.DRAFT_PROJ27, s = el("details", "mksrc"); s.append(el("summary", null, "Where the Proj column and “you” come from"));
+      const J = window.DRAFT_PROJ27, s = el("details", "mksrc"); s.append(el("summary", null, "Where the Proj column comes from"));
       const sys = J && J.systems && J.systems.length ? J.systems.map((x) => (x === "zips" ? "ZiPS" : x[0].toUpperCase() + x.slice(1))).join(" and ") : "";   // tools/build_offseason.py (20 Oct 2026)
-      s.append(el("p", "note", "Under each price (or ADP) in the room, “you” is what he's worth to you: your nth-best hitter, starter or reliever by projected points over a replacement, at what the room pays for the nth one. Green is a bargain, red an overpay."));
       if (window.DRAFT_FGPROJ) s.append(el("p", "note", `Proj shows a hitter's projected wOBA and a pitcher's projected K-BB%, from ${fgOwnNames(window.DRAFT_FGPROJ)}${window.DRAFT_FGPROJ.sys.length > 1 ? ", averaged; systems that only blend others are left out" : ""}.`));
       s.append(el("p", "note", (sys ? `Projected points: a 2027 projection for every player: ${sys} 2027 from FanGraphs for every category ${J.systems.length > 1 ? "they project (averaged per PA and per out)" : "it projects"}, playing time ${J.systems.includes("steamer") ? "Steamer's" : sys + "'s"}; the categories FanGraphs doesn't carry (fielding, ESPN's bonus categories) and the players it doesn't project come from the site's own Marcel projection. Scored with the scoring above and ranked by value over replacement for this room's teams and roster.`
         : "Projected points: a 2027 projection for every player (Marcel, the system Steamer and ZiPS are measured against: the last three seasons weighted 5 / 4 / 3, pulled toward the league and aged, with hits, total bases and earned runs moved halfway to what Statcast expected, and playing time that doesn't punish a regular for one injured season), scored with the scoring above and ranked by value over replacement for this room's teams and roster. Steamer and ZiPS 2027 aren't out until November.") + (J ? ` Built ${fmtDate(J.built)}.` : "")));
@@ -11733,7 +11723,7 @@
     // typing): the amounts, labels and disabled states change, the elements and the typed bid stay; the typed bid also survives a
     // full redraw (mkUI.cust, per lot), and the buttons hold their width whatever the digits
     const x = mkP(A.k); w.dataset.k = String(A.k);
-    const head = el("div", "mkaucp2"); const nb = el("button", "linkbtn mkpname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); { const nm = el("div", "mkaucnm"), wv = mkWorth(x); nm.append(nb, el("small", null, `${x.team} \u2022 ${mkPosTag(x)}${wv ? ` \u2022 worth $${Math.max(1, wv)} to you` : ""}`)); head.append(nm); }
+    const head = el("div", "mkaucp2"); const nb = el("button", "linkbtn mkpname", x.name); nb.type = "button"; nb.addEventListener("click", () => mkOpenCard(x)); { const nm = el("div", "mkaucnm"); nm.append(nb, el("small", null, `${x.team} \u2022 ${mkPosTag(x)}`)); head.append(nm); }
     const amt = el("b"), who = el("small", "mkbwho"), bid = el("div", "mkbamt mkhigh"); bid.append(amt, who);   // the high bid and whose it is (Sean, 22 Dec 2026, item 5 of the review)
     const ctl = el("div", "mkbctl");
     const can = (v) => A.high !== mk.me && v <= mkMaxBid(me) && mkCanAdd(me, x, mk.set.roster);
@@ -11865,8 +11855,7 @@
       if (x.type === "H") { const Lp = luReady(mkY()) ? luOf(x, mkY()) : null; if (Lp && Lp.platoon) { const fl = el("span", "mkplat", "PLAT"); fl.title = `Platooned in ${mkY()}: started ${Math.round(Lp.lsp)}% of games against lefties and ${Math.round(Lp.rsp)}% against righties`; sub.append(fl); } }   /* the playing-time box's platoon flag (Sean, 9 Dec 2026) */
       who.append(nb, who._upb, sub);
       const pj = mkUI.col === "season" ? String(Math.round(x.mine)) : mkUI.col === "adp" ? String(x.adp) : mkPer(x), pu = pj.indexOf("/"), pcell = el("td", "kd"); if (pu > 0) pcell.append(pj.slice(0, pu), el("small", "mkunit", pj.slice(pu))); else pcell.append(pj);   // the unit small, so "15.7/GS" fits a phone's column
-      const rk = el("td", "rk"), wv = mkWorth(x), price = auc ? mkVal(x.k) : x.adp; rk.append(auc ? (price ? `$${price}` : "\u2013") : String(x.adp));   /* an auction's $, a snake's ADP (Sean, 4 Dec 2026); under it what he's worth to you */
-      if (wv != null) { const o = el("small", "mkown " + mkDeal(auc, wv, price), auc ? `you $${Math.max(1, wv)}` : `you ${wv}`); o.title = auc ? "What he's worth to you: your projections' rank for him, at this room's prices" : "Where your projections would take him"; rk.append(o); }
+      const rk = el("td", "rk"), price = auc ? mkVal(x.k) : 0; rk.append(auc ? (price ? `$${price}` : "\u2013") : String(x.adp));   /* an auction's $, a snake's ADP (Sean, 4 Dec 2026) */
       if (qv) { tr.append(rk, who, el("td", "c", x.team || ""), el("td", "c", mkPosTag(x)), pcell); }   /* the queue hides ADP / # (Sean, 3 Dec 2026) */
       else {
         /* on your turn the ADP cell holds a round + that nominates / drafts him, so the action column keeps only the Queue pill (Sean, 3 Dec 2026) */
@@ -12079,10 +12068,8 @@
       state.min[groupFor(state.pos)] = v; savePrefs(); state.keepPop = document.activeElement === e.target; render(); state.keepPop = false;
     }, 250);
   });
-  for (const [id, k] of [["dfrom", "from"], ["dto", "to"]]) $(id).addEventListener("change", (e) => {
-    state.win[k] = e.target.value; delete state.win.days; if (k === "from" && e.target.value) state.win.last = ""; if (state.win.from && state.win.to && state.win.from > state.win.to) state.win[k === "from" ? "to" : "from"] = e.target.value;
-    render();
-  });
+  for (const [id, k] of [["dfrom", "from"], ["dto", "to"]]) dateBox($(id), () => state.win[k] || "", (v) => {
+    state.win[k] = v; delete state.win.days; if (k === "from" && v) state.win.last = ""; if (state.win.from && state.win.to && state.win.from > state.win.to) state.win[k === "from" ? "to" : "from"] = v; });
   $("dclear").addEventListener("click", () => { state.win = { from: "", to: "", last: "" }; render(); });
   $("dlast").addEventListener("change", (e) => { const v = Math.max(0, Math.round(Number(e.target.value) || 0)); state.win.last = v ? String(v) : ""; if (v) state.win.from = ""; render(); });
   $("dlast").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
