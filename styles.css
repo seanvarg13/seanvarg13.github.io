@@ -4765,7 +4765,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :is(body, #_) .btn:not(#mkroom *, .mkset *) { font-size: 16px !important; }
   :is(body, #_) .mkpagebtns .btn { font-size: 19px !important; font-weight: 700 !important; }
   /* the smallest type */
-  :is(body, #_) :is(.pbsum :is(.pbsh, .pbsl), .dnew, .mkplat, .pwtag, .poschk .pcount, .mkupbid, #mkroom .mkptag, #mkroom .mkpk small) { font-size: 11px !important; }
+  :is(body, #_) :is(.pbsum .pbshead :is(.pbsh, .pbsl), .dnew, .mkplat, .pwtag, .mkupbid, #mkroom .mkptag, #mkroom .mkpk small) { font-size: 11px !important; }
+  :root[data-view="mobile"] :is(body, #_) .poschk .pcount { font-size: 11px !important; }
   :is(body, #_) :is(.dnew, .mkplat, #mkroom .mkptag) { line-height: 1.35 !important; }
   :is(body, #_) #mkroom :is(.mkact :is(.mkstar, .btn), .mksub, td.f1 small) { font-size: 12px !important; }
   /* to read */

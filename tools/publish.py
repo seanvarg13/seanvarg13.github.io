@@ -21,7 +21,8 @@ DEPLOY = os.path.join(os.path.dirname(HERE), "draft-site-deploy")
 SITE_FILE = os.path.join(HERE, "netlify_site.json")
 API = "https://api.netlify.com/api/v1"
 TOP = ["index.html", "app.js", "styles.css", "themes.js", "defaults.js", "data.js", "days-h.js", "days-p.js", "fantasy.js", "manifest.json", "sw.js",
-       "icons/icon-32.png", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"]
+       "icons/icon-32.png", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
+       "icons/logo-fg.png"]   # the header's logo: stamped, so sw.js keeps it for an app opened offline (23 Dec 2026)
 
 
 def token():
