@@ -36,6 +36,10 @@ const END = (strip) => {
   const xb = one("#xboard"), card = xb && xb.querySelector(":scope > .cardtop"), tabs = xb && xb.querySelector(":scope > .ptabs"), hd = one("header.top");
   if (card && tabs && R(tabs).top < R(card).bottom - 2) bad.push(`his tabs start ${Math.round(R(card).bottom - R(tabs).top)} px up inside his banner`);
   if (card && hd && xb.matches(".xpop") && Math.abs(R(xb).top - R(hd).bottom) > 1) bad.push(`his window starts ${Math.round(R(xb).top - R(hd).bottom)} px from the top bar`);
+  // every table on his page is in a box, and nothing in a box sticks out of its sides (23 Dec 2026)
+  if (xb) { for (const t of xb.querySelectorAll("table.sbt")) if (shown(t) && !t.closest(".tbx")) bad.push(`a table outside a box: "${t.textContent.trim().slice(0, 28)}"`);
+    for (const e of [...xb.querySelectorAll(".tbx")].filter(shown)) { const r = R(e); if (r.left < 0 || r.right > innerWidth + 1) bad.push(`a box runs off the page: "${e.textContent.trim().slice(0, 28)}"`);
+      for (const c of e.children) { const q = R(c); if (q.width > 1 && (q.left < r.left - 1 || q.right > r.right + 1)) bad.push(`${c.className} sticks out of its box: "${e.textContent.trim().slice(0, 28)}"`); } } }
   S.forEach((x, i) => { x.scrollTop = was[i]; }); return bad;
 };
 
