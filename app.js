@@ -2201,33 +2201,6 @@
     pill.addEventListener("click", (e) => { e.stopPropagation(); ddOpenOn(pill, options, value, (v) => onChange(String(v)), { keyboard: e.detail === 0 }); });
     return pill;
   }
-  // Year + Level pickers for one player's seasons (index rows [key, season, type, role, sample, team] of one type)
-  function renderSeasonPicker(seasons, curKey, onPick, compact, o = {}) {
-    const box = el("div", "spick");
-    const cur = seasons.find((sv) => sv[0] === curKey) || seasons[0]; if (!cur) return box;
-    const years = [...new Set(seasons.map((sv) => sv[1]))].sort((x, y) => y - x);
-    const inYear = (y) => seasons.filter((sv) => sv[1] === y).sort((p, q) => LEVEL_ORDER.indexOf(levelOf(p[0])) - LEVEL_ORDER.indexOf(levelOf(q[0])));
-    const sampleTxt = (sv) => (compact ? sv[5] : `${sv[2] === "H" ? sv[4] + " PA" : fmtIP(sv[4]) + " IP"} · ${sv[5]}`);
-    box.append(pillSelect(String(cur[1]), years.map((y) => [String(y), String(y)]), String(cur[1]), (y) => {
-      const opts = inYear(Number(y)); const same = opts.find((sv) => levelOf(sv[0]) === levelOf(cur[0])) || opts[0]; onPick(same[0]);
-    }, "Season"));
-    const lv = inYear(cur[1]).filter((sv) => keyKind(sv[0]) === keyKind(cur[0]) || keyBase(sv[0]) !== keyBase(cur[0]) && !keyKind(sv[0]));
-    const lvl = (k) => `${LEVELS[levelOf(k)] || levelOf(k)}${o.levelOnly ? "" : kindTag(k)}`;
-    const txt = (sv) => (o.levelOnly ? lvl(sv[0]) : `${lvl(sv[0])} · ${sampleTxt(sv)}`);   // just the level, when the games pill is elsewhere
-    const lvPill = pillSelect(txt(cur), lv.map((sv) => [sv[0], txt(sv)]), cur[0], (k) => onPick(k), "Level");
-    lvPill.classList.add("lvl"); if (lv.length === 1) lvPill.classList.add("solo");
-    box.append(lvPill);
-    // regular season / spring training / postseason, where this year and level has them — one pill, not a strip
-    const kinds = seasons.filter((sv) => keyBase(sv[0]) === keyBase(cur[0]));
-    if (kinds.length > 1 && !o.noKind) {
-      const opts = [];
-      for (const [k, l] of KINDS) { const sv = kinds.find((x) => keyKind(x[0]) === k); if (sv) opts.push([sv[0], l]); }
-      const label = mobileView() ? KIND_TINY[keyKind(cur[0])] : (KINDS.find(([k]) => k === keyKind(cur[0])) || KINDS[0])[1];
-      const kp = pillSelect(label, opts, cur[0], (k) => { if (k !== cur[0]) onPick(k); }, "Games");
-      kp.classList.add("kindpill"); box.append(kp);
-    }
-    return box;
-  }
   const seasonTag = (sv) => `${sv[1]}${keyLevel(sv[0]) ? " " + keyLevel(sv[0]) : ""}${kindTag(sv[0])}`;   // index entry -> "2026 AAA", "2025 Postseason"
   const dsSeason = () => `${DS.season}${DS.level !== "MLB" ? " " + DS.level : ""}${DS.kind ? " " + KIND_SHORT[DS.kind] : ""}`;
   // "vs all hitters with 300+ PA this season" / "vs Triple-A hitters with 280+ PA that season"
@@ -2459,28 +2432,6 @@
                   ["sample", isPitcherGroup(g) ? "Innings pitched" : "Plate appearances"], ...(preCols().some((c) => c.key === "year") ? [["year", "Year"]] : []), ["age", "Age"], ["name", "Name"]];
     for (const [v, l] of opts) { const o = el("option", null, l); o.value = v; sel.append(o); }
     sel.value = state.sort;
-  }
-  // the button and what's in effect — it sits in the card's filter row
-  function renderSplitHead(p) {
-    const pit = p.type === "P";
-    {
-      const head = el("div", "splithead");
-      const mob = mobileView();
-      const b = el("button", "btn btn-quiet tbtn", mob ? "Splits" : "Splits & dates");
-      b.type = "button"; b.title = "Splits & dates";
-      b.setAttribute("aria-expanded", String(state.cardTools));
-      b.addEventListener("click", (e) => { e.stopPropagation(); state.cardTools = !state.cardTools; savePrefs(); render(); });
-      const bits = [];
-      if (state.split.hand !== "all") bits.push(`vs ${state.split.hand}H${pit ? "B" : "P"}`);
-      if (state.split.venue !== "all") bits.push(state.split.venue);
-      if (pit && roleOf(state.split) !== "all") bits.push(roleWord(state.split));
-      if (state.cardWin.from || state.cardWin.to || lastN(state.cardWin)) bits.push(withWindow(state.cardWin, () => winLabel(p.type)));
-      b.classList.toggle("on", bits.length > 0);
-      head.append(b);
-      if (bits.length || !mob) head.append(el("span", "tsum", bits.length ? bits.join(" · ") : "full season · all splits"));
-      if (state.daysLoading) head.append(el("span", "winnote", "Loading game-by-game data…"));
-      return head;
-    }
   }
   // a pitcher who both started and relieved this season gets the SP / RP split
   const bothRoles = (p) => { const c = p.ctx || {}; return (c.GS || 0) > 0 && (c.G || 0) > (c.GS || 0); };
@@ -3235,29 +3186,6 @@
     const cur = entry.s.find((sv) => sv[2] === p.type && sv[0] === state.x.ds);
     const first = (cur && entry.s.find((sv) => sv[2] === t && sv[1] === cur[1])) || entry.s.find((sv) => sv[2] === t);
     state.x = { id: entry.id, type: t, ds: first[0] }; savePrefs(); render();
-  }
-  // season chips for the popup (from the search index): the same player in another year
-  // the card's pinned top: the plate, then the filter row (and its panel when open) — returns them as one block
-  function cardTop(...parts) { const top = el("div", "cardtop"); for (const x of parts) top.append(...(Array.isArray(x) ? x : [x])); return top; }
-  function renderSeasonChips(p0, opts = {}) {
-    const wrap = el("div", "xseasons mchips");
-    ensureIndex();
-    const filters = () => renderSplitHead(p0);         // Splits & dates lives up here, beside the season pickers
-    const out = (row) => (state.cardTools ? [row, renderSplitPanel(p0)] : [row]);
-    const entry = indexReady() ? window.DRAFT_INDEX.players.find((e) => e.id === p0.id) : null;
-    if (!entry) { wrap.append(el("span", "winnote", indexReady() ? "" : "Loading seasons…")); wrap.append(filters()); return out(wrap); }
-    const curKey = opts.curKey;
-    wrap.append(el("span", "splbl", "Season"));
-    const goTo = opts.goTo;
-    if (isMulti(curKey)) {   // a combined span: say so, and offer the seasons that make it up
-      const mp = parseMulti(curKey), mine = entry.s.filter((sv) => sv[2] === p0.type && mp.members.includes(sv[0]));
-      wrap.append(pillSelect(`${yearSpan(mp.years)} combined`, [[curKey, `${yearSpan(mp.years)} combined`], ...mine.map((sv) => [sv[0], `${sv[1]}${kindTag(sv[0])} · ${sv[5]}`])], curKey, (k) => { if (k !== curKey) goTo(k); }, "Season"));
-      wrap.append(filters());
-      return out(wrap);
-    }
-    wrap.append(renderSeasonPicker(entry.s.filter((sv) => sv[2] === p0.type), curKey, goTo, mobileView()));
-    wrap.append(filters());
-    return out(wrap);
   }
   const pb = Object.assign({ pt: "all", hand: "all", role: "all", min: 100, sort: "pitp", dir: -1 }, load("draft2027.pitchboard", {}));
   let lbNoteOpen = false;   // the Leaderboard's / Recent's explanation, folded the same way since 29 Oct 2026 (the paragraph under the table had made its frame shorter than the board's and Movers')
@@ -9030,7 +8958,7 @@
       if (O && O !== "wait") { fantBand = el("div", "mplate pbfantband"); const w = el("div", "pbfant"), t = O.querySelector(".fanttiles"), F = fData(String(mkY())), g = p.type === "H" ? "H" : "P", o26 = F ? (g === "H" ? fHit(F, p.id) : fPit(F, p.id)) : null;
         if (o26 && o26.G) { const v = fPts(pre.w[g] || {}, o26); fantTile(t, f1(v), `${mkY()} points`, `${f2(v / o26.G)} a game`); }
         w.append(el("div", "pbfanthd", `${FGP_YEAR} · ${pre.name}`), O); fantBand.append(w); } }
-    if (o.entry && !isMulti(o.key)) { const sum = filtersWindow(p, twoWay, inWin); if (!state.cardTools && sum.childNodes.length) plate.append(sum); }
+    if (o.entry && !isMulti(o.key) && !o.stub) { const sum = filtersWindow(p, twoWay, inWin); if (!state.cardTools && sum.childNodes.length) plate.append(sum); }
     top.append(plate); if (fantBand) top.append(fantBand);
     return top;
   }
@@ -9916,19 +9844,19 @@
     const key = cur[0];
     if (!state.x.ds || state.x.ds !== key || state.x.type !== type) state.x = { id: entry.id, type, ds: key };
     const goTo = (k) => { state.x = { id: entry.id, type, ds: k }; state.cardWin = { from: "", to: "", last: "" }; savePrefs(); render(); };
-    const chips = (p) => renderSeasonChips(p, { curKey: key, goTo });
-    const stub = () => {        // while the season loads: the plate with what the index knows
-      const plate = el("div", "mplate"); plate.append(headshot(entry.id, entry.name));
-      const txt = el("div"); txt.append(el("h2", null, entry.name), el("div", "mline", `${cur[5]} · ${seasonTag(cur)}`));
-      plate.append(txt); return plate;
-    };
+    /* while a season's file is on its way (or he has none there): his header with what the index knows, the year and level pickers and the tabs, so the page keeps its shape. An
+       October header flashed here, and under a filter just set, until 23 Dec 2026 */
+    const waiting = (text) => withDataset(Object.assign(Object.create(CUR), { key, season: cur[1], level: keyLevel(key) || "MLB", kind: keyKind(key) }), () => {
+      const p0 = { id: entry.id, name: entry.name, type, primary: cur[3], pos: { [cur[3]]: 1 }, team: cur[5] }, hd = pageHead(p0, null, type, { entry, key, pick: goTo, wait: true, stub: true }), tb = el("div", "ptabs");
+      tb.append(playerTabs(p0, { wait: true }).strip); box.append(hd._bar, hd, tb, el("p", "note pgload", text)); requestAnimationFrame(() => { bleedBar(); stickSync(); });
+    });
     ensureHist(key);
     const ds0 = histDataset(key), ds = ds0 && ds0.kind && !ds0.multi && !regularOf(ds0) ? null : ds0;   // spring / PS: its regular season too
     renderXDates(ds);
-    if (!ds) { box.append(cardTop(stub(), chips({ id: entry.id, type }))); box.append(el("p", "xempty pgload", failed.has(`hist/${key}.js`) ? `hist/${key}.js is missing — run build_history.py` : `Loading ${key.startsWith("mlb-") ? key.slice(4) : key.replace("aaa-", "") + " Triple-A"} season…`)); return; }
+    if (!ds) { waiting(failed.has(`hist/${key}.js`) ? `The ${seasonTag(cur)} season couldn't be loaded.` : `Loading the ${seasonTag(cur)} season…`); return; }
     withDataset(ds, () => withWindow(state.cardWin, () => withSplit(state.split, () => {
       const p = ds.players.find((q) => q.id === entry.id && q.type === type);
-      if (!p) { box.append(cardTop(stub(), chips({ id: entry.id, type }))); box.append(el("p", "xempty", "No card for that season.")); return; }
+      if (!p) { waiting("No numbers for him that season."); return; }
       const g = p.type === "H" ? "H" : p.primary;
       // his page, not a popup over the page (Sean, 8 Oct 2026, from the Player Page Designs canvas): the band, the season table, the bars and the tabs flow down the page
       const draw = (wait) => playerView(box, { p, st: pool(g).stats.get(p.type + p.id) || rankIn(g, p), g, ref: g, entry, key, pick: goTo, wait });
