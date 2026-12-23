@@ -311,7 +311,7 @@ header.top { max-width: none; margin: 0; padding-block: 0; padding-inline: max(1
 .fonts { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .scheme, .fontcard { display: flex; flex-direction: column; gap: 6px; padding: 0 0 12px; text-align: left; background: var(--surface); border: 1px solid var(--hair); border-radius: 0; color: var(--ink); font: inherit; cursor: pointer; overflow: hidden; }
 .scheme:hover, .fontcard:hover { border-color: var(--accent-2); }
-.scheme[aria-pressed="true"], .fontcard[aria-pressed="true"] { border-color: var(--accent-2-text); box-shadow: 0 0 0 2px var(--accent-2-text); }
+.scheme[aria-pressed="true"], .fontcard[aria-pressed="true"] { border-color: var(--accent-2-text); box-shadow: 0 0 0 1px var(--accent-2-text); }
 .fontcard { padding-top: 12px; }
 .fontcard .fbody { padding: 0 12px; font-size: 13.5px; }
 .aboard .note { margin-top: 18px; font-size: 12.5px; color: var(--muted); }
@@ -657,7 +657,7 @@ body.modal-open header.top { z-index: 60; }
 .toolbar .tools { align-items: center; }
 /* The stat glossary: one box per stat, and the page's own explanation folded away under it */
 .glossary { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 6px 0 4px; }
-.gitem { padding: 10px 12px; background: var(--surface); border: 1px solid var(--hair); border-top: 3px solid var(--accent-2); }
+.gitem { padding: 10px 12px; background: var(--surface); border: 1px solid var(--hair); }
 .gitem b { display: block; font-family: var(--display); font-size: 13.5px; color: var(--accent); letter-spacing: 0.02em; }
 .gitem p { margin: 4px 0 0; font-size: 12px; line-height: 1.45; color: var(--ink-2); }
 .notes .prose { display: grid; gap: 8px; margin: 4px 0 2px; }
@@ -899,11 +899,11 @@ button.pill.ddbox { font-family: inherit; text-align: left; }
 :root:not([data-view="mobile"]) .phead .mplate { display: grid; column-gap: 22px; }
 :root:not([data-view="mobile"]) .phead .phfilt { grid-area: right; }
 :root:not([data-view="mobile"]) .phead .phfilt { justify-self: end; margin-left: 0; }
-.phead:not(._) .mplate .mug, :root[data-view="mobile"] .phead .mplate .mug, :root:not([data-view="mobile"]) .phead .mplate .mug { margin: 0; align-self: auto; box-sizing: border-box; border-radius: 0; padding-top: 6px; object-fit: contain; object-position: center bottom; border: 2px solid var(--rule); background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, var(--accent-2)), color-mix(in srgb, var(--surface) 70%, var(--accent-2))); box-shadow: none; }
+.phead:not(._) .mplate .mug, :root[data-view="mobile"] .phead .mplate .mug, :root:not([data-view="mobile"]) .phead .mplate .mug { margin: 0; align-self: auto; box-sizing: border-box; border-radius: 0; padding-top: 6px; object-fit: contain; object-position: center bottom; border: 1px solid var(--rule); background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, var(--accent-2)), color-mix(in srgb, var(--surface) 70%, var(--accent-2))); box-shadow: none; }
 .phead:not(._) .mplate .mug.initials { display: grid; place-items: center; padding: 0; }
 :root[data-view="mobile"] .phead .mplate .mug.initials { font-size: 28px; }
 /* Every header button — the site's nav and the card's own (Star, Filters) — wears the card's look */
-.modes a, :root:not([data-view="mobile"]) .modes a, :root[data-view="mobile"] .modes a, .phead .phtoggle, .phead .mplate .btn { border: 2px solid var(--rule); border-radius: 0; box-shadow: none; }
+.modes a, :root:not([data-view="mobile"]) .modes a, :root[data-view="mobile"] .modes a, .phead .phtoggle, .phead .mplate .btn { border: 1px solid var(--rule); border-radius: 0; box-shadow: none; }
 /* A shorter plate: everything rides at the top instead of centring on the tallest piece — his lines */
 .phead:not(._) .mplate .mug, :root:not([data-view="mobile"]) .phead .mplate .mug { width: 96px; height: 96px; }
 :root[data-view="mobile"] .phead .mplate .mug { padding-top: 4px; }
@@ -941,7 +941,7 @@ button.pill.ddbox { font-family: inherit; text-align: left; }
 .fanttile i { font-style: normal; font-size: 11px; font-weight: 700; color: var(--accent-2-text); }
 .uerabox .ubt td.fp { font-weight: 700; }
 .uerabox .ubt td.fp.neg { color: #c0392b; }
-.uerabox .ubt tr.ftot td { border-top: 2px solid var(--ink); font-weight: 700; }
+.uerabox .ubt tr.ftot td { border-top: 1px solid var(--ink); font-weight: 700; }
 .fanth { margin: 16px 0 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-2-text); }
 .fantbox > .tbtn { margin-top: 8px; }
 :root[data-view="mobile"] .fanttile b { font-size: 17px; }
@@ -959,7 +959,7 @@ button.pill.ddbox { font-family: inherit; text-align: left; }
 .mixtab .uchip { display: inline-block; min-width: 3.4em; padding: 2px 6px; border-radius: 0; text-align: center; font-weight: 700; box-sizing: border-box; }
 .mixtab .uchip { text-shadow: 0 0 2px rgba(0, 0, 0, 0.35); }
 .mixtab .ml.mtot { color: var(--ink); font-weight: 700; }
-.mixtab .mdiv { grid-column: 1 / -1; height: 2px; background: var(--ink); margin: 2px 0 0; }
+.mixtab .mdiv { grid-column: 1 / -1; height: 1px; background: var(--ink); margin: 2px 0 0; }
 .mixtab .mv.mn { color: var(--svtext); font-size: 12px; }
 :root[data-view="mobile"] .mixgrid.mixgrid5 { grid-template-columns: 104px minmax(0, 1fr) 42px 50px; column-gap: 6px; }
 :root[data-view="mobile"] .mixgrid.mixgrid5 .ml { font-size: 11.5px; white-space: normal; line-height: 1.15; }
@@ -972,7 +972,7 @@ button.pill.ddbox { font-family: inherit; text-align: left; }
 :root[data-view="mobile"]:not(._) .toolbar > * { padding-inline: 10px; }
 :root[data-view="mobile"]:not(._) .toolbar .toolrow { scroll-padding-inline: 10px; }
 /* The toolbar's buttons (All hitters · Filters · Stats · Splits & dates · Table) in the header buttons' format */
-.tbtns .tbtn, :root[data-view="mobile"] .tbtns .tbtn { background: var(--rule); color: #fff; border: 2px solid #fff; border-radius: 0; }
+.tbtns .tbtn, :root[data-view="mobile"] .tbtns .tbtn { background: var(--rule); color: #fff; border: 1px solid #fff; border-radius: 0; }
 .tbtns .tbtn:hover { background: color-mix(in srgb, var(--rule) 85%, #fff); color: #fff; }
 .tbtns .tbtn.on { background: color-mix(in srgb, var(--rule) 72%, var(--accent-2)); color: #fff; }
 .tbtns .tbtn.open, .tbtns .tbtn.open:hover { background: #fff; color: var(--rule); border-color: var(--rule); }
@@ -980,10 +980,10 @@ button.pill.ddbox { font-family: inherit; text-align: left; }
 :root[data-view="mobile"] .tbtns .tbtn.on { background: color-mix(in srgb, var(--rule) 72%, var(--accent-2)); color: #fff; }
 :root[data-view="mobile"] .tbtns .tbtn.open, :root[data-view="mobile"] .tbtns .tbtn.open:hover { background: #fff; color: var(--rule); border-color: var(--rule); }
 /* The card's own buttons (Filters, Star) and the tabs under the percentiles in the header buttons' format */
-.phead .phtoggle, .phead .mplate .btn, :root[data-view="mobile"] .phead .phtoggle, :root[data-view="mobile"] .phead .mplate .btn { background: var(--rule); color: #fff; border: 2px solid #fff; border-radius: 0; }
+.phead .phtoggle, .phead .mplate .btn, :root[data-view="mobile"] .phead .phtoggle, :root[data-view="mobile"] .phead .mplate .btn { background: var(--rule); color: #fff; border: 1px solid #fff; border-radius: 0; }
 .phead .phtoggle:hover, .phead .mplate .btn:hover { background: color-mix(in srgb, var(--rule) 85%, #fff); color: #fff; }
 .phead .phtoggle.on, :root[data-view="mobile"] .phead .phtoggle.on { background: #fff; color: var(--rule); border-color: var(--rule); }
-.btab, .btab:first-child, .btab:last-child, :root[data-view="mobile"] .btab { background: var(--rule); color: #fff; border: 2px solid #fff; border-radius: 0; box-shadow: none; }
+.btab, .btab:first-child, .btab:last-child, :root[data-view="mobile"] .btab { background: var(--rule); color: #fff; border: 1px solid #fff; border-radius: 0; box-shadow: none; }
 .btab:hover { background: color-mix(in srgb, var(--rule) 85%, #fff); }
 .btab.on, .btab.on:hover, :root[data-view="mobile"] .btab.on { background: #fff; color: var(--rule); border-color: var(--rule); }
 /* on the white page the toolbar buttons' outline is the scheme's light blue, not white */
@@ -1109,10 +1109,10 @@ body[data-sorthl="on"] .pct.sorted:not(.hot), body[data-sorthl="on"] .score.sort
 #pboard:not(#_#_._._._._._._._._._._._._._._) .actl { min-width: 0; }
 #pboard:not(#_#_._._._._._._._._._._._._._._) .actl .seg { margin: 0; }
 #pboard:not(#_#_._._._._._._._._._._._._._._) .scheme { gap: 0; padding: 0 0 8px; border: 1px solid var(--hair); background: var(--surface); cursor: pointer; }
-#pboard:not(#_#_._._._._._._._._._._._._._._) .scheme[aria-pressed="true"] { border: 2px solid var(--rule); box-shadow: none; }
+#pboard:not(#_#_._._._._._._._._._._._._._._) .scheme[aria-pressed="true"] { border: 1px solid var(--rule); box-shadow: none; }
 #pboard:not(#_#_._._._._._._._._._._._._._._) .fonts { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 #pboard:not(#_#_._._._._._._._._._._._._._._) .fontcard { gap: 4px; padding: 10px 12px; border: 1px solid var(--hair); background: var(--surface); cursor: pointer; }
-#pboard:not(#_#_._._._._._._._._._._._._._._) .fontcard[aria-pressed="true"] { border: 2px solid var(--rule); box-shadow: none; }
+#pboard:not(#_#_._._._._._._._._._._._._._._) .fontcard[aria-pressed="true"] { border: 1px solid var(--rule); box-shadow: none; }
 #pboard:not(#_#_._._._._._._._._._._._._._._) .fontcard .ffname { font-weight: 700; padding: 0; font-size: 16px; text-transform: none; letter-spacing: 0; color: var(--ink); }
 #pboard:not(#_#_._._._._._._._._._._._._._._) .fontcard .fbody { padding: 0; font-size: 12.5px; color: var(--muted); }
 #pboard:not(#_#_#_) .fontcard[aria-pressed="true"] .ffname::after { content: " · in use"; font-weight: 400; font-size: 12px; color: var(--accent-2-text); }
@@ -1191,7 +1191,7 @@ main.wrap:not(._._._) .toolbar .tbtns .tbtn { height: 34px; min-height: 34px; fo
 .gamesbox .uchip.on { text-shadow: 0 0 2px rgba(0, 0, 0, 0.35); }
 /* the log wears the Leaderboard table's frame: a thin navy outline */
 .gamesbox .glogscroll { border: 1px solid var(--rule); }
-:is(#modal, #xboard):not(#_#_#_._._) .btabbody .gamesbox .ubt.glog tr.ftot td { position: sticky; bottom: 0; z-index: 2; background: var(--surface-2); font-weight: 700; color: var(--ink); border-top: 2px solid var(--rule); }
+:is(#modal, #xboard):not(#_#_#_._._) .btabbody .gamesbox .ubt.glog tr.ftot td { position: sticky; bottom: 0; z-index: 2; background: var(--surface-2); font-weight: 700; color: var(--ink); border-top: 1px solid var(--rule); }
 :is(#modal, #xboard):not(#_#_#_._._) .btabbody .gamesbox .ubt.glog tr.ftot td.l { z-index: 3; }
 /* the card's Fantasy tab: points per PA coloured by percentile */
 .fantbox .fanttile b.ppachip { display: inline-block; align-self: flex-start; padding: 0 6px; }
@@ -1274,7 +1274,7 @@ footer.notes:empty { display: none; }
 .orow .obrk { flex: none; height: 28px; padding: 0 8px; border: 1px solid var(--hair); border-left: 1px solid var(--hair); background: var(--surface); color: var(--muted); font-size: 12px; cursor: pointer; }
 .orow .obrk.on { border-color: var(--accent-2); background: var(--accent-2); color: var(--rule); font-weight: 600; }
 .olist.dragging { cursor: grabbing; }
-.orow.drag { position: relative; z-index: 1; background: var(--accent-wash); outline: 2px solid var(--accent-2); }
+.orow.drag { position: relative; z-index: 1; background: var(--accent-wash); outline: 1px solid var(--accent-2); }
 .orow.drag .ogrip { cursor: grabbing; }
 :root[data-view="mobile"] .orow .obrk { padding: 0 6px; }
 :root.nopattern body { background: var(--ground); }
@@ -1619,7 +1619,7 @@ main.wrap:not(._._._._._._), body:not(._._._._._._) main.wrap { border: 1px soli
 #modal:not(#_#_#_._._._._._._) .card, #modal:not(#_#_#_._._._._._._) > div, #modal-body:not(#_#_#_._._._._._._) { border-color: var(--hair) !important; box-shadow: none !important; }
 :root:not([data-view="mobile"]):not(#_#_#_._._._._._) #modal .card { overflow: hidden; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._) #modal .card { overflow: hidden; }
-.pop:not(._._._._._._), #pop:not(#_#_#_._._._._._._), .phwin:not(._._._._._._) { border: 1px solid var(--hair) !important; box-shadow: 0 12px 32px rgba(20,20,20,.10) !important; background: var(--surface) !important; }
+.pop:not(._._._._._._), #pop:not(#_#_#_._._._._._._), .phwin:not(._._._._._._) { border: 1px solid var(--hair) !important; box-shadow: none !important; background: var(--surface) !important; }
 .pop:not(._._._._._._) .pop-close, .pop-close:not(._._._._._._) { border-radius: 50%; }
 /* header: on the ground, a hairline under it, the pages as plain words with the current one underlined */
 header.top:not(._._._._._._) { box-shadow: none !important; }
@@ -1920,13 +1920,13 @@ body[data-mode="player"]:not(#_#_#_._._._._._._) #xboard { border: 0; box-shadow
 .sbscroll:not(._._._._._._) { border-radius: 0; border-color: color-mix(in srgb, var(--ink) 22%, var(--surface)); }
 .sbt:not(._._._._._._) th, .sbt:not(._._._._._._) th.l { text-align: center; }
 .sbt:not(._._._._._._) td { border-color: color-mix(in srgb, var(--ink) 16%, var(--surface)); }
-.sbt:not(._._._._._._) td.f3, .sbt:not(._._._._._._) td.sbl { border-right: 2px solid var(--ink); }
+.sbt:not(._._._._._._) td.f3, .sbt:not(._._._._._._) td.sbl { border-right: 1px solid var(--ink); }
 .sbt:not(._._._._._._) tr.tot td { background: var(--band2, var(--accent-2)); color: #fff; border-color: rgba(255,255,255,.55); }
-.sbt:not(._._._._._._) tr.tot td.sbl, .sbt:not(._._._._._._) tr.tot td.f3 { color: #fff; border-right: 2px solid rgba(255,255,255,.85); }
-.sbt:not(._._._._._._) tr.tot.first td { border-top: 2px solid var(--ink); }
-.sbt:not(._._._._._._) td.ge { border-right: 2px solid var(--ink); }
+.sbt:not(._._._._._._) tr.tot td.sbl, .sbt:not(._._._._._._) tr.tot td.f3 { color: #fff; border-right: 1px solid rgba(255,255,255,.85); }
+.sbt:not(._._._._._._) tr.tot.first td { border-top: 1px solid var(--ink); }
+.sbt:not(._._._._._._) td.ge { border-right: 1px solid var(--ink); }
 /* the season table, 8 Oct 2026 evening */
-.sbt:not(._._._._._._) th.ge, .sbt:not(._._._._._._) tr.tot td.ge, .sbt:not(._._._._._._) th.f3 { border-right: 2px solid var(--ink); }
+.sbt:not(._._._._._._) th.ge, .sbt:not(._._._._._._) tr.tot td.ge, .sbt:not(._._._._._._) th.f3 { border-right: 1px solid var(--ink); }
 .sbt:not(._._._._._._) td.sbheat { font-weight: 700; }
 /* wOBA / xwOBA / Sprint: the cell itself is the heat map */
 /* the condensed bar takes over from the Summary block at its height: app.js sets the height */
@@ -1958,10 +1958,10 @@ body[data-mode="player"]:not(#_#_#_._._._._._._) #xboard { border: 0; box-shadow
 .sbt:not(._._._._._._) td.sbl { position: sticky; overflow: visible; z-index: 3; }
 .sbt:not(._._._._._._) td.sbl .sblab { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); white-space: nowrap; font-weight: 700 !important; color: #fff; }
 .sbt:not(._._._._._._) tr.tot td.sbl0 { border-right: 0; }
-.sbt:not(._._._._._._) tr.tot td.sbl { border-right: 2px solid var(--ink); }
+.sbt:not(._._._._._._) tr.tot td.sbl { border-right: 1px solid var(--ink); }
 /* the totals' gaps as B-Ref draws them */
 .sbt:not(._._._._._._) tr.gap td { height: 9px; padding: 0; background: color-mix(in srgb, var(--ink) 9%, var(--band2, var(--accent-2))) !important; border: 0 !important; }
-.sbt:not(._._._._._._) tr.gap td.f3 { border-right: 2px solid var(--ink) !important; }
+.sbt:not(._._._._._._) tr.gap td.f3 { border-right: 1px solid var(--ink) !important; }
 .sbviews:not(._._._._._._) { display: inline-flex; align-self: flex-start; margin-bottom: 22px; border: 1px solid color-mix(in srgb, var(--ink) 22%, var(--surface)); background: var(--surface-2); padding: 4px; gap: 4px; }
 .sbview:not(._._._._._._) { height: 34px; padding: 0 16px; border: 0; border-radius: 0; background: transparent; color: var(--ink); font: 500 13.5px var(--body); cursor: pointer; white-space: nowrap; }
 .sbview:hover:not(._._._._._._) { background: color-mix(in srgb, var(--ink) 6%, transparent); }
@@ -1982,12 +1982,12 @@ table.hrfbt:not(._._._._._._) td.l, table.hrfbt:not(._._._._._._) th.l { text-al
 table.hrfbt:not(._._._._._._) td.hheat { font-weight: 700 !important; }
 table.hrfbt:not(._._._._._._) td.pos { color: #b3261e; font-weight: 600 !important; }
 table.hrfbt:not(._._._._._._) td.neg { color: #2f5fa8; font-weight: 600 !important; }
-table.hrfbt:not(._._._._._._) tr.tot td { font-weight: 700 !important; border-top: 2px solid var(--ink); }
+table.hrfbt:not(._._._._._._) tr.tot td { font-weight: 700 !important; border-top: 1px solid var(--ink); }
 .hrfbbox:not(._._._._._._) .rollhd { padding-left: 3px; }
 /* B-Ref tables everywhere: the season table's .sbt dress on the card's Pitching+ and Mix tabs and the Pitching+ board — brTable()… */
 :is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom):not(#_#_#_._._._._._._._._._._._._) .sbt.brt { width: auto; border-radius: 0 !important; overflow: visible !important; }
 :is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom):not(#_#_#_._._._._._._._._._._._._) .sbt.brt th { text-align: center; background: var(--band2, var(--accent-2)) !important; color: #fff !important; font: 600 12.5px var(--body) !important; letter-spacing: 0 !important; text-transform: none !important; height: 30px; padding: 0 5px; border-right: 1px solid rgba(255,255,255,.35) !important; border-bottom: 0 !important; }
-:is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom):not(#_#_#_._._._._._._._._._._._._) .sbt.brt th.ge { border-right: 2px solid var(--ink) !important; }
+:is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom):not(#_#_#_._._._._._._._._._._._._) .sbt.brt th.ge { border-right: 1px solid var(--ink) !important; }
 :is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom):not(#_#_#_._._._._._._._._._._._._) .sbt.brt tr.over th { background: color-mix(in srgb, var(--ink) 9%, var(--band2, var(--accent-2))) !important; font-size: 11.5px !important; height: 24px; font-weight: 600; border-bottom: 1px solid rgba(255,255,255,.5); }
 :is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom):not(#_#_#_._._._._._._._._._._._._) .sbt.brt td.xact { color: var(--muted); }
 :is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom):not(#_#_#_._._._._._._._._._._._._) .sbt.brt tr.tot td.xact { color: #fff; }
@@ -2020,10 +2020,10 @@ body.brlb:not(._._._._._._._._._._._._) .grid { grid-template-columns: var(--ran
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #colhead, body.brlb:not(#_#_#_._._._._._._._._._._._._) #colband { background: var(--band2, var(--accent-2)) !important; border: 0 !important; padding: 0 !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #colband { display: grid !important; background: color-mix(in srgb, var(--ink) 9%, var(--band2, var(--accent-2))) !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #colband > * { height: 24px; display: flex; align-items: center; justify-content: center; color: #fff !important; font: 600 11.5px var(--body) !important; letter-spacing: 0 !important; text-transform: none !important; background: none !important; padding: 0 !important; margin: 0 !important; }
-body.brlb:not(#_#_#_._._._._._._._._._._._._) #colband > .ge { border-right: 2px solid var(--ink); }
+body.brlb:not(#_#_#_._._._._._._._._._._._._) #colband > .ge { border-right: 1px solid var(--ink); }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #colhead .h { margin: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; font: 600 12.5px var(--body) !important; color: #fff !important; letter-spacing: 0 !important; text-transform: none !important; border: 0 !important; border-right: 1px solid rgba(255,255,255,.35) !important; background: none !important; box-shadow: none !important; text-decoration: none !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #colhead .h.left { justify-content: flex-start !important; }
-body.brlb:not(#_#_#_._._._._._._._._._._._._) #colhead .h.ge { border-right: 2px solid var(--ink) !important; }
+body.brlb:not(#_#_#_._._._._._._._._._._._._) #colhead .h.ge { border-right: 1px solid var(--ink) !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #colhead .h[aria-sort] { background: color-mix(in srgb, #fff 22%, var(--band2, var(--accent-2))) !important; font-weight: 700 !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #colhead .h[aria-sort]::after, body.brlb:not(#_#_#_._._._._._._._._._._._._) #colhead .h.brk::after { content: none !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #colhead .h.pre.off, body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .pre.off { padding: 0 !important; border: 0 !important; }
@@ -2032,7 +2032,7 @@ body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main { height: 28px !im
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows > li:nth-child(even) > .row-main { background: var(--surface) !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main > *, body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main .pcts > * { height: 28px !important; min-height: 0 !important; margin: 0 !important; padding: 0 6px !important; display: flex !important; align-items: center !important; justify-content: flex-end !important; align-self: stretch !important; box-sizing: border-box !important; border: 0 !important; border-right: 1px solid color-mix(in srgb, var(--ink) 16%, var(--surface)) !important; border-radius: 0 !important; box-shadow: none !important; font: 400 13px var(--body) !important; color: var(--ink) !important; font-variant-numeric: tabular-nums; background: none; white-space: nowrap; overflow: hidden; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main .pcts { display: contents !important; }
-body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main > .ge, body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main .pcts > .ge { border-right: 2px solid var(--ink) !important; }
+body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main > .ge, body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main .pcts > .ge { border-right: 1px solid var(--ink) !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main > .rank { justify-content: center !important; color: var(--muted) !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main > .who { justify-content: flex-start !important; flex-direction: row !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main .who .name { font: 600 13px var(--body) !important; color: var(--ink) !important; letter-spacing: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
@@ -2046,13 +2046,13 @@ body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main .lead { font-weigh
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows > li.brgap { list-style: none; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows > li.brtot > .row-main { background: var(--band2, var(--accent-2)) !important; border-bottom: 1px solid rgba(255,255,255,.5) !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows > li.brtot > .row-main > *, body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows > li.brtot > .row-main .pcts > *, body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows > li.brtot .who .name { color: #fff !important; font-weight: 700 !important; border-right-color: rgba(255,255,255,.4) !important; }
-body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows > li.brtot > .row-main > .ge, body.brlb:not(#_#_#_#_._) #rows > li.brtot > .row-main .pcts > .ge { border-right: 2px solid var(--ink) !important; }
+body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows > li.brtot > .row-main > .ge, body.brlb:not(#_#_#_#_._) #rows > li.brtot > .row-main .pcts > .ge { border-right: 1px solid var(--ink) !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows > li.brtot > .row-main > .who { justify-content: flex-end !important; overflow: visible; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._) body.brlb #rows .row-main, :root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._) body.brlb #rows .row-main > *, :root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._) body.brlb #rows .row-main .pcts > * { height: 30px !important; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._) body.brlb #rows .row-main > .rank, :root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._) body.brlb #rows .row-main > .who { background: var(--surface) !important; }
 :root[data-view="mobile"]:not(#_#_#_#_) body.brlb #rows > li.brtot > .row-main > .rank, :root[data-view="mobile"]:not(#_#_#_#_) body.brlb #rows > li.brtot > .row-main > .who { background: var(--band2, var(--accent-2)) !important; }
-:root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._) body.brlb #rows .row-main > .who { border-right: 2px solid var(--ink) !important; }
-:root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._) body.brlb #colhead .h:nth-child(2) { border-right: 2px solid var(--ink) !important; background: var(--band2, var(--accent-2)) !important; }
+:root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._) body.brlb #rows .row-main > .who { border-right: 1px solid var(--ink) !important; }
+:root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._) body.brlb #colhead .h:nth-child(2) { border-right: 1px solid var(--ink) !important; background: var(--band2, var(--accent-2)) !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main > .rank, body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main > .who { background: var(--surface) !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows > li.brtot > .row-main > .rank, body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows > li.brtot > .row-main > .who { background: var(--band2, var(--accent-2)) !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #rows .row-main > .score { flex-direction: row !important; align-items: center !important; }
@@ -2131,7 +2131,7 @@ body.brlb:not(#_#_#_._._._._._._._._._._._._._) #colhead .h.left { text-align: l
 :root[data-view="mobile"]:not(#_#_#_#_._._._._) #xboard .phpin .pbyear .pthd, :root[data-view="mobile"]:not(#_#_#_#_._._._._) #xboard .phpin .phtog { gap: 5px; }
 /* the B-Ref tables' foot without the blue strip, their rules red */
 :is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom):not(#_#_#_#_._._._) .sbt.brt tr.gap { display: none !important; }
-:is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom):not(#_#_#_#_._._._) .sbt.brt tr.gap + tr.tot td { border-top: 2px solid var(--stripe-line, #c8102e) !important; }
+:is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom):not(#_#_#_#_._._._) .sbt.brt tr.gap + tr.tot td { border-top: 1px solid var(--stripe-line, #c8102e) !important; }
 :is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom):not(#_#_#_#_._._._) .sbt.brt :is(td, th):is(.ge, .f3) { border-right-color: var(--stripe-line, #c8102e) !important; }
 /* his page's own filters area in the space over the season table */
 /* a build-up step's note: the name is a button with a dotted underline, a tap opens the note in a row under it */
@@ -2206,7 +2206,7 @@ body[data-mode="player"]:not(#_._._._._) header.top { z-index: 60; }
 #xboard:not(#_#_#_#_._._._._._._._._._) .pagehead .mplate.pbio.pbone { padding-top: 4px; }
 #xboard:not(#_#_#_#_._._._._._._._._._) .pgbar > .pgbname { flex: 1 1 0; min-width: 0; }
 /* the Pitching+ tab's pitch column frozen as the table slides sideways, with the frozen edge the season table's red rule */
-:is(#xboard, #modal):not(#_#_#_._._._._._._._._._._._._) .stuffbox .sbt.brt .f1 { border-right: 2px solid var(--stripe-line); }
+:is(#xboard, #modal):not(#_#_#_._._._._._._._._._._._._) .stuffbox .sbt.brt .f1 { border-right: 1px solid var(--stripe-line); }
 /* the centred "2026 MLB Percentiles" title over the bars on his page, in the season table title's type */
 #xboard:not(#_#_#_._._._._._._._._._._._._) h3.pcthd { margin: 40px 0 10px; text-align: center; font: 700 26px var(--display); color: var(--ink); letter-spacing: 0.01em; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._) #xboard h3.pcthd { margin-top: 28px; font-size: 22px; }
@@ -2224,7 +2224,7 @@ body[data-mode="player"]:not(#_._._._._) header.top { z-index: 60; }
 #xboard:not(#_#_#_#_._._._._._._._) h3.pcthd .dd { border: 0 !important; padding: 0 !important; }
 /* the sticky bar with his headshot: photo at the far left, the name over the bio beside it, Filters / Raw at the right */
 #xboard:not(#_#_#_#_._._._._._._._._._._._) .pgbar.pgbar3 { align-items: center; gap: 14px; padding-bottom: 10px; }
-#xboard:not(#_#_#_#_._._._._._._._._._._._) .pgbar3 > .pgbmug { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: rgba(255,255,255,.92); box-shadow: 0 0 0 2px #fff; }
+#xboard:not(#_#_#_#_._._._._._._._._._._._) .pgbar3 > .pgbmug { flex: none; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: rgba(255,255,255,.92); box-shadow: 0 0 0 1px #fff; }
 #xboard:not(#_#_#_#_._._._._._._._._._._._) .pgbar3 > .pgbmug .mug { width: 100% !important; height: 100% !important; object-fit: cover; object-position: center top; display: block; border: 0 !important; border-radius: 0 !important; background: none !important; margin: 0 !important; }
 #xboard:not(#_#_#_#_._._._._._._._._._._._) .pgbar3 > .pgbtxt { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 #xboard:not(#_#_#_#_._._._._._._._._._._._) .pgbar3 > .pgbtxt > .pgbname { flex: none; margin: 0; }
@@ -2296,7 +2296,7 @@ body[data-mode="player"]:not(#_._._._._) header.top { z-index: 60; }
 /* The Leaderboard's table in a window on a desktop */
 :root:not([data-view="mobile"]):not(#_#_#_._._._._._._._._._._._._._) body.brlb #bscroll { border: 1px solid color-mix(in srgb, var(--ink) 22%, var(--surface)) !important; max-width: 100% !important; }
 /* Centred, with a border and a shadow */
-body.brlb:not(#_#_#_._._._._._._._._._._._._._._._) #bscroll { border: 1px solid color-mix(in srgb, var(--ink) 45%, var(--surface)) !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08) !important; background: var(--surface) !important; }
+body.brlb:not(#_#_#_._._._._._._._._._._._._._._._) #bscroll { border: 1px solid color-mix(in srgb, var(--ink) 45%, var(--surface)) !important; box-shadow: none !important; background: var(--surface) !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_._._._) body.brlb #bscroll { margin-left: auto !important; margin-right: auto !important; }
 /* The controls and the title over the table */
 :root:not([data-view="mobile"]):not(#_#_#_#_._._._) body.brlb #board { align-self: center !important; max-width: 100% !important; min-width: 0 !important; margin-left: auto !important; margin-right: auto !important; }
@@ -2343,14 +2343,14 @@ body.brlb:not(#_#_#_._._._._._._._._._._._._._._._) #bscroll { border: 1px solid
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_._._._._._) body.brlb #board #bscroll > #pagerbot.phbot { position: sticky; left: 0; bottom: 0; z-index: 4; box-sizing: border-box; width: 100%; margin: 0 !important; background: color-mix(in srgb, var(--ink) 9%, var(--surface)) !important; border: 0 !important; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, var(--surface)) !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_._._._._._) body.brlb #board #bscroll > #pagerbot .pnav .pbtn { padding: 0 5px !important; }
 /* Every table in the Leaderboard's frame */
-:is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom, #board):not(#_#_#_#_._._._._._._._._._._._) :is(.sbscroll, .brscroll, .fscroll, .pbscroll, .stuffscroll, .rawscroll, .board-scroll) { border: 1px solid color-mix(in srgb, var(--ink) 45%, var(--surface)) !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08) !important; background: var(--surface) !important; }
+:is(#xboard, #modal, #pitchboard, #hub, #fboard, #mkroom, #board):not(#_#_#_#_._._._._._._._._._._._) :is(.sbscroll, .brscroll, .fscroll, .pbscroll, .stuffscroll, .rawscroll, .board-scroll) { border: 1px solid color-mix(in srgb, var(--ink) 45%, var(--surface)) !important; box-shadow: none !important; background: var(--surface) !important; }
 :root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._._) body.brlb :is(#colhead, #rows, .brgap, .brtot) :is(.who, .h.left) { border-right-color: var(--stripe-line, #c8102e) !important; }
 /* Buttons lifted like the tables */
-:is(main, #xboard, #pitchboard, #fboard, #hub, #board):not(#_#_#_#_#_#_#_#_._._._._._._._._._._._) :is(.tbtn, .btn, .pill, .draftbtn, .seg, .sbviews, .btab):not(table *, .seg *, #pop *, .pop *, .phwin *, .ddlist *, .pnav *, .linkbtn) { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.10) !important; }
+:is(main, #xboard, #pitchboard, #fboard, #hub, #board):not(#_#_#_#_#_#_#_#_._._._._._._._._._._._) :is(.tbtn, .btn, .pill, .draftbtn, .seg, .sbviews, .btab):not(table *, .seg *, #pop *, .pop *, .phwin *, .ddlist *, .pnav *, .linkbtn) { box-shadow: none !important; }
 /* his page as a popup over the Leaderboard / Recent: #xboard itself, fixed over the list, its own scroller */
 body.xpopon:not(._._._._._._) { overflow: hidden; }
 .xpopbg:not(._._._._._._) { position: fixed; inset: 0; z-index: 70; background: rgba(12, 35, 64, .45); }
-#xboard.xpop:not(#_#_#_._._._._._._) { position: fixed; z-index: 71; inset: 24px 0; margin: 0 auto; width: min(1180px, calc(100vw - 48px)); overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface, #fff); border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); box-shadow: 0 18px 50px rgba(0, 0, 0, .28); padding: 0 20px 28px; }
+#xboard.xpop:not(#_#_#_._._._._._._) { position: fixed; z-index: 71; inset: 24px 0; margin: 0 auto; width: min(1180px, calc(100vw - 48px)); overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface, #fff); border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); box-shadow: none; padding: 0 20px 28px; }
 #xboard.xpop:not(#_#_#_._._._._._._) .pgbar { top: 0 !important; }
 #xboard.xpop:not(#_#_#_._._._._._._) .xpopx { flex: 0 0 auto; align-self: flex-start; margin: 8px 0 0 10px; width: 34px; height: 34px; padding: 0; border: 1px solid #fff; background: transparent; color: #fff; font: 600 24px/1 var(--body); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; border-radius: 0; box-shadow: none; }
 #xboard.xpop:not(#_#_#_._._._._._._) .xpopx:hover { background: rgba(255, 255, 255, .18); }
@@ -2362,7 +2362,7 @@ body.xpopon:not(._._._._._._) { overflow: hidden; }
 /* no white pulled down over the popup's bar */
 #xboard.xpop:not(#_#_#_._._._._._._._._) { overscroll-behavior: none; }
 /* B-Ref's bio box between the band and the table switch, the same air above and below it */
-#xboard:not(#_#_#_._._._._._._._._) .pbinfo { margin: 72px 0 0; width: min(100%, 680px); border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); background: var(--surface, #fff); box-shadow: 0 2px 10px rgba(0, 0, 0, .12), 0 1px 3px rgba(0, 0, 0, .08); }
+#xboard:not(#_#_#_._._._._._._._._) .pbinfo { margin: 72px 0 0; width: min(100%, 680px); border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); background: var(--surface, #fff); box-shadow: none; }
 #xboard:not(#_#_#_._._._._._._._._) .pbinfo + .sblock, #xboard:not(#_#_#_._._._._._._._._) .pbinfo + .sblock:has(.sbviews) { margin-top: 58px !important; }
 #xboard:not(#_#_#_._._._._._._._._) .pbinfohd { background: var(--band2, var(--accent-2)); color: #fff; font: 700 15px/1 var(--body); font-weight: 700 !important; padding: 9px 12px; border-bottom: 2px solid var(--stripe-line, #c8102e); }
 #xboard:not(#_#_#_._._._._._._._._) .pbinfobd { display: grid; grid-template-columns: 1fr; gap: 5px; padding: 12px 14px 14px; }
@@ -2413,7 +2413,7 @@ body.brlb:not(#_#_#_#_._._._._._._._._._._._._._) #colhead .h { font-size: 13px 
 :is(#xboard, #modal):not(#_#_#_#_._._) .springbr .spt tr.scur td.f1 { font-weight: 600; }
 :is(#xboard, #modal):not(#_#_#_._._._._._._._._._._._._._) .springbr > .note { margin-top: 12px; }
 /* The card's tabs in the Filters / Raw buttons' dress */
-:is(#xboard, #modal):not(#_#_#_#_._._._._._._._._._._._._._._) .btabs .btab { display: inline-flex !important; align-items: center; justify-content: center; height: 40px !important; padding: 0 14px !important; background: #ffffff !important; color: var(--ink-day, var(--ink)) !important; border: 1px solid #c3d3e3 !important; border-radius: 0 !important; font: 700 18px/1 var(--display) !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.10) !important; }
+:is(#xboard, #modal):not(#_#_#_#_._._._._._._._._._._._._._._) .btabs .btab { display: inline-flex !important; align-items: center; justify-content: center; height: 40px !important; padding: 0 14px !important; background: #ffffff !important; color: var(--ink-day, var(--ink)) !important; border: 1px solid #c3d3e3 !important; border-radius: 0 !important; font: 700 18px/1 var(--display) !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important; }
 :is(#xboard, #modal):not(#_#_#_#_#_._._) .btabs .btab:hover { background: #f3f7fb !important; }
 :is(#xboard, #modal):not(#_#_#_#_#_._._) .btabs :is(.btab.on, .btab[aria-selected="true"], .btab[aria-pressed="true"]) { background: var(--band2, var(--accent-2)) !important; color: #ffffff !important; border-color: var(--band2, var(--accent-2)) !important; }
 :is(#xboard, #modal):not(#_#_#_#_._._._._._._._._._._._._._._) .btabs .btab :is(b, span) { color: inherit !important; font-weight: 700 !important; }
@@ -2618,7 +2618,7 @@ body:is([data-mode="flaws"], [data-mode="bullpens"]):not(._._._._._._._) .flawpa
 body:is([data-mode="flaws"], [data-mode="bullpens"]):not(._._._._._._._) .flawpage > .fxmore { align-self: flex-start; margin: 8px 0 0; font-size: 12.5px; }
 /* The tabs filled, the area under them white */
 #xboard:not(#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._._) .pbelow2 { background: transparent !important; }
-:is(#xboard, #modal):not(#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) .btabs .btab:not(#pop *) { background: var(--band2, var(--accent-2)) !important; color: #ffffff !important; border-color: transparent !important; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14), 0 1px 2px rgba(0, 0, 0, 0.10) !important; }
+:is(#xboard, #modal):not(#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) .btabs .btab:not(#pop *) { background: var(--band2, var(--accent-2)) !important; color: #ffffff !important; border-color: transparent !important; box-shadow: none !important; }
 :is(#xboard, #modal):not(#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) .btabs :is(.btab.on, .btab[aria-selected="true"], .btab[aria-pressed="true"]):not(#pop *) { background: var(--ink-day, var(--ink)) !important; color: #ffffff !important; }
 @media (hover: hover) {
   :is(#xboard, #modal):not(#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) .btabs .btab:not(.on):not([aria-selected="true"]):not([aria-pressed="true"]):not(#pop *):hover { background: color-mix(in srgb, var(--band2, var(--accent-2)) 86%, #000000) !important; }
@@ -2698,7 +2698,7 @@ body:is([data-mode="flaws"], [data-mode="bullpens"]):not(#_._._) .flawpage > .fx
 :root[data-view="mobile"]:not(#_#_#_#_#_#_._._._._._._._) .pbar > a, :root[data-view="mobile"]:not(#_#_#_#_#_#_._._._._._._._) .pbar > button { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: auto !important; min-height: 0 !important; margin: 0; padding: 0 !important; border: 0 !important; border-radius: 999px !important; background: transparent !important; color: var(--pbar-ink) !important; font: 600 11px/1.1 var(--body, sans-serif) !important; letter-spacing: -.01em !important; text-transform: none !important; text-decoration: none !important; box-shadow: none !important; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) .pbar > a > span, :root[data-view="mobile"]:not(#_#_._._._._._._) .pbar > button > span { white-space: nowrap; max-width: 100%; overflow: hidden; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) .pbar svg { fill: currentColor; stroke: none; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_._._._._._._._) .pbar > [aria-current="page"], :root[data-view="mobile"]:not(#_#_#_#_#_#_._._._._._._._) .pbar > button[aria-expanded="true"] { background: var(--pbar-sel) !important; color: var(--pbar-sel-ink) !important; box-shadow: inset 0 0 0 1px var(--pbar-sel-rim), 0 1px 3px var(--pbar-sel-shadow) !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_._._._._._._._) .pbar > [aria-current="page"], :root[data-view="mobile"]:not(#_#_#_#_#_#_._._._._._._._) .pbar > button[aria-expanded="true"] { background: var(--pbar-sel) !important; color: var(--pbar-sel-ink) !important; box-shadow: inset 0 0 0 1px var(--pbar-sel-rim) !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_._._._._._._._) body.psearchon .pbar > [aria-current="page"] { background: transparent !important; color: var(--pbar-ink) !important; box-shadow: none !important; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) header.top .modes { display: none !important; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) header.top .gsearch { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; margin: 6px 0 2px !important; }
@@ -2761,7 +2761,7 @@ body:is([data-mode="flaws"], [data-mode="bullpens"]):not(#_._._) .flawpage > .fx
 .sbviews.lbviews:not(._._._._._._._._) .sbview.mkenter { font-weight: 600 !important; }
 .mkset.mkcard:not(._._._._._._._._) .mkpagebtns { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; }
 .mkset.mkcard:not(._._._._._._._._) .mkpagebtns .mkgo { margin: 0; }
-#mkroom:not(#_#_#_._._._._._._._._) { position: fixed; z-index: 71; inset: 24px 0; margin: 0 auto; width: min(1180px, calc(100vw - 48px)); box-sizing: border-box; color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 45%, var(--surface)); box-shadow: 0 12px 40px rgba(0, 0, 0, .28); display: flex; flex-direction: column; padding: 10px 12px 12px; overflow: hidden; overscroll-behavior: none; }
+#mkroom:not(#_#_#_._._._._._._._._) { position: fixed; z-index: 71; inset: 24px 0; margin: 0 auto; width: min(1180px, calc(100vw - 48px)); box-sizing: border-box; color: var(--ink); border: 1px solid color-mix(in srgb, var(--ink) 45%, var(--surface)); box-shadow: none; display: flex; flex-direction: column; padding: 10px 12px 12px; overflow: hidden; overscroll-behavior: none; }
 #mkroom[hidden]:not(#_#_#_._._._._._._._._), .mkroombg[hidden]:not(._._._._._._._._) { display: none !important; }
 .mkroombg:not(._._._._._._._._) { position: fixed; inset: 0; z-index: 70; background: rgba(0, 0, 0, .35); }
 #mkroom:not(#_#_#_._._._._._._._._) > * { flex: none; }
@@ -2805,7 +2805,7 @@ body.boardon:not(#_#_._._._._._._._._._) main.wrap > .toolbar { display: none !i
 :root[data-view="mobile"]:not(#_#_._._._._._._._._) body.boardon main.wrap { padding-bottom: 14px !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_._._._._._._._._._) body.boardon #board { border: 0 !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_._._._._._._._._._) body.boardon #pagertop { padding: 4px 8px !important; margin: 0 !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_._._._._._._._._._) body.boardon #bscroll { margin: 0 12px !important; width: auto !important; border: 1px solid color-mix(in srgb, var(--ink) 45%, var(--surface)) !important; background: var(--surface) !important; box-shadow: 0 4px 16px rgba(0, 0, 0, .12), 0 1px 3px rgba(0, 0, 0, .08) !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_._._._._._._._._._) body.boardon #bscroll { margin: 0 12px !important; width: auto !important; border: 1px solid color-mix(in srgb, var(--ink) 45%, var(--surface)) !important; background: var(--surface) !important; box-shadow: none !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_._._._._._._._._._) body[data-mode="mock"] #pitchboard > .mkset { width: auto !important; margin: 0 12px !important; }
 /* The Bats cell's top three lineup spots, a line each — the slot over its share of his starts */
 /* The phone's top bar: a 56px bar along the top of every page on the band's blue (--band2) over a 3px red stripe — the search at… */
@@ -2816,10 +2816,10 @@ body.boardon:not(#_#_._._._._._._._._._) main.wrap > .toolbar { display: none !i
 :root[data-view="mobile"]:not(#_#_._._._._._._) .phtop .phbtn { display: flex !important; align-items: center; justify-content: center; width: 44px !important; height: 44px !important; min-height: 0 !important; margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; color: var(--band2-type, #ffffff) !important; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) .phtop .phbtn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) .phtop .phmark { display: flex; align-items: center; justify-content: center; gap: 9px; min-width: 0; color: var(--band2-type, #ffffff) !important; text-decoration: none !important; }
-:root[data-view="mobile"]:not(#_#_._._._._._._) .phtop .phmark img { flex: none; border: 2px solid #ffffff; box-sizing: border-box; object-fit: cover; }
+:root[data-view="mobile"]:not(#_#_._._._._._._) .phtop .phmark img { flex: none; border: 1px solid #ffffff; box-sizing: border-box; object-fit: cover; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) .phtop .phmark span { font: italic 800 27px/1 var(--display, "Barlow Condensed", sans-serif) !important; letter-spacing: .02em !important; text-transform: uppercase !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: inherit !important; }
 /* The date pill in the top bar's middle */
-:root[data-view="mobile"]:not(#_#_._._._._._._) .phtop .phmark span.phthru { display: inline-flex !important; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 17px; background: rgba(240, 242, 245, .96); border: .5px solid #ffffff; box-shadow: 0 4px 12px rgba(12, 35, 64, .16); color: #3f6fb0 !important; font: 700 15px/1 var(--body, "Source Sans 3", sans-serif) !important; letter-spacing: 0 !important; text-transform: none !important; overflow: visible; }
+:root[data-view="mobile"]:not(#_#_._._._._._._) .phtop .phmark span.phthru { display: inline-flex !important; align-items: center; gap: 6px; height: 34px; padding: 0 14px; border-radius: 17px; background: rgba(240, 242, 245, .96); border: .5px solid #ffffff; box-shadow: none; color: #3f6fb0 !important; font: 700 15px/1 var(--body, "Source Sans 3", sans-serif) !important; letter-spacing: 0 !important; text-transform: none !important; overflow: visible; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) .phtop .phmark span.phthru svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 /* Bengals outlines: in light mode every frame */
 :root:not([data-flat]):not(#b3)[data-theme="light"]:not(#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) :is(.sbscroll, .brscroll, #bscroll, .board-scroll, .fscroll, .pbscroll, .stuffscroll, .rawscroll, .gframe, .pbinfo, #pagerbot.phbot, .sbviews, .sbview, .pbtn, .segbtn, .seg, .tbtn, .btn, .pill, button.scheme, .btab, #mkroom, #pop, .phwin, .ddmenu, .ddlist, input, select, textarea, .pgpick, .phfilt, main.wrap) { border-color: var(--outline, #111111) !important; }
@@ -2933,7 +2933,7 @@ body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #colhead .h { border-bottom: 0
 /* The sorted column keeps its row lines: the Leaderboard's sorted cells (.hot / .sorted) fill over their row's bottom line */
 body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) #rows .row-main > :is(.hot, .sorted) { box-shadow: inset 0 -1px 0 var(--xl) !important; }
 /* The table frame as a ring outside the box */
-:root:not(#w2):not(#w3):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) :is(.sbscroll, .brscroll, #bscroll, .board-scroll, .fscroll, .pbscroll, .stuffscroll, .rawscroll, .gframe) { border-width: 0 !important; box-shadow: 0 0 0 var(--xlw) var(--xlt, var(--xl)), 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
+:root:not(#w2):not(#w3):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) :is(.sbscroll, .brscroll, #bscroll, .board-scroll, .fscroll, .pbscroll, .stuffscroll, .rawscroll, .gframe) { border-width: 0 !important; box-shadow: 0 0 0 var(--xlw) var(--xlt, var(--xl)) !important; }
 /* Thin table borders, a device's pick (Appearance ▸ Table borders, 1 Nov 2026) */
 :root.thinlines.thinlines:not(._) { --xlw: 1px; --xlg: 3px; }
 /* The phone's bottom bar like ESPN's app */
@@ -2952,16 +2952,16 @@ body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) #rows .row-main > :is(.hot, 
 /* Header themes: data-hdr on <html> with the art in --hdrbg (app.js */
 :root[data-hdr]:not(#_#_#_._._._) header.top, :root[data-hdr][data-view="mobile"]:not(#_#_#_._._) body:not(.psearchon) header.top { background: var(--hdrbg) !important; }
 :root[data-hdrplain]:not(#_#_#_._._._) header.top, :root[data-hdrplain][data-view="mobile"]:not(#_#_#_._._) body:not(.psearchon) header.top { background: var(--band2) !important; }
-:root[data-hdr][data-view="mobile"]:not(#_#_#_._._) .phtop :is(.phbtn, .phmark) { color: #ffffff !important; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+:root[data-hdr][data-view="mobile"]:not(#_#_#_._._) .phtop :is(.phbtn, .phmark) { color: #ffffff !important; filter: none; }
 .hdrpick { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; width: 100%; }
 .hdrpick .hdropt { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 6px; background: var(--surface, #fff); border: 1px solid var(--line-soft, #ccc); border-radius: 0; cursor: pointer; font: 600 13px/1.2 var(--body); color: var(--ink); text-align: left; }
-.hdrpick .hdropt.on { outline: 3px solid var(--accent-2); outline-offset: -3px; }
+.hdrpick .hdropt.on { outline: 1px solid var(--accent-2); outline-offset: -1px; }
 .hdrpick .hdrsw { display: block; height: 34px; background: var(--band2); border-bottom: 3px solid var(--stripe-line, #c8102e); }
 /* The sorted column's name in the customizer's colour */
 :root[data-sorthd]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) :is(th.lit, #colhead .h[aria-sort], #colhead .h.sorted) { background: var(--sorthd) !important; color: var(--sorthd-ink) !important; }
 :root[data-sorthd]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) :is(th.lit, #colhead .h[aria-sort], #colhead .h.sorted) * { color: var(--sorthd-ink) !important; }
 :root[data-view="mobile"]:not(#_#_._._._._._._._._._._._) .phtop .phthrua { display: flex; align-items: center; min-width: 0; text-decoration: none !important; }
-:root[data-view="mobile"]:not(#_#_._._._._._._._._._._._) .phtop .phthrua span.phthru { display: inline-flex !important; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 17px; background: rgba(240, 242, 245, .96); border: .5px solid #ffffff; box-shadow: 0 4px 12px rgba(12, 35, 64, .16); color: #3f6fb0 !important; font: 700 15px/1 var(--body, "Source Sans 3", sans-serif) !important; white-space: nowrap; }
+:root[data-view="mobile"]:not(#_#_._._._._._._._._._._._) .phtop .phthrua span.phthru { display: inline-flex !important; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border-radius: 17px; background: rgba(240, 242, 245, .96); border: .5px solid #ffffff; box-shadow: none; color: #3f6fb0 !important; font: 700 15px/1 var(--body, "Source Sans 3", sans-serif) !important; white-space: nowrap; }
 :root[data-view="mobile"]:not(#_#_._._._._._._._._._._._) .phtop .phthrua span.phthru svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 :root[data-view="mobile"]:not(#_#_._._._._._._._._._._._) .phtop .phmark img { width: 40px !important; height: 40px !important; border-radius: 10px !important; }
 :root[data-view="mobile"]:not(#_#_._._._._._._._._._._._) .phtop .psbtn { justify-self: end; }
@@ -2991,7 +2991,7 @@ body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._) #rows .row-main > :is(.r
 .czrole .czdef { flex: none; margin-left: 8px; padding: 6px 10px; font: 600 13px/1 var(--body); background: var(--surface, #fff); color: var(--ink); border: 1px solid var(--line-soft, #ccc); border-radius: 0; cursor: pointer; }
 .czrole .czdef.on, .czrole .czdef:disabled { opacity: .55; cursor: default; }
 /* The team / colour list framed: the scrolling list wears the tables' frame — the Outlines colour, 2px — with room inside. */
-.czlist:not(#_#_._._._._._._) { border: 2px solid var(--outline, #111111) !important; padding: 8px !important; background: var(--surface, #ffffff); box-shadow: 0 4px 16px rgba(0, 0, 0, .12), 0 1px 3px rgba(0, 0, 0, .08); }
+.czlist:not(#_#_._._._._._._) { border: 1px solid var(--outline, #111111) !important; padding: 8px !important; background: var(--surface, #ffffff); box-shadow: none; }
 /* Five fixes: (1) "There is still that one column on the leaderboard that has no border between them" — a sorted stat column sits… */
 body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) #rows .row-main .pcts > :is(.hot, .sorted, [style*="background"]) { box-shadow: inset 0 -1px 0 var(--xl) !important; }
 header.top:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) { background-color: var(--hdrc, var(--band2)) !important; }
@@ -3005,9 +3005,9 @@ header.top:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) { background-colo
 #xboard:has(> .pgrule):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) > .pgbar.stuck { box-shadow: none !important; }
 /* The bottom bar in the header's art, and the card tabs' tables framed on a phone */
 :root[data-view="mobile"][data-pbarart]:not(#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) .pbar { background: var(--pbarart) !important; box-shadow: 0 -3px 0 var(--phsep, var(--stripe-line, #c8102e)) !important; }
-:root[data-view="mobile"][data-pbarart]:not(#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) .pbar > :is(a, button) { color: rgba(255, 255, 255, .82) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+:root[data-view="mobile"][data-pbarart]:not(#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) .pbar > :is(a, button) { color: rgba(255, 255, 255, .82) !important; text-shadow: none; }
 :root[data-view="mobile"][data-pbarart]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_) .pbar > :is([aria-current="page"], button[aria-expanded="true"]) { color: #ffffff !important; }
-:root[data-view="mobile"][data-pbarart]:not(#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) .pbar svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .45)); }
+:root[data-view="mobile"][data-pbarart]:not(#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) .pbar svg { filter: none; }
 :is(#xboard, #modal):not(#_#_#_#_#_#_._) :is(.rollbox, .kconv):has(.brscroll, .sbscroll) { padding-left: var(--xlw, 3px) !important; padding-right: var(--xlw, 3px) !important; padding-bottom: calc(var(--xlw, 3px) + 2px) !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_#_#_) #fboard.fboard .fscroll { margin-left: var(--xlw, 3px) !important; margin-right: var(--xlw, 3px) !important; max-width: calc(100% - 2 * var(--xlw, 3px)) !important; }
 /* The picked button's colour: with a Picked button colour set in the customizer (data-fbsel) */
@@ -3015,7 +3015,7 @@ header.top:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) { background-colo
 /* The header's control row: the year */
 #xboard:not(#_#_#_#_#_._._._._._._._._._) .pgbar.pgbar3 { flex-wrap: wrap !important; row-gap: 10px !important; }
 #xboard:not(#_#_#_#_#_._._._._._._._._._._) .pgbar.pgbar3 { padding-top: 10px !important; }
-#xboard:not(#_#_#_#_#_._._._._._._._._._) .pgbar3 > .pgctl { order: 9; flex: 0 0 calc(100% - 78px); max-width: 560px; margin-left: 78px; display: flex; background: #ffffff; border: 1px solid var(--outline, #111111); box-shadow: 0 2px 8px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.10); }
+#xboard:not(#_#_#_#_#_._._._._._._._._._) .pgbar3 > .pgctl { order: 9; flex: 0 0 calc(100% - 78px); max-width: 560px; margin-left: 78px; display: flex; background: #ffffff; border: 1px solid var(--outline, #111111); box-shadow: none; }
 :root[data-view="mobile"]:not(#_#_#_#_#_._._._._._._._._) #xboard .pgbar3 > .pgctl { flex: 0 0 100%; max-width: none; margin-left: 0; }
 #xboard:not(#_#_#_#_#_._._._._._._._._._) .pgbar3 > .pgctl > .pgcell { flex: 1 1 0; min-width: 0; display: flex; }
 #xboard:not(#_#_#_#_#_._._._._._._._._._) .pgbar3 > .pgctl > .pgcell + .pgcell { border-left: 1px solid var(--outline, #111111); }
@@ -3085,8 +3085,8 @@ body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) #rows .row
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .pbar > :is([aria-current="page"], button[aria-expanded="true"]) { background: #ffffff !important; color: var(--ink-day, var(--ink, #0c2340)) !important; border-radius: 12px !important; opacity: 1; font-weight: 700 !important; margin: 0 3px; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .pbar svg { filter: none !important; }
 /* The phone's top strip: one thick red foot with a soft shadow under it: the white strip over the status area keeps iOS's tint white */
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) body:not(.psearchon) header.top { padding: calc(env(safe-area-inset-top, 0px) + 16px) 0 0 !important; box-shadow: 0 4px 10px rgba(12, 35, 64, .28) !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) body.psearchon header.top { box-shadow: 0 4px 10px rgba(12, 35, 64, .28) !important; padding-bottom: 11px !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) body:not(.psearchon) header.top { padding: calc(env(safe-area-inset-top, 0px) + 16px) 0 0 !important; box-shadow: none !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) body.psearchon header.top { box-shadow: none !important; padding-bottom: 11px !important; }
 /* the page-number bar under a table, blue and not grey */
 body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #board #pagerbot.phbot { background: var(--band2) !important; border-color: var(--xlt, var(--xl)) !important; color: var(--band2-type, #ffffff) !important; }
 body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #board #pagerbot .pbtn { background: #ffffff !important; color: var(--ink-day, var(--ink, #0c2340)) !important; border: 0 !important; }
@@ -3101,7 +3101,7 @@ body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #board #pagerbot :is(selec
 :not(#s2):root:not([data-fbar]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) .sbviews .pgpick { border-right-color: rgba(255, 255, 255, .55) !important; }
 :not(#s2):root:not([data-fbar]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) .sbviews .sbview.set::after { content: " •" !important; background: none !important; color: #ffffff !important; width: auto !important; height: auto !important; }
 /* the "in effect" dot, white on the band */
-:not(#s2):root:not([data-fbar]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._) .sbviews { border: 2px solid var(--phsep, var(--stripe-line, #c8102e)) !important; }
+:not(#s2):root:not([data-fbar]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._) .sbviews { border: 1px solid var(--phsep, var(--stripe-line, #c8102e)) !important; }
 /* a red outline round the bar */
 /* The phone's top strip red over a blue foot */
 :root[data-view="mobile"]:not(._._._) { --hdrc: var(--phsep, #c8102e) !important; }
@@ -3165,7 +3165,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) table.sbt t
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) .sblock table.sbt tr.tot > :is(td, th) { border-top-width: 1px !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) .sblock table.sbt tr.tot:first-of-type > :is(td, th), body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) .sblock table.sbt tr.tot.first > :is(td, th) { border-top-width: 0 !important; }
 /* the season table's bottom line drawn by the last row's cells, so it stops at the gaps */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) .sblock .sbscroll { box-shadow: -1px 0 0 0 var(--xl, #1c1c1c), 1px 0 0 0 var(--xl, #1c1c1c), 0 -1px 0 0 var(--xl, #1c1c1c), 0 4px 16px rgba(0,0,0,.12) !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) .sblock .sbscroll { box-shadow: -1px 0 0 0 var(--xl, #1c1c1c), 1px 0 0 0 var(--xl, #1c1c1c), 0 -1px 0 0 var(--xl, #1c1c1c) !important; }
 /* the iPhone dropped the last row's bottom border at the scroller's edge: drawn inside the cells instead */
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) .sblock table.sbt tr:last-child > :is(td, th):not(.gapc) { border-bottom: 0 !important; box-shadow: inset 0 -1px 0 0 var(--xl, #1c1c1c) !important; }
 /* the gaps show the page itself, whatever its colour; the Regular Season / Playoffs strip framed all round */
@@ -3258,7 +3258,7 @@ body.mkroomon:not(#_#_#_._._._._._._._._._) #modal { z-index: 75; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._._) #mkroom .mktop .mkrow1 { flex: 1 1 auto; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._._._._._._) #mkroom .mkbtns { flex: 0 0 auto !important; }
 #mkroom:not(#_#_._._._._._._._._._._._._._._) .mksetbg { position: fixed; inset: 0; z-index: 80; background: rgba(0, 0, 0, .3); }
-#mkroom:not(#_#_._._._._._._._._._._._._._._) .mktimer.mksetwin { position: fixed; z-index: 81; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(360px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); box-shadow: 0 12px 40px rgba(0, 0, 0, .3); }
+#mkroom:not(#_#_._._._._._._._._._._._._._._) .mktimer.mksetwin { position: fixed; z-index: 81; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(360px, calc(100vw - 32px)); display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 16px; background: var(--surface); color: var(--ink); border: 1px solid var(--rule); box-shadow: none; }
 #mkroom:not(#_#_._._._._._._._._._._._._._._) .mksetwin .mksethd { display: flex; align-items: center; justify-content: space-between; font-size: 16px; }
 #mkroom:not(#_#_._._._._._._._._._._._._._._) .mksetwin .mkrcell { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 #mkroom:not(#_#_._._._._._._._._._._._._._._) .mksetwin .mksetacts { display: flex; gap: 8px; margin-top: 4px; }
@@ -3319,7 +3319,7 @@ body.mkroomon:not(#_#_#_._._._._._._._._._._._._) #xboard.xpop { z-index: 74 !im
 #mkroom:not(#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mktop .mkbudget b { font-size: 19px !important; font-weight: 700 !important; color: var(--ink) !important; font-variant-numeric: tabular-nums; line-height: 1; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_._._._._._._._._._._) #mkroom .mktop .mkbudget b { font-size: 16px !important; }
 /* the room's player page is a window over the room */
-body.mkroomon:not(#_#_#_#_#_#_#_#_#_) #xboard.xpop { inset: 64px 0 !important; width: min(980px, calc(100vw - 128px)) !important; margin: 0 auto !important; border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent) !important; box-shadow: 0 18px 50px rgba(0, 0, 0, .35) !important; }
+body.mkroomon:not(#_#_#_#_#_#_#_#_#_) #xboard.xpop { inset: 64px 0 !important; width: min(980px, calc(100vw - 128px)) !important; margin: 0 auto !important; border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent) !important; box-shadow: none !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_) body.mkroomon #xboard.xpop { top: calc(env(safe-area-inset-top, 0px) + 64px) !important; bottom: calc(env(safe-area-inset-bottom, 0px) + 62px) !important; left: 8px !important; right: 8px !important; width: auto !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_) body.mkroomon #xboard.xpop .pbelow2 { padding-bottom: 28px !important; }
 /* mock draft team bias */
@@ -3378,7 +3378,7 @@ body.mkhubon:not(#_#_._._._._._._._._._._._._._._) #pitchboard { max-width: 1100
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_._._._) #mkroom .mktable.mkqv.myturn th:last-child { width: 190px !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_._._._) #mkroom .mktable:not(.mkqv):not(.myturn) th:last-child { width: 86px !important; }
 .mkqghost .mkqpill { background: #111; color: #fff; border: 0; border-radius: 999px; height: 26px; min-width: 66px; font: 700 11px/26px var(--body); white-space: nowrap; }
-#mkroom:not(#_#_#_#_#_._._._._._._._._._) .mktable button.mkqpill.mkqoff { background: #fff !important; color: var(--tk, #111) !important; border: 1.5px solid #111 !important; line-height: 23px !important; }
+#mkroom:not(#_#_#_#_#_._._._._._._._._._) .mktable button.mkqpill.mkqoff { background: #fff !important; color: var(--tk, #111) !important; border: 1px solid #111 !important; line-height: 23px !important; }
 /* queue: the Queued pill and the drag handle are two columns of their own */
 #mkroom:not(#_#_#_#_#_#_._) .mktable.mkqv :is(th, td):not(:nth-child(2)):not(.mkact):not(.mkqh) { display: none !important; }
 #mkroom:not(#_#_#_#_#_#_._) .mktable.mkqv td.mkact { position: static !important; padding: 0 6px !important; text-align: center !important; }
@@ -3442,7 +3442,7 @@ body.mkhubon:not(#_#_._._._._._._._._._._._._._._) #pitchboard { max-width: 1100
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) > .mktop.mkesp .mkbudget { font: 500 14px/1.25 "Inter", sans-serif !important; }
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) > .mktop.mkesp .mkbudget b { font-weight: 700 !important; }
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) > .mktop.mkesp .mkbx { justify-self: end !important; display: flex !important; gap: 6px !important; align-items: center !important; }
-#mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) > .mktop.mkesp .btn { background: transparent !important; color: #fff !important; border: 1.5px solid rgba(255,255,255,.6) !important; border-radius: 8px !important; height: 30px !important; min-height: 0 !important; padding: 0 10px !important; font: 600 12px "Inter", sans-serif !important; box-shadow: none !important; }
+#mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) > .mktop.mkesp .btn { background: transparent !important; color: #fff !important; border: 1px solid rgba(255,255,255,.6) !important; border-radius: 8px !important; height: 30px !important; min-height: 0 !important; padding: 0 10px !important; font: 600 12px "Inter", sans-serif !important; box-shadow: none !important; }
 /* the strip */
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkticker { background: #f1f3f6 !important; border: 0 !important; border-bottom: 1px solid #e2e5ea !important; }
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkpk { border: 1px solid #e2e5ea !important; border-radius: 8px !important; background: #fff !important; color: var(--tk, #14171c) !important; }
@@ -3452,11 +3452,11 @@ body.mkhubon:not(#_#_._._._._._._._._._._._._._._) #pitchboard { max-width: 1100
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkauc { background: #fff !important; font-family: "Inter", sans-serif !important; color: var(--tk, #14171c) !important; }
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkauc .btn { background: #111 !important; color: #fff !important; border: 0 !important; border-radius: 8px !important; font: 700 12px "Inter", sans-serif !important; letter-spacing: .04em !important; text-transform: uppercase !important; box-shadow: none !important; }
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkauc .btn.mkpause { background: #0f8a4b !important; }
-#mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkauc .btn.btn-quiet { background: #fff !important; color: var(--tk, #14171c) !important; box-shadow: inset 0 0 0 1.5px #14171c !important; }
-#mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkauc input { border: 1.5px solid #e2e5ea !important; border-radius: 8px !important; font: 600 15px "Inter", sans-serif !important; background: #fff !important; color: var(--tk, #14171c) !important; }
+#mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkauc .btn.btn-quiet { background: #fff !important; color: var(--tk, #14171c) !important; box-shadow: inset 0 0 0 1px #14171c !important; }
+#mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkauc input { border: 1px solid #e2e5ea !important; border-radius: 8px !important; font: 600 15px "Inter", sans-serif !important; background: #fff !important; color: var(--tk, #14171c) !important; }
 /* search, sort, position chips */
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkbar { background: #fff !important; border: 0 !important; }
-#mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkbar .mksearch, #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkbar .mksel { border: 1.5px solid #e2e5ea !important; border-radius: 10px !important; background: #fff !important; font-family: "Inter", sans-serif !important; }
+#mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkbar .mksearch, #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mkbar .mksel { border: 1px solid #e2e5ea !important; border-radius: 10px !important; background: #fff !important; font-family: "Inter", sans-serif !important; }
 /* the list: no frame, no vertical lines, a plain muted header */
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mklist, #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mklist .brscroll, #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mklist .sbscroll { border-radius: 0 !important; }
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._) .mktable { border: 0 !important; background: #fff !important; }
@@ -3519,7 +3519,7 @@ body.mkhubon:not(#_#_._._._._._._._._._._._._._._) #pitchboard { max-width: 1100
 /* winning the bid: the whole lot row goes green */
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._._._._._) .mkauc.win { background: #5dc247 !important; color: #fff !important; }
 #mkroom:not(#_#_#_#_#_#_#_) .mkauc.win .mkpname, #mkroom:not(#_#_#_#_#_#_#_) .mkauc.win .mkaucnm small, #mkroom:not(#_#_#_#_#_#_#_) .mkauc.win .mkbamt, #mkroom:not(#_#_#_#_#_#_#_) .mkauc.win .mkbwho { color: #fff !important; -webkit-text-fill-color: #fff !important; }
-#mkroom:not(#_#_#_#_#_#_#_) .mkauc.win .mkstep { background: transparent !important; color: rgba(255,255,255,.75) !important; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.75) !important; opacity: 1 !important; }
+#mkroom:not(#_#_#_#_#_#_#_) .mkauc.win .mkstep { background: transparent !important; color: rgba(255,255,255,.75) !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.75) !important; opacity: 1 !important; }
 #mkroom:not(#_#_#_#_#_#_#_._._) > .mktop.mkesp.mkc:not(.mktbar) { grid-template-columns: minmax(0, 1fr) !important; justify-items: center !important; }
 #mkroom:not(#_#_#_#_#_#_#_._._) > .mktop.mkesp.mkc:not(.mktbar) > *, #mkroom:not(#_#_#_#_#_#_#_._._) > .mktop.mkesp.mkc:not(.mktbar) .mkclock, #mkroom:not(#_#_#_#_#_#_#_._._) > .mktop.mkesp.mkc:not(.mktbar) .mkbudget { grid-column: 1 !important; justify-self: center !important; text-align: center !important; }
 #mkroom:not(#_#_#_#_#_#_#_._._) > .mktop.mkesp.mkc:not(.mktbar) .mkwhat { order: -1 !important; }
@@ -3554,7 +3554,7 @@ body.mkhubon:not(#_#_._._._._._._._._._._._._._._) #pitchboard { max-width: 1100
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._._._._._) .mkfsearch { background: none !important; border: 0 !important; color: #1f5fbf !important; }
 #mkroom:not(#_#_#_#_#_#_._._._._._._._._._._._._._._) .mkfsearch svg { width: 100% !important; height: 100% !important; }
 .ddmenu:not(#_#_#_._._._._._._._) { z-index: 200 !important; }
-body.mkroomon:not(#_#_#_#_#_#_#_._._._._._._._._._._._._._._) .ddmenu { background: #fff !important; border: 0 !important; border-radius: 12px !important; box-shadow: 0 8px 30px rgba(0,0,0,.28) !important; overflow: hidden !important; }
+body.mkroomon:not(#_#_#_#_#_#_#_._._._._._._._._._._._._._._) .ddmenu { background: #fff !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important; overflow: hidden !important; }
 body.mkroomon:not(#_#_#_#_#_#_#_#_) .ddmenu .ddi { font: 500 18px "Inter", sans-serif !important; padding: 14px 18px !important; color: var(--tk, #14171c) !important; border-bottom: 1px solid #e2e5ea !important; background: #fff !important; }
 body.mkroomon:not(#_#_#_#_#_#_#_#_) .ddmenu .ddi.on { color: #1f5fbf !important; }
 /* taller, banded rows like ESPN's */
@@ -3641,7 +3641,7 @@ body.mkroomon:not(#_#_#_#_#_#_#_#_) .ddmenu .ddi.on { color: #1f5fbf !important;
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) body #mkroom > .mkx { position: absolute !important; line-height: 1 !important; box-shadow: none !important; padding: 0 !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._) body #mkroom > .mktop.mkesp.mktbar button { box-shadow: none !important; }
 /* Rewind as a pill like Queue */
-body:not(#v1):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #mkroom .mklog .mkrw { display: inline-block !important; float: right !important; background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1.5px solid #14171c !important; border-radius: 99px !important; height: 28px !important; padding: 0 12px !important; font: 700 11px/25px "Inter", var(--body), sans-serif !important; text-transform: uppercase !important; letter-spacing: .02em !important; text-decoration: none !important; box-shadow: none !important; margin: -4px 0 0 8px !important; }
+body:not(#v1):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #mkroom .mklog .mkrw { display: inline-block !important; float: right !important; background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #14171c !important; border-radius: 99px !important; height: 28px !important; padding: 0 12px !important; font: 700 11px/25px "Inter", var(--body), sans-serif !important; text-transform: uppercase !important; letter-spacing: .02em !important; text-decoration: none !important; box-shadow: none !important; margin: -4px 0 0 8px !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) body #mkroom > .mktop.mkesp.mktbar button svg { fill: #fff !important; color: #fff !important; }
 /* the navy and light blue back on the headers, bars and page numbers; the new type and banding stay */
 /* back to the earlier look everywhere but the mock draft room; the new banded rows and the small header type stay */
@@ -3650,27 +3650,27 @@ body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #rows > li.row:nth-chi
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) table.sbt:not(.mkteam):not(.mkteams):not(.mkdone) th:not([style*="background"]):not(.hot):not(.lit):not(.kexp):not(.kneut), body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._) #colhead .h:not([aria-sort]) { font-size: 10.5px !important; font-weight: 600 !important; letter-spacing: .06em !important; text-transform: uppercase !important; }
 /* the room as Sean approved it: the earlier boxed layout and six light-blue tabs */
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom { background: #f3f1ec !important; display: flex !important; flex-direction: column !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mkx { top: 14px !important; right: 14px !important; width: 36px !important; height: 36px !important; background: var(--pp, #fcfbf8) !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1.5px solid #14171c !important; border-radius: 0 !important; font-size: 24px !important; z-index: 6 !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mktop.mkesp.mkc:not(.mktbar) { order: 1 !important; background: var(--pp, #fcfbf8) !important; height: auto !important; min-height: 0 !important; overflow: visible !important; margin: 8px 8px 0 !important; padding: 10px 52px 0 !important; border: 2px solid var(--nvl, var(--nv, #13294b)) !important; border-bottom: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 4px !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mkx { top: 14px !important; right: 14px !important; width: 36px !important; height: 36px !important; background: var(--pp, #fcfbf8) !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #14171c !important; border-radius: 0 !important; font-size: 24px !important; z-index: 6 !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mktop.mkesp.mkc:not(.mktbar) { order: 1 !important; background: var(--pp, #fcfbf8) !important; height: auto !important; min-height: 0 !important; overflow: visible !important; margin: 8px 8px 0 !important; padding: 10px 52px 0 !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; border-bottom: 0 !important; display: flex !important; flex-direction: column !important; align-items: center !important; gap: 4px !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body #mkroom > .mktop.mkesp.mkc:not(.mktbar) .mkclock { color: var(--nv, #13294b) !important; -webkit-text-fill-color: var(--nv, #13294b) !important; font-size: 32px !important; font-weight: 300 !important; line-height: 1.1 !important; width: auto !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body #mkroom > .mktop.mkesp.mkc:not(.mktbar) .mkbtns { display: flex !important; gap: 6px !important; justify-content: center !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body #mkroom > .mktop.mkesp.mkc:not(.mktbar) .mkbtns .btn { background: var(--pp, #fcfbf8) !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1.5px solid #14171c !important; border-radius: 0 !important; height: 30px !important; min-height: 0 !important; padding: 0 12px !important; font-size: 13px !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mktop.mkesp.mktbar { order: 2 !important; background: var(--pp, #fcfbf8) !important; height: auto !important; min-height: 0 !important; margin: 0 8px 8px !important; padding: 4px 12px 10px !important; border: 2px solid var(--nvl, var(--nv, #13294b)) !important; border-top: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important; position: relative !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body #mkroom > .mktop.mkesp.mkc:not(.mktbar) .mkbtns .btn { background: var(--pp, #fcfbf8) !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #14171c !important; border-radius: 0 !important; height: 30px !important; min-height: 0 !important; padding: 0 12px !important; font-size: 13px !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mktop.mkesp.mktbar { order: 2 !important; background: var(--pp, #fcfbf8) !important; height: auto !important; min-height: 0 !important; margin: 0 8px 8px !important; padding: 4px 12px 10px !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; border-top: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; gap: 10px !important; position: relative !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mktop.mkesp.mktbar .mktitle { display: flex !important; align-items: center !important; gap: 10px !important; padding: 0 !important; color: var(--nv, #13294b) !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mktop.mkesp.mktbar .mktt { color: var(--nv, #13294b) !important; -webkit-text-fill-color: var(--nv, #13294b) !important; font-size: 15px !important; font-weight: 500 !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mktop.mkesp.mktbar button { position: static !important; width: auto !important; height: 30px !important; min-height: 0 !important; padding: 0 12px !important; border-radius: 0 !important; background: var(--pp, #fcfbf8) !important; border: 1.5px solid #14171c !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; font-size: 0 !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mktop.mkesp.mktbar button { position: static !important; width: auto !important; height: 30px !important; min-height: 0 !important; padding: 0 12px !important; border-radius: 0 !important; background: var(--pp, #fcfbf8) !important; border: 1px solid #14171c !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; font-size: 0 !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mktop.mkesp.mktbar button::after { content: "Settings"; font-size: 13px; font-weight: 500; color: var(--tk, #14171c); -webkit-text-fill-color: var(--tk, #14171c); }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mktop.mkesp.mktbar button svg { display: none !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mkauc { order: 3 !important; margin: 0 8px 8px !important; background: var(--pp, #fcfbf8) !important; border: 2px solid var(--nvl, var(--nv, #13294b)) !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mkauc { order: 3 !important; margin: 0 8px 8px !important; background: var(--pp, #fcfbf8) !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mkmain { order: 4 !important; flex: 1 1 auto !important; min-height: 0 !important; margin: 0 8px 8px !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mkmain .mkbar { background: var(--pp, #fcfbf8) !important; border: 2px solid var(--nvl, var(--nv, #13294b)) !important; margin: 0 0 8px !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mkmain .mklist { background: var(--pp, #fcfbf8) !important; border: 2px solid var(--nvl, var(--nv, #13294b)) !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mkmain .mkside { background: var(--pp, #fcfbf8) !important; border: 2px solid var(--nvl, var(--nv, #13294b)) !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mkmain .mkbar { background: var(--pp, #fcfbf8) !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; margin: 0 0 8px !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mkmain .mklist { background: var(--pp, #fcfbf8) !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mkmain .mkside { background: var(--pp, #fcfbf8) !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #mkroom > .mknav { order: 5 !important; display: grid !important; grid-template-columns: repeat(6, 1fr) !important; background: var(--band2, #7bafd4) !important; border-top: 3px solid #c8102e !important; padding: 4px 0 env(safe-area-inset-bottom, 0px) !important; margin: 0 !important; }
 /* green lot box while I'm high bidder */
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) body:not(#f1):not(#f2):not(#f3):not(#f9) #mkroom > .mkauc.win { background: #1f9d55 !important; border-color: var(--nvl, var(--nv, #13294b)) !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body:not(#f1):not(#f2):not(#f3):not(#f9) #mkroom > .mkauc.win .mkpname, :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body:not(#f1):not(#f2):not(#f3):not(#f9) #mkroom > .mkauc.win .mkaucnm small, :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body:not(#f1):not(#f2):not(#f3):not(#f9) #mkroom > .mkauc.win .mkbamt, :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body:not(#f1):not(#f2):not(#f3):not(#f9) #mkroom > .mkauc.win .mkbwho { color: #fff !important; -webkit-text-fill-color: #fff !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body:not(#f1):not(#f2):not(#f3):not(#f9) #mkroom > .mkmain .mkbar .mksearch { display: block !important; margin: 0 6px 8px !important; width: calc(100% - 12px) !important; height: 36px !important; background: #fff !important; border: 1.5px solid #14171c !important; border-radius: 0 !important; padding: 0 10px !important; font-size: 15px !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body:not(#f1):not(#f2):not(#f3):not(#f9) #mkroom > .mkmain .mkbar .mksearch { display: block !important; margin: 0 6px 8px !important; width: calc(100% - 12px) !important; height: 36px !important; background: #fff !important; border: 1px solid #14171c !important; border-radius: 0 !important; padding: 0 10px !important; font-size: 15px !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) body:not(#f1):not(#f2):not(#f3):not(#f9) #mkroom > .mkmain .mkbar { padding: 0 !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body:not(#f1):not(#f2):not(#f3):not(#f9) #mkroom > .mkmain .mkbar .mkfrow { padding: 6px 6px !important; gap: 6px !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body:not(#f1):not(#f2):not(#f3):not(#f9) #mkroom > .mkmain .mkbar .mkfrow .mkfsp { flex: 1 1 auto !important; }
@@ -3683,7 +3683,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) table.sbt:not(.mkteam):not(.mkt
 body:not(#t12):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) table.sbt tr.tot td:not(.kexp):not(.kneut), body:not(#t12):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) table.sbt tr.tot th, body:not(#t12):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) table.sbt tr.tot td[style] { background: var(--nvf, var(--nv, #13294b)) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
 body:not(#t12):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) table.sbt tr.tot td .sblab, body:not(#t12):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) table.sbt tr.tot td b, body:not(#t12):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) table.sbt tr.tot td a { color: #fff !important; -webkit-text-fill-color: #fff !important; }
 /* Leave-the-draft-room buttons: all white pills */
-#mkroom:not(#_#_#_#_#_#_#_#_._._._) .mksetwin.mkleave .mkleaveacts .btn, #mkroom:not(#_#_#_#_#_#_#_#_._._._) .mksetwin.mkleave .mkleaveacts .btn.primary { border-radius: 999px !important; background: #fff !important; color: var(--tk, #111) !important; border: 1.5px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: none !important; -webkit-text-fill-color: var(--tk, #111) !important; }
+#mkroom:not(#_#_#_#_#_#_#_#_._._._) .mksetwin.mkleave .mkleaveacts .btn, #mkroom:not(#_#_#_#_#_#_#_#_._._._) .mksetwin.mkleave .mkleaveacts .btn.primary { border-radius: 999px !important; background: #fff !important; color: var(--tk, #111) !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: none !important; -webkit-text-fill-color: var(--tk, #111) !important; }
 /* chips row: the line goes below it, not above; totals rows light blue */
 #xboard:not(#_#_#_#_#_#_#_#_._._._._._) .pgbar3 > .pgchiprow { border-top: 0 !important; padding-top: 0 !important; border-bottom: 1px solid var(--phsep, #0c2340) !important; padding-bottom: 8px !important; margin-bottom: 8px !important; }
 table.sbt:not(#_#_#_._._._._._._._._._) tr.tot td:not(.kexp):not(.kneut), table.sbt:not(#_#_#_._._._._._._._._._) tr.tot th, table.sbt:not(#_#_#_._._._._._._._._._) tr.tot td[style] { background: var(--band2, #7bafd4) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
@@ -3698,18 +3698,18 @@ table.sbt:not(#_#_#_._._._._._._._._._) tr.tot td:not(.kexp):not(.kneut), table.
 #mkroom:not(#_#_#_#_#_#_#_#_._._._._._) .mksetpane { display: flex; flex-direction: column; gap: 10px; padding: 12px; box-sizing: border-box; }
 #mkroom:not(#_#_#_#_#_#_#_#_._._._._._) .mksetpane .mksetpt { margin: 0; font-size: 18px; }
 #mkroom:not(#_#_#_#_#_#_#_#_._._._._._) .mksetpane .mkleaveacts { display: grid !important; grid-template-columns: 1fr !important; gap: 10px !important; margin-top: 8px !important; }
-#mkroom:not(#_#_#_#_#_#_#_#_._._._._._) .mksetpane .mkleaveacts .btn { width: 100% !important; height: 46px !important; background: #fff !important; color: var(--tk, #111) !important; border: 1.5px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: none !important; -webkit-text-fill-color: var(--tk, #111) !important; }
+#mkroom:not(#_#_#_#_#_#_#_#_._._._._._) .mksetpane .mkleaveacts .btn { width: 100% !important; height: 46px !important; background: #fff !important; color: var(--tk, #111) !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: none !important; -webkit-text-fill-color: var(--tk, #111) !important; }
 /* filter row buttons in the Skip / Offer +1 style */
 #mkroom:not(#_#_#_#_#_#_#_#_._._._._._) .mkfrow .mkfbtn, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._) .mkfrow .mkfsearch { background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #d8dde4 !important; border-radius: 8px !important; font: 600 14px var(--body) !important; box-shadow: none !important; padding: 0 12px !important; }
 #mkroom:not(#_#_#_#_#_#_#_#_._._._._._) .mkfrow .mkfsearch svg { color: var(--tk, #14171c) !important; stroke: var(--tk, #14171c) !important; }
 /* soft buttons and boxes across the mock draft room */
-#mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkc, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mktbar, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkauc, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkmain .mkbar, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkmain .mklist, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkmain .mkside, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkboardsw, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mksetwin, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkset { border-radius: 16px !important; border: 1px solid #d8dde4 !important; box-shadow: 0 2px 10px rgba(19,41,75,.10) !important; }
+#mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkc, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mktbar, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkauc, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkmain .mkbar, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkmain .mklist, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkmain .mkside, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkboardsw, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mksetwin, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkset { border-radius: 16px !important; border: 1px solid #d8dde4 !important; box-shadow: none !important; }
 #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .btn, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) button.mkdraft, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkqpill, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkstar, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkskip, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkfbtn, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkfsearch, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .segbtn, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mknum, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mksel, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) input, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) select { border-radius: 12px !important; border-color: #d8dde4 !important; }
-#mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .btn:not(.mkskip):not(.mkpause), #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkfbtn, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkfsearch { box-shadow: 0 1px 4px rgba(19,41,75,.12) !important; }
+#mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .btn:not(.mkskip):not(.mkpause), #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkfbtn, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkfsearch { box-shadow: none !important; }
 #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkact .mkdraft, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkqpill, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mksetpane .mkleaveacts .btn, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mksetwin .btn, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkboardsw .segbtn { border-radius: 999px !important; }
 #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkx { border-radius: 12px !important; border-color: #d8dde4 !important; }
 #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mktop, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mktop.mkc, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mktbar { border-radius: 16px !important; }
-#mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkresume, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mktop .mkresume, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mktop .btn { background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #d8dde4 !important; border-radius: 12px !important; box-shadow: 0 1px 4px rgba(19,41,75,.12) !important; font: 600 14px var(--body) !important; }
+#mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mkresume, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mktop .mkresume, #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mktop .btn { background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #d8dde4 !important; border-radius: 12px !important; box-shadow: none !important; font: 600 14px var(--body) !important; }
 #mkroom:not(#_#_#_#_#_#_#_#_._._._._._._) .mknav { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
 /* soft edges on the top box and the nomination / bid box */
 #mkroom:not(#w2):not(#w3):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._._._) > .mktop.mktbar { border-radius: 16px 16px 0 0 !important; }
@@ -3741,16 +3741,16 @@ body.mkroomon:not(#_#_#_#_#_#_#_#_#_._._._._._._._) .ddmenu { overflow-y: auto !
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._) body:not(#t12) #mkroom > .mknav { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; border-top: 0 !important; box-shadow: none !important; justify-items: stretch !important; width: 100% !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._) body:not(#t12) #mkroom > .mknav { padding-top: 6px !important; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important; height: auto !important; min-height: 66px !important; }
 /* Mock draft home / setup buttons in the soft style */
-body:not(#s2):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #pitchboard .mkpagebtns .btn, body:not(#s2):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #pitchboard .mkset .btn, body:not(#s2):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #pitchboard .mkcard .btn, body:not(#s2):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #pitchboard .mkhist .btn { background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #d8dde4 !important; border-radius: 12px !important; box-shadow: 0 1px 4px rgba(19,41,75,.12) !important; font: 600 15px var(--body) !important; padding: 0 16px !important; min-height: 44px !important; height: auto !important; }
+body:not(#s2):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #pitchboard .mkpagebtns .btn, body:not(#s2):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #pitchboard .mkset .btn, body:not(#s2):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #pitchboard .mkcard .btn, body:not(#s2):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #pitchboard .mkhist .btn { background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #d8dde4 !important; border-radius: 12px !important; box-shadow: none !important; font: 600 15px var(--body) !important; padding: 0 16px !important; min-height: 44px !important; height: auto !important; }
 /* spacing back: the top box is one soft box with air round it */
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#v1) #mkroom > .mktop:not(.mktbar) { margin: 8px 0 0 !important; padding: 10px 12px 2px !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body:not(#v1) #mkroom > .mktop.mktbar { margin: 0 0 10px !important; padding: 0 12px 12px !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) body:not(#w2):not(#w3) #mkroom > .mktop:not(.mktbar) { margin: 8px 9px 0 !important; border: 2px solid var(--nvl, var(--nv, #13294b)) !important; border-bottom: 0 !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) body:not(#w2):not(#w3) #mkroom > .mktop.mktbar { margin: 0 9px 10px !important; border: 2px solid var(--nvl, var(--nv, #13294b)) !important; border-top: 0 !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) body:not(#w2):not(#w3) #mkroom > .mktop:not(.mktbar) { margin: 8px 9px 0 !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; border-bottom: 0 !important; }
+:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) body:not(#w2):not(#w3) #mkroom > .mktop.mktbar { margin: 0 9px 10px !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; border-top: 0 !important; }
 /* the History page was hidden on phones by the old bid-history rule for .mkhist */
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body #pitchboard .mkset.mkhist, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) #pitchboard .mkset.mkhist { display: block !important; }
 /* History table in the draft board's table style; no iOS bounce */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) #pitchboard .mkhist .sbscroll, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) #pitchboard .mkhist .brscroll { border: 2px solid var(--nvl, var(--nv, #13294b)) !important; border-radius: 10px !important; background: #fff !important; box-shadow: none !important; overflow-x: auto !important; overscroll-behavior: none !important; -webkit-overflow-scrolling: auto !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) #pitchboard .mkhist .sbscroll, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) #pitchboard .mkhist .brscroll { border: 1px solid var(--nvl, var(--nv, #13294b)) !important; border-radius: 10px !important; background: #fff !important; box-shadow: none !important; overflow-x: auto !important; overscroll-behavior: none !important; -webkit-overflow-scrolling: auto !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) #pitchboard .mkhist table.mkhtable { border-collapse: collapse !important; width: 100% !important; background: #fff !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) #pitchboard .mkhist table.mkhtable thead th { background: #fff !important; color: #6b7380 !important; -webkit-text-fill-color: #6b7380 !important; font: 600 11px var(--body) !important; letter-spacing: .06em !important; text-transform: uppercase !important; border: 0 !important; border-bottom: 1px solid #e2e5ea !important; padding: 10px 12px !important; text-align: left !important; white-space: nowrap !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) #pitchboard .mkhist table.mkhtable tbody td { background: #fff !important; border: 0 !important; border-bottom: 1px solid #e2e5ea !important; padding: 12px !important; color: var(--tk, #14171c) !important; font: 500 13px var(--body) !important; white-space: nowrap !important; text-align: left !important; }
@@ -3764,9 +3764,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) #pitchboa
 /* History action cells: banded like the rest, Rename / Delete as pills */
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #pitchboard .mkhist table.mkhtable tbody td.mkhact, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #pitchboard .mkhist table.mkhtable tbody td.mkhstar { display: table-cell !important; background: #fff !important; vertical-align: middle !important; border: 0 !important; border-bottom: 1px solid #e2e5ea !important; box-shadow: none !important; white-space: nowrap !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #pitchboard .mkhist table.mkhtable tbody tr:nth-child(even) td.mkhact, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #pitchboard .mkhist table.mkhtable tbody tr:nth-child(even) td.mkhstar { background: var(--rowband) !important; }
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #pitchboard .mkhist table.mkhtable td.mkhact .linkbtn { display: inline-block !important; background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #d8dde4 !important; border-radius: 999px !important; box-shadow: 0 1px 3px rgba(19,41,75,.12) !important; padding: 7px 16px !important; margin: 0 8px 0 0 !important; font: 600 13px var(--body) !important; text-decoration: none !important; border-bottom: 1px solid #d8dde4 !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #pitchboard .mkhist table.mkhtable td.mkhact .linkbtn { display: inline-block !important; background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #d8dde4 !important; border-radius: 999px !important; box-shadow: none !important; padding: 7px 16px !important; margin: 0 8px 0 0 !important; font: 600 13px var(--body) !important; text-decoration: none !important; border-bottom: 1px solid #d8dde4 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #pitchboard .mkhist table.mkhtable td.mkhstar .linkbtn { background: transparent !important; border: 0 !important; box-shadow: none !important; }
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #pitchboard .mkhist table.mkhtable td.mkhstar .linkbtn.mkpinbtn { display: inline-block !important; background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #d8dde4 !important; border-radius: 999px !important; box-shadow: 0 1px 3px rgba(19,41,75,.12) !important; font: 600 13px var(--body) !important; text-decoration: none !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #pitchboard .mkhist table.mkhtable td.mkhstar .linkbtn.mkpinbtn { display: inline-block !important; background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #d8dde4 !important; border-radius: 999px !important; box-shadow: none !important; font: 600 13px var(--body) !important; text-decoration: none !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #pitchboard .mkhist table.mkhtable td.mkhstar .linkbtn.mkpinbtn[title^="Unpin"] { background: var(--nvf, var(--nv, #13294b)) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkhist table.mkhtable thead th:last-child, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkhist table.mkhtable tbody td.mkhstar { text-align: center !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkhist table.mkhtable td.mkhstar .linkbtn.mkpinbtn { min-width: 96px !important; text-align: center !important; padding: 7px 0 !important; }
@@ -3779,14 +3779,14 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) #pitc
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) #pitchboard .mkset.mkhist .sbscroll.mkhpin { flex: 0 0 28% !important; max-height: none !important; min-height: 0 !important; margin-bottom: 0 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) #pitchboard .mkset.mkhist .sbscroll.mkhrest { flex: 1 1 0 !important; max-height: none !important; min-height: 0 !important; }
 /* Mock draft setup controls and the page X in the soft style */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset .segbtn, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset .mkpill, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset .mknum, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset .mksel, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkxrow .mkhubx, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset select, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset input[type=number] { background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #d8dde4 !important; border-radius: 12px !important; box-shadow: 0 1px 4px rgba(19,41,75,.12) !important; font: 600 15px var(--body) !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset .segbtn, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset .mkpill, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset .mknum, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset .mksel, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkxrow .mkhubx, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset select, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset input[type=number] { background: #fff !important; color: var(--tk, #14171c) !important; -webkit-text-fill-color: var(--tk, #14171c) !important; border: 1px solid #d8dde4 !important; border-radius: 12px !important; box-shadow: none !important; font: 600 15px var(--body) !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset .seg { background: transparent !important; border: 0 !important; box-shadow: none !important; gap: 8px !important; padding: 0 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset .segbtn[aria-pressed="true"], body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkset .mkpill[aria-pressed="true"] { background: var(--nvf, var(--nv, #13294b)) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pitchboard .mkxrow .mkhubx { width: 40px !important; height: 40px !important; padding: 0 !important; font-size: 20px !important; }
 /* Bio box: navy border */
-body:not(#l5):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(#xboard, #modal) section.pbinfo:not(.pbplay) { border: 2px solid var(--nvl, var(--nv, #13294b)) !important; }
+body:not(#l5):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(#xboard, #modal) section.pbinfo:not(.pbplay) { border: 1px solid var(--nvl, var(--nv, #13294b)) !important; }
 /* Playing time box: navy border like the Bio box */
-body:not(#m0):not(#m1):not(#m2):not(#m3):not(#m6):not(#m10):not(#m11):not(#m12):not(#m13):not(#m15):not(#m16):not(#m19):not(#m24):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(#xboard, #modal) section.pbinfo.pbplay { border: 2px solid var(--nvl, var(--nv, #13294b)) !important; }
+body:not(#m0):not(#m1):not(#m2):not(#m3):not(#m6):not(#m10):not(#m11):not(#m12):not(#m13):not(#m15):not(#m16):not(#m19):not(#m24):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(#xboard, #modal) section.pbinfo.pbplay { border: 1px solid var(--nvl, var(--nv, #13294b)) !important; }
 /* Mock draft page: no outer card lines */
 body[data-mode="mock"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(main.wrap, #pitchboard, #pitchboard > .mkset, #pitchboard .mkcard, .mkset.mkcard) { border: 0 !important; box-shadow: none !important; background: transparent !important; outline: 0 !important; }
 /* Draft room on a wide screen: the draft board two thirds, My team the right third */
@@ -3805,11 +3805,11 @@ body:not(#w2):not(#w3):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#
 body:not(#w2):not(#w3):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) #mkroom.mksplit.mksplit > .mknav { grid-column: 1 / -1 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) #mkroom.mksplit.mksplit { padding-left: 9px !important; padding-right: 9px !important; box-sizing: border-box !important; }
 /* leading bid: the Offer +1 button fades into the green box */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) #mkroom .mkauc.win .mkstep, :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) body #mkroom > .mkauc.win .mkstep { background: rgba(255,255,255,.22) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.55) !important; border-color: rgba(255,255,255,.55) !important; opacity: 1 !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) #mkroom .mkauc.win .mkstep, :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) body #mkroom > .mkauc.win .mkstep { background: rgba(255,255,255,.22) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.55) !important; border-color: rgba(255,255,255,.55) !important; opacity: 1 !important; }
 /* Fantasy boxes: soft edges, navy borders */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) .fanttile { border-radius: 12px !important; border: 2px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: 0 1px 4px rgba(19,41,75,.12) !important; background: #fff !important; overflow: hidden !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) .fanttile { border-radius: 12px !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: none !important; background: #fff !important; overflow: hidden !important; }
 /* Draft room header boxes and the fantasy tiles' heat value: the fantasy boxes' soft navy style */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #mkroom .mkpk { border-radius: 12px !important; border: 2px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: 0 1px 4px rgba(19,41,75,.12) !important; background: #fff !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #mkroom .mkpk { border-radius: 12px !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: none !important; background: #fff !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #mkroom .mkpk.me { background: #eef5fb !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #mkroom .mkpk.now { border-color: #c8102e !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) .fanttile b { display: inline-block; border-radius: 6px !important; padding: 0 6px; margin-left: -6px; }
@@ -3818,7 +3818,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #mkroom .mk
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #mkroom .mkfrow .mkfsearch { width: 56px !important; padding: 0 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #mkroom .mkfrow .mkfsearch svg { width: 22px !important; height: 22px !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #mkroom .mktop { position: relative; }
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #mkroom .mkpzb { position: absolute; top: 10px; right: 12px; z-index: 2; height: 34px; padding: 0 16px; border-radius: 12px !important; border: 2px solid var(--nvl, var(--nv, #13294b)) !important; background: #fff !important; color: var(--nv, #13294b) !important; font: 700 15px var(--body); box-shadow: 0 1px 4px rgba(19,41,75,.12); }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #mkroom .mkpzb { position: absolute; top: 10px; right: 12px; z-index: 2; height: 34px; padding: 0 16px; border-radius: 12px !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; background: #fff !important; color: var(--nv, #13294b) !important; font: 700 15px var(--body); box-shadow: none; }
 body:not(#_#_#_#_#_#_._._._._._._._._._._._._._._) #mkroom .mktop .mkwhat { padding-right: 104px !important; box-sizing: border-box; }
 /* no double-tap zoom */
 html, body, button, a, input, select, label, #mkroom:not(#_#_._._._._._._._._._._._._._._), #mkroom:not(#_#_._._._._._._._._._._._._._._) * { touch-action: manipulation; }
@@ -3826,7 +3826,7 @@ body:not(#_#_#_#_#_#_._._._._._._._._._._._._._._) #mkroom .mklistw, body:not(#_
 body:not(#w2):not(#w3):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._._._._) #mkroom:not(#w2):not(#w3) .mklistw { background: transparent !important; border-color: transparent !important; box-shadow: none !important; }
 /* Draft room: My team / Teams tables end inside the window, soft navy edges */
 body:not(#v1):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkside.mkfix { padding-bottom: 14px !important; box-sizing: border-box; }
-body:not(#v1):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkside.mkfix .mkscroll, body:not(#v1):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkside.mkfix .mkboardw { border: 2px solid var(--nvl, var(--nv, #13294b)) !important; border-radius: 14px !important; background: #fff !important; overflow: auto !important; margin: 0 6px !important; box-shadow: none !important; }
+body:not(#v1):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkside.mkfix .mkscroll, body:not(#v1):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkside.mkfix .mkboardw { border: 1px solid var(--nvl, var(--nv, #13294b)) !important; border-radius: 14px !important; background: #fff !important; overflow: auto !important; margin: 0 6px !important; box-shadow: none !important; }
 body:not(#v1):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkside.mkfix .mkscroll table, body:not(#v1):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkside.mkfix .mkscroll .sbt { border: 0 !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkside.mkfix .mkscroll :is(td, th):first-child { border-left: 0 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkside.mkfix .mkscroll :is(td, th):last-child { border-right: 0 !important; }
@@ -3834,7 +3834,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkside.mkfix .mkscro
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkside.mkfix .mkscroll tbody tr:last-child :is(td, th) { border-bottom: 0 !important; }
 /* Draft board: a soft-edged box for every pick, ESPN's way */
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkboard { grid-template-columns: repeat(var(--n), 108px) !important; gap: 6px !important; padding: 8px !important; font-size: 12px; }
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkboard .mkbc { border: 2px solid #c9d2de !important; border-radius: 12px !important; padding: 6px 8px !important; background: #fff; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkboard .mkbc { border: 1px solid #c9d2de !important; border-radius: 12px !important; padding: 6px 8px !important; background: #fff; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkboard .mkbc.full { border-color: var(--pc, #13294b) !important; background: color-mix(in srgb, var(--pc, #13294b) 14%, #fff); }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkboard .mkbc.now { border-color: #c8102e !important; background: #fff; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkboard .mkbc .mkbn { color: #5d6d7e; font-size: 11px; }
@@ -3895,7 +3895,7 @@ body:not(#v1):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._
 body:not(#w2):not(#w3):not(#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._._._._) #mkroom .mksub { display: flex !important; flex-wrap: wrap; align-items: center; gap: 3px 4px; }
 body:not(#w2):not(#w3):not(#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mksub .mkptag { margin: 0 !important; }
 /* the player popup's x is the soft button */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #xboard.xpop .xpopx, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #xboard.xpop .pgx { border-radius: 12px !important; border: 2px solid var(--nvl, var(--nv, #13294b)) !important; background: #fff !important; background-color: #fff !important; color: var(--nv, #13294b) !important; -webkit-text-fill-color: var(--nv, #13294b) !important; box-shadow: 0 1px 4px rgba(19,41,75,.12) !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #xboard.xpop .xpopx, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #xboard.xpop .pgx { border-radius: 12px !important; border: 1px solid var(--nvl, var(--nv, #13294b)) !important; background: #fff !important; background-color: #fff !important; color: var(--nv, #13294b) !important; -webkit-text-fill-color: var(--nv, #13294b) !important; box-shadow: none !important; }
 /* the platoon flag on a mock-draft row: the playing-time box's red chip */
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._._._._) #mkroom .mkplat { display: inline-block; margin-left: 2px; padding: 1px 6px; border-radius: 8px !important; background: #c8102e !important; color: #fff !important; -webkit-text-fill-color: #fff !important; font: 700 10px var(--body); letter-spacing: .02em; line-height: 1.4; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom.mksplit.mksplit > .mktop .mkwhat, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom.mksplit.mksplit > .mktop .mkbtns { display: none !important; }
@@ -3909,7 +3909,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom.mksplit.mksplit
 body:not(#m0):not(#m1):not(#m2):not(#m3):not(#m6):not(#m10):not(#m11):not(#m12):not(#m13):not(#m15):not(#m16):not(#m19):not(#m24):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) #mkroom.mksplit.mksplit > .mkauc.mknomsn { margin-top: 0 !important; translate: none !important; }
 body:not(#m0):not(#m1):not(#m2):not(#m3):not(#m6):not(#m10):not(#m11):not(#m12):not(#m13):not(#m15):not(#m16):not(#m19):not(#m24):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) #mkroom.mksplit.mksplit > .mktop.mkc { margin-bottom: 0 !important; translate: none !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) #mkroom.mksplit.mksplit > .mkauc.mknomsn { margin-top: -10px !important; }
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom.mksplit.mksplit > .mktop.mkc { translate: -9px 0 !important; border-bottom: 2px solid var(--nvl, var(--nv, #13294b)) !important; border-bottom-left-radius: 20px !important; border-bottom-right-radius: 20px !important; box-shadow: none !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom.mksplit.mksplit > .mktop.mkc { translate: -9px 0 !important; border-bottom: 1px solid var(--nvl, var(--nv, #13294b)) !important; border-bottom-left-radius: 20px !important; border-bottom-right-radius: 20px !important; box-shadow: none !important; }
 body:not(#l5):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom.mksplit.mksplit > .mkauc { margin-top: -10px !important; translate: none !important; }
 body:not(#h2):not(#h3):not(#h4):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) #mkroom.mksplit.mksplit > .mktop.mkc { min-height: 78px !important; padding: 6px 16px !important; }
 body:not(#h2):not(#h3):not(#h4):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._._) #mkroom.mksplit.mksplit { padding-top: 10px !important; }
@@ -3921,16 +3921,16 @@ body:not(#h2):not(#h3):not(#h4):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_
 /* Movers: light blue column names, only the section breaks as lines */
 :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt thead th { background: var(--band2, #7bafd4) !important; background-color: var(--band2, #7bafd4) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border: 0 !important; }
 :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt tbody td { border: 0 !important; }
-:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt thead th.ge, :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt tbody td.ge { border-right: 2px solid var(--nvl, var(--nv, #13294b)) !important; }
+:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt thead th.ge, :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt tbody td.ge { border-right: 1px solid var(--nvl, var(--nv, #13294b)) !important; }
 :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt thead th.ge { border-right-color: #fff !important; }
-:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt thead th.f3, :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt tbody td.f3 { border-right: 2px solid var(--nvl, var(--nv, #13294b)) !important; }
+:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt thead th.f3, :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt tbody td.f3 { border-right: 1px solid var(--nvl, var(--nv, #13294b)) !important; }
 /* mock draft: the same gaps on every tab of a wide room, and club buttons centred */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #mkroom.mkwd > .mktop.mkc { margin: 8px 0 10px 0 !important; translate: none !important; min-height: 78px !important; box-sizing: border-box !important; border-bottom: 2px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: none !important; overflow: visible !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #mkroom.mkwd > .mktop.mkc { margin: 8px 0 10px 0 !important; translate: none !important; min-height: 78px !important; box-sizing: border-box !important; border-bottom: 1px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: none !important; overflow: visible !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #mkroom.mkwd > .mkauc { margin: 0 0 10px 0 !important; translate: none !important; box-sizing: border-box !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #mkroom.mkwd:not(.mksplit.mksplit) > .mkmain { margin-top: 0 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #mkroom .mkbt { display: inline-flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; padding: 0 14px !important; text-indent: 0 !important; letter-spacing: 0 !important; line-height: 1 !important; min-height: 36px; }
 :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead, :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead tr, :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead th, :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead tr.over th { background: var(--band2, #7bafd4) !important; background-color: var(--band2, #7bafd4) !important; background-image: none !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
-:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead th.ge { border-right: 2px solid #fff !important; }
+:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead th.ge { border-right: 1px solid #fff !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead th:not(.ge) { border-right: 0 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom.mkwd > .mktop.mkc, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom.mkwd > .mkauc { margin-left: 9px !important; margin-right: 9px !important; width: calc(100% - 18px) !important; max-width: calc(100% - 18px) !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom.mkwd > .mktop.mkc .mkwhat, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom.mkwd > .mktop.mkc .mkbtns { display: none !important; }
@@ -3964,10 +3964,10 @@ body.mkhubon:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#
 body.mkhubon:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) main.wrap :is(*, *::before, *::after) { border-radius: 0 !important; }
 body.mkhubon:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkxrow { z-index: 5; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._._._._._) #mkroom :is(*, *::before, *::after) { border-radius: 0 !important; }
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom :is(.mktop, .mklist, .mkpk, .mkside, .mknav, .mksetwin, .mkpzb) { box-shadow: 0 2px 8px rgba(0, 0, 0, .16), 0 1px 2px rgba(0, 0, 0, .12) !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom :is(.mktop, .mklist, .mkpk, .mkside, .mknav, .mksetwin, .mkpzb) { box-shadow: none !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mkroom .mkbar { border: 0 !important; background: transparent !important; box-shadow: none !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .siteconf { position: fixed; inset: 0; z-index: 200; background: rgba(0, 0, 0, .45); display: flex; align-items: center; justify-content: center; padding: 16px; }
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .siteconf .siteconfwin { width: min(420px, 100%); background: var(--surface); color: var(--ink); border: 1px solid var(--outline, #111); border-radius: 0 !important; box-shadow: 0 6px 24px rgba(0, 0, 0, .3); }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .siteconf .siteconfwin { width: min(420px, 100%); background: var(--surface); color: var(--ink); border: 1px solid var(--outline, #111); border-radius: 0 !important; box-shadow: none; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .siteconf .siteconfhd { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 14px 14px 6px; font: 700 19px/1.25 var(--display, var(--body)); }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .siteconf .siteconfacts { display: flex; gap: 10px; justify-content: flex-end; padding: 14px; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .siteconf :is(button, .btn) { border-radius: 0 !important; min-height: 40px; padding: 0 16px; }
@@ -3980,12 +3980,12 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._)
 body:not(#f1):not(#f2):not(#f3):not(#f9):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) :is(#mkroom, body.mkhubon main.wrap, .siteconf) :is(*, button, input, select, textarea) { font-family: var(--display) !important; }
 /* The room's bottom tabs: names only, as short as possible */
 /* The filters row boxed again */
-body:not(#m0):not(#m1):not(#m2):not(#m3):not(#m6):not(#m10):not(#m11):not(#m12):not(#m13):not(#m15):not(#m16):not(#m19):not(#m24):not(#m45):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) #mkroom .mkbar { border: 2px solid var(--nvl, var(--nv, #13294b)) !important; background: var(--pp, #fcfbf8) !important; padding: 6px !important; box-shadow: 0 2px 8px rgba(0,0,0,.16), 0 1px 2px rgba(0,0,0,.12) !important; }
+body:not(#m0):not(#m1):not(#m2):not(#m3):not(#m6):not(#m10):not(#m11):not(#m12):not(#m13):not(#m15):not(#m16):not(#m19):not(#m24):not(#m45):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) #mkroom .mkbar { border: 1px solid var(--nvl, var(--nv, #13294b)) !important; background: var(--pp, #fcfbf8) !important; padding: 6px !important; box-shadow: none !important; }
 /* The draft room's top box: no cream strip under it; Start now sits where Pause does; one height before and after the draft starts. */
 body:not(#t12):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) #mkroom > .mktop.mktbar { display: none !important; }
 body:not(#t12):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) #mkroom > .mktop.mkesp:not(.mktbar) { height: 77px !important; min-height: 77px !important; max-height: 77px !important; box-sizing: border-box !important; overflow: hidden !important; position: relative !important; }
 /* Draft room: every box shares one side margin; top box has its bottom border */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) #mkroom > .mktop.mkesp:not(.mktbar) { border-bottom: 2px solid #12284d !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) #mkroom > .mktop.mkesp:not(.mktbar) { border-bottom: 1px solid #12284d !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) #mkroom > *:not(.mknav):not(.mkroombg):not(.mkx):not([hidden]):not(.mktbar) { margin-left: 10px !important; margin-right: 10px !important; width: auto !important; max-width: none !important; box-sizing: border-box !important; }
 body:not(#t12):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) #mkroom > .mknav .mknavb { height: 76px !important; font-size: 16px !important; }
 /* Mock room, 10 Dec 2026: tabs 76px again, a gap under the top box, the budget always in the top box */
@@ -4031,7 +4031,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._.
 /* the money line not bold */
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) #mkroom > .mktop.mkesp:not(.mktbar) :is(.mkbline, .mkbline b) { font-weight: 400 !important; }
 /* your nomination keeps the box's outline */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom .mkauc.mkmyturn { border: 2px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: 0 2px 10px rgba(19,41,75,.1) !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom .mkauc.mkmyturn { border: 1px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: none !important; }
 /* every draft board box one size, the smaller one */
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom .mkboard { grid-template-rows: auto !important; grid-auto-rows: 52px !important; align-content: start !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom .mkboard .mkbc { height: 52px !important; min-height: 0 !important; max-height: 52px !important; overflow: hidden !important; box-sizing: border-box !important; padding-top: 3px !important; padding-bottom: 3px !important; justify-content: flex-start !important; gap: 0 !important; }
@@ -4073,7 +4073,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mk
 #mkroom.mkwd:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) > .mktop .mkpzb { position: absolute !important; right: 12px !important; top: 50% !important; transform: translateY(-50%) !important; }
 #mkroom.mkwd:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkside.mkrightcol { border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; }
 #mkroom.mkwd:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkside.mkrightcol > .mkpane { border: 0 !important; box-shadow: none !important; background: transparent !important; padding: 0 !important; gap: 10px !important; }
-#mkroom.mkwd:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkrightcol .mkboardsw { border: 2px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: 0 2px 8px rgba(0,0,0,.14) !important; padding: 8px !important; margin: 0 !important; box-sizing: border-box !important; background: var(--surface, #fff) !important; }
+#mkroom.mkwd:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkrightcol .mkboardsw { border: 1px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: none !important; padding: 8px !important; margin: 0 !important; box-sizing: border-box !important; background: var(--surface, #fff) !important; }
 #mkroom.mkwd:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkrightcol .mkscroll { margin: 0 !important; flex: 1 1 auto !important; }
 #mkroom.mkwd:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) { row-gap: 0 !important; }
 #mkroom.mkwd:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) > .mktop.mkesp { margin-bottom: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; }
@@ -4109,11 +4109,11 @@ body.xpopon:not(.mkroomon):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#
 :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body .pbboxrow > * { margin-top: 0 !important; margin-bottom: 0 !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body .pbboxrow + .sblock { margin-top: 0 !important; padding-top: 40px !important; }
 /* Navy popup: Year / Level / Filters joined by navy lines, a shadow on the bar and the ×. */
-:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body:not(.mkroomon) #xboard.xpop .pgctl { box-shadow: 0 3px 10px rgba(0,0,0,.45) !important; border: 0 !important; }
+:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body:not(.mkroomon) #xboard.xpop .pgctl { box-shadow: none !important; border: 0 !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) body:not(.mkroomon) #xboard.xpop .pgctl > .pgcell + .pgcell { border-left: 1px solid var(--nvl, var(--nv, #0c2340)) !important; }
-:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body:not(.mkroomon) #xboard.xpop .pgx, :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body:not(.mkroomon) #xboard.xpop .xpopx { box-shadow: 0 3px 10px rgba(0,0,0,.45) !important; border: 0 !important; }
+:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body:not(.mkroomon) #xboard.xpop .pgx, :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body:not(.mkroomon) #xboard.xpop .xpopx { box-shadow: none !important; border: 0 !important; }
 /* Every table's box carries a soft shadow again. */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) .pbinfo { filter: drop-shadow(0 2px 6px rgba(12,35,64,.18)) drop-shadow(0 1px 2px rgba(12,35,64,.12)); }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) .pbinfo { filter: none; }
 /* filter chips keep their dark text in the navy desktop popup */
 :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) body #xboard.xpop .pgbar :is(.fchip, .fchip *, .pgchiprow *):not(.pgchiprow) { color: var(--tk, #111) !important; }
 /* the phone's bottom bar scrolls sideways when its tabs don't fit */
@@ -4128,9 +4128,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._.
 /* Mock draft home with no draft: "Mock draft" at the left */
 .mkset.mkhome0:not(._._._._._._) { display: flex; flex-direction: column; min-height: calc(var(--appvh, 100dvh) - var(--header-h, 0px) - var(--pbar-h, 0px) - 60px); background: transparent; border: 0; box-shadow: none; }
 .mkset.mkhome0:not(._._._._._._) > .mkpagebtns { display: flex; flex-direction: row; gap: 12px; width: min(520px, 100%); }
-.mkset.mkhome0:not(._._._._._._) > .mkpagebtns > .btn { flex: 1; border: 1.5px solid var(--outline, #111) !important; box-shadow: 0 3px 10px rgba(12,35,64,.22), 0 1px 3px rgba(12,35,64,.18) !important; font-size: 20px; padding: 14px; border-radius: 0; }
+.mkset.mkhome0:not(._._._._._._) > .mkpagebtns > .btn { flex: 1; border: 1px solid var(--outline, #111) !important; box-shadow: none !important; font-size: 20px; padding: 14px; border-radius: 0; }
 /* Mock draft home buttons: dark navy outline */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) #pitchboard .mkset.mkhome0 > .mkpagebtns > .btn { border: 2px solid var(--nvl, var(--nv, #0c2340)) !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) #pitchboard .mkset.mkhome0 > .mkpagebtns > .btn { border: 1px solid var(--nvl, var(--nv, #0c2340)) !important; }
 /* Mock draft Trends */
 .mktrends .mktrbar { margin: 8px 0 10px; }
 .mktrends .pgline { margin: 0 0 8px; padding-bottom: 6px; border-bottom: 3px solid #c8102e; font-size: 14px; }
@@ -4158,7 +4158,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._.
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkset.mkcard .mkh { text-align: center !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkset.mkcard > .note { text-align: center !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkset.mkcard .mkpagebtns { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; gap: 14px !important; width: 100% !important; margin: 18px auto 0 !important; }
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkset.mkcard .mkpagebtns > .btn { width: min(320px, 100%) !important; min-height: 50px !important; margin: 0 !important; justify-content: center !important; text-align: center !important; box-shadow: 0 4px 12px rgba(12,35,64,.28), 0 1px 3px rgba(12,35,64,.22) !important; }
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkset.mkcard .mkpagebtns > .btn { width: min(320px, 100%) !important; min-height: 50px !important; margin: 0 !important; justify-content: center !important; text-align: center !important; box-shadow: none !important; }
 /* The card tabs' tables on a phone */
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body .btabbody .brscroll { width: fit-content !important; max-width: 100% !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body .btabbody .fantbox { padding: 12px !important; }
@@ -4237,12 +4237,10 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) .depthpage .dcell .dsub { color: var(--ink-2) !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #pitchboard .mkhist > .seg { flex: none !important; }
 /* one soft shadow on every table */
-:root:not([data-flat]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body :is(.sblock, .btabbody) :is(.sbscroll, .brscroll) { box-shadow: -1px 0 0 0 var(--xl, #1c1c1c), 1px 0 0 0 var(--xl, #1c1c1c), 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
-:root:not([data-flat]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body .mkhist :is(.sbscroll, .brscroll) { box-shadow: 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
+:root:not([data-flat]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body :is(.sblock, .btabbody) :is(.sbscroll, .brscroll) { box-shadow: -1px 0 0 0 var(--xl, #1c1c1c), 1px 0 0 0 var(--xl, #1c1c1c) !important; }
+:root:not([data-flat]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body .mkhist :is(.sbscroll, .brscroll) { box-shadow: none !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) .btabbody .rollbox:not(.stuffbox) { overflow: visible !important; }
 /* its table fills it to a pixel, so it cut the shadow off at the sides; .btabbody still holds anything wider */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) .sblock > .sbviews:has(+ .sbkind) { margin-bottom: 0 !important; }
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) .sblock > .sbviews + .sbkind { margin-top: 14px !important; }
 /* an opened draft in History: whole tables on a page that scrolls; the × stays at the top over the page's own ground */
 body.mkhubon.mkhone:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) #pitchboard { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; }
 body.mkhubon.mkhone:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) #pitchboard .mkset.mkhist { display: block !important; height: auto !important; max-height: none !important; overflow: visible !important; padding-bottom: 40px !important; }
@@ -4254,7 +4252,6 @@ body.mkhubon:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#
 body.mkhubon:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._) .mkhist tr.mkmine > td { color: var(--nv, #13294b) !important; -webkit-text-fill-color: var(--nv, #13294b) !important; }
 /* the green row is pale in the dark too */
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) .sblock > .sbhead + .sbviews { margin-top: 12px !important; }
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) .sblock > .sbkind { margin-bottom: 14px !important; }
 /* the review's fixes */
 /* a short page on a phone fills the screen with its own ground (the header's navy showed under it) */
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) body { min-height: 100dvh !important; }
@@ -4286,7 +4283,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #mkroom .mktable td.nm .pbname, #mkroom .sbt td .linkbtn, #mkroom .mkbh.me, #mkroom :is(.mkfbtn, .mkfreset, .mkfsearch), #mkroom .mkpanehd .mksel, #mkroom .mkboardsw .segbtn:not([aria-pressed="true"]), #pitchboard .mkhist table.mkhtable td :is(.linkbtn, a) { color: var(--nv, #13294b) !important; -webkit-text-fill-color: var(--nv, #13294b) !important; }
   #mkroom .sbt thead th { background: var(--nvf, var(--nv, #13294b)) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
   #mkroom .mkauc .mkaucp2 .mkstep, #mkroom .mksetwin .btn.mkpause { background: var(--hl, #7bafd4) !important; color: var(--nv, #13294b) !important; -webkit-text-fill-color: var(--nv, #13294b) !important; }
-  #mkroom .mkpk.now, #mkroom .mkboard .mkbc.now { border-color: var(--hl, #7bafd4) !important; box-shadow: inset 0 0 0 2px var(--hl, #7bafd4) !important; }
+  #mkroom .mkpk.now, #mkroom .mkboard .mkbc.now { border-color: var(--hl, #7bafd4) !important; box-shadow: inset 0 0 0 1px var(--hl, #7bafd4) !important; }
   #mkroom > .mknav { border-top-color: var(--nvl, var(--nv, #13294b)) !important; }
   #mkroom > .mknav > .mknavb[aria-current="page"] { color: var(--nv, #13294b) !important; box-shadow: inset 0 4px 0 var(--hl, #7bafd4) !important; }
   .mktrends .pgline { border-bottom-color: var(--hl, #7bafd4) !important; }
@@ -4388,7 +4385,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .fxbuild .rollhd { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; gap: 4px 12px !important; padding-left: 0 !important; }
   .fxbuild .rollhd .rollname { font: 700 21px/1.1 var(--display) !important; color: var(--ink) !important; margin-right: auto !important; }
   .fxbuild .rollhd .rollsub { font-size: 13px !important; color: var(--ink-2) !important; margin-left: 0 !important; }
-  .fxbuild .brscroll { width: fit-content !important; max-width: 100% !important; margin: 8px 0 14px !important; border: 0 !important; background: transparent !important; box-shadow: -1px 0 0 0 var(--xl), 1px 0 0 0 var(--xl), 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
+  .fxbuild .brscroll { width: fit-content !important; max-width: 100% !important; margin: 8px 0 14px !important; border: 0 !important; background: transparent !important; box-shadow: -1px 0 0 0 var(--xl), 1px 0 0 0 var(--xl) !important; }
   .fxbuild table.sbt.kbuild { width: auto !important; border-radius: 0 !important; background: transparent !important; font-size: 12.5px !important; }
   .fxbuild table.sbt.kbuild th { height: 30px !important; padding: 0 5px !important; text-align: center !important; font: 600 12.5px var(--body) !important; }
   .fxbuild table.sbt.kbuild td { border-radius: 0 !important; font-size: 12.5px !important; }
@@ -4425,7 +4422,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
      --tk what's typed in black elsewhere (the draft room), --hk the dark numbers on the pale heat colors, --nvl the edges that read --nv */
   :root[data-uni] { --hpap: #ffffff; --hink: var(--uid); --houl: var(--uo); --hmut: var(--uidm); --hh: var(--uh); --hh2: var(--uh2); --upale: var(--uband); --ui: var(--uid); --nvf: var(--uj); --pp: #ffffff; --hl: #ffffff; --paper: #ffffff !important; }
   :is(:root[data-scheme="cowboys"], .uniopt[data-k="cowboys"]) { --uj: #1f2a44; --uid: #1f2a44; --uid2: #414b62; --uidm: #5d6679; --uo: #1f2a44; --uo2: var(--nwi); --ust: #1f2a44; --ustd: var(--nwi); --usm: transparent; --usmw: #ffffff; --uh: #cfd4dd; --uh2: #b4bbc6; --uhov: #f3f4f7; --uband: #e8eff9; --uxl: #1f2a44; --ume: #e9ebf0; --ufew: #5d6679; --nwp: #ffffff; --nwi: #1f2a44; --nwf: var(--nwi); --nwft: var(--nwp); --nv: #1f2a44; --xl: #1f2a44 !important; --outline: #1f2a44 !important; --rowband: #e8eff9 !important; --delta-ink: #1f2a44 !important; }
-  :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --uj: #6ab6dc; --uid: #13294b; --uid2: #3a4a66; --uidm: #56647d; --uo: #17191c; --uo2: #17191c; --ust: #17191c; --ustd: #17191c; --usm: #6ab6dc; --usmw: #6ab6dc; --uh: #cfdce5; --uh2: #b3c6d2; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #17191c; --ume: #dcf0fa; --ufew: #56647d; --nwp: #ffffff; --nwi: #13294b; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #13294b; --tk: #13294b; --hk: #13294b; --nvl: #17191c; --xl: #13294b !important; --outline: #17191c !important; --rowband: #e9f5fb !important; --delta-ink: #13294b !important; }
+  :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --uj: #6ab6dc; --uid: #13294b; --uid2: #3a4a66; --uidm: #56647d; --uo: #13294b; --uo2: #13294b; --ust: #17191c; --ustd: #17191c; --usm: #6ab6dc; --usmw: #6ab6dc; --uh: #cfdce5; --uh2: #b3c6d2; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #13294b; --ume: #dcf0fa; --ufew: #56647d; --nwp: #ffffff; --nwi: #13294b; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #13294b; --tk: #13294b; --hk: #13294b; --nvl: #13294b; --xl: #13294b !important; --outline: #13294b !important; --rowband: #e9f5fb !important; --delta-ink: #13294b !important; }
   :is(:root[data-scheme="unc-alt"], .uniopt[data-k="unc-alt"]) { --uj: #6ab6dc; --uid: #2580b4; --uid2: #356f8f; --uidm: #4f7d96; --uo: transparent; --uo2: transparent; --ust: #6ab6dc; --ustd: #6ab6dc; --usm: transparent; --usmw: #ffffff; --uh: #d3e8f4; --uh2: #b9d9ea; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #cbe4f1; --ume: #dcf0fa; --ufew: #417fa3; --nwp: #ffffff; --nwi: #2580b4; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #2580b4; --tk: #2580b4; --hk: #13294b; --xl: #cbe4f1 !important; --outline: transparent !important; --rowband: #e9f5fb !important; --delta-ink: #2580b4 !important; }
   @media (prefers-color-scheme: dark) {
     :root[data-scheme="cowboys"]:not([data-theme="light"]) { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #2c3853 !important; --paper: #1f2a44 !important; --delta-ink: #ffffff !important; }
@@ -4437,12 +4434,13 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-alt"][data-theme="dark"] { --nwp: #0d1a22; --nwi: #ffffff; --hpap: #152630; --usmw: #152630; --hink: #ffffff; --hmut: #9db7c5; --hh: #29424f; --hh2: #3c5a6b; --upale: #1f3644; --xl: #2a4454 !important; --rowband: #1c323f !important; --paper: #152630 !important; --delta-ink: #ffffff !important; }
   :root[data-uni] body, :root[data-uni] main.wrap, :root[data-uni] #hub, :root[data-uni] #xboard, :root[data-uni] #pboard, :root[data-uni] #pitchboard { background: var(--nwp) !important; }
   /* what's picked on navy: white with navy type, the jersey's numbers */
-  :root[data-uni] body #colhead button.h[aria-sort], :root[data-uni] body :is(#xboard, #modal) .btabs :is(.btab.on, .btab[aria-selected="true"]) { background: #ffffff !important; color: var(--ui) !important; -webkit-text-fill-color: var(--ui) !important; box-shadow: inset 0 0 0 2px var(--uo) !important; }
+  :root[data-uni] body #colhead button.h[aria-sort], :root[data-uni] body :is(#xboard, #modal) .btabs :is(.btab.on, .btab[aria-selected="true"]) { background: #ffffff !important; color: var(--ui) !important; -webkit-text-fill-color: var(--ui) !important; box-shadow: inset 0 0 0 1px var(--uo) !important; }
+  :root[data-uni] body #colhead button.h[aria-sort] { box-shadow: none !important; }   /* the table's own lines are its frame */
   :root[data-uni] body :is(#xboard, #modal) .btabs .btab.on :is(b, span) { color: var(--ui) !important; }
   /* ... and on the white page it's navy with white type (Settings' tabs) */
   :root[data-uni] body #pboard .stabs .btab:is(.on, [aria-current]) { background: var(--nwf) !important; color: var(--nwft) !important; -webkit-text-fill-color: var(--nwft) !important; box-shadow: none !important; }
-  :root[data-uni] body .pnav .pbtn[aria-current] { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; box-shadow: inset 0 0 0 2px #ffffff !important; }
-  :root[data-uni] body .bpchip.safe { background: #ffffff !important; color: var(--ui) !important; box-shadow: inset 0 0 0 1.5px var(--uo) !important; }
+  :root[data-uni] body .pnav .pbtn[aria-current] { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; box-shadow: inset 0 0 0 1px #ffffff !important; }
+  :root[data-uni] body .bpchip.safe { background: #ffffff !important; color: var(--ui) !important; box-shadow: inset 0 0 0 1px var(--uo) !important; }
   /* the thin rules on navy are silver, the sleeve's edge */
   :root[data-uni] body table.sbt thead tr.over th { border-bottom: 1px solid var(--uh2) !important; }
   :root[data-uni] body #xboard .pbsum { border-top-color: var(--uh2) !important; }
@@ -4513,11 +4511,11 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body header.top .modes > a { color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body header.top .modes > a:hover { box-shadow: inset 0 -3px 0 var(--hh2) !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body header.top .modes > a[aria-current] { color: var(--hink) !important; box-shadow: inset 0 -5px 0 0 var(--houl) !important; }
-  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body header.top .gsearch input { background: var(--hpap) !important; color: var(--hink) !important; border: 1.5px solid var(--houl) !important; outline: 0 !important; box-shadow: none !important; }
+  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body header.top .gsearch input { background: var(--hpap) !important; color: var(--hink) !important; border: 1px solid var(--houl) !important; outline: 0 !important; box-shadow: none !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body header.top .pscancel { color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body .phtop :is(.phbtn, .phmark) { color: var(--hink) !important; filter: none !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body .phtop .phmark img { border-color: var(--houl) !important; }
-  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body .phtop .phthrua span.phthru { background: #ffffff !important; border: 1.5px solid var(--houl) !important; box-shadow: none !important; }
+  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body .phtop .phthrua span.phthru { background: #ffffff !important; border: 1px solid var(--houl) !important; box-shadow: none !important; }
   /* the phone's bottom bar */
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"])[data-view="mobile"] body .pbar { background: var(--pbarart, var(--hpap)) !important; border-top: 6px double var(--ust) !important; box-shadow: none !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"])[data-view="mobile"] body .pbar > :is(a, button) { color: var(--hmut) !important; opacity: 1 !important; text-shadow: none !important; }
@@ -4538,19 +4536,19 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pbsrow .sep { border-left-color: var(--hh) !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard > .pgrule { display: block !important; height: 6px !important; margin-bottom: 0 !important; background: linear-gradient(var(--ust) 0 2px, var(--usmw) 2px 4px, var(--ust) 4px 6px) !important; }
   /* his tabs */
-  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard .btabs .btab { background: var(--hpap) !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; border: 2px solid var(--houl) !important; box-shadow: none !important; }
+  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard .btabs .btab { background: var(--hpap) !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; border: 1px solid var(--houl) !important; box-shadow: none !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard .btabs .btab:is(.on, [aria-selected="true"]), :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard .btabs .btab:is(.on, [aria-selected="true"]) :is(b, span) { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   /* the menu bars */
-  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body .sbviews { background: var(--hpap) !important; border: 2px solid var(--houl) !important; }
+  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body .sbviews { background: var(--hpap) !important; border: 1px solid var(--houl) !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body .sbviews :is(.sbview, .pgpick, .pgpick *) { background: transparent !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body .sbviews .sbview:is(.on, [aria-pressed="true"], [aria-current]) { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   /* the boxes' heads */
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard .pbinfo .pbinfohd { background: var(--hpap) !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; border-bottom: 4px double var(--ust) !important; }
   /* the page numbers under a list */
-  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #pagerbot { background: var(--hpap) !important; color: var(--hink) !important; border-top: 2px solid var(--houl) !important; }
+  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #pagerbot { background: var(--hpap) !important; color: var(--hink) !important; border-top: 1px solid var(--houl) !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #pagerbot :is(span, label, .pdots) { color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; }
-  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #pagerbot .pbtn { box-shadow: inset 0 0 0 1.5px var(--houl) !important; }
-  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #pagerbot select { border: 1.5px solid var(--houl) !important; box-shadow: none !important; }
+  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #pagerbot .pbtn { box-shadow: inset 0 0 0 1px var(--houl) !important; }
+  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #pagerbot select { border: 1px solid var(--houl) !important; box-shadow: none !important; }
 }
 /* UNC MAIN AND UNC ALTERNATE (Sean, 22 Dec 2026, a photo of the Carolina blue jersey, white helmet and white pants: "unc main being this exact uniform and unc
    alternate being that exact uniform but with the like no real outline thing that the jets uniform ... has"). On top of the uniforms' shared rules above: the
@@ -4597,7 +4595,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.segbtn[aria-pressed="true"]:not(.phfilt), .mkpill[aria-pressed="true"], .hdropt.on > span, .ptab.on, .pnav .pbtn[aria-current], .mkqswb.on),
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard :is(.pgctl, .pgx),
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] #mkroom :is(.mkauc .mkaucp2 .mkstep, .mksetwin .btn.mkpause, .mkpk.now, .mkboard .mkbc.now, .mktop.mine.mkesp:not(.mkc), .mkauc.mkmyturn .mkaucl1) { -webkit-text-stroke: .12em #17191c !important; paint-order: stroke fill !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar :is(.pgctl, .pgx) { border: 2px solid #17191c !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar :is(.pgctl, .pgx) { border: 1px solid var(--uo) !important; }
   /* navy between its buttons, not white: the year, the level, a pitcher's Raw / Stuff and Filters (Sean, 23 Dec 2026) */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid var(--uid) !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pgctl { letter-spacing: .03em !important; }
@@ -4618,8 +4616,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 
   /* Settings ▸ Appearance ▸ Color scheme: each uniform's card is a piece of the site in its own colors, the header's foot, a table head and two rows */
   .unipick { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; gap: 12px !important; max-width: 560px !important; }
-  .uniopt { display: block !important; padding: 0 0 9px !important; text-align: left !important; background: #ffffff !important; border: 1px solid var(--rail) !important; border-radius: 0 !important; box-shadow: 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; overflow: hidden !important; font: 700 14px/1.2 var(--display) !important; color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; cursor: pointer !important; }
-  .uniopt.on { outline: 3px solid var(--hink, var(--ink)) !important; outline-offset: 2px !important; }
+  .uniopt { display: block !important; padding: 0 0 9px !important; text-align: left !important; background: #ffffff !important; border: 1px solid var(--rail) !important; border-radius: 0 !important; box-shadow: none !important; overflow: hidden !important; font: 700 14px/1.2 var(--display) !important; color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; cursor: pointer !important; }
+  .uniopt.on { outline: 1px solid var(--hink, var(--ink)) !important; outline-offset: 2px !important; }
+  .uniopt.on > span:last-child::after { content: " · in use"; font-weight: 400; }
   .uniopt em { font-style: normal !important; }
   .uniopt i { display: flex !important; font-style: normal !important; justify-content: space-between !important; font: 700 11px/1 var(--body) !important; padding: 6px 9px !important; background: #ffffff !important; }
   .uniopt .unitop { height: 14px !important; padding: 0 !important; border-bottom: 6px double var(--uj) !important; box-sizing: content-box !important; }
@@ -4628,7 +4627,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .uniopt .unirow { margin: 0 9px !important; font-weight: 400 !important; box-shadow: inset 0 -1px 0 var(--uxl) !important; }
   .uniopt .unirow + .unirow { background: var(--uband) !important; margin-bottom: 9px !important; }
   .uniopt[data-k="unc-main"] .unihead { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; }
-  .uniopt:not([data-k="unc-alt"]) :is(.unihead, .unirow) { box-shadow: inset 0 0 0 1px var(--uid) !important; }
+  .uniopt:not([data-k="unc-alt"]) .unihead { box-shadow: inset 0 0 0 1px var(--uid) !important; }
+  .uniopt:not([data-k="unc-alt"]) .unirow { box-shadow: inset 1px 0 0 var(--uid), inset -1px 0 0 var(--uid), inset 0 -1px 0 var(--uid) !important; }
   .uniopt span { padding: 0 9px !important; }
 }
 /* EVERY TABLE'S TOP LINE IS LIKE ITS SIDES (Sean, 23 Dec 2026: "Some of the tables have either a grey upper border or no upper border, give them a navy border like
@@ -4642,7 +4642,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni] body table.sbt thead tr.over > :is(td, th):not(.gapc) { border-bottom-color: var(--xl) !important; }
   :root[data-scheme="unc-main"][data-uni] body .btabbody table.sbt thead tr.over > :is(td, th):not(.gapc) { box-shadow: inset 0 1px 0 0 var(--xl) !important; }
   /* and the lines drawn apart from it: round the sorted column's name, over the page numbers under the Leaderboard, a saved draft's frame */
-  :root[data-scheme="unc-main"][data-uni] body #colhead button.h[aria-sort] { box-shadow: inset 0 0 0 2px var(--xl) !important; }
   :root[data-scheme="unc-main"][data-uni][data-view] body #pagerbot { border-top-color: var(--xl) !important; }
   :root[data-scheme="unc-main"][data-uni] body #pitchboard .mkhist :is(.sbscroll, .brscroll) { border-color: var(--xl) !important; }
   :root[data-scheme="unc-main"][data-uni]:not([data-view="mobile"]) body .flawpage table.flawt tbody td:is(.ge, .f3) { border-right-color: var(--xl) !important; }   /* a computer's Movers and Bullpens: between the groups */
@@ -4662,7 +4661,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-view="mobile"] #hub.home { --hpd: 10px; }
   :root[data-view="mobile"] #hub.home { padding: 14px 2px 20px !important; }   /* the player page's 12px at the sides */
   #hub .hc { margin: 0 !important; }
-  #hub .hc { min-width: 0 !important; background: var(--paper, var(--surface)) !important; border: 2px solid var(--hfr) !important; border-radius: 0 !important; box-shadow: 0 4px 16px rgba(0,0,0,.12), 0 1px 3px rgba(0,0,0,.08) !important; }
+  #hub .hc { min-width: 0 !important; background: var(--paper, var(--surface)) !important; border: 1px solid var(--hfr) !important; border-radius: 0 !important; box-shadow: none !important; }
   /* the hitters' box and the pitchers' under it, closer together on a phone than two sections are; side by side only where both tables keep their names whole:
      the narrow ones from 800px, the two broad pairs (.wide) from 1130; from 1200 the three middle pairs are columns, hitters across one row and pitchers across the next */
   #hub :is(.hgrid, .hpair) { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 24px !important; align-items: start !important; }
@@ -4701,7 +4700,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #hub#hub .htab tbody tr:last-child td { border-bottom: 0 !important; }
   #hub#hub .htab thead tr { background: var(--hnb) !important; }
   #hub#hub .htab thead tr > th { height: 30px !important; border-bottom: 1px solid var(--hxl) !important; background: var(--hnb) !important; font: 700 12px/1.2 var(--body) !important; letter-spacing: 0 !important; text-transform: none !important; color: var(--hnt) !important; -webkit-text-fill-color: var(--hnt) !important; }
-  #hub#hub .htab thead tr > th.heat { background: #ffffff !important; color: var(--ui, var(--ink-day, #13294b)) !important; -webkit-text-fill-color: var(--ui, var(--ink-day, #13294b)) !important; -webkit-text-stroke: 0 !important; box-shadow: inset 0 0 0 2px var(--hxl) !important; }
+  #hub#hub .htab thead tr > th.heat { background: #ffffff !important; color: var(--ui, var(--ink-day, #13294b)) !important; -webkit-text-fill-color: var(--ui, var(--ink-day, #13294b)) !important; -webkit-text-stroke: 0 !important; box-shadow: inset 1px 0 0 var(--hxl), inset -1px 0 0 var(--hxl) !important; }
+  #hub#hub .htab thead tr > th.heat:last-child { box-shadow: inset 1px 0 0 var(--hxl) !important; }
   #hub#hub#hub .htab :is(th, td):is(.c, .rk) { padding: 0 2px !important; text-align: center !important; text-overflow: clip !important; }
   :root[data-view="mobile"] #hub#hub .htab td.mv { font-size: 12.5px !important; }
   #hub#hub#hub .htab td.rk { padding-left: 6px !important; color: var(--muted) !important; }
@@ -4740,9 +4740,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* its bars, side by side on a computer */
   #xboard#xboard .tbx > .sbviews { display: inline-flex !important; vertical-align: top !important; box-sizing: border-box !important; width: auto !important; max-width: 100% !important; margin: 0 12px 14px 0 !important; }
   :root[data-view="mobile"] #xboard#xboard .tbx > .sbviews { display: flex !important; margin: 0 0 12px !important; }
-  /* the table, as wide as its column; its frame is a pixel outside it, and the tab cuts off what's past its sides */
-  #xboard#xboard .tbx > :is(.sbscroll, .brscroll) { width: 100% !important; max-width: 100% !important; margin: 0 !important; }
-  #xboard#xboard .btabbody .tbx > :is(.sbscroll, .brscroll) { width: calc(100% - 2px) !important; margin: 0 1px !important; }
+  /* the table, as wide as its column with its frame, which is a pixel outside it (so in line with the title and the bar, and not cut off at a tab's sides) */
+  #xboard#xboard .tbx > :is(.sbscroll, .brscroll) { width: calc(100% - 2px) !important; max-width: calc(100% - 2px) !important; margin: 0 1px !important; }
   #xboard#xboard .tbx > :is(.sbscroll, .brscroll) > table.sbt { width: 100% !important; margin: 0 !important; }
   #xboard#xboard .btabbody .tbx table.sbt.brt > tbody > tr:not(:last-child) > .f1 { box-shadow: none !important; }   /* the frozen name's line, one pixel like the rest */
   /* what's under it: notes, a build-up's marked numbers (words beside the row once, with no room for them two abreast), bars, a button */
@@ -4786,7 +4785,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #xboard#xboard .tabfold[open] > summary { margin-bottom: 18px !important; }
   /* a filter that's on, at the top of his header ("Jun 1 – Sep 27 ×"), is dressed as what's picked: light blue in a navy outline, white letters with a navy edge ("Make it so it
      is navy outline, light blue fill, white text with navy outline inside", 23 Dec 2026) */
-  :root[data-uni] #xboard#xboard .pgchiprow .fchip { height: 30px !important; padding: 0 2px 0 10px !important; gap: 0 !important; background: var(--uj) !important; border: 2px solid var(--uo) !important; border-radius: 0 !important; font: 600 16px/1 var(--display) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-uni] #xboard#xboard .pgchiprow .fchip { height: 30px !important; padding: 0 2px 0 10px !important; gap: 0 !important; background: var(--uj) !important; border: 1px solid var(--uo) !important; border-radius: 0 !important; font: 600 16px/1 var(--display) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   :root[data-uni] #xboard#xboard .pgchiprow .fchipx { align-self: stretch !important; padding: 0 9px !important; font: 600 19px/1 var(--display) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   :root[data-scheme="unc-main"] #xboard#xboard .pgchiprow .fchip { border-color: #13294b !important; -webkit-text-stroke: .12em #13294b !important; paint-order: stroke fill !important; letter-spacing: .03em !important; }
   /* the Filters window's own ×, which clears the dates: it was white on almost white, and 13px wide on a phone */
@@ -4807,8 +4806,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* the computer's page links */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes { gap: 8px !important; align-items: center !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes > a { align-self: center !important; height: 32px !important; padding: 0 12px !important; color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes > a:hover { box-shadow: inset 0 0 0 1.5px #13294b !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes > a[aria-current] { background: var(--uj) !important; box-shadow: inset 0 0 0 2px #13294b !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes > a:hover { box-shadow: inset 0 0 0 1px #13294b !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view]:not([data-view="mobile"]) body header.top .modes > a[aria-current] { background: var(--uj) !important; box-shadow: inset 0 0 0 1px #13294b !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   /* the phone's bar, and the draft room's: icons and names alike */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a, #mkroom > .mknav > .mknavb) { font: 600 15px/1 var(--display) !important; gap: 1px !important; opacity: 1 !important; letter-spacing: .03em !important; color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view] body :is(.pbar > a, #mkroom > .mknav > .mknavb) svg { width: 23px !important; height: 23px !important; color: var(--uj) !important; overflow: visible !important; }
@@ -4861,9 +4860,23 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot { background: var(--uj) !important; color: #ffffff !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700 !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot :is(.pbtn, select) { background-color: #ffffff !important; color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; -webkit-text-stroke: 0 !important; font-weight: 400 !important; }
-  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot .pbtn[aria-current] { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; box-shadow: inset 0 0 0 2px #ffffff !important; }
+  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot .pbtn[aria-current] { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; box-shadow: inset 0 0 0 1px #ffffff !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot .pbtn { box-shadow: inset 0 0 0 1.5px #13294b !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot .pbtn { box-shadow: inset 0 0 0 1px #13294b !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot select { border-color: #13294b !important; box-shadow: none !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot .pbtn[aria-current] { box-shadow: inset 0 0 0 2px #13294b !important; -webkit-text-stroke: .12em #17191c !important; paint-order: stroke fill !important; font-weight: 700 !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot .pbtn[aria-current] { box-shadow: inset 0 0 0 1px #13294b !important; -webkit-text-stroke: .12em #17191c !important; paint-order: stroke fill !important; font-weight: 700 !important; }
+}
+/* ONE THIN LINE, NO SHADOWS (Sean, 23 Dec 2026: "let's do away with the shadows everywhere", "just one outline width everywhere"): everything outlined is outlined 1px wide, and
+   nothing has a shadow. A menu or a window over the page still needs an edge, so in the looks without outlines (UNC Alternate, the Jets ones) and in the draft room, whose
+   list had only its shadow, it has the thin line too. A new floating thing goes in this list */
+@layer now {
+  :is(:root[data-flat], :root[data-scheme="unc-alt"]) :is(body, #_) :is(.ddmenu, .ddlist, .addlist, #glist, .czlist, .pop, #pop, .phwin, .fxwin, .statpop, .textmodal, .infobody),
+  body.mkroomon .ddmenu { border: 1px solid var(--uj, var(--flat-ink, #13294b)) !important; }
+  :root[data-scheme="unc-main"] body.mkroomon .ddmenu { border-color: var(--uid) !important; }
+  /* the room's pop-ups are centered on the screen and the gray behind them covers all of it (its panels' 10px side margins had moved both) */
+  body #mkroom#mkroom > :is(.mksetbg, .mksetwin) { margin: 0 !important; }
+  /* a table that fills a panel uses the panel's line */
+  body #mkroom#mkroom .mkteamlist > table.mkteam :is(thead th, tbody tr:last-child > td) { border-top-width: 0 !important; border-bottom-width: 0 !important; }
+  body #mkroom#mkroom .mkteamlist > table.mkteam tr > :first-child { border-left-width: 0 !important; }
+  body #mkroom#mkroom .mkteamlist > table.mkteam tr > :last-child { border-right-width: 0 !important; }
 }
