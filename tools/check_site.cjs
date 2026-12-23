@@ -53,6 +53,13 @@ const END = (strip) => {
   S.forEach((x, i) => { x.scrollTop = was[i]; }); return bad;
 };
 
+// the bold italic number of a column is its best among the qualified players listed (23 Dec 2026: under "last 100 PA" the season's bests were being matched, so a .422 was marked with a .446 above it)
+const MARKS = () => { const D = window.DRAFT_DATA, ref = new Set(D.players.filter((p) => (p.type === "P" ? p.bf : p.pa) >= D.meta.refMinPA).map((p) => p.type + p.id)), bad = [];
+  const rows = [...document.querySelectorAll("#rows > li.row[data-key]")].filter((r) => ref.has(r.dataset.key)).map((r) => [...r.querySelectorAll(".pct:not(.off)")]), val = (c) => (c ? parseFloat([...c.childNodes].filter((x) => x.nodeType === 3).map((x) => x.textContent).join("")) : NaN);
+  for (let i = 0; rows[0] && i < rows[0].length; i++) { const all = rows.map((r) => val(r[i])).filter((x) => !isNaN(x)), ends = [Math.min(...all), Math.max(...all)];
+    for (const r of rows) if (r[i] && r[i].dataset.lead && !ends.includes(val(r[i]))) bad.push(`${val(r[i])} is marked as the best ${(r[i].querySelector(".lbl") || {}).textContent}, the list has ${ends.join(" to ")}`); }
+  return bad; };
+
 // a minor-league hitter with no MLB line this season, for a minors card
 function minorsId() {
   try {
@@ -77,6 +84,7 @@ function minorsId() {
     const ctx = await browser.newContext(vp), pg = await ctx.newPage(), errs = [];
     if (name === "phone") { try { await (await ctx.newCDPSession(pg)).send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 0, topMax: 0, bottom: STRIP, bottomMax: STRIP } }); } catch (e) { /* an older Chrome: no home strip */ } }
     const foot = async (at) => { const bad = await pg.evaluate(END, name === "phone" ? STRIP : 0); if (bad.length) throw new Error((at ? at + ": " : "") + [...new Set(bad)].slice(0, 2).join("; ")); };
+    const marks = async () => { const bad = await pg.evaluate(MARKS); if (bad.length) throw new Error(bad.slice(0, 2).join("; ")); };
     pg.on("dialog", (d) => d.accept());   // a confirm() (ending a mock draft) is answered yes
     // pictures and fonts from elsewhere aren't the site's to check, and they slow it down; MLB's API (a bio, a game log) stays
     await pg.route(/^https?:\/\//, (r) => { const q = r.request(); return !q.url().startsWith(base) && ["image", "font", "media"].includes(q.resourceType()) ? r.abort() : r.continue(); });
@@ -113,7 +121,7 @@ function minorsId() {
       await until(() => ["Barlow Condensed", "Source Sans 3"].every((f) => [...document.fonts].some((x) => x.family.replace(/"/g, "") === f && x.status === "loaded")), null, 20000);   // the title face and the text face, from fonts/
     });
     await step("leaderboard, hitters", async () => { await pg.evaluate(() => Promise.all([...document.fonts].map((f) => f.load().catch(() => 0))));   // every face already in, as on a second visit: a font that lands later measures the columns again and hides a bad first draw
-      await hash("#leaderboard"); await count("#rows > li.row", 20); await foot("first draw");
+      await hash("#leaderboard"); await count("#rows > li.row", 20); await foot("first draw"); await marks();
       // the heat map on the sorted column and no other (Sean, 22 Dec 2026)
       const hot = await pg.evaluate(() => [...document.querySelectorAll("#rows > li.row:nth-child(3) :is(.score, .pct)")].filter((x) => x.style.background || x.classList.contains("softheat")).length); if (hot !== 1) throw new Error(`${hot} heat-mapped columns on the Leaderboard, not 1`);
       // the filters are a row of buttons, one per page, each opening its own dropdown (25 Oct 2026)
@@ -126,6 +134,7 @@ function minorsId() {
       await step("leaderboard, last 100 PA", async () => { await prefs({ pos: "ALL" }); await pg.reload({ waitUntil: "load" }); await hash("#home"); await count("#hub .hc a.hcl", 2);
         await pg.evaluate(() => { const a = [...document.querySelectorAll("#hub .hc")].find((s) => /^Trending/.test(s.innerText.trim())); a.querySelector(".hcl").click(); });
         await until(() => location.hash === "#leaderboard"); await count("#rows > li.row", 10, 120000);
+        await until(() => Object.keys(window.DRAFT_DAYS || {}).some((k) => k[0] === "H"), null, 120000); await pg.waitForTimeout(900); await marks();
         await pg.evaluate(() => document.querySelector("#rows > li.row .name, #rows > li.row .who").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
         await simTap(); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); });
       await step("leaderboard, 2025", async () => { await prefs({ pos: "ALL", lbDs: "mlb-2025" }); await pg.reload({ waitUntil: "load" }); await count("#rows > li.row", 20, 90000); await prefs({ lbDs: null }); });
