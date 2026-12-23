@@ -27,7 +27,8 @@ sys.path.insert(0, TOOLS)
 import season
 # what the site serves: the same list publish.py stamps, plus every hist/ file
 TOP = ["index.html", "app.js", "styles.css", "themes.js", "defaults.js", "data.js", "days-h.js", "days-p.js", "fantasy.js", "manifest.json", "sw.js",
-       "icons/icon-32.png", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"]
+       "icons/icon-32.png", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png",
+       "icons/logo-fg.png"]   # the header's logo: stamped, so sw.js keeps it for an app opened offline (23 Dec 2026)
 OUTPUTS = ["data.js", "days-h.js", "days-p.js", "fantasy.js"]   # plus hist/*.js — what a build writes (the day rows one file a side since 20 Oct 2026)
 
 
