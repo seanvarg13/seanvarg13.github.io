@@ -4661,11 +4661,12 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbplbd { padding-top: 10px !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .svpct .svsecrule { display: none !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.czroles > h4.czgroup, .colgroup h4) { border-bottom: 0 !important; padding-bottom: 0 !important; font-weight: 700 !important; }
-  /* A TEST (23 Dec 2026: "the light grey bars maybe we test getting rid of those, but be prepared to add them back in case"): no thin lines over and under the
-     year / MLB / Filters row, or under the filter chips. Delete these three rules and the lines are back; they keep their room, so nothing else moves */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar3 > .pgbrk { background: transparent !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pbsum { border-top-color: transparent !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar3 > .pgchiprow { border-bottom-color: transparent !important; }
+  /* the thin lines in the player's header are the jersey's light blue, not gray ("let's not remove the grey bars on the player page header, maybe just make it a
+     light blue instead of grey", 23 Dec 2026): over and under the year / MLB / Filters row, under the filter chips and between the groups of numbers */
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar3 > .pgbrk { background: var(--uj) !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pbsum { border-top-color: var(--uj) !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar3 > .pgchiprow { border-bottom-color: var(--uj) !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pbsrow .sep { border-left-color: var(--uj) !important; }
   /* the date pill in the phone's top bar ("make the final thru sep 27 fill color be the light blue with navy text and borders", 23 Dec 2026) */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .phtop .phthrua span.phthru { background: var(--uj) !important; border-color: var(--uid) !important; }
   /* the bottom bar's other tabs in navy like the type ("make the bottom tab colors that aren't selected be navy too"), the draft room's as well; the open one is
