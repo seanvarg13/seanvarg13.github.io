@@ -4,7 +4,8 @@
    deliberate change the lines say exactly what else it reached.
      git show HEAD:styles.css > /tmp/old.css; node tools/css_same.cjs /tmp/old.css phone pages
    Usage: node tools/css_same.cjs <other.css> [phone|desk|wide|mid] [pages|hit|pit|mock] [light|dark]     repo only, run by hand; ~1 minute each
-   LSET='{"draft2027.look":"new"}' sets saved Appearance settings first; TMAX (ms) caps the clicking. */
+   SCHEME=cowboys (or unc-alt …) compares in that color scheme, UNC Main otherwise; LSET='{"draft2027.look":"new"}' sets other saved Appearance settings first;
+   TMAX (ms) caps the clicking. */
 const fs = require("fs"), path = require("path"), { serve, launch, PHONE, DESK } = require("./headless.cjs");
 const [, , OTHER, V = "phone", G = "pages", TH = "light"] = process.argv, T0 = Date.now();
 if (!OTHER) { console.error("css_same: which stylesheet to compare with?"); process.exit(2); }
@@ -18,7 +19,10 @@ const NEW=fs.readFileSync(OTHER,"utf8"),SEEN=new Set();let NS=0,NE=0;const CMP =
   const a = take(); link.sheet.disabled = true; window.__cs.sheet.disabled = false; const b = take(); link.sheet.disabled = false; window.__cs.sheet.disabled = true; void document.body.offsetHeight; for (const [e, t, l] of sc) { e.scrollTop = t; e.scrollLeft = l; }
   const diff = []; for (let i = 0; i < els.length && diff.length < 8; i++) if (a[i] !== b[i]) { const x = a[i].split(S), y = b[i].split(S), j = x.findIndex((v, k) => v !== y[k]); diff.push([els[i].tagName + "." + String(els[i].getAttribute("class")).slice(0, 60) + "#" + els[i].id, P[(j - 1) % P.length] || "?", (x[j] || "").slice(0, 60), (y[j] || "").slice(0, 60), document.body.dataset.mode]); }
   return { n: els.length, props: P.length, diff }; };
-const probe=async()=>{const r=await pg.evaluate(CMP,NEW).catch(e=>({err:e.message.split("\n")[0]}));if(r.err){console.log("SNAPERR",r.err.slice(0,120));return}NS++;NE+=r.n;for(const d of r.diff){const k=d.join(" | ");if(!SEEN.has(k)){SEEN.add(k);if(SEEN.size<40)console.log("DIFF",V,k)}}};const LS=JSON.parse(process.env.LSET||"{}");await pg.addInitScript(o=>{for(const k in o)localStorage.setItem(k,o[k])},LS);const wait=ms=>pg.waitForTimeout(ms);const go=async(h,t=3500)=>{await pg.goto(base+"#"+h,{waitUntil:"commit"});await wait(t);await probe()};
+const probe=async()=>{const r=await pg.evaluate(CMP,NEW).catch(e=>({err:e.message.split("\n")[0]}));if(r.err){console.log("SNAPERR",r.err.slice(0,120));return}NS++;NE+=r.n;for(const d of r.diff){const k=d.join(" | ");if(!SEEN.has(k)){SEEN.add(k);if(SEEN.size<40)console.log("DIFF",V,k)}}};const LS=JSON.parse(process.env.LSET||"{}");
+/* a saved scheme only holds once every "each device moves to it once" flag in themes.js is set, or the page clears it and draws the default */
+if(process.env.SCHEME){for(const m of fs.readFileSync(path.resolve(__dirname,"../themes.js"),"utf8").matchAll(/getItem\("(draft2027\.\w+1)"\)/g))LS[m[1]]="1";LS["draft2027.scheme"]=JSON.stringify(process.env.SCHEME)}
+await pg.addInitScript(o=>{for(const k in o)localStorage.setItem(k,o[k])},LS);const wait=ms=>pg.waitForTimeout(ms);const go=async(h,t=3500)=>{await pg.goto(base+"#"+h,{waitUntil:"commit"});await wait(t);await probe()};
 const all=async(sel,ms=300,max=40)=>{const n=await pg.evaluate(sel=>[...document.querySelectorAll(sel)].filter(x=>x.offsetParent).length,sel).catch(()=>0);for(let i=0;i<Math.min(n,max);i++){if(Date.now()-T0>+(process.env.TMAX||62000))return;await pg.evaluate(([sel,i])=>{const e=[...document.querySelectorAll(sel)].filter(x=>x.offsetParent)[i];e&&e.click()},[sel,i]).catch(()=>{});await wait(ms);await probe()}};
 const tap=async(t,s="button,a")=>{const r=await pg.evaluate(([t,s])=>{const e=[...document.querySelectorAll(s)].filter(x=>x.offsetParent&&x.textContent.trim().replace(/\s*[▾▸•]\s*$/,"")==t)[0];if(!e)return 0;e.click();return 1},[t,s]).catch(()=>0);if(!r)console.log("MISSED",V,"no button \""+t+"\" on",await pg.evaluate(()=>location.hash).catch(()=>"?"));await wait(500);await probe();return r};
 /* the Mock draft keeps its open page (History, Trends) when the address changes, so leave each by its × (22 Dec 2026: the group had sat on History and never reached the rest) */

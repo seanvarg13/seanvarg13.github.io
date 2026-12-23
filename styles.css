@@ -4492,7 +4492,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
      --tk what's typed in black elsewhere (the draft room), --hk the dark numbers on the pale heat colors, --nvl the edges that read --nv */
   :root[data-uni] { --hpap: #ffffff; --hink: var(--uid); --houl: var(--uo); --hmut: var(--uidm); --hh: var(--uh); --hh2: var(--uh2); --upale: var(--uband); --ui: var(--uid); --nvf: var(--uj); --pp: #ffffff; --hl: #ffffff; --paper: #ffffff !important; }
   :is(:root[data-scheme="cowboys"], .uniopt[data-k="cowboys"]) { --uj: #1f2a44; --uid: #1f2a44; --uid2: #414b62; --uidm: #5d6679; --uo: #1f2a44; --uo2: var(--nwi); --ust: #1f2a44; --ustd: var(--nwi); --usm: transparent; --usmw: #ffffff; --uh: #cfd4dd; --uh2: #b4bbc6; --uhov: #f3f4f7; --uband: #e8eff9; --uxl: #1f2a44; --ume: #e9ebf0; --ufew: #5d6679; --nwp: #ffffff; --nwi: #1f2a44; --nwf: var(--nwi); --nwft: var(--nwp); --nv: #1f2a44; --xl: #1f2a44 !important; --outline: #1f2a44 !important; --rowband: #e8eff9 !important; --delta-ink: #1f2a44 !important; }
-  :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --uj: #6ab6dc; --uid: #13294b; --uid2: #3a4a66; --uidm: #56647d; --uo: #17191c; --uo2: #17191c; --ust: #17191c; --ustd: #17191c; --usm: #6ab6dc; --usmw: #6ab6dc; --uh: #cfdce5; --uh2: #b3c6d2; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #17191c; --ume: #dcf0fa; --ufew: #56647d; --nwp: #ffffff; --nwi: #13294b; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #13294b; --tk: #13294b; --hk: #13294b; --nvl: #17191c; --xl: #17191c !important; --outline: #17191c !important; --rowband: #e9f5fb !important; --delta-ink: #13294b !important; }
+  :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --uj: #6ab6dc; --uid: #13294b; --uid2: #3a4a66; --uidm: #56647d; --uo: #17191c; --uo2: #17191c; --ust: #17191c; --ustd: #17191c; --usm: #6ab6dc; --usmw: #6ab6dc; --uh: #cfdce5; --uh2: #b3c6d2; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #17191c; --ume: #dcf0fa; --ufew: #56647d; --nwp: #ffffff; --nwi: #13294b; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #13294b; --tk: #13294b; --hk: #13294b; --nvl: #17191c; --xl: #13294b !important; --outline: #17191c !important; --rowband: #e9f5fb !important; --delta-ink: #13294b !important; }
   :is(:root[data-scheme="unc-alt"], .uniopt[data-k="unc-alt"]) { --uj: #6ab6dc; --uid: #2580b4; --uid2: #356f8f; --uidm: #4f7d96; --uo: transparent; --uo2: transparent; --ust: #6ab6dc; --ustd: #6ab6dc; --usm: transparent; --usmw: #ffffff; --uh: #d3e8f4; --uh2: #b9d9ea; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #cbe4f1; --ume: #dcf0fa; --ufew: #417fa3; --nwp: #ffffff; --nwi: #2580b4; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #2580b4; --tk: #2580b4; --hk: #13294b; --xl: #cbe4f1 !important; --outline: transparent !important; --rowband: #e9f5fb !important; --delta-ink: #2580b4 !important; }
   @media (prefers-color-scheme: dark) {
     :root[data-scheme="cowboys"]:not([data-theme="light"]) { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #2c3853 !important; --paper: #1f2a44 !important; --delta-ink: #ffffff !important; }
@@ -4693,6 +4693,22 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .uniopt .unirow { margin: 0 9px !important; font-weight: 400 !important; box-shadow: inset 0 -1px 0 var(--uxl) !important; }
   .uniopt .unirow + .unirow { background: var(--uband) !important; margin-bottom: 9px !important; }
   .uniopt[data-k="unc-main"] .unihead { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; }
-  .uniopt:not([data-k="unc-alt"]) :is(.unihead, .unirow) { box-shadow: inset 0 0 0 1px var(--uxl) !important; }
+  .uniopt:not([data-k="unc-alt"]) :is(.unihead, .unirow) { box-shadow: inset 0 0 0 1px var(--uid) !important; }
   .uniopt span { padding: 0 9px !important; }
+}
+/* EVERY TABLE'S TOP LINE IS LIKE ITS SIDES (Sean, 23 Dec 2026: "Some of the tables have either a grey upper border or no upper border, give them a navy border like
+   the side and bottom borders"). --xl is a table's line, navy in UNC Main */
+@layer now {
+  /* the season table and the projections: the Regular Season | Playoffs strip sat on their top edge until 22 Dec 2026, and they had no line of their own */
+  body .sblock table.sbt thead tr:first-child > :is(td, th):not(.gapc) { box-shadow: inset 0 1px 0 0 var(--xl), inset 0 -1px 0 0 var(--xl) !important; }
+  /* the line over the column names, under a group's name ("New clubs", "The piece"): silver on Cowboys' navy, the table's own on the blue; none across the white
+     gaps between a table's blocks */
+  :root[data-uni] body table.sbt thead tr.over > .gapc { border-bottom-color: transparent !important; }
+  :root[data-scheme="unc-main"][data-uni] body table.sbt thead tr.over > :is(td, th):not(.gapc) { border-bottom-color: var(--xl) !important; }
+  :root[data-scheme="unc-main"][data-uni] body .btabbody table.sbt thead tr.over > :is(td, th):not(.gapc) { box-shadow: inset 0 1px 0 0 var(--xl) !important; }
+  /* and the lines drawn apart from it: round the sorted column's name, over the page numbers under the Leaderboard, a saved draft's frame */
+  :root[data-scheme="unc-main"][data-uni] body :is(#colhead button.h[aria-sort], #hub .hsec table thead tr:not(.over) :is(th.lit, th.sorted)) { box-shadow: inset 0 0 0 2px var(--xl) !important; }
+  :root[data-scheme="unc-main"][data-uni][data-view] body #pagerbot { border-top-color: var(--xl) !important; }
+  :root[data-scheme="unc-main"][data-uni] body #pitchboard .mkhist :is(.sbscroll, .brscroll) { border-color: var(--xl) !important; }
+  :root[data-scheme="unc-main"][data-uni]:not([data-view="mobile"]) body .flawpage table.flawt tbody td:is(.ge, .f3) { border-right-color: var(--xl) !important; }   /* a computer's Movers and Bullpens: between the groups */
 }
