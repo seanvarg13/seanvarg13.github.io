@@ -36,6 +36,17 @@ const END = (strip) => {
   const xb = one("#xboard"), card = xb && xb.querySelector(":scope > .cardtop"), tabs = xb && xb.querySelector(":scope > .ptabs"), hd = one("header.top");
   if (card && tabs && R(tabs).top < R(card).bottom - 2) bad.push(`his tabs start ${Math.round(R(card).bottom - R(tabs).top)} px up inside his banner`);
   if (card && hd && xb.matches(".xpop") && Math.abs(R(xb).top - R(hd).bottom) > 1) bad.push(`his window starts ${Math.round(R(xb).top - R(hd).bottom)} px from the top bar`);
+  if (tabs && innerWidth > 1240 && new Set([...tabs.querySelectorAll(".btab")].filter(shown).map((t) => Math.round(R(t).top))).size > 1) bad.push("his tabs take two rows");
+  // a letter's painted edge isn't cut off by the box it's in (23 Dec 2026: "James Wood" had lost the left of its J, "Caglianone" the foot of its g). Each piece of lettering is tried with a J
+  // in front and a g at the end, since the names change
+  const pen = document.createElement("canvas").getContext("2d");
+  for (const e of root.querySelectorAll("*")) { const c = cs(e), edge = parseFloat(c.webkitTextStrokeWidth) / 2; if (!edge || e.closest("svg, table") || !shown(e) || folded(e) || ![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const g = document.createRange(); g.selectNodeContents(e); const L = [...g.getClientRects()].filter((r) => r.width > 1); if (!L.length) continue; pen.font = `${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;
+    const J = pen.measureText("J"), q = pen.measureText("g"), z = L[L.length - 1], left = Math.min(...L.map((r) => r.left)) - J.actualBoundingBoxLeft - edge, foot = z.top + (J.fontBoundingBoxAscent * z.height) / (J.fontBoundingBoxAscent + J.fontBoundingBoxDescent) + q.actualBoundingBoxDescent + edge;
+    for (let a = e; a && a !== root; a = a.parentElement) { const k = cs(a); if (k.display === "inline" || (k.overflowX === "visible" && k.overflowY === "visible")) continue; if (a.scrollWidth > a.clientWidth + 1 || a.scrollHeight > a.clientHeight + 12) break; const r = R(a);
+      if (left < r.left + a.clientLeft - 0.6 || foot > r.top + a.clientTop + a.clientHeight + 0.6) bad.push(`"${e.textContent.trim().slice(0, 20)}" is cut off by its box`); break; } }
+  // nothing sits under a panel's ×
+  const shut = one("#pop .pop-close"); if (shut) for (const e of document.querySelectorAll("#pop :is(button, select, input)")) { if (e === shut || !shown(e)) continue; const r = R(e), x = R(shut); if (r.right > x.left + 1 && r.left < x.right - 1 && r.bottom > x.top + 1 && r.top < x.bottom - 1) bad.push(`"${e.textContent.trim().slice(0, 20)}" sits under the panel's ×`); }
   // the Leaderboard's names stand over their own numbers (23 Dec 2026: with the fonts already in, the first draw's header was measured in another typeface than its rows)
   const ch = one("#colhead"), row = ch && one("#rows > li.row:not(.brgap):not(.brtot) .row-main");
   if (row) { const cells = (e) => [...e.children].flatMap((c) => (cs(c).display === "contents" ? [...c.children] : [c])).filter((c) => R(c).width > 1), H = cells(ch), C = cells(row);
@@ -127,7 +138,7 @@ function minorsId() {
       await pg.goto(base + "#home", { waitUntil: "load", timeout: 120000 });
       await count("#hub .hc table", 6, 90000);
       await until(() => !/Loading game-by-game/.test(document.querySelector("#hub").innerText), null, 120000);
-      await until(() => ["Barlow Condensed", "Source Sans 3"].every((f) => [...document.fonts].some((x) => x.family.replace(/"/g, "") === f && x.status === "loaded")), null, 20000);   // the title face and the text face, from fonts/
+      await until(() => ["Barlow Semi Condensed", "Source Sans 3"].every((f) => [...document.fonts].some((x) => x.family.replace(/"/g, "") === f && x.status === "loaded")), null, 20000);   // the lettering and the text face, from fonts/
     });
     await step("leaderboard, hitters", async () => { await pg.evaluate(() => Promise.all([...document.fonts].map((f) => f.load().catch(() => 0))));   // every face already in, as on a second visit: a font that lands later measures the columns again and hides a bad first draw
       await hash("#leaderboard"); await count("#rows > li.row", 20); await foot("first draw"); await marks();
@@ -135,7 +146,7 @@ function minorsId() {
       const hot = await pg.evaluate(() => [...document.querySelectorAll("#rows > li.row:nth-child(3) :is(.score, .pct)")].filter((x) => x.style.background || x.classList.contains("softheat")).length); if (hot !== 1) throw new Error(`${hot} heat-mapped columns on the Leaderboard, not 1`);
       // the filters are a row of buttons, one per page, each opening its own dropdown (25 Oct 2026)
       await count("#tbtns .sbviews .sbview", 5);
-      for (const k of ["positions", "stats", "dates"]) { await pg.evaluate((p) => document.querySelector('#tbtns [data-panel="' + p + '"]').click(), k); await until(() => !document.getElementById("pop").hidden); }
+      for (const k of ["positions", "stats", "dates"]) { await pg.evaluate((p) => document.querySelector('#tbtns [data-panel="' + p + '"]').click(), k); await until(() => !document.getElementById("pop").hidden); await foot(k + " panel"); }
       await pg.evaluate(() => document.querySelector('#tbtns [data-panel="dates"]').click()); await until(() => document.getElementById("pop").hidden);
       if (await pg.$("#pagerbot .pbtn[title='Next page']:not([disabled])")) { await pg.evaluate(() => document.querySelector("#pagerbot .pbtn[title='Next page']").click()); await until(() => { const c = document.querySelector("#pagerbot [aria-current]"); return c && c.textContent === "2"; }); } });
     await step("leaderboard, pitchers", async () => { await prefs({ pos: "SP" }); await pg.reload({ waitUntil: "load" }); await count("#rows > li.row", 20); });
