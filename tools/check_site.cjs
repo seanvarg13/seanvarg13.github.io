@@ -46,10 +46,10 @@ const END = (strip) => {
     const sx = x && e.scrollWidth > e.clientWidth + 1, sy = y && e.scrollHeight > e.clientHeight + 1, who = `${e.tagName.toLowerCase()}.${String(e.getAttribute("class") || "").split(" ").slice(0, 2).join(".")}`;
     if ((sx && c.overscrollBehaviorX !== "none") || (sy && c.overscrollBehaviorY !== "none")) bad.push(`${who} bounces at its end`);
     if (sx && !sy && c.overscrollBehaviorY !== "auto" && first === doc && doc.scrollHeight > innerHeight + 1 && !e.closest("header, .pbar, .pop, .phwin")) bad.push(`a swipe on ${who} can't scroll the page`); }
-  // every table on his page is in a box, and nothing in a box sticks out of its sides (23 Dec 2026)
-  if (xb) { for (const t of xb.querySelectorAll("table.sbt")) if (shown(t) && !t.closest(".tbx")) bad.push(`a table outside a box: "${t.textContent.trim().slice(0, 28)}"`);
-    for (const e of [...xb.querySelectorAll(".tbx")].filter(shown)) { const r = R(e); if (r.left < 0 || r.right > innerWidth + 1) bad.push(`a box runs off the page: "${e.textContent.trim().slice(0, 28)}"`);
-      for (const c of e.children) { const q = R(c); if (q.width > 1 && (q.left < r.left - 1 || q.right > r.right + 1)) bad.push(`${c.className} sticks out of its box: "${e.textContent.trim().slice(0, 28)}"`); } } }
+  // every table on his page is in a .tbx, under its own name, and nothing in one sticks out of its sides (23 Dec 2026)
+  if (xb) { for (const t of xb.querySelectorAll("table.sbt")) if (shown(t) && !t.closest(".tbx")) bad.push(`a table outside a .tbx: "${t.textContent.trim().slice(0, 28)}"`);
+    for (const e of [...xb.querySelectorAll(".tbx")].filter(shown)) { const r = R(e); if (r.left < 0 || r.right > innerWidth + 1) bad.push(`"${e.textContent.trim().slice(0, 28)}" runs off the page`);
+      for (const c of e.children) { const q = R(c); if (q.width > 1 && (q.left < r.left - 1 || q.right > r.right + 1)) bad.push(`${c.className} sticks out of "${e.textContent.trim().slice(0, 28)}"`); } } }
   S.forEach((x, i) => { x.scrollTop = was[i]; }); return bad;
 };
 
@@ -102,7 +102,8 @@ function minorsId() {
     const clickAll = async (sel, end) => { const n = await pg.$$eval(sel, (a) => a.length); for (let i = 0; i < n; i++) { await pg.evaluate(([s, k]) => { const b = document.querySelectorAll(s)[k]; if (b) b.click(); }, [sel, i]); await pg.waitForTimeout(500); if (end) await foot(end + " " + (i + 1)); } return n; };
     // a Similar name in the Leaderboard's popup opens him in the popup, the × still there (Sean, 21 Oct 2026: under a last-N-PA window it drew his
     // old-style card under the popup, out of sight; with no window it went to his full page, which has no ×)
-    const simTap = async () => { await count("#xboard.xpop .simname", 1, 60000);
+    const tabTo = (name) => pg.evaluate((n) => { const b = [...document.querySelectorAll("#xboard .ptabs .btab")].find((x) => x.textContent === n); if (!b) throw new Error("no tab " + n); b.click(); }, name);
+    const simTap = async () => { await tabTo("Percentiles"); await count("#xboard.xpop .simname", 1, 60000);
       const who = await pg.evaluate(() => { const b = document.querySelector("#xboard.xpop .simname"), w = b.textContent.replace(/ '\d\d$/, ""); b.click(); return w; });
       await until((w) => { const n = document.querySelector("#xboard.xpop .pgbname"); return !!(n && n.textContent.startsWith(w) && document.querySelector("#xboard.xpop .xpopx") && document.getElementById("modal").hidden && document.querySelector("#xboard.xpop table.sbt tbody tr")); }, who, 90000); };
     const prefs = async (patch) => { await pg.evaluate((p) => { let o = {}; try { o = JSON.parse(localStorage.getItem("draft2027.prefs") || "{}"); } catch (e) {} Object.assign(o, { v: 2 }, p); localStorage.setItem("draft2027.prefs", JSON.stringify(o)); }, patch); };
@@ -145,7 +146,9 @@ function minorsId() {
         await count("#xboard table.glbt tbody tr", 3, 90000);
         await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); await prefs({ pos: "ALL", lbDs: null }); });
       await step("a player popup", async () => { await pg.reload({ waitUntil: "load" }); await hash("#leaderboard"); await count("#rows > li.row", 20);
-        await pg.evaluate(() => document.querySelector("#rows > li.row .name, #rows > li.row .who").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000); await count("#xboard.xpop .pctbox .pctrow, #xboard.xpop .pctbox .svrow, #xboard.xpop .pctbox", 1, 60000);
+        await pg.evaluate(() => document.querySelector("#rows > li.row .name, #rows > li.row .who").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
+        // the standard stats on Overview, the percentile bars on their own tab (23 Dec 2026)
+        if (await pg.$("#xboard.xpop .pctbox")) throw new Error("percentile bars on Overview"); await tabTo("Percentiles"); await count("#xboard.xpop .pctbox .svpct", 1, 60000); if (await pg.$("#xboard.xpop table.sbt")) throw new Error("the season table on Percentiles");
         await clickAll("#xboard .btabs .btab", "tab"); await pg.evaluate(() => document.querySelector("#xboard .ptabs .btab").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000); await foot("Overview");
         await simTap(); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); });
     }

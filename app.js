@@ -4584,7 +4584,7 @@
     s2whf: "2-strike Whiff%: whiffs per swing with two strikes — the whiffs that end a plate appearance.",
     s2sw: "2-strike Swing%: how often batters swing with two strikes against him.",
     s2zone: "2-strike Zone%: the share of his two-strike pitches in the zone.",
-    nwhf: "xWhiff%: the whiff rate per swing the Pitching+ model expects from his pitches and where he throws them — the Pitching+ tab's All pitches row.",
+    nwhf: "xWhiff%: the whiff rate per swing the Pitching+ model expects from his pitches and where he throws them — the xnERA tab's All pitches row.",
     ngb: "xGB%: the ground-ball rate on contact the Pitching+ model expects from his pitches and their spots.",
     npu: "xPU%: the popup rate on contact the Pitching+ model expects from his pitches and their spots.",
     pwhf: "Whiff+: Pitching+'s whiff half — the same as Stuff+'s, his whiff chance on the pitches swung at against the league's for his pitch types.",
@@ -6967,11 +6967,12 @@
     w.append(hrfbTable(p));
     return w;
   }
-  const BTABS_H = [["none", "Overview"], ["talent", "xwOBA"], ["bbq", "Batted balls"], ["vspt", "vs Pitch type"], ["splits", "Splits"], ["yoy", "Year over year"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // xBABIP, xHR/FB, xK% / xBB% and xISO are folds inside xwOBA, Mix wOBA is in Batted balls (17 Nov 2026)
-  const BTABS_P = [["none", "Overview"], ["pitching", "xnERA"], ["nerab", "nERA"], ["pxkbb", "xK% / xBB%"], ["games", "Game Logs"], ["splits", "Splits"], ["yoy", "Year over year"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // Workload is a fold inside Game Logs
+  const BTABS_H = [["none", "Overview"], ["pct", "Percentiles"], ["talent", "xwOBA"], ["bbq", "Batted balls"], ["vspt", "vs Pitch type"], ["splits", "Splits"], ["yoy", "Year over year"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // xBABIP, xHR/FB, xK% / xBB% and xISO are folds inside xwOBA, Mix wOBA is in Batted balls (17 Nov 2026)
+  const BTABS_P = [["none", "Overview"], ["pct", "Percentiles"], ["pitching", "xnERA"], ["nerab", "nERA"], ["pxkbb", "xK% / xBB%"], ["games", "Game Logs"], ["splits", "Splits"], ["yoy", "Year over year"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // Workload is a fold inside Game Logs
   // The tabs right under his header (Sean, 22 Dec 2026, item 13: they started three screens down on a phone). Overview is Bio, the season table and
-  // the percentiles; any other tab takes that place. A page opens on Overview (openPlayer). o: the pool the page is ranked in ({ st, g, ref })
-  // → { strip, body }: body is null on Overview
+  // the projections; the percentile bars are the next one ("separate the standard overview stats on a different tab than the underlying metrics
+  // percentile bar stuff", 23 Dec 2026). A page opens on Overview (openPlayer). o: the pool the page is ranked in ({ st, g, ref }), wait: only the row
+  // → { strip, pick, body }: body is null on those two, which playerView draws itself
   const FOLDS = new Set();   // the folded sections he has open
   function playerTabs(p, o = {}) {
     const tabs = p.type === "P" ? BTABS_P : BTABS_H;
@@ -6981,7 +6982,7 @@
       d.addEventListener("toggle", () => { FOLDS[d.open ? "add" : "delete"](key); if (d.open && !done) { done = true; let n = null; try { n = make(); } catch (e) { console.error(e); } d.append(n || el("p", "note", "Nothing to show here.")); } }); return d; };
     const pick = tabs.some(([k]) => k === state.pbtab) ? state.pbtab : "none";
     const g = o.g || (p.type === "H" ? "H" : p.primary), ref = o.ref || g;
-    const go = (k) => { const x0 = bar.scrollLeft; state.pbtab = k; savePrefs(); render(); const b = document.querySelector("#xboard .ptabs .btabs"); if (b) b.scrollLeft = x0; };   // render keeps the page's own scroll
+    const go = (k) => { const x0 = bar.scrollLeft; state.pbtab = k; state.statPopKey = null; savePrefs(); render(); const b = document.querySelector("#xboard .ptabs .btabs"); if (b) b.scrollLeft = x0; };   // render keeps the page's own scroll
     const bar = el("div", "btabs"); bar.setAttribute("role", "tablist");
     for (const [k, l] of tabs) {
       const on = k === pick, b = el("button", "btab" + (on ? " on" : "")); b.type = "button";
@@ -7001,7 +7002,7 @@
       /* 64: the row's faded end */
       const on = bar.querySelector(".btab.on"); if (on && (on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth - 64 || on.offsetLeft < bar.scrollLeft)) bar.scrollLeft = on.offsetLeft - 46; fade();
     });
-    if (pick === "none") return { strip: bar, body: null };
+    if (pick === "none" || pick === "pct" || o.wait) return { strip: bar, pick, body: null };
     const body = el("div", "btabbody");
     /* the card tabs' tables get the season table's white gaps (Sean, 17 Nov 2026) */
     const gw = () => { for (const t of body.querySelectorAll("table.sbt:not([data-gw])")) { t.dataset.gw = "1"; freezeFirst(t); gapWatch(t); } };
@@ -7433,7 +7434,7 @@
     if (exists(curK) && !cur) { ensureHist(curK); hd.append(el("span", "rollsub", "loading…")); box.append(el("p", "note", `Loading the ${y} season…`)); return box; }
     const find = (ds) => (ds ? ds.players.find((q) => q.type === "P" && q.id === p.id) : null);
     const ps = find(sh), pp = find(prev), pc = find(cur);
-    if (!ps) { hd.append(el("span", "rollsub", "no tracked pitches")); box.append(el("p", "note", `No ${y} spring training pitches tracked for him${pp ? ` — his ${y - 1} arsenal is on the Pitching+ tab of that season's card` : ""}.`)); return box; }
+    if (!ps) { hd.append(el("span", "rollsub", "no tracked pitches")); box.append(el("p", "note", `No ${y} spring training pitches tracked for him${pp ? ` — his ${y - 1} arsenal is on the xnERA tab of his ${y - 1} page` : ""}.`)); return box; }
     const cOf = (ds, k) => (ds ? (ds.hist ? window.DRAFT_HIST[k].consts : ds.consts) : null);
     const R = arsenalCompare(box, [{ lab: `Spring ${yy(y)}`, q: ps, c: sh.consts, pool: prev || cur, ds: histDataset(sf.k) }, { lab: `${yy(y - 1)} season`, q: pp, c: cOf(prev, prevK), pool: prev }, { lab: `${yy(y)} season`, q: pc, c: cOf(cur, curK), pool: cur, cls: "scur" }],
                                { newer: 0, older: 1, changeAt: 1, minNew: 5, minTot: 40, tips: { pitch: "Stuff+ with location — the spring file needs the location models (a rescore) to carry it", whf: "his actual whiffs per swing — a few dozen swings in spring", pu: "his actual popups per ball in play" } });
@@ -9015,7 +9016,7 @@
     // the filter chips (last 100 PA ×, vs LHP ×) ride on that top strip too, left of the × — or alone at its right on the full page — so they never
     // push the headshot, name or bio around (Sean, 13 Oct 2026: "make it go on the same row as the X. And even in cases where there is no X have
     // it do the same thing"); bleedBar places them
-    const hasChips = false; if (o.entry && !isMulti(o.key)) { const chips = viewChips(p); if (chips.childNodes.length) { chips.classList.add("pgchiprow"); bar.append(chips); } }   /* on a strip across the bar's top, above his name, as before the control row (Sean, 2 Nov 2026: "if I add filters those go above the header like they did in the past") */
+    const hasChips = false; if (o.entry && !isMulti(o.key) && !o.wait) { const chips = viewChips(p); if (chips.childNodes.length) { chips.classList.add("pgchiprow"); bar.append(chips); } }   /* on a strip across the bar's top, above his name, as before the control row (Sean, 2 Nov 2026: "if I add filters those go above the header like they did in the past") */
     // one header, no photo (Sean, 9 Oct 2026: "get rid of the headshot and then can we condense all of the information into one header with the stats
     // of the selected year and the filters buttons"): the bar above (his name, the year, level, Filters, Raw) runs straight into the band, which is
     // a row for Back and the filter chips only when there is one, one bio line, and the selected year's line — no second name, no career row
@@ -9667,14 +9668,16 @@
     const view = H ? sbTable : "std";
     // the table switch, at the foot of the space over the table (Sean, 8 Oct 2026); a pitcher's Raw / Stuff rides in that same spot, in the
     // same dress, and is off the band above (Sean, 25 Oct 2026)
-    if (H) box.append(viewBar(SB_VIEWS.map(([k, lab]) => [k, lab]), view,
-      (k) => { if (sbTable === k) return; sbTable = k; try { localStorage.setItem("draft2027.sbtable", k); } catch (er) { /* private window */ } if (k !== "std") sbKind = "reg"; render(); }));
+    const to = (t, kind) => { if (sbTable === t && sbKind === kind) return; sbTable = t; sbKind = kind; try { localStorage.setItem("draft2027.sbtable", t); } catch (er) { /* private window */ } render(); };
+    /* a phone has one bar: the playoffs have only the standard table, so they're one more choice in it, after Standard ("is there a way we can make that only take up one
+       row instead of two on mobile? Like on desktop it's fine", 23 Dec 2026) */
+    const one = H && mobileView();
+    if (one) box.append(viewBar(SB_VIEWS.flatMap(([k, lab]) => (k === "std" ? [[k, lab], ["post", "Playoffs"]] : [[k, lab]])), sbKind === "post" ? "post" : view, (k) => (k === "post" ? to("std", "post") : to(k, "reg"))));
+    else if (H) box.append(viewBar(SB_VIEWS.map(([k, lab]) => [k, lab]), view, (k) => to(k, k === "std" ? sbKind : "reg")));
     /* a pitcher's Raw / Stuff moved up into the header's row (2 Nov 2026) */
     // Regular Season / Playoffs: a bar of its own over the table's title, the dress of the bar above it (Sean, 22 Dec 2026: "separate from the rest of
     // the ... standard stats table"); it had been a strip on the table's top edge since 8 Oct
-    const kb = viewBar([["reg", "Regular Season"], ["post", "Playoffs"]], sbKind,
-      (k) => { if (sbKind === k) return; sbKind = k; if (k === "post" && sbTable !== "std") { sbTable = "std"; try { localStorage.setItem("draft2027.sbtable", "std"); } catch (er) { /* private window */ } } render(); });
-    kb.classList.add("sbkind"); box.append(kb);
+    if (!one) { const kb = viewBar([["reg", "Regular Season"], ["post", "Playoffs"]], sbKind, (k) => to(k === "post" ? "std" : sbTable, k)); kb.classList.add("sbkind"); box.append(kb); }
     const sx = view !== "std";   // a Statcast table: regular season only, read from hist/career-bb.js
     ensureCareer(p.id);   // his bucket: the season lines and, for a Statcast table, his seasons' numbers
     const hd = el("div", "sbhead"); hd.append(el("h3", "sbtitle", H ? SB_VIEWS.find((v) => v[0] === view)[2] : "Standard pitching"));
@@ -9927,22 +9930,26 @@
       const p = ds.players.find((q) => q.id === entry.id && q.type === type);
       if (!p) { box.append(cardTop(stub(), chips({ id: entry.id, type }))); box.append(el("p", "xempty", "No card for that season.")); return; }
       const g = p.type === "H" ? "H" : p.primary;
-      if (needsRows() && !DS.ready(p.type)) { DS.load(p.type); box.append(cardTop(stub(), chips(p))); const c = el("div", "card"); c.append(el("p", "note pgload")); c.firstChild.append(daysNote()); box.append(c); return; }
-      const st = pool(g).stats.get(p.type + p.id) || rankIn(g, p);
       // his page, not a popup over the page (Sean, 8 Oct 2026, from the Player Page Designs canvas): the band, the season table, the bars and the tabs flow down the page
-      playerView(box, { p, st, g, ref: g, entry, key, pick: goTo });
+      const draw = (wait) => playerView(box, { p, st: pool(g).stats.get(p.type + p.id) || rankIn(g, p), g, ref: g, entry, key, pick: goTo, wait });
+      // a filter just set and his games not in yet: the header keeps the season's numbers and the tabs stay, with the note under them (until 23 Dec 2026 the page fell back to an old header)
+      if (needsRows() && !DS.ready(p.type)) { DS.load(p.type); withWindow(NOWIN, () => withSplit(NONE, () => draw(true))); }
+      else draw(false);
     })));
   }
-  // His page, on its own and as the popup over a list: the header, the tabs, then Overview's parts or the open tab.
-  // o: { p, st, g, ref, entry (his search-index row), key (the season shown), pick(key) }
+  // His page, on its own and as the popup over a list: the header, the tabs, then the open tab.
+  // o: { p, st, g, ref, entry (his search-index row), key (the season shown), pick(key), wait (his games are still loading) }
   function playerView(box, o) {
     const { p, st, g, ref } = o;
     noteRecent(p);
-    const hd = pageHead(p, st, g, o), T = playerTabs(p, { st, g, ref }), tb = el("div", "ptabs"); tb.append(T.strip);
+    const hd = pageHead(p, st, g, o), T = playerTabs(p, { st, g, ref, wait: o.wait }), tb = el("div", "ptabs"); tb.append(T.strip);
     box.append(...(hd._bar ? [hd._bar] : []), hd, tb); requestAnimationFrame(() => { bleedBar(); stickSync(); });   // the filters bar over the band
+    if (o.wait) { const n = el("p", "note pgload"); n.append(daysNote()); box.append(n); return; }
     if (T.body) { box.append(T.body); return; }
-    const two = el("div", "pbboxrow"); two.append(bioBox(p, bio(p.id)), ...[p.type === "H" ? lineupLine(p) : workBox(p, st)].filter(Boolean));
-    box.append(two, seasonBlock(p, o), projBlock(p));
+    if (T.pick !== "pct") {
+      const two = el("div", "pbboxrow"); two.append(bioBox(p, bio(p.id)), ...[p.type === "H" ? lineupLine(p) : workBox(p, st)].filter(Boolean));
+      box.append(two, seasonBlock(p, o), projBlock(p)); return;
+    }
     const pg = el("div", "ppage pageflow"), B = el("div", "pcol pcolB wide");
     renderPctPanel(p, st, g, ref, B, { entry: o.entry, cur: o.key, goTo: o.pick });
     pg.append(B);
