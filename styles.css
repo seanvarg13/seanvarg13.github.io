@@ -4644,14 +4644,28 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"][data-scheme][data-uni][data-view] body #mkroom > .mktop.mkesp { border-bottom-color: var(--uo) !important; }
 
   /* MAIN: the checkered stripe wherever the site draws a double line ("make every occurrence of the double lines the ... checkered line thing instead", 23 Dec
-     2026): over the phone's bottom bar, under a player's banner (.pgrule, which pins) and in the draft room's; a smaller one under a title or a box's name */
-  :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --tstripe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9'%3E%3Cpath fill='%2317191c' d='M0 0h9v9H0z'/%3E%3Cpath fill='%236ab6dc' d='M0 1.2h9v6.6H0z'/%3E%3Cpath fill='%23ffffff' d='M0 4.5L4.5 1.9L9 4.5L4.5 7.1z'/%3E%3Cpath fill='none' stroke='%2317191c' stroke-width='0.45' stroke-dasharray='1.5 1.1' d='M4.5 4.5L9 1.9M4.5 4.5L9 7.1M4.5 4.5L0 1.9M4.5 4.5L0 7.1'/%3E%3C/svg%3E"); --tstripeh: 9px; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.hsech, .sbhead, .rollhd, .mkhomeh) { border-bottom: var(--tstripeh) solid transparent !important; background: var(--tstripe) 0 100% / auto var(--tstripeh) repeat-x border-box !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfohd { border-bottom: var(--tstripeh) solid transparent !important; background: var(--tstripe) 0 100% / auto var(--tstripeh) repeat-x border-box, var(--paper) !important; }
+     2026): over the phone's bottom bar, under a player's banner (.pgrule, which pins) and in the draft room's */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view="mobile"] body .pbar { border-top: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x border-box, var(--pbarart, var(--phsep)) !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pbfantband { border-top: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x border-box, var(--paper) !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard > .pgrule { display: block !important; height: var(--hstripeh) !important; margin-bottom: 0 !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard > .pgbar.stuck { border-bottom-color: transparent !important; }   /* the pinned bar's own line doubled the stripe's top one */
+  /* and nothing under a name: a title's, the Bio and Playing time boxes', a group of percentile bars', a group's in the Stats panel or in Settings ("do it
+     baseball reference style and just not have those lines be there below the headers of a table or section", the same day, after a stripe there with square
+     ends and with pointed ones). It sits right on what it names */
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.hsech, .sbhead, .rollhd, .mkhomeh) { border-bottom: 0 !important; padding-bottom: 0 !important; margin-bottom: 8px !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead { margin-bottom: 0 !important; }   /* the block has a gap of its own */
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead + .sbviews { margin-top: 4px !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfohd { border-bottom: 0 !important; background: none !important; padding: 12px 14px 0 !important; font: 700 19px/1.1 var(--display) !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view="mobile"] body #xboard .pbinfo .pbinfohd { padding: 12px 12px 0 !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfobd { padding-top: 7px !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbplbd { padding-top: 10px !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .svpct .svsecrule { display: none !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.czroles > h4.czgroup, .colgroup h4) { border-bottom: 0 !important; padding-bottom: 0 !important; font-weight: 700 !important; }
+  /* A TEST (23 Dec 2026: "the light grey bars maybe we test getting rid of those, but be prepared to add them back in case"): no thin lines over and under the
+     year / MLB / Filters row, or under the filter chips. Delete these three rules and the lines are back; they keep their room, so nothing else moves */
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar3 > .pgbrk { background: transparent !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pbsum { border-top-color: transparent !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar3 > .pgchiprow { border-bottom-color: transparent !important; }
   /* the date pill in the phone's top bar ("make the final thru sep 27 fill color be the light blue with navy text and borders", 23 Dec 2026) */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .phtop .phthrua span.phthru { background: var(--uj) !important; border-color: var(--uid) !important; }
   /* the bottom bar's other tabs in navy like the type ("make the bottom tab colors that aren't selected be navy too"), the draft room's as well; the open one is
