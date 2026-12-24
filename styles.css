@@ -4902,7 +4902,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
    the light blue fill and the other colors matching the jersey for the other aspects?", "like this area specifically", and of the first drawings "make all of the text like that not just a
    select portion of it"): under the white top bar, between its two checkered stripes, everything stands on the jersey's blue. Every letter and number is the jersey's: white in a black
    outline (--jt, --je; light blue in a white one on Alternate's navy), and so are the lines, the boxes' and the pills' edges (--je). In the lettering, a step bigger than the plain type
-   it was, in rows of the same height. A pill keeps its percentile's color, and an open button is white with plain letters, as everywhere */
+   it was, in rows of the same height. A pill keeps its percentile's color, and the year / MLB / Raw / Filters bar is white */
 @layer now {
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbar, .cardtop) { --be: var(--je); --uo: var(--je); --houl: var(--je); --hh: var(--je); --hh2: var(--je); --uh2: var(--je); }
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbar, .cardtop, .pagehead, .pagehead .mplate, .pagehead .pbsum, .pbfantband) { background-color: var(--uj) !important; }
@@ -4919,6 +4919,13 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .pbfantband .fanttile { background: var(--uj) !important; border-color: var(--je) !important; }
   /* his photo, the round patch on the chest */
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .pgbar .pgbmug { background: #ffffff !important; box-shadow: 0 0 0 1px var(--je) !important; }
+  /* the year / MLB / Raw / Filters bar (Sean, the same day, a picture of it: "can these be white fill with navy outline and then the proper text fill/outline too"): white boxes in navy
+     lines, their letters plain navy, as on anything white here (Alternate: its light blue line and blue type). An open one is the other way round, the jersey's blue with outlined letters */
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .pgbar .pgctl, :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-color: var(--nvl) !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .pgbar .pgctl { background: #ffffff !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .pgbar .pgctl * { background: transparent !important; color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; -webkit-text-stroke: 0 !important; }
+  @media (hover: hover) { :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .pgbar .pgctl button:not(:disabled):hover { background: var(--uhov) !important; } }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_#_) #xboard.xboard .pgbar .pgctl :is(.ddon, [aria-pressed="true"]), :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_#_) #xboard.xboard .pgbar .pgctl :is(.ddon, [aria-pressed="true"]) * { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .12em var(--je) !important; }
   /* sizes, a phone's then a computer's. The year's pill and the career's under it are kept apart, their numbers level with the row's */
   :root[data-uni="unc"][data-view] :is(body, #_#_#_) #xboard.xboard .pbsv .uchip { display: flex !important; align-items: center !important; justify-content: center !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1 !important; }
   :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #xboard.xboard .pgbar .pbline { font-size: 13.5px !important; }
