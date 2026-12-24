@@ -8378,7 +8378,7 @@
   const careerRows = (p) => { const rec = careerRecOf(p.id); return rec && rec[p.type] ? rec[p.type] : []; };
   // the summary line: this season and his career in groups with dividers (Sean, 8 Oct 2026: wOBA and xwOBA at the front, "BA with obp slg and ops")
   function summaryBlock(p, st, yearOnly) {
-    const H = p.type === "H", box = el("div", "pbsum" + (yearOnly ? " yonly" : ""));
+    const H = p.type === "H", lab = String(DS.season) + (DS.level && DS.level !== "MLB" ? " " + DS.level : ""), box = el("div", "pbsum" + (yearOnly ? " yonly" : "") + (lab.length > 5 ? " lsl" : ""));   /* lsl: a long label ("2026 AAA") gets a wider column on a phone, or it broke over two lines into "Career" */
     const full = (fn) => withWindow(NOWIN, () => withSplit({ hand: "all", venue: "all" }, fn));   // the band says the season whatever the card's filters
     const m = full(() => V(p).m);
     const groups = H ? [["wOBA", "xwOBA"], ["PA", "AB", "H", "HR"], ["R", "RBI", "SB"], ["BA", "OBP", "SLG", "OPS"]]
@@ -8428,7 +8428,7 @@
       });
       return row;
     };
-    box.append(rowOf(String(DS.season) + (DS.level && DS.level !== "MLB" ? " " + DS.level : ""), season, "cur"));
+    box.append(rowOf(lab, season, "cur"));
     if (yearOnly) return box;   /* the one header: the selected year alone (the career is the season table's N Yrs row) */
     if (career) box.append(rowOf("Career", career));
     else if (careerReadyFor(p.id) && DS.level === "MLB") box.append(rowOf("Career", null));
