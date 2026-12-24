@@ -104,7 +104,13 @@ function minorsId() {
   let failed = 0, steps = 0;
   for (const [name, vp] of [["phone", IPHONE], ["desktop", DESK]]) {
     if (process.env.VIEW && process.env.VIEW !== name) continue;   // VIEW=phone or desktop: one size, so the two can run side by side
-    const ctx = await browser.newContext(vp), pg = await ctx.newPage(), errs = [];
+    const ctx = await browser.newContext(vp);
+    if (process.env.SCHEME) {   // SCHEME=unc-alt or cowboys: the check in that color scheme, UNC Main otherwise
+      const LS = { "draft2027.scheme": JSON.stringify(process.env.SCHEME) };
+      for (const m of fs.readFileSync(path.join(ROOT, "themes.js"), "utf8").matchAll(/getItem\("(draft2027\.\w+1)"\)/g)) LS[m[1]] = "1";   // the one-time moves, or the page goes back to the default
+      await ctx.addInitScript((o) => { for (const k in o) if (localStorage.getItem(k) == null) localStorage.setItem(k, o[k]); }, LS);
+    }
+    const pg = await ctx.newPage(), errs = [];
     if (name === "phone") { try { await (await ctx.newCDPSession(pg)).send("Emulation.setSafeAreaInsetsOverride", { insets: { top: 0, topMax: 0, bottom: STRIP, bottomMax: STRIP } }); } catch (e) { /* an older Chrome: no home strip */ } }
     const foot = async (at) => { const bad = await pg.evaluate(END, name === "phone" ? STRIP : 0); if (bad.length) throw new Error((at ? at + ": " : "") + [...new Set(bad)].slice(0, 2).join("; ")); };
     const marks = async () => { const bad = await pg.evaluate(MARKS); if (bad.length) throw new Error(bad.slice(0, 2).join("; ")); };

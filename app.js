@@ -11778,7 +11778,7 @@
     const svg = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}'>${body}</svg>`)}") repeat center / ${w}px ${h}px`;
     /* white lines on the scheme's band; on a uniform's white header (22 Dec 2026) lines in its own color, white ones on its dark page's header */
     const art = (v) => { const rt = document.documentElement, wh = rt.hasAttribute("data-uni") && !rt.hasAttribute("data-dk");
-    const W = wh ? `rgba(${rt.dataset.scheme === "cowboys" ? "31, 42, 68" : rt.dataset.scheme === "unc-main" ? "23, 25, 28" : "106, 182, 220"}, ` : "rgba(255, 255, 255, ", band = wh ? "#ffffff" : rt.hasAttribute("data-uni") ? "var(--phsep)" : "var(--band2, var(--accent-2))";
+    const W = wh ? `rgba(${rt.dataset.scheme === "cowboys" ? "31, 42, 68" : "23, 25, 28"}, ` : "rgba(255, 255, 255, ", band = wh ? "#ffffff" : rt.hasAttribute("data-uni") ? "var(--phsep)" : "var(--band2, var(--accent-2))";
     const styles = {
       plain: band,
       pinstripes: `repeating-linear-gradient(90deg, transparent 0 15px, ${W}.22) 15px 16px), ${band}`,
