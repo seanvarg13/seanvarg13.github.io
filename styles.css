@@ -1936,8 +1936,6 @@ body[data-mode="player"]:not(#_#_#_._._._._._._) #xboard { border: 0; box-shadow
 :root[data-view="mobile"]:not(._._._._._._._._._) .pbsv .uchip.pbchip { min-width: 0; max-width: calc(100% - 4px); padding: 1px 5px; font-size: 13.5px; }
 :root[data-view="mobile"]:not(._._._._._._._._._) .phead .mplate.pbio .pbsum { align-self: stretch; width: 100%; box-sizing: border-box; }
 /* the season table: air between the band and "Standard batting" */
-#xboard:not(#_#_#_._._._._._._) .sblock { margin-top: 204px; }
-:root[data-view="mobile"]:not(#_#_#_._._._._._) #xboard .sblock { margin-top: 156px; }
 .sbt:not(._._._._._._) td.lead { font-weight: 700 !important; }
 .sbt:not(._._._._._._) td.mlblead { font-style: italic; }
 .sbt:not(._._._._._._) tr.tot:not(.sub) td { font-weight: 700 !important; }
@@ -1973,8 +1971,6 @@ body[data-mode="player"]:not(#_#_#_._._._._._._) #xboard { border: 0; box-shadow
 /* no white line under a gap: each totals row draws its white rule on its top edge, so the row after a gap loses it */
 .sbt:not(._._._._._._) tr.gap + tr td { border-top: 0 !important; }
 /* 2.5× the space between the band and the table switch: 140 → 350px, a phone's 64 → 160 */
-#xboard:not(#_#_#_._._._._._._) .sblock:has(.sbviews) { margin-top: 350px; }
-:root[data-view="mobile"]:not(#_#_#_._._._._._) #xboard .sblock:has(.sbviews) { margin-top: 160px; }
 /* HR / FB by season on the Mix tab */
 .hrfbbox:not(._._._._._._) { margin-top: 18px; }
 table.hrfbt:not(._._._._._._) { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -2364,7 +2360,6 @@ body.xpopon:not(._._._._._._) { overflow: hidden; }
 #xboard.xpop:not(#_#_#_._._._._._._._._) { overscroll-behavior: none; }
 /* B-Ref's bio box between the band and the table switch, the same air above and below it */
 #xboard:not(#_#_#_._._._._._._._._) .pbinfo { margin: 72px 0 0; width: min(100%, 680px); border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent); background: var(--surface, #fff); box-shadow: none; }
-#xboard:not(#_#_#_._._._._._._._._) .pbinfo + .sblock, #xboard:not(#_#_#_._._._._._._._._) .pbinfo + .sblock:has(.sbviews) { margin-top: 58px !important; }
 #xboard:not(#_#_#_._._._._._._._._) .pbinfohd { background: var(--band2, var(--accent-2)); color: #fff; font: 700 15px/1 var(--body); font-weight: 700 !important; padding: 9px 12px; border-bottom: 2px solid var(--stripe-line, #c8102e); }
 #xboard:not(#_#_#_._._._._._._._._) .pbinfobd { display: grid; grid-template-columns: 1fr; gap: 5px; padding: 12px 14px 14px; }
 #xboard:not(#_#_#_._._._._._._._._) .pbil { font: 400 14px/1.4 var(--body); color: var(--ink); min-width: 0; }
@@ -2372,7 +2367,6 @@ body.xpopon:not(._._._._._._) { overflow: hidden; }
 #xboard:not(#_#_#_._._._._._._._._) .pbil.pbfull { grid-column: 1 / -1; font: 700 17px/1.3 var(--body); font-weight: 700 !important; }
 #xboard:not(#_#_#_._._._._._._._._) .pbil.pbwait { color: var(--ink-2); font-style: italic; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._) #xboard .pbinfo { margin: 36px 12px 0; width: auto; }
-:root[data-view="mobile"]:not(#_#_#_._._._._._._._) #xboard .pbinfo + .sblock, :root[data-view="mobile"]:not(#_#_#_._._._._._._._) #xboard .pbinfo + .sblock:has(.sbviews) { margin-top: 26px !important; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._) #xboard .pbinfobd { grid-template-columns: 1fr; gap: 4px; padding: 10px 12px 12px; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._) #xboard .pbil { font-size: 13.5px; }
 /* The menu's buttons in the Filters / Raw dress */
@@ -4086,7 +4080,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) #mk
 #mkroom.mkwd:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkside.mkrightcol { margin-top: 10px !important; }
 #mkroom.mkwd:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._) .mkside.mkrightcol { min-height: 0 !important; height: auto !important; max-height: none !important; align-self: stretch !important; margin-bottom: 0px !important; }
 /* The 2027 projections table sits right under the season table's key, not 160-350px down. */
-.sblock.fgproj:not(._._._._._._._._) { margin-top: 28px !important; padding-top: 0 !important; }
 /* The player up for bid on the draft board: moved to the top of the list, yellow, his Proj bold, an UP FOR BID tag; no size change. */
 #mkroom:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._) .mktable tr.mknom > td, #mkroom:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._) .mktable tr.mknom:nth-child(n) > td { background: #fff3b0 !important; }
 #mkroom:not(#_#_#_._._._._._._) .mktable tr.mknom > td.kd { font-weight: 700 !important; }
@@ -4108,7 +4101,6 @@ body.xpopon:not(.mkroomon):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#
 /* Bio / Playing time tops level, and the table close under them. */
 :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body .pbboxrow { margin: 40px auto 0 !important; align-items: stretch !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body .pbboxrow > * { margin-top: 0 !important; margin-bottom: 0 !important; }
-:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body .pbboxrow + .sblock { margin-top: 0 !important; padding-top: 40px !important; }
 /* Navy popup: Year / Level / Filters joined by navy lines, a shadow on the bar and the ×. */
 :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body:not(.mkroomon) #xboard.xpop .pgctl { box-shadow: none !important; border: 0 !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) body:not(.mkroomon) #xboard.xpop .pgctl > .pgcell + .pgcell { border-left: 1px solid var(--nvl, var(--nv, #0c2340)) !important; }
@@ -4178,7 +4170,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) .btabbody .sbt.brt:not(
 }
 :root[data-theme="dark"]:not(._._._._._._._._._._) .bpchip.comm { background: var(--band, #13294b); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
 /* a phone's season table sits under the Bio / Playing time boxes */
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) body #xboard .pbboxrow + .sblock { margin-top: 26px !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body .depthpage > .sbscroll { width: auto !important; margin: 0 12px !important; max-width: calc(100% - 24px); }
 /* the Movers' Δ took the band's stripe colour, which is clear on Carolina blue: a red of its own, a lighter one in the dark */
 :root { --delta-ink: #c8102e; }
@@ -4319,6 +4310,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .bppage .dnew { display: inline-block !important; padding: 0 5px !important; border-radius: 8px !important; background: var(--nvf, var(--nv, #13294b)) !important; color: #fff !important; font: 700 9px/1.5 var(--body) !important; vertical-align: 1px !important; }
   /* whole tables on the player's page: the season table with the minors in and the pitchers' Game Logs scrolled inside a 470px window */
   body .sblock .sbscroll, body .gamelogbox .brscroll { max-height: none !important; overflow-y: hidden !important; overscroll-behavior: none auto !important; touch-action: pan-x pan-y !important; }
+  /* but a career too long for one screen has a window that size (sbFit in app.js, 24 Dec 2026): it never springs, and it passes a swipe on to the page when it's resting at an end */
+  body .sblock .sbscroll.sbwin { max-height: var(--sbh) !important; overflow-y: auto !important; overscroll-behavior: none !important; }
+  body .sblock .sbscroll.sbwin.sbend { overscroll-behavior: none auto !important; }
   .gamelogbox tr.gmhd th:not(.gapc) { background: var(--band, #13294b) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
   /* a Leaders page's message in place of its table (Movers in the first week) starts under the count, on a phone too */
   :root[data-view="mobile"] .flawpage > p.note { margin-left: 12px !important; margin-right: 12px !important; }
@@ -4776,8 +4770,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* "Loading …" where a tab's content goes, in line with the tabs */
   #xboard#xboard > .pgload { margin-top: 22px !important; }
   :root[data-view="mobile"] #xboard#xboard > .pgload { margin-left: 12px !important; margin-right: 12px !important; }
-  /* the percentiles' name, first thing in their own tab */
-  #xboard#xboard > .ptabs + .pcthd { margin-top: 26px !important; padding-top: 0 !important; }
+  /* the season table or the projections, first thing under the tabs, as far down as every other tab's title */
+  #xboard#xboard > .sblock { margin-top: 10px !important; padding-top: 0 !important; }
+  :root[data-view="mobile"] #xboard#xboard > .sblock { margin-top: 6px !important; }
   /* a folded section is a name with the same line */
   #xboard#xboard .tabfold { margin: 30px 0 0 !important; padding: 0 !important; border: 0 !important; }
   #xboard#xboard .tabfold + .tabfold { margin-top: 18px !important; }
@@ -4831,9 +4826,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#mkroom .mkpzb, .mkset :is(.segbtn, .mkpill)) { font-size: 16px !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.segbtn:not(.pgctl *):not(#mkroom *):not(.mkset *), #mkroom .mksetpane .btn) { font-size: 15px !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) .btab .lc { letter-spacing: inherit !important; }
-  /* a computer's row of tabs sits a little closer, so a pitcher's ten stay on one line, and the Stats panel's five clear its × */
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#xboard, #modal) .btabs { gap: 8px !important; justify-content: flex-start !important; }
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#xboard, #modal) .btabs .btab { padding: 0 12px !important; }
+  /* a computer's row of tabs sits a little closer, so a pitcher's eleven stay on one line down to a 1230px window, and the Stats panel's five clear its × */
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#xboard, #modal) .btabs { gap: 7px !important; justify-content: flex-start !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#xboard, #modal) .btabs .btab { padding: 0 10.5px !important; }
   :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) #pop .lbsetbtns .segbtn { padding-left: 9px !important; padding-right: 9px !important; }
   /* the computer's page links */
   :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes { gap: 8px !important; align-items: center !important; }
@@ -4926,4 +4921,11 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   body #mkroom#mkroom .mkteamlist > table.mkteam :is(thead th, tbody tr:last-child > td) { border-top-width: 0 !important; border-bottom-width: 0 !important; }
   body #mkroom#mkroom .mkteamlist > table.mkteam tr > :first-child { border-left-width: 0 !important; }
   body #mkroom#mkroom .mkteamlist > table.mkteam tr > :last-child { border-right-width: 0 !important; }
+}
+/* THE PLAYER PAGE, 24 Dec 2026 */
+@layer now {
+  /* on a phone the bars' second column carries on under the first at the sections' own spacing (it stood 9px further down) */
+  :root[data-view="mobile"] #xboard#xboard .pctbox .pctcols > * + * { margin-top: -9px !important; }
+  /* Movers' window: the name beside a build-up's last number doesn't take the black edge of the white number */
+  .fxbuild table.sbt.kbuild td.krk.kexp::after { -webkit-text-stroke: 0 !important; letter-spacing: normal !important; }
 }

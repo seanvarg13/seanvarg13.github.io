@@ -15,7 +15,7 @@ const OK_404 = /\/api\/status$/;   // serve.py's endpoint (the Mac's local serve
 // his iPhone's home-screen app (22 Dec 2026): iOS draws its own status bar, so the page has 393 x 793, the last 34 of them the home strip
 const IPHONE = { ...PHONE, viewport: { width: 393, height: 793 } }, STRIP = 34;
 // Whatever scrolls on the open page, taken to its very end and put back (Sean, 22 Dec 2026: "some of the percentile bars are covered by the bottom tab
-// thing" at the end of Overview; no step had ever scrolled that far). The last line there has to clear the phone's bottom bar, or the home strip where
+// thing" at the end of the bars; no step had ever scrolled that far). The last line there has to clear the phone's bottom bar, or the home strip where
 // there's no bar; a table's own window has to show more than a couple of rows (the Mock draft's Trends had two on his phone); and a full-screen page's
 // × has to be there still. → what's wrong, a line each
 const END = (strip) => {
@@ -55,7 +55,9 @@ const END = (strip) => {
   if (cs(document.documentElement).overscrollBehaviorY !== "none") bad.push("the page itself bounces");
   for (const e of root.querySelectorAll("*")) { const c = cs(e), y = /auto|scroll/.test(c.overflowY), x = /auto|scroll/.test(c.overflowX); if ((!x && !y) || !shown(e)) continue;
     const sx = x && e.scrollWidth > e.clientWidth + 1, sy = y && e.scrollHeight > e.clientHeight + 1, who = `${e.tagName.toLowerCase()}.${String(e.getAttribute("class") || "").split(" ").slice(0, 2).join(".")}`;
-    if ((sx && c.overscrollBehaviorX !== "none") || (sy && c.overscrollBehaviorY !== "none")) bad.push(`${who} bounces at its end`);
+    /* a long career's season table passes a swipe on to the page while it rests at an end (sbEdge in app.js): the one that may */
+    const rest = e.matches(".sbwin.sbend") && (e.scrollTop <= 1 || e.scrollTop >= e.scrollHeight - e.clientHeight - 1);
+    if ((sx && c.overscrollBehaviorX !== "none") || (sy && c.overscrollBehaviorY !== "none" && !rest)) bad.push(`${who} bounces at its end`);
     if (sx && !sy && c.overscrollBehaviorY !== "auto" && first === doc && doc.scrollHeight > innerHeight + 1 && !e.closest("header, .pbar, .pop, .phwin")) bad.push(`a swipe on ${who} can't scroll the page`); }
   // one thin line round things and no shadows (23 Dec 2026: a table's shadow had made the page beside it a shade darker than the white gaps between its columns). A percentile bubble's
   // white ring is Savant's, the samples in Appearance draw a uniform's own stripe, and the halo on a colored pill is what makes its white number readable
@@ -122,7 +124,7 @@ function minorsId() {
     // a Similar name in the Leaderboard's popup opens him in the popup, the × still there (Sean, 21 Oct 2026: under a last-N-PA window it drew his
     // old-style card under the popup, out of sight; with no window it went to his full page, which has no ×)
     const tabTo = (name) => pg.evaluate((n) => { const b = [...document.querySelectorAll("#xboard .ptabs .btab")].find((x) => x.textContent === n); if (!b) throw new Error("no tab " + n); b.click(); }, name);
-    const simTap = async () => { await tabTo("Percentiles"); await count("#xboard.xpop .simname", 1, 60000);
+    const simTap = async () => { await tabTo("Stats"); await count("#xboard.xpop .simname", 1, 60000);
       const who = await pg.evaluate(() => { const b = document.querySelector("#xboard.xpop .simname"), w = b.textContent.replace(/ '\d\d$/, ""); b.click(); return w; });
       await until((w) => { const n = document.querySelector("#xboard.xpop .pgbname"); return !!(n && n.textContent.startsWith(w) && document.querySelector("#xboard.xpop .xpopx") && document.getElementById("modal").hidden && document.querySelector("#xboard.xpop table.sbt tbody tr")); }, who, 90000); };
     const prefs = async (patch) => { await pg.evaluate((p) => { let o = {}; try { o = JSON.parse(localStorage.getItem("draft2027.prefs") || "{}"); } catch (e) {} Object.assign(o, { v: 2 }, p); localStorage.setItem("draft2027.prefs", JSON.stringify(o)); }, patch); };
@@ -166,9 +168,12 @@ function minorsId() {
         await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); await prefs({ pos: "ALL", lbDs: null }); });
       await step("a player popup", async () => { await pg.reload({ waitUntil: "load" }); await hash("#leaderboard"); await count("#rows > li.row", 20);
         await pg.evaluate(() => document.querySelector("#rows > li.row .name, #rows > li.row .who").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
-        // the standard stats on Overview, the percentile bars on their own tab (23 Dec 2026)
-        if (await pg.$("#xboard.xpop .pctbox")) throw new Error("percentile bars on Overview"); await tabTo("Percentiles"); await count("#xboard.xpop .pctbox .svpct", 1, 60000); if (await pg.$("#xboard.xpop table.sbt")) throw new Error("the season table on Percentiles");
-        await clickAll("#xboard .btabs .btab", "tab"); await pg.evaluate(() => document.querySelector("#xboard .ptabs .btab").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000); await foot("Overview");
+        // Overview (Bio and Playing time), Projections, Stats (the season table with the percentile bars under it), and a page opens on Stats (24 Dec 2026)
+        await count("#xboard.xpop .pctbox .svpct", 1, 60000); const row = await pg.$$eval("#xboard .ptabs .btab", (a) => a.map((x) => (x.classList.contains("on") ? "*" : "") + x.textContent).slice(0, 3).join(" ")); if (row !== "Overview Projections *Stats") throw new Error("his tabs start " + row);
+        if (await pg.$("#xboard.xpop :is(.pbinfo, .fgproj)")) throw new Error("Bio or the projections on Stats");
+        await tabTo("Overview"); await count("#xboard.xpop .pbinfo", 2, 60000); if (await pg.$("#xboard.xpop table.sbt")) throw new Error("a table on Overview");
+        await tabTo("Projections"); await count("#xboard.xpop .fgproj", 1, 60000); if (await pg.$("#xboard.xpop :is(.pbinfo, .pctbox)")) throw new Error("more than the projections on their tab");
+        await clickAll("#xboard .btabs .btab", "tab"); await tabTo("Stats"); await count("#xboard.xpop table.sbt tbody tr", 1, 60000); await foot("Stats");
         await simTap(); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); });
     }
     // the Leaders bar (29 Oct 2026): the board draws the Leaderboard's bar with the page picker first; a pick (Role → SP) marks its button and
@@ -311,7 +316,8 @@ function minorsId() {
       // the year list opened while his files are still landing stays open (22 Dec 2026: every late file's redraw took it down)
       await pg.evaluate(() => [...document.querySelectorAll("#xboard .pgctl *")].filter((x) => /^20\d\d/.test(x.textContent.trim())).pop().click()); await count(".ddmenu", 1); await pg.waitForTimeout(1500);
       if (!(await pg.evaluate(() => !!document.querySelector(".ddmenu")))) throw new Error("a redraw closed the year list"); await pg.keyboard.press("Escape"); await until(() => !document.querySelector(".ddmenu"));
-      await clickAll("#xboard .btabs .btab", "tab"); await pg.evaluate(() => document.querySelector("#xboard .ptabs .btab").click()); await count("table.sbt tbody tr", 5);   // every tab, then back to Overview
+      await clickAll("#xboard .btabs .btab", "tab"); await tabTo("Splits"); await count("#xboard .vsptbox table tbody tr", 5);   // vs Pitch type is part of Splits (24 Dec 2026)
+      await tabTo("Stats"); await count("table.sbt tbody tr", 5);   // every tab, then back to Stats
       if (!QUICK) { await count(".sbviews .sbview", 5); await clickAll(".sbviews .sbview"); } });   // the five tables, a row of buttons on both layouts again (25 Oct 2026)
     await step("pitcher page", async () => { await hash("#player/694973"); await count("table.sbt tbody tr", 2, 60000); await clickAll("#xboard .btabs .btab", "tab");
       // Raw / Stuff in the header's control row (2 Nov 2026): Stuff, then back to Raw
@@ -319,10 +325,29 @@ function minorsId() {
       for (const k of ["Stuff", "Raw"]) { await pg.evaluate(() => document.querySelector("#xboard .pgctl .pgside").click()); await pg.waitForTimeout(300);
         await pg.evaluate((k) => { const o = [...document.querySelectorAll(".ddmenu [role=option], .ddmenu button, .ddmenu li")].find((x) => x.textContent.trim() === k); if (o) o.click(); }, k);
         await until((k) => (document.querySelector("#xboard .pgctl .pgside") || {}).textContent.startsWith(k), k, 20000); } });
+    // the season table is whole when the career fits one screen, else a window that fits it and scrolls inside itself, the column names and the totals staying put (Sean, 24 Dec 2026).
+    // It opens on the latest seasons, a redraw leaves it where he has it, and only at rest at an end does it hand a swipe on to the page
+    if (!QUICK) await step("a long career's table", async () => {
+      const [old, young] = await pg.evaluate(() => { const P = window.DRAFT_DATA.players.filter((p) => p.type === "H" && p.pa >= 100).sort((a, b) => b.age - a.age); return [P[0].id, P[P.length - 1].id]; });
+      if (name === "desktop") await pg.setViewportSize({ width: DESK.viewport.width, height: 700 });
+      const look = () => pg.evaluate(() => { const R = (e) => e.getBoundingClientRect(), q = (s) => document.querySelector("#xboard " + s), sc = q(".sblock .sbscroll"), t = sc.querySelector("table"), hd = q(".sblock .sbhead"), nav = document.querySelector("nav.pbar");
+        for (let i = 0; i < 6; i++) scrollBy(0, R(hd).top - R(q(".pgrule")).bottom - 8);   // his table's title right under the pinned header
+        const th = R(t.tHead.rows[0].cells[0]), tot = [...t.tBodies[0].rows].filter((r) => r.classList.contains("tot")).map((r) => R(r.cells[0])), cur = R(t.querySelector("tr.cur").cells[0]), foot = nav && R(nav).height ? R(nav).top : innerHeight;
+        return { win: sc.classList.contains("sbwin"), fits: R(sc).bottom <= foot + 1, room: foot - R(sc).bottom, held: Math.abs(th.top - R(sc).top) < 2 && Math.abs(tot[tot.length - 1].bottom - R(sc).bottom) < 2, cur: cur.top >= th.bottom - 1 && cur.bottom <= tot[0].top + 1, at: Math.round(sc.scrollTop), max: sc.scrollHeight - sc.clientHeight, swipe: getComputedStyle(sc).overscrollBehaviorY }; });
+      const put = async (y) => { await pg.evaluate((v) => { document.querySelector("#xboard .sblock .sbscroll").scrollTop = v; }, y); await pg.waitForTimeout(400); return look(); };
+      const must = (z, at) => { if (!z.win) throw new Error(at + ": a long career with no window"); if (!z.fits) throw new Error(`${at}: the table runs ${Math.round(-z.room)}px past the screen`); if (!z.held) throw new Error(at + ": the column names or the totals moved"); };
+      await hash("#player/" + old); await count("#xboard .ptabs .btab", 5, 60000); await tabTo("Stats");   // an address keeps the tab the last page was on
+      await count("#xboard .sblock .sbscroll tbody tr", 10, 60000); await pg.waitForTimeout(1500); await look(); let z = await look();
+      must(z, "opened"); if (!z.cur || z.at < z.max - 1) throw new Error("it doesn't open on his latest season"); if (z.swipe !== "auto") throw new Error("a swipe at its end can't move the page");
+      z = await put(Math.round(z.max / 2)); must(z, "halfway"); if (z.swipe !== "none") throw new Error("it can bounce");
+      await pg.evaluate(() => window.dispatchEvent(new Event("hashchange"))); await pg.waitForTimeout(500); const y = await look(); must(y, "after a redraw"); if (Math.abs(y.at - z.at) > 1) throw new Error(`a redraw moved it from ${z.at} to ${y.at}`);
+      z = await put(0); must(z, "at his first seasons"); if (z.swipe !== "auto") throw new Error("a swipe at its top can't move the page");
+      await hash("#player/" + young); await until((id) => location.hash.endsWith(id) && document.querySelectorAll("#xboard .sblock .sbscroll tbody tr").length > 2, String(young)); await pg.waitForTimeout(800); z = await look();
+      if (z.win || !z.fits) throw new Error("a short career isn't whole"); if (name === "desktop") await pg.setViewportSize(DESK.viewport); });
     // a name picked from the header search opens his page at the top, through an iPhone putting the page's scroll back once the keyboard has gone
     // (Sean, 23 Oct 2026: Skenes's page, searched from a scrolled page, opened at that page's scroll) — the restore after the blur mimicked
     await step("search from a scrolled page", async () => {
-      await pg.evaluate(() => window.scrollTo(0, 600)); await pg.waitForTimeout(1600);   // past the open's own "to the top" moment
+      await pg.waitForTimeout(1600); await pg.evaluate(() => window.scrollTo(0, 600)); await pg.waitForTimeout(300);   // past the last page's own "to the top" moment (toTop)
       if (!(await pg.evaluate(() => window.scrollY > 100))) throw new Error("the page didn't scroll down");
       await pg.evaluate(() => { const gq = document.getElementById("gq"), y = window.scrollY; gq.addEventListener("blur", () => setTimeout(() => window.scrollTo(0, y), 120), { once: true }); });
       if (name.startsWith("phone")) await pg.evaluate(() => document.querySelector(".phtop .psbtn").click()); else await pg.focus("#gq");   // a phone opens the box from the bar (29 Oct 2026)

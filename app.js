@@ -987,16 +987,20 @@
     return URL.createObjectURL(new Blob([js], { type: "text/javascript" }));
   }
   // Files arrive in a bunch (a player's page asks for twenty-odd: a season file for each of his years), and each one used to redraw the whole page —
-  // twenty redraws of 0.4 s on a phone's chip, the page stuttering for ten seconds (22 Dec 2026). The first draws at once, the ones that land
-  // within 0.7 s of a redraw share the next; any other redraw in between (a tap) takes them along (render() clears the wait).
+  // twenty redraws of 0.4 s on a phone's chip, the page stuttering for ten seconds (22 Dec 2026). An extra waits for the rest of its bunch, 2.5 s at
+  // most, and for 0.7 s since the last redraw; any other redraw in between (a tap) takes them along (render() clears the wait). It used to draw as soon
+  // as the 0.7 s were up, and on a slow phone the second that took kept the next file waiting, so they came, and drew, one by one all over again:
+  // up to twenty redraws on Verlander's page (24 Dec 2026).
   let drawT = 0, drawnAt = -1e9;
   /* a list he has open, or a box he's typing in: a late file's redraw took it down under his finger, so it waits (22 Dec 2026). A file the page is waiting on waits for a list, a
      number or a date (23 Dec 2026: the day file is asked for the moment "Last N PA" is picked, and landing after the 1 of 150 it left "last 1 PA"), not for the panels' search boxes */
   const inBox = (sel) => { const a = document.activeElement; return !!(a && a.matches(sel)); };
-  const midPick = (now) => !!ddOpen || dateBusy || inBox("input[type=number], input[type=date]") || (!now && inBox(".phmodal input, .pop input"));
+  const midPick = (now) => !!ddOpen || dateBusy || performance.now() - sbMoved < 300 || inBox("input[type=number], input[type=date]") || (!now && inBox(".phmodal input, .pop input"));
   function drawSoon(now) {   // now: a file the page is waiting on (his career, a season, the day rows), not a garnish — drawn the moment it lands
     if (drawT && !now) return;
-    const go = () => { clearTimeout(drawT); if (midPick(now)) { drawT = setTimeout(go, 250); return; } drawT = 0; render(); if (state.gq) renderGlobalSearch(); drawnAt = performance.now(); }, left = drawnAt + 700 - performance.now();
+    const by = performance.now() + 2500;
+    const go = () => { clearTimeout(drawT); const wait = midPick(now) ? 250 : !now && loading.size && performance.now() < by ? 100 : 0; if (wait) { drawT = setTimeout(go, wait); return; }
+      drawT = 0; render(); if (state.gq) renderGlobalSearch(); drawnAt = performance.now(); }, left = drawnAt + 700 - performance.now();
     if (now || left <= 0) go(); else drawT = setTimeout(go, left);
   }
   function ensureScript(src, isReady) {
@@ -3730,7 +3734,7 @@
     // stuff on the player card ... for both splits"): every PCT_COLS_H section, its rows resolved the way the card's are (the metric defs,
     // EXPW → xwd …), each split ranked among the same hitters as the rows above
     const all = allFor("H"), exp = expKeys();
-    const cardSecs = PCT_COLS_H.flat().map(([title, keys]) => [title, keys.map((k0) => { if (typeof k0 !== "string") return null; const k = exp[k0] || k0, m = all.find((x) => x.key === k);
+    const cardSecs = PCT_COLS_H.flat().map(([title, keys]) => [title, keys.map((q) => { const k0 = q.k || q, k = exp[k0] || k0, m = all.find((x) => x.key === k);   /* xISO and xBABIP too, without the bars they open */
       return m ? { k, m, label: OUTCOME_LABEL[k0] || OUTCOME_LABEL[k] || PCT_LABEL[k] || m.label, hib: m.hib } : null; }).filter(Boolean)]);
     // one chart: every row's value and percentile in that view
     const chart = (w, title, qual, sample, ds = DS, who = r.p) => {
@@ -6895,16 +6899,18 @@
     w.append(hrfbTable(p));
     return w;
   }
-  const BTABS_H = [["none", "Overview"], ["pct", "Percentiles"], ["talent", "xwOBA"], ["bbq", "Batted balls"], ["vspt", "vs Pitch type"], ["splits", "Splits"], ["yoy", "Year over year"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // xBABIP, xHR/FB, xK% / xBB% and xISO are folds inside xwOBA, Mix wOBA is in Batted balls (17 Nov 2026)
-  const BTABS_P = [["none", "Overview"], ["pct", "Percentiles"], ["pitching", "xnERA"], ["nerab", "nERA"], ["pxkbb", "xK% / xBB%"], ["games", "Game Logs"], ["splits", "Splits"], ["yoy", "Year over year"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // Workload is a fold inside Game Logs
-  // The tabs right under his header (Sean, 22 Dec 2026, item 13: they started three screens down on a phone). Overview is Bio, the season table and
-  // the projections; the percentile bars are the next one ("separate the standard overview stats on a different tab than the underlying metrics
-  // percentile bar stuff", 23 Dec 2026). A page opens on Overview (openPlayer). o: the pool the page is ranked in ({ st, g, ref }), wait: only the row
-  // → { strip, pick, body }: body is null on those two, which playerView draws itself
+  const BTABS_H = [["bio", "Overview"], ["proj", "Projections"], ["none", "Stats"], ["talent", "xwOBA"], ["bbq", "Batted balls"], ["splits", "Splits"], ["yoy", "Year over year"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // xBABIP, xHR/FB, xK% / xBB% and xISO are folds inside xwOBA, Mix wOBA is in Batted balls (17 Nov 2026)
+  const BTABS_P = [["bio", "Overview"], ["proj", "Projections"], ["none", "Stats"], ["pitching", "xnERA"], ["nerab", "nERA"], ["pxkbb", "xK% / xBB%"], ["games", "Game Logs"], ["splits", "Splits"], ["yoy", "Year over year"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // Workload is a fold inside Game Logs
+  // The tabs right under his header (Sean, 22 Dec 2026, item 13: they started three screens down on a phone). Overview is Bio with Playing time or
+  // Workload, then Projections, then Stats: the season table with the percentile bars under it ("go back to having the percentile stuff on the same tab
+  // as the standard hitting and pitching stats ... make the bio and playing time be on their own tab, and then also the projections", then "so we have
+  // overview, projections, and stats tabs", 24 Dec 2026). A page opens on Stats, "none" (openPlayer): what he came for. o: the pool the page is ranked in
+  // ({ st, g, ref }), wait: only the row
+  // → { strip, pick, body }: body is null on those three, which playerView draws itself
   const FOLDS = new Set();   // the folded sections he has open
   function playerTabs(p, o = {}) {
     const tabs = p.type === "P" ? BTABS_P : BTABS_H;
-    { const FOLD = { xbabip: "talent", xhrfb: "talent", xkbb: "talent", xiso: "talent", xslg: "talent", mix: "bbq", nera: "pitching", work: "games" }; if (FOLD[state.pbtab]) state.pbtab = FOLD[state.pbtab]; }   // a tab saved before it folded into another
+    { const FOLD = { xbabip: "talent", xhrfb: "talent", xkbb: "talent", xiso: "talent", xslg: "talent", mix: "bbq", vspt: "splits", nera: "pitching", work: "games" }; if (FOLD[state.pbtab]) state.pbtab = FOLD[state.pbtab]; }   // a tab saved before it folded into another
     /* a folded section: drawn the first time it is opened */
     const fold = (title, make) => { const d = el("details", "tabfold"), sm = el("summary", null, title), key = p.type + p.id + title; d.append(sm); let done = false; if (FOLDS.has(key)) d.open = true;   /* still open after a late file redraws the page */
       d.addEventListener("toggle", () => { FOLDS[d.open ? "add" : "delete"](key); if (d.open && !done) { done = true; let n = null; try { n = make(); } catch (e) { console.error(e); } d.append(n || el("p", "note", "Nothing to show here.")); } }); return d; };
@@ -6930,15 +6936,13 @@
       /* 64: the row's faded end */
       const on = bar.querySelector(".btab.on"); if (on && (on.offsetLeft + on.offsetWidth > bar.scrollLeft + bar.clientWidth - 64 || on.offsetLeft < bar.scrollLeft)) bar.scrollLeft = on.offsetLeft - 46; fade();
     });
-    if (pick === "none" || pick === "pct" || o.wait) return { strip: bar, pick, body: null };
+    if (["none", "bio", "proj"].includes(pick) || o.wait) return { strip: bar, pick, body: null };
     const body = el("div", "btabbody");
     /* the card tabs' tables get the season table's white gaps (Sean, 17 Nov 2026) */
     const gw = () => { for (const t of body.querySelectorAll("table.sbt:not([data-gw])")) { t.dataset.gw = "1"; freezeFirst(t); gapWatch(t); } };
     new MutationObserver(gw).observe(body, { childList: true, subtree: true });
     if (pick === "bbq") {
       const two = el("div", "tbset tbpair"); two.append(renderMixTab(p, ref), renderBbqTab(p, ref)); body.append(two);
-    } else if (pick === "vspt") {
-      body.append(renderVsPitchTab(p, ref));
     } else if (pick === "talent") {
       body.append(renderTalentTab(p), fold("Home runs · xHR/FB", () => renderXhrfbTab(p)), fold("Hits on balls in play · xBABIP", () => renderXbabipTab(p, ref)),
         fold("Strikeouts and walks · xK% / xBB%", () => renderXkBbTab(p, ref)), fold("Power · xISO", () => renderXisoTab(p, ref)));
@@ -6959,7 +6963,8 @@
       body.append(renderGameLogs(p));
       if (p.type === "P") body.append(fold("Workload", () => renderWorkTab(p)));
     } else if (pick === "splits") {
-      body.append(renderSplitsTab(p));
+      const two = el("div", "tbset"); two.append(renderSplitsTab(p)); body.append(two);
+      if (p.type === "H" && (V(p).ctx || {}).vpt) two.append(renderVsPitchTab(p, ref));   /* a tab of its own until 24 Dec 2026 ("put the vs pitch type into the splits tab as well") */
     } else if (pick === "yoy") {
       // Regular season / Spring at the top when a spring this card can speak to is built (Sean, 25 Nov 2026: "combine the year over year tab
       // with spring, simply just add a spring and regular season filter option at the top of the tab")
@@ -8055,10 +8060,11 @@
   // EXPW / EXPB / EXPS are the directional model's xwOBA, xBA and xSLG, as everywhere.
   const PCT_COLS_H = [[["Results", ["woba", "EXPW", "EXPB", "EXPS"]],   // talent xwOBA above xwOBA (Sean, 11 Oct 2026)    // BABIP luck / reliance have their own bottom tab (renderBabipTab)
                        ["Batted-Ball Quality", ["bs", "brl", "evfb", "evld", "evgb"]],   // Avg EV again (Sean, 8 Oct 2026: "swap fb EV with regular avg EV"); EV on FB / LD / GB on the Mix tab and as columns
-                      ["Swing Decisions", ["zsw", "osw", "bb", "xbbh"]]],   // 4 left / 3 right (Sean, 16 Dec 2026)
-                      /* xISO and xBABIP with the bars behind them folded: seven had been drawn a second or third time (Sean, 22 Dec 2026, item 14) */
-                      [["Contact", ["zcon", "ocon", "whf", "k", "xk"]], ["Batted-Ball Distribution", ["gb", "pu", "ld", "fb", "pullfb", "mixw", "mixbab"]],
-                       ["Expected", [{ k: "xiso", sub: ["mixw", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }]]]];   // Mix xBABIP under Mix wOBA (Sean, 16 Oct 2026, and again 23 Dec)   // Air% back (Sean, 8 Oct 2026)   // Base Running came off the card (Sean, 1 Oct 2026); its stats stay Leaderboard columns
+                      ["Contact", ["zcon", "ocon", "whf", "k"]]],   // the columns equal or the left one longer (Sean, 16 Dec 2026): 13 rows and 14
+                      /* xISO and xBABIP with the bars behind them folded: seven had been drawn a second or third time (Sean, 22 Dec 2026, item 14). xBB% and xK% with them, no longer under BB% and K%
+                         ("in the expected column can we add xBB% and xK% as well", 24 Dec 2026; each bar is drawn once) */
+                      [["Swing Decisions", ["zsw", "osw", "bb"]], ["Batted-Ball Distribution", ["gb", "pu", "ld", "fb", "pullfb", "mixw", "mixbab"]],
+                       ["Expected", [{ k: "xiso", sub: ["mixw", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }, "xbbh", "xk"]]]];   // Mix xBABIP under Mix wOBA (Sean, 16 Oct 2026, and again 23 Dec)   // Air% back (Sean, 8 Oct 2026)   // Base Running came off the card (Sean, 1 Oct 2026); its stats stay Leaderboard columns
   // a pitcher's two columns: what he owns before contact on the left, what comes of it on the right
   // Skills first (Sean, 4 Oct 2026: "make the first section called Skills and then add in gb% and popup% and mix woba"): the four rates the
   // Rating weighs plus Mix wOBA; Stuff is the one Pitching+ grade and its parts (Stuff+ no longer shown apart from it)
@@ -9009,6 +9015,47 @@
     const gapPx = ct.getBoundingClientRect().bottom - mp.getBoundingClientRect().bottom; r.style.marginTop = gapPx > 0 ? -gapPx + "px" : "";
     const a = r.getBoundingClientRect(), h = mp.getBoundingClientRect();
     r.style.marginLeft = (h.left - a.left) + "px"; r.style.marginRight = (a.right - h.right) + "px";
+    sbFit();
+  }
+  /* THE SEASON TABLE FITS ONE SCREEN (Sean, 24 Dec 2026: "make it so it is either big enough to fit their career or it is a fixed size so that it fits on the screen in one window and
+     you scroll internally if they have enough years"). With its title at the top, a career that ends above the bottom bar is drawn whole; a longer one gets a window that tall (.sbwin,
+     --sbh) with the column names and the totals staying put, half a season showing at the cut so it reads as going on. It opens on his latest seasons: they're the ones wanted, and a
+     swipe down the page passes over a table that is already at its end. Show minors opens at the top, where they are; a past season picked in the header is brought into view.
+     sbAt is where he left it, kept through the redraws a page makes as its files land. Everything here is measured, so call it after the header has been laid out (pgRule does) */
+  let sbAt = { key: "", end: true, top: 0, view: "", left: 0 }, sbTop = false, sbMoved = -1e9, sbHeld = false, sbRestT = 0;
+  const sbScroller = () => { const sc = $("xboard").querySelector(".sblock:not(.fgproj) > .sbscroll"); return sc && sc.getClientRects().length ? sc : null; };
+  function sbFit() {
+    const xb = $("xboard"), sc = sbScroller(), t = sc && sc.querySelector("table.sbt"), bar = xb.querySelector(":scope > .pgbar"), rule = xb.querySelector(":scope > .pgrule"); if (!t || !bar || !t.tHead || !t.tBodies[0].rows.length) return;
+    const R = (e) => e.getBoundingClientRect(), pop = xb.classList.contains("xpop"), nav = document.querySelector("nav.pbar"), nr = nav && R(nav);
+    const pin = (pop ? R(xb).top : 0) + (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight + (rule ? rule.offsetHeight : 0), foot = Math.min(pop ? R(xb).bottom : innerHeight, nr && nr.height ? nr.top : 1e6);
+    const rows = [...t.tBodies[0].rows], one = rows[0].offsetHeight || 28, fixed = t.tHead.offsetHeight + rows.reduce((a, r) => a + (r.classList.contains("tot") ? r.offsetHeight : 0), 0), full = t.offsetHeight;
+    const room = foot - pin - (R(sc).top - R(sc.parentNode.firstElementChild).top) - 16, h = Math.round(fixed + (Math.max(5, Math.floor((room - fixed) / one - 0.5)) + 0.5) * one);
+    if (full <= room + one / 2 || h >= full) { sc.classList.remove("sbwin", "sbend"); sc.style.removeProperty("--sbh"); }
+    else if (!sc.classList.contains("sbwin") || sc.style.getPropertyValue("--sbh") !== h + "px") {
+      sc.style.setProperty("--sbh", h + "px"); sc.classList.add("sbwin");
+      const max = sc.scrollHeight - sc.clientHeight, cur = sbAt.fresh && t.querySelector("tr.cur"), y = cur ? cur.offsetTop - t.tHead.offsetHeight : max;
+      if (y < max) { sbAt.end = false; sbAt.top = Math.max(0, y - (h - fixed - one) / 2); }   /* a season picked in the header, further up than the window opens: in the middle of it */
+      sbAt.top = sc.scrollTop = sbAt.end ? max : Math.min(sbAt.top, max); sbEdge(sc);
+    }
+    sbAt.fresh = false; if (sbAt.left && !sc.scrollLeft) sc.scrollLeft = sbAt.left;
+  }
+  /* A swipe that starts on the window goes on to the page only where overscroll-behavior is auto, and an iPhone springs at the end of anything that has it (he had the spring taken off
+     everything on the 23rd). So it's auto (.sbend) while the window rests at an end the page can go on from, and none from the moment it moves */
+  function sbEdge(sc) {
+    const y = sc.scrollTop, max = sc.scrollHeight - sc.clientHeight, xb = $("xboard"), pg = xb.classList.contains("xpop") ? xb : document.scrollingElement;
+    sc.classList.toggle("sbend", (y <= 1 && pg.scrollTop > 1) || (y >= max - 1 && pg.scrollTop < pg.scrollHeight - pg.clientHeight - 1));
+  }
+  const sbRest = () => { clearTimeout(sbRestT); sbRestT = setTimeout(() => { const sc = sbScroller(); if (sc && !sbHeld && sc.classList.contains("sbwin")) sbEdge(sc); }, 120); };
+  function sbWatch(sc, key, view) {
+    if (sbAt.key !== key) sbAt = { key, end: !sbTop, top: 0, view, left: 0, fresh: !sbTop }; else if (sbAt.view !== view) { sbAt.view = view; sbAt.left = 0; }
+    sbTop = false; sbHeld = false;
+    sc.addEventListener("scroll", () => {
+      if (!sc.isConnected) return; const y = sc.scrollTop, x = sc.scrollLeft; if (Math.abs(y - sbAt.top) > 0.5 || Math.abs(x - sbAt.left) > 0.5) sbMoved = performance.now();   // he moved it, not the page
+      sbAt.left = x; if (!sc.classList.contains("sbwin")) return;
+      const max = sc.scrollHeight - sc.clientHeight; sbAt.top = y; sbAt.end = y >= max - 1; if (y > 1 && y < max - 1) sc.classList.remove("sbend"); sbRest();
+    }, { passive: true });
+    sc.addEventListener("touchstart", () => { sbHeld = true; }, { passive: true });
+    for (const k of ["touchend", "touchcancel"]) sc.addEventListener(k, () => { sbHeld = false; sbRest(); }, { passive: true });
   }
   window.addEventListener("resize", () => requestAnimationFrame(bleedBar));
   if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => requestAnimationFrame(bleedBar));   // the name's width once its face has loaded
@@ -9029,7 +9076,7 @@
     const r = document.documentElement, max = r.scrollHeight - innerHeight;
     r.classList.toggle("pgfoot", max > 0 && window.scrollY > max / 2);   // every page since 2 Nov 2026: the top bounce is the header's colour
   }
-  window.addEventListener("scroll", () => requestAnimationFrame(() => { stickSync(); footSync(); }), { passive: true, capture: true });   // capture: the popup's own scroll too
+  window.addEventListener("scroll", () => requestAnimationFrame(() => { stickSync(); footSync(); sbRest(); }), { passive: true, capture: true });   // capture: the popup's own scroll too
   // An iPhone's keyboard can leave the window the wrong size behind it, in a home-screen web app most of all: once the box has blurred and the
   // keyboard gone, the page can't be scrolled to its foot by about the keyboard's height — on every page, until the app is quit (Sean, 23 Oct
   // 2026, a recording: Early's and Skenes's pages stopped at the season table, the bars' foot and the tabs out of reach). WebKit measures the
@@ -9604,7 +9651,7 @@
     ensureCareer(p.id);   // his bucket: the season lines and, for a Statcast table, his seasons' numbers
     const hd = el("div", "sbhead"); hd.append(el("h3", "sbtitle", H ? SB_VIEWS.find((v) => v[0] === view)[2] : "Standard pitching"));
     const mi = el("button", "linkbtn sblink", sbMinors ? "Hide minors" : "Show minors"); mi.type = "button";
-    mi.addEventListener("click", (e) => { e.stopPropagation(); sbMinors = !sbMinors; if (sbMinors) ensureMinors(p.id); render(); });
+    mi.addEventListener("click", (e) => { e.stopPropagation(); sbMinors = sbTop = !sbMinors; if (sbMinors) ensureMinors(p.id); render(); });
     const gl = el("button", "linkbtn sblink", "Glossary"); gl.type = "button"; gl.addEventListener("click", (e) => { e.stopPropagation(); state.textModal = { title: "Stat glossary", build: () => renderGlossary(p.type) }; render(); });
     const post = sbKind === "post";
     if (!post) hd.append(mi); hd.append(gl);
@@ -9798,6 +9845,7 @@
     table.append(tbody);
     for (const r of tbody.querySelectorAll("tr.tot, tr.gap")) if (r.previousElementSibling) r.previousElementSibling.classList.add(r.classList.contains("tot") ? "btot" : "bgap");   /* the row over a total or a gap, for the stylesheet */
     const sc = el("div", "sbscroll"); sc.append(table); if (!(post && !mlb.length)) box.append(sc);
+    sbWatch(sc, [p.type + p.id, o.key || DS.season, post ? "post" : showMin ? "minors" : ""].join(), view + sbKind);   // its window, and where he has it
     // B-Ref's frozen columns are the season and the team: Age slides out from between them as the table scrolls sideways, fading as it goes
     // (Sean, 8 Oct 2026: "when you scroll it fades and you just see the year and team"); the stylesheet keeps Team stuck right after Season
     sc.addEventListener("scroll", () => { const w = parseFloat(table.style.getPropertyValue("--sbw2")) || 40; table.style.setProperty("--sbage", Math.max(0, 1 - sc.scrollLeft / w).toFixed(3)); }, { passive: true });
@@ -9868,10 +9916,8 @@
     box.append(...(hd._bar ? [hd._bar] : []), hd, tb); requestAnimationFrame(() => { bleedBar(); stickSync(); });   // the filters bar over the band
     if (o.wait) { const n = el("p", "note pgload"); n.append(daysNote()); box.append(n); return; }
     if (T.body) { box.append(T.body); return; }
-    if (T.pick !== "pct") {
-      const two = el("div", "pbboxrow"); two.append(bioBox(p, bio(p.id)), ...[p.type === "H" ? lineupLine(p) : workBox(p, st)].filter(Boolean));
-      box.append(two, seasonBlock(p, o), projBlock(p)); return;
-    }
+    if (T.pick === "bio") { const two = el("div", "pbboxrow"); two.append(bioBox(p, bio(p.id)), ...[p.type === "H" ? lineupLine(p) : workBox(p, st)].filter(Boolean)); box.append(two); return; }
+    if (T.pick === "proj") { box.append(projBlock(p)); return; }
     const pg = el("div", "ppage pageflow"), B = el("div", "pcol pcolB wide");
     renderPctPanel(p, st, g, ref, B, { entry: o.entry, cur: o.key, goTo: o.pick });
     pg.append(B);
@@ -9879,7 +9925,8 @@
     // and it is where the season and level are picked (9 Oct 2026): "2026 ▾ MLB ▾ Percentiles", the level a plain word when he has only the one
     const pt = el("h3", "pcthd"), lvName = `${DS.level || "MLB"}${KIND_TAG[DS.kind || ""] || ""}`;
     pt.append(`${DS.season} ${lvName} Percentiles`);   /* the year and level are picked in the header's row now (2 Nov 2026) */
-    box.append(pt, pg);
+    box.append(seasonBlock(p, o), pt, pg);
+    bleedBar();   // the table's window is measured before the page's scroll is put back, so a redraw doesn't move what's under it
     // no bar pinned on scroll any more (Sean, 9 Oct 2026: "just get rid of the scrolling headers and not have that at all"); condensedBar /
     // condSync stay below, unused — condSync finds no bar and returns
   }
