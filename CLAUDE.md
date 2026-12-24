@@ -876,6 +876,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **The bottom tabs: small plain names again (Sean, 23 Dec 2026: "I just want it to be a bit less wide and not straddle the edge of the screen", "go back for the tab font size to the smaller one", "make it just be light blue text and the selected one be navy", then "the left side look" of six)**: in the bigger lettering the five names had run from 8px off one edge to 7px off the other. They are 11.5px Source Sans 3 on one line, where they were on the 22nd (25 to 374 of 393px), light blue with no edge; the open one's icon and name are navy, white on a dark page; the icons keep the navy edge. The draft room's bar is the same, on a computer too. UNC Main only.
   - The names are UNC's own Carolina blue `#4b9cd3` (3.0 to 1 on white), a step deeper than the jersey's `#6ab6dc` (2.2), which nearly disappears at that size; the jersey's on a dark page.
   - He thought "Mock draft" and "Depth charts" had been on two lines before. They hadn't, in any version of the 22nd or 23rd; two lines were built and shown him, and he picked the small ones.
+  - **No capitals**: he asked that night whether the whole site in capitals would read better, then said "let's not do that". At the same size capitals are easier to tell apart (7% in the lettering, 23% in small plain type) but a word gets a sixth wider: 22 of the phone's 267 Leaderboard names would be cut off instead of 3. Don't offer it again.
 
 ## 9. Things only Sean can do
 

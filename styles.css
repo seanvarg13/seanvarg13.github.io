@@ -4847,7 +4847,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) svg { width: 27px !important; height: 27px !important; color: var(--uj) !important; overflow: visible !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) svg :is(path, circle, rect, polygon) { stroke: #13294b !important; stroke-width: 1.8px !important; paint-order: stroke fill !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) > span { font: 600 11.5px/13px var(--body) !important; letter-spacing: 0 !important; color: #4b9cd3 !important; -webkit-text-fill-color: #4b9cd3 !important; -webkit-text-stroke: 0 !important; overflow: visible !important; }
-  :root[data-scheme="unc-main"][data-dk] :is(body, #_#_#_) :is(.pbar, #_) > a > span { color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; }
+  :root[data-scheme="unc-main"][data-dk] :is(body, #_#_#_) :is(.pbar, #_._) > a > span { color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) .pbar { padding-bottom: max(5px, env(safe-area-inset-bottom, 0px)) !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) .pbar > a { flex: 1 1 0 !important; min-width: 0 !important; height: 43px !important; margin: 0 !important; padding: 0 !important; }
   :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) #mkroom > .mknav { padding: 3px 0 calc(3px + env(safe-area-inset-bottom, 0px)) !important; }
