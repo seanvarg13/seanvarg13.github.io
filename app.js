@@ -3018,7 +3018,7 @@
   // empty slot
   function pageNav(pg, go) {
     const nav = el("div", "pnav pslots");
-    const b = (label, n, title, dis) => { const x = el("button", "pbtn", label); x.type = "button"; x.title = title; x.disabled = dis; x.addEventListener("click", () => go(n)); return x; };
+    const b = (label, n, title, dis) => { const x = el("button", /\d/.test(label) ? "pbtn" : "pbtn parr", label); x.type = "button"; x.title = title; x.disabled = dis; x.addEventListener("click", () => go(n)); return x; };
     nav.append(b("‹", pg.page - 1, "Previous page", pg.page === 1));
     const P = pg.pages, c = pg.page;
     const slots = P <= 5 ? [...Array(Math.floor((5 - P) / 2)).fill(null), ...Array.from({ length: P }, (_, i) => i + 1)]

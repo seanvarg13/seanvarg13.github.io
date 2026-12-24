@@ -4529,14 +4529,10 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* the jersey's numbers: white with a black outline, on every blue fill */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(#hub, #xboard, #pitchboard, #pboard, #mkroom, .modal, .pop) table thead :is(th, td):not(.lit):not(.sorted), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body table tr.gmhd th, :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #colhead .h:not([aria-sort]) { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body table tr.tot:not(.mkmine) :is(td, th), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.dnew, .bpchip.comm, td.krk.kexp:not(.kneut)) { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.btabs .btab:is(.on, [aria-selected="true"], [aria-current]), .sbviews .sbview:is(.on, [aria-pressed="true"], [aria-current])),
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.segbtn[aria-pressed="true"]:not(.phfilt), .mkpill[aria-pressed="true"], .hdropt.on > span, .ptab.on, .pnav .pbtn[aria-current], .mkqswb.on),
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard :is(.pgctl, .pgx),
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] #mkroom :is(.mkauc .mkaucp2 .mkstep, .mksetwin .btn.mkpause, .mkpk.now, .mkboard .mkbc.now, .mktop.mine.mkesp:not(.mkc), .mkauc.mkmyturn .mkaucl1) { -webkit-text-stroke: .12em #17191c !important; paint-order: stroke fill !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] #mkroom :is(.mkpk.now, .mkboard .mkbc.now, .mktop.mine.mkesp:not(.mkc), .mkauc.mkmyturn .mkaucl1) { -webkit-text-stroke: .12em #17191c !important; paint-order: stroke fill !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar :is(.pgctl, .pgx) { border: 1px solid var(--uo) !important; }
   /* navy between its buttons, not white: the year, the level, a pitcher's Raw / Stuff and Filters (Sean, 23 Dec 2026) */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid var(--uid) !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pgctl { letter-spacing: .03em !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.ddlist, .ddmenu, .pop), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .ddlist * { -webkit-text-stroke: 0 !important; }
   /* ALTERNATE: blue and white and nothing else. No edge on a button, box or table; what isn't picked is a pale blue so it still reads as something to tap */
   :root[data-scheme="unc-alt"] { --nvl: transparent; }
@@ -4716,7 +4712,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
      is navy outline, light blue fill, white text with navy outline inside", 23 Dec 2026) */
   :root[data-uni] #xboard#xboard .pgchiprow .fchip { height: 30px !important; padding: 0 2px 0 10px !important; gap: 0 !important; background: var(--uj) !important; border: 1px solid var(--uo) !important; border-radius: 0 !important; font: 600 16px/1 var(--display) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   :root[data-uni] #xboard#xboard .pgchiprow .fchipx { align-self: stretch !important; padding: 0 9px !important; font: 600 19px/1 var(--display) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
-  :root[data-scheme="unc-main"] #xboard#xboard .pgchiprow .fchip { border-color: #13294b !important; -webkit-text-stroke: .12em #13294b !important; paint-order: stroke fill !important; letter-spacing: .03em !important; }
   /* the Filters window's own ×, which clears the dates: it was white on almost white, and 13px wide on a phone */
   .phmodal .unadd { flex: none !important; width: 28px !important; height: 28px !important; border: 1px solid var(--uo, var(--ink)) !important; background: transparent !important; font: 400 17px/1 var(--body) !important; color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
   /* Bio: his whole name in the titles' lettering ("make the player name bold text in the player bio box be the same light blue navy outline style too") */
@@ -4727,22 +4722,19 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 }
 /* THE LETTERING (Sean, 23 Dec 2026: "make on both mobile and desktop the tab selector area have light blue inside with navy border"): in UNC Main every title, box name, tab, white
    button and page link has one face, Barlow Semi Condensed, bigger than the rest of the title face, which stays Barlow Condensed ("is there a way to make the lightl blue with navy
-   outline text over white more legible? Like maybe another font, some further size increases", then "do b" of four shown him); the open tab is a light blue box in a navy border
-   with white letters. Plain navy since 24 Dec 2026 ("Ok actually just do navy with no blue outline"): for a day they were light blue with a navy edge, and that day he looked at
-   white with a navy edge, a thicker edge, and navy edged in light blue. --lf is their color (light blue on a dark page), --ls the space between a title's letters */
+   outline text over white more legible? Like maybe another font, some further size increases", then "do b" of four shown him). The titles are plain navy since 24 Dec 2026 ("Ok actually just do navy with no blue outline"): for a day they were light blue with a navy edge, and that day he looked at
+   white with a navy edge, a thicker edge, and navy edged in light blue. What you press has a block of its own, the next one. --lf is the titles' color (light blue on a dark page),
+   --ls the space between a title's letters */
 @layer now {
   :root[data-scheme="unc-main"] { --lf: #13294b; --ls: 0em; --lett: "Barlow Semi Condensed", "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif; }
   :root[data-scheme="unc-main"][data-dk] { --lf: var(--uj); }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(h2, h3, .rollname, .pbinfohd, .pbfull, .tabfold > summary, .mkbamt > span, #hub .hpz b, :is(.segbtn:not(.phfilt):not([aria-pressed="true"]), .mkpill:not([aria-pressed="true"]), .btn:not(.mkdraft):not(.mkpause):not(.mkstep):not(.mkresume):not(.on), .mkpzb, .mkfbtn):not(:disabled), header.top .modes > a) { color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; -webkit-text-stroke: 0 !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(h2, h3, .rollname, .pbinfohd, .pbfull, .tabfold > summary, .mkbamt > span, #hub .hpz b) { color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; -webkit-text-stroke: 0 !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) .svpct .svsecname { fill: var(--lf) !important; stroke: none !important; font-family: var(--lett) !important; letter-spacing: var(--ls) !important; font-size: 20px !important; }
-  /* the white letters on a blue fill: the open tab, a picked button, the year / MLB / Filters bar, a filter's tag, Offer and Draft */
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.btabs .btab, .segbtn[aria-pressed="true"]:not(.phfilt), .mkpill[aria-pressed="true"], #xboard .pgctl :is(button, .pgstat), .pgchiprow .fchip, #mkroom :is(.mkstep, .mkpause, .mkdraft, .mkresume)) { font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; }
   /* sizes, a phone's then a computer's */
   :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) :is(#hub .hcb h2, .pbinfohd, .sbtitle, .pcthd) { font-size: 24px !important; }
   :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) :is(.rollname, #pitchboard h3) { font-size: 22.5px !important; }
   :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) :is(.pgbname, .tabfold > summary, .mkbamt > span) { font-size: 21.5px !important; }
   :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) #hub .hpz b { font-size: 17px !important; }
-  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) .btabs .btab { font-size: 16px !important; }
   :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(.pgbname, .mkbamt > span) { font-size: 29.5px !important; }
   :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(.sbtitle, .pcthd) { font-size: 27.5px !important; }
   :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#hub .hcb h2, .pbinfohd, .rollname) { font-size: 25px !important; }
@@ -4754,10 +4746,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"] :is(body, #_#_#_) #mkroom h3 { font-size: 19px !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) .sgh { font-size: 18px !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) #pboard h3:not(.sgh) { font-size: 16px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .mkpagebtns .btn { font-size: 20px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#pboard .btn, #xboard .btabbody .btn, #mkroom .mkfbtn) { font-size: 17px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#mkroom .mkpzb, .mkset :is(.segbtn, .mkpill)) { font-size: 16px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.segbtn:not(.pgctl *):not(#mkroom *):not(.mkset *), #mkroom .mksetpane .btn) { font-size: 15px !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) .btab .lc { letter-spacing: inherit !important; }
   /* a computer's row of tabs sits a little closer, so a pitcher's eleven stay on one line down to a 1230px window, and the Stats panel's five clear its × */
   :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#xboard, #modal) .btabs { gap: 7px !important; justify-content: flex-start !important; }
@@ -4766,8 +4754,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* the computer's page links */
   :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes { gap: 8px !important; align-items: center !important; }
   :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes > a { align-self: center !important; height: 32px !important; padding: 0 12px !important; font-size: 18.5px !important; }
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes > a:hover { box-shadow: inset 0 0 0 1px #13294b !important; }
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#_._._, header.top .modes > a[aria-current]) { background: var(--uj) !important; box-shadow: inset 0 0 0 1px #13294b !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; -webkit-text-stroke: .12em #13294b !important; paint-order: stroke fill !important; }   /* #_._._ outranks the list above: it had been light blue on light blue for a day */
   /* the phone's bottom bar, and the draft room's: a small plain name under each icon, light blue, the open one navy (white on a dark page); the icons keep their navy edge. The names
      were in the lettering for a day, and ran to both edges of the screen once it got bigger ("go back for the tab font size to the smaller one", "just be light blue text and the
      selected one be navy", then "the left side look" of six shown him, 23 Dec 2026). They're UNC's own Carolina blue, a step deeper than the jersey's, which is too pale this small */
@@ -4782,9 +4768,42 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) #mkroom > .mknav > .mknavb { flex: 1 1 0 !important; min-width: 0 !important; height: 48px !important; min-height: 0 !important; justify-content: center !important; padding: 0 !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) { background: transparent !important; box-shadow: none !important; color: var(--hink) !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) :is(svg, span) { color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; }
-  /* the player page's tabs and Settings' */
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#xboard, #modal, #pboard) .btabs .btab { border-color: #13294b !important; color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; -webkit-text-stroke: 0 !important; paint-order: stroke fill !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#xboard, #modal, #pboard) .btabs .btab:is(.on, [aria-selected="true"], [aria-current]) { background: var(--uj) !important; box-shadow: none !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; -webkit-text-stroke: .12em #13294b !important; }
+}
+/* BUTTONS, TABS AND BARS (Sean, 24 Dec 2026: "make all the buttons and filter selector bars by default be light blue white text navy outline by default and then the selected one be
+   white with just navy text"): in UNC Main whatever you press is light blue in a thin navy line, its letters white with a navy edge; what's picked, or open, is white with plain navy
+   letters, as a table's sorted column is. The boxes are one list, the bars and the choices in them another, and what's picked in either a third: a new kind of button goes in the first.
+   Not in them: the bottom bars ("keep the bottom tab selector and bottom tab in general untouched on mobile"), the date pill, links in the text, check boxes, what's typed in,
+   Appearance's cards and swatches, an open list's choices. --bt the letters, --be their edge */
+@layer now {
+  :root[data-scheme="unc-main"] { --bt: #ffffff; --be: #13294b; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a) { background-color: var(--bh, var(--uj)) !important; border-color: var(--houl) !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbtn, .mkqsw, #mkroom :is(.mkstep, .mkpause, .mkdraft), header.top .modes > a) { box-shadow: inset 0 0 0 1px var(--houl) !important; }   /* these have no border of their own */
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.sbviews, .mkqsw, #xboard .pgctl) { background: var(--uj) !important; border-color: var(--houl) !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a, .sbviews .sbview, .sbviews .pgpick *, .mkqswb, #xboard .pgctl, #xboard .pgctl :is(button, .pgstat)) { color: var(--bt) !important; -webkit-text-fill-color: var(--bt) !important; -webkit-text-stroke: .12em var(--be) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; text-shadow: none !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.sbviews .sbview, .mkqswb) { background: var(--bh, transparent) !important; }
+  @media (hover: hover) { :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(button, select, a):hover:not(:disabled) { --bh: color-mix(in srgb, var(--uj) 82%, var(--be)); }   /* under a pointer, a shade deeper */
+    :root[data-scheme="unc-main"] :is(body, #_#_#_) #xboard .pgctl button:hover { background: var(--bh) !important; } }
+  /* arrows and the magnifying glass are navy, a drop-down's own arrow too, and the line after a page's name in its bar; a × or an arrow that's a letter is big enough for its white to show */
+  :root[data-scheme="unc-main"] :is(body, #_#_#_#_#_) :is(.chev, .chev *, .mkfsearch svg) { color: var(--be) !important; stroke: var(--be) !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_#_#_) select { color: var(--be) !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) #xboard .pgctl :is(.tsl, .pgside) { align-self: stretch !important; height: auto !important; }   /* the year, the level and Raw / Stuff as tall as Filters, or a strip of blue shows under the open one */
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .sbviews .sbview.pgpick::after { background: var(--houl) !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pop-close, .unadd, .mkhubx, .mkx, .xpopx, .pgx, .orm) { font-size: 27px !important; line-height: 16px !important; padding: 0 0 5px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .unadd:not([hidden]) { display: inline-flex !important; align-items: center !important; justify-content: center !important; flex: none !important; width: 26px !important; height: 26px !important; border: 1px solid var(--houl) !important; border-radius: 0 !important; }   /* the × beside a set of dates was 16px, smaller than its own letter now */
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .omove { font-size: 19px !important; line-height: 16px !important; padding: 0 0 4px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .omove:disabled { opacity: .45 !important; }
+  :is(body, #_#_#_) .mkbteams .btn { padding: 0 2px !important; }   /* the 30 clubs: three letters are wider than what 16px a side left them, and sat off their middle, in every theme */
+  /* what's picked or open */
+  :root[data-scheme="unc-main"] :is(body, #_#_#_#_) :is(.btn.on, .segbtn[aria-pressed="true"], .mkpill[aria-pressed="true"], .ptab.on, .hdropt.on, .pill.ddon, .btabs .btab:is(.on, [aria-selected="true"], [aria-current]), .pbtn[aria-current], .mkfbtn.ddon, .mkqpill:not(.mkqoff), header.top .modes > a[aria-current], .sbviews .sbview:is(.on, .ddon, [aria-pressed="true"], [aria-current]), .mkqswb.on, .sbviews .pgpick.ddon *, #xboard .pgctl :is(.ddon, [aria-pressed="true"]), #xboard .pgctl :is(.ddon, [aria-pressed="true"]) *) { background: var(--hpap) !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; -webkit-text-stroke: 0 !important; }
+  /* sizes, a phone's then a computer's */
+  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) .btabs .btab { font-size: 16px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .mkpagebtns .btn { font-size: 20px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#pboard .btn, #xboard .btabbody .btn, #mkroom .mkfbtn) { font-size: 17px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#mkroom .mkpzb, .mkset :is(.segbtn, .mkpill, select), .pill) { font-size: 16px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.segbtn:not(.pgctl *):not(#mkroom *):not(.mkset *), #mkroom .mksetpane :is(.btn, select), .sbviews .sbview, .mkqswb, .pbtn, #pagerbot select, .hdropt) { font-size: 15px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.mkqpill, #mkroom .mkact .mkdraft, .obrk, .czub) { font-size: 14px !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_#_#_) .pbtn.parr { font-size: 24px !important; line-height: 16px !important; padding: 0 0 5px !important; }   /* the pager's two arrows */
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) .sbviews .sbview { font-size: 16px !important; }
 }
 /* ROOM FOR A LETTER'S EDGE (Sean, 23 Dec 2026, a photo of "James Wood" with the J cut off: "also fix this"): an edge is painted outside the letter, and a J or an x starts right at the
    left of its box, so a box that cuts off what sticks out shaved it. These have a few pixels of room, taken back by the margin: nothing moves */
@@ -4827,16 +4846,13 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #mkroom, #mkroom :is(.mklist, .mkside, .mkpane, .mkscroll, .mkboardw, .mkleave), .mktrends .sbscroll, .depthpage > .sbscroll { overscroll-behavior-y: none !important; }
 }
 /* THE PAGE NUMBERS under the Leaderboard are the table's own blue, like its head (Sean, 23 Dec 2026: "make the bottom page selector part of the table be a lightl blue fill"): the UNC
-   pair, on a phone and a computer. The numbers sit in white boxes, the open page's in the blue with a navy edge, as every picked thing is */
+   pair, on a phone and a computer. UNC Main's numbers are buttons like the rest since the next day (light blue in a navy line, the open page's white); here, the strip and its words */
 @layer now {
   :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot { background: var(--uj) !important; color: #ffffff !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700 !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot :is(.pbtn, select) { background-color: #ffffff !important; color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; -webkit-text-stroke: 0 !important; font-weight: 400 !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot .pbtn[aria-current] { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; box-shadow: inset 0 0 0 1px #ffffff !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot .pbtn { box-shadow: inset 0 0 0 1px #13294b !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot select { border-color: #13294b !important; box-shadow: none !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot .pbtn[aria-current] { box-shadow: inset 0 0 0 1px #13294b !important; -webkit-text-stroke: .12em #17191c !important; paint-order: stroke fill !important; font-weight: 700 !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { -webkit-text-stroke: .12em var(--be) !important; paint-order: stroke fill !important; }
 }
 /* ONE THIN LINE, NO SHADOWS (Sean, 23 Dec 2026: "let's do away with the shadows everywhere", "just one outline width everywhere"): everything outlined is outlined 1px wide, and
    nothing has a shadow. A menu or a window over the page still needs an edge, so in the looks without outlines (UNC Alternate, the Jets ones) and in the draft room, whose
