@@ -4359,19 +4359,21 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* each uniform's own colors. --uj the jersey (table heads, what's picked, the year / Filters row), --uid the type on white, --uo the outlines, --ust / --usm the
      stripe's lines and its middle, --uh / --uh2 the thin lines, --uband the row band; --nwi / --nwp the page's ink and paper (they swap on a dark page),
      --nwf / --nwft a picked choice's fill and type; --hpap / --hink / --houl / --hmut / --hh a header's paper, type, outline, quiet type and thin lines;
-     --tk what's typed in black elsewhere (the draft room), --hk the dark numbers on the pale heat colors, --nvl the edges that read --nv */
+     --tk what's typed in black elsewhere (the draft room), --hk the dark numbers on the pale heat colors, --nvl the edges that read --nv.
+     Letters on a fill have an edge: --jt / --je on the jersey's (table heads, totals, chips), --bt / --be on a button (--ba its arrow). --lf a title; --pn the names in the
+     bottom bars, --pi / --pe their icons' fill and edge, --po the open one */
   :root[data-uni] { --hpap: #ffffff; --hink: var(--uid); --houl: var(--uo); --hmut: var(--uidm); --hh: var(--uh); --hh2: var(--uh2); --upale: var(--uband); --ui: var(--uid); --nvf: var(--uj); --pp: #ffffff; --hl: #ffffff; --paper: #ffffff !important; }
-  :is(:root[data-scheme="cowboys"], .uniopt[data-k="cowboys"]) { --uj: #1f2a44; --uid: #1f2a44; --uid2: #414b62; --uidm: #5d6679; --uo: #1f2a44; --uo2: var(--nwi); --ust: #1f2a44; --ustd: var(--nwi); --usm: transparent; --usmw: #ffffff; --uh: #cfd4dd; --uh2: #b4bbc6; --uhov: #f3f4f7; --uband: #e8eff9; --uxl: #1f2a44; --ume: #e9ebf0; --ufew: #5d6679; --nwp: #ffffff; --nwi: #1f2a44; --nwf: var(--nwi); --nwft: var(--nwp); --nv: #1f2a44; --xl: #1f2a44 !important; --outline: #1f2a44 !important; --rowband: #e8eff9 !important; }
-  :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --uj: #6ab6dc; --uid: #13294b; --uid2: #3a4a66; --uidm: #56647d; --uo: #13294b; --uo2: #13294b; --ust: #17191c; --ustd: #17191c; --usm: #6ab6dc; --usmw: #6ab6dc; --uh: #cfdce5; --uh2: #b3c6d2; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #13294b; --ume: #dcf0fa; --ufew: #56647d; --nwp: #ffffff; --nwi: #13294b; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #13294b; --tk: #13294b; --hk: #13294b; --nvl: #13294b; --xl: #13294b !important; --outline: #13294b !important; --rowband: #e9f5fb !important; }
-  :is(:root[data-scheme="unc-alt"], .uniopt[data-k="unc-alt"]) { --uj: #6ab6dc; --uid: #2580b4; --uid2: #356f8f; --uidm: #4f7d96; --uo: transparent; --uo2: transparent; --ust: #6ab6dc; --ustd: #6ab6dc; --usm: transparent; --usmw: #ffffff; --uh: #d3e8f4; --uh2: #b9d9ea; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #cbe4f1; --ume: #dcf0fa; --ufew: #417fa3; --nwp: #ffffff; --nwi: #2580b4; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #2580b4; --tk: #2580b4; --hk: #13294b; --xl: #cbe4f1 !important; --outline: transparent !important; --rowband: #e9f5fb !important; }
+  :is(:root[data-scheme="cowboys"], .uniopt[data-k="cowboys"]) { --uj: #1f2a44; --jt: #ffffff; --je: #1f2a44; --uid: #1f2a44; --uid2: #414b62; --uidm: #5d6679; --uo: #1f2a44; --uo2: var(--nwi); --ust: #1f2a44; --ustd: var(--nwi); --usm: transparent; --usmw: #ffffff; --uh: #cfd4dd; --uh2: #b4bbc6; --uhov: #f3f4f7; --uband: #e8eff9; --uxl: #1f2a44; --ume: #e9ebf0; --ufew: #5d6679; --nwp: #ffffff; --nwi: #1f2a44; --nwf: var(--nwi); --nwft: var(--nwp); --nv: #1f2a44; --xl: #1f2a44 !important; --outline: #1f2a44 !important; --rowband: #e8eff9 !important; }
+  :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --uj: #6ab6dc; --jt: #ffffff; --je: #17191c; --bt: #ffffff; --be: #13294b; --ba: #13294b; --lf: #13294b; --pn: #4b9cd3; --pe: #13294b; --uid: #13294b; --uid2: #3a4a66; --uidm: #56647d; --uo: #13294b; --uo2: #13294b; --ust: #17191c; --ustd: #17191c; --usm: #6ab6dc; --usmw: #6ab6dc; --uh: #cfdce5; --uh2: #b3c6d2; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #13294b; --ume: #dcf0fa; --ufew: #56647d; --nwp: #ffffff; --nwi: #13294b; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #13294b; --tk: #13294b; --hk: #13294b; --nvl: #13294b; --xl: #13294b !important; --outline: #13294b !important; --rowband: #e9f5fb !important; }
+  :is(:root[data-scheme="unc-alt"], .uniopt[data-k="unc-alt"]) { --uj: #13294b; --jt: #4b9cd3; --je: #ffffff; --bt: #4b9cd3; --be: #ffffff; --ba: #6ab6dc; --lf: #4b9cd3; --pn: #13294b; --pe: #6ab6dc; --po: #4b9cd3; --uid: #2580b4; --uid2: #356f8f; --uidm: #4f7d96; --uo: #6ab6dc; --uo2: #6ab6dc; --ust: #17191c; --ustd: #17191c; --usm: #6ab6dc; --usmw: #6ab6dc; --uh: #cfdce5; --uh2: #b3c6d2; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #6ab6dc; --ume: #dcf0fa; --ufew: #417fa3; --nwp: #ffffff; --nwi: #2580b4; --nwf: #13294b; --nwft: #4b9cd3; --nv: #2580b4; --tk: #2580b4; --hk: #13294b; --nvl: #6ab6dc; --xl: #6ab6dc !important; --outline: #6ab6dc !important; --rowband: #e9f5fb !important; }
   @media (prefers-color-scheme: dark) {
     :root[data-scheme="cowboys"]:not([data-theme="light"]) { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #2c3853 !important; --paper: #1f2a44 !important; }
     :root[data-scheme="unc-main"]:not([data-theme="light"]) { --nwp: #0f1418; --nwi: #ffffff; --hpap: #182026; --hink: #ffffff; --houl: #4a5e6b; --hmut: #a5b4be; --hh: #33434e; --hh2: #4a5e6b; --ustd: #ffffff; --xl: #3f5260 !important; --outline: #3f5260 !important; --rowband: #212c34 !important; --paper: #182026 !important; }
-    :root[data-scheme="unc-alt"]:not([data-theme="light"]) { --nwp: #0d1a22; --nwi: #ffffff; --hpap: #152630; --usmw: #152630; --hink: #ffffff; --hmut: #9db7c5; --hh: #29424f; --hh2: #3c5a6b; --upale: #1f3644; --xl: #2a4454 !important; --rowband: #1c323f !important; --paper: #152630 !important; }
+    :root[data-scheme="unc-alt"]:not([data-theme="light"]) { --nwp: #0f1418; --nwi: #ffffff; --hpap: #182026; --hink: #ffffff; --houl: #4a5e6b; --hmut: #a5b4be; --hh: #33434e; --hh2: #4a5e6b; --ustd: #ffffff; --xl: #3f5260 !important; --outline: #3f5260 !important; --rowband: #212c34 !important; --paper: #182026 !important; }
   }
   :root[data-scheme="cowboys"][data-theme="dark"] { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #2c3853 !important; --paper: #1f2a44 !important; }
   :root[data-scheme="unc-main"][data-theme="dark"] { --nwp: #0f1418; --nwi: #ffffff; --hpap: #182026; --hink: #ffffff; --houl: #4a5e6b; --hmut: #a5b4be; --hh: #33434e; --hh2: #4a5e6b; --ustd: #ffffff; --xl: #3f5260 !important; --outline: #3f5260 !important; --rowband: #212c34 !important; --paper: #182026 !important; }
-  :root[data-scheme="unc-alt"][data-theme="dark"] { --nwp: #0d1a22; --nwi: #ffffff; --hpap: #152630; --usmw: #152630; --hink: #ffffff; --hmut: #9db7c5; --hh: #29424f; --hh2: #3c5a6b; --upale: #1f3644; --xl: #2a4454 !important; --rowband: #1c323f !important; --paper: #152630 !important; }
+  :root[data-scheme="unc-alt"][data-theme="dark"] { --nwp: #0f1418; --nwi: #ffffff; --hpap: #182026; --hink: #ffffff; --houl: #4a5e6b; --hmut: #a5b4be; --hh: #33434e; --hh2: #4a5e6b; --ustd: #ffffff; --xl: #3f5260 !important; --outline: #3f5260 !important; --rowband: #212c34 !important; --paper: #182026 !important; }
   :root[data-uni] body, :root[data-uni] main.wrap, :root[data-uni] #hub, :root[data-uni] #xboard, :root[data-uni] #pboard, :root[data-uni] #pitchboard { background: var(--nwp) !important; }
   /* what's picked on navy: white with navy type, the jersey's numbers */
   :root[data-uni] body #colhead button.h[aria-sort], :root[data-uni] body :is(#xboard, #modal) .btabs :is(.btab.on, .btab[aria-selected="true"]) { background: #ffffff !important; color: var(--ui) !important; -webkit-text-fill-color: var(--ui) !important; box-shadow: inset 0 0 0 1px var(--uo) !important; }
@@ -4379,7 +4381,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni] body :is(#xboard, #modal) .btabs .btab.on :is(b, span) { color: var(--ui) !important; }
   /* ... and on the white page it's navy with white type (Settings' tabs) */
   :root[data-uni] body #pboard .stabs .btab:is(.on, [aria-current]) { background: var(--nwf) !important; color: var(--nwft) !important; -webkit-text-fill-color: var(--nwft) !important; box-shadow: none !important; }
-  :root[data-uni] body .pnav .pbtn[aria-current] { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; box-shadow: inset 0 0 0 1px #ffffff !important; }
+  :root[data-uni] body .pnav .pbtn[aria-current] { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; box-shadow: inset 0 0 0 1px #ffffff !important; }
   :root[data-uni] body .bpchip.safe { background: #ffffff !important; color: var(--ui) !important; box-shadow: inset 0 0 0 1px var(--uo) !important; }
   /* the thin rules on navy are silver, the sleeve's edge */
   :root[data-uni] body table.sbt thead tr.over th { border-bottom: 1px solid var(--uh2) !important; }
@@ -4396,9 +4398,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni] body .phtop .phthrua span.phthru { background: #ffffff !important; }
   :root[data-uni] body .phtop .phthrua :is(span.phthru, span.phthru *) { color: var(--ui) !important; -webkit-text-fill-color: var(--ui) !important; }
   /* the draft room: the main button, the pick that's up and the open tab are navy with white type */
-  :root[data-uni] #mkroom .mkauc .mkaucp2 .mkstep, :root[data-uni] #mkroom .mksetwin .btn.mkpause { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-uni] #mkroom .mkauc .mkaucp2 .mkstep, :root[data-uni] #mkroom .mksetwin .btn.mkpause { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; }
   :root[data-uni] #mkroom .mkpk.now, :root[data-uni] #mkroom .mkboard .mkbc.now { border-color: var(--uo) !important; box-shadow: none !important; background: var(--uj) !important; }
-  :root[data-uni] #mkroom :is(.mkpk.now, .mkboard .mkbc.now) :is(b, span, small, i, em, div) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-uni] #mkroom :is(.mkpk.now, .mkboard .mkbc.now) :is(b, span, small, i, em, div) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; }
   :root[data-uni] #mkroom > .mknav > .mknavb[aria-current="page"] { color: var(--ui) !important; box-shadow: inset 0 4px 0 var(--uo) !important; }
   :root[data-uni] .mktrends .pgline { border-bottom-color: var(--uo) !important; }
   /* the build-ups' last number is navy and the park-neutral one silver (yellow and light blue in the other themes) */
@@ -4412,12 +4414,12 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni] :is(input, progress) { accent-color: var(--nwi) !important; }
   /* the bars' thin line, and the light boxes drawn inside the dark page (the draft room, Fantasy's tiles), in this theme's own colors */
   :root[data-uni] { --svline: var(--pctrack, #e6e9ef) !important; --pctrule: var(--hair) !important; --svframe: var(--nwi) !important; --svdots: var(--hair) !important; --svsec: var(--nwi) !important; }
-  :root[data-uni] body :is(#mkroom, .fanttiles) { --rowband: var(--uband) !important; --nwp: #ffffff !important; --nwi: var(--uid) !important; --nwf: var(--uj) !important; --nwft: #ffffff !important; --ui: var(--uid) !important; --uo2: var(--uo) !important; --ustd: var(--ust) !important; --accent-2-text: var(--uid) !important; --ink-2: var(--uid2) !important; --muted: var(--uidm) !important; --surface: #ffffff !important; --surface-2: #ffffff !important; --ground: #ffffff !important; --page: #ffffff !important; --stripe: #ffffff !important; --hair: var(--uh) !important; --line-soft: var(--uh) !important; --hover: var(--uhov) !important; --xl: var(--uxl) !important; --svtext: var(--uid) !important; --hpap: #ffffff !important; --hink: var(--uid) !important; --houl: var(--uo) !important; --hmut: var(--uidm) !important; --hh: var(--uh) !important; --hh2: var(--uh2) !important; --upale: var(--uband) !important; }
+  :root[data-uni] body :is(#mkroom, .fanttiles) { --rowband: var(--uband) !important; --nwp: #ffffff !important; --nwi: var(--uid) !important; --nwf: var(--uj) !important; --nwft: var(--jt) !important; --ui: var(--uid) !important; --uo2: var(--uo) !important; --ustd: var(--ust) !important; --accent-2-text: var(--uid) !important; --ink-2: var(--uid2) !important; --muted: var(--uidm) !important; --surface: #ffffff !important; --surface-2: #ffffff !important; --ground: #ffffff !important; --page: #ffffff !important; --stripe: #ffffff !important; --hair: var(--uh) !important; --line-soft: var(--uh) !important; --hover: var(--uhov) !important; --xl: var(--uxl) !important; --svtext: var(--uid) !important; --hpap: #ffffff !important; --hink: var(--uid) !important; --houl: var(--uo) !important; --hmut: var(--uidm) !important; --hh: var(--uh) !important; --hh2: var(--uh2) !important; --upale: var(--uband) !important; }
   :root[data-uni] body .bpchip.few { background: var(--ufew) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   /* a picked choice in a panel (Full season, Standard, All pitchers): navy with white type, white with navy type on the dark page */
   :root[data-uni] body :is(.segbtn[aria-pressed="true"]:not(.phfilt), .hdropt.on, .ptab.on) { background: var(--nwf) !important; color: var(--nwft) !important; -webkit-text-fill-color: var(--nwft) !important; border-color: var(--uo2) !important; }
   /* the Mock draft's History list: a navy head like every other table */
-  :root[data-uni] body #pitchboard .mkhist table.mkhtable thead th { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-uni] body #pitchboard .mkhist table.mkhtable thead th { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; }
   /* History and Trends on the dark page */
   :root[data-uni] body #pitchboard .mkxrow { background: var(--nwp) !important; }
   :root[data-uni] body #pitchboard .mkhist :is(table.mkhtable, .mkhrest, table.mkhtable tbody tr:nth-child(odd) td) { background: var(--surface) !important; }
@@ -4465,9 +4467,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard :is(.pgbar, .cardtop, .pagehead, .pagehead .mplate, .pagehead .pbsum, .pbfantband) { background: var(--hpap) !important; background-image: none !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard :is(.pgbar, .pagehead) :is(.pgbname, .pbline, .pbline *, .pbsl, .pbsh, .pbsv), :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pbfantband :is(.outline27, .pbfanthd) { color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; text-shadow: none !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pagehead :is(.uchip, .uchip *) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
-  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pgbar .pgctl, :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pgbar .pgctl * { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pgbar .pgctl, :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pgbar .pgctl * { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid #ffffff !important; }
-  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pgbar .pgx { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; border-color: var(--houl) !important; }
+  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pgbar .pgx { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; border-color: var(--houl) !important; }
   /* the lines inside the banner, over and under the year / MLB / Filters row: thin and silver (the double stripe there was "too busy", 22 Dec 2026). The banner's
      edges carry the stripe: the top bar's foot, .pgrule under the banner, which pins with the bar, and the draft room's between the Summary and his 2027 boxes */
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pgbar3 > .pgbrk { background: var(--hh) !important; }
@@ -4477,11 +4479,11 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard > .pgrule { display: block !important; height: 6px !important; margin-bottom: 0 !important; background: linear-gradient(var(--ust) 0 2px, var(--usmw) 2px 4px, var(--ust) 4px 6px) !important; }
   /* his tabs */
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard .btabs .btab { background: var(--hpap) !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; border: 1px solid var(--houl) !important; box-shadow: none !important; }
-  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard .btabs .btab:is(.on, [aria-selected="true"]), :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard .btabs .btab:is(.on, [aria-selected="true"]) :is(b, span) { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard .btabs .btab:is(.on, [aria-selected="true"]), :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard .btabs .btab:is(.on, [aria-selected="true"]) :is(b, span) { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; }
   /* the menu bars */
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body .sbviews { background: var(--hpap) !important; border: 1px solid var(--houl) !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body .sbviews :is(.sbview, .pgpick, .pgpick *) { background: transparent !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; }
-  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body .sbviews .sbview:is(.on, [aria-pressed="true"], [aria-current]) { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body .sbviews .sbview:is(.on, [aria-pressed="true"], [aria-current]) { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; }
   /* the boxes' heads */
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard .pbinfo .pbinfohd { background: var(--hpap) !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; border-bottom: 4px double var(--ust) !important; }
   /* the page numbers under a list */
@@ -4491,57 +4493,52 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #pagerbot select { border: 1px solid var(--houl) !important; box-shadow: none !important; }
 }
 /* UNC MAIN AND UNC ALTERNATE (Sean, 22 Dec 2026, a photo of the Carolina blue jersey, white helmet and white pants: "unc main being this exact uniform and unc
-   alternate being that exact uniform but with the like no real outline thing that the jets uniform ... has"). On top of the uniforms' shared rules above: the
-   helmet's argyle under the top bar; in Main the jersey's numbers, white with a black outline, wherever white type sits on the blue; in Alternate no outline at all */
+   alternate being that exact uniform"). On top of the uniforms' shared rules above: the helmet's argyle, and the jersey's numbers on every fill in its color. The two share every rule
+   here, and each one's colors are its row of variables above, so a change to Main reaches Alternate by itself. Alternate is Main with navy and light blue trading places (24 Dec 2026, a
+   photo of the navy jersey: "make it identical to the main unc color scheme but essentially just swap the role of the navy and light blue", "keep the checker board line stuff
+   identical", "anything with navy fill have light blue text with white outline"); until then it was blue and white with no outlines */
 @layer now {
   :root[data-uni="unc"] { --headf: var(--uj); }
-  /* the helmet's stripe, lying down: argyle between two black lines, and without the black in Alternate */
-  :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --hstripe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='16' viewBox='0 0 15 16'%3E%3Cpath fill='%2317191c' d='M0 0h15v16H0z'/%3E%3Cpath fill='%236ab6dc' d='M0 2h15v12H0z'/%3E%3Cpath fill='%23ffffff' d='M0 8L7.5 3.3L15 8L7.5 12.7z'/%3E%3Cpath fill='none' stroke='%2317191c' stroke-width='0.65' stroke-dasharray='1.5 1.1' d='M7.5 8L15 3.3M7.5 8L15 12.7M7.5 8L0 3.3M7.5 8L0 12.7'/%3E%3C/svg%3E"); --hstripeh: 16px; }
-  :root[data-scheme="unc-main"][data-view="mobile"] { --hstripe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='12' viewBox='0 0 11 12'%3E%3Cpath fill='%2317191c' d='M0 0h11v12H0z'/%3E%3Cpath fill='%236ab6dc' d='M0 1.5h11v9H0z'/%3E%3Cpath fill='%23ffffff' d='M0 6L5.5 2.5L11 6L5.5 9.5z'/%3E%3Cpath fill='none' stroke='%2317191c' stroke-width='0.55' stroke-dasharray='1.5 1.1' d='M5.5 6L11 2.5M5.5 6L11 9.5M5.5 6L0 2.5M5.5 6L0 9.5'/%3E%3C/svg%3E"); --hstripeh: 12px; }
-  :is(:root[data-scheme="unc-alt"], .uniopt[data-k="unc-alt"]) { --hstripe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='12' viewBox='0 0 15 12'%3E%3Cpath fill='%236ab6dc' d='M0 0h15v12H0z'/%3E%3Cpath fill='%23ffffff' d='M0 6L7.5 1.4L15 6L7.5 10.6z'/%3E%3C/svg%3E"); --hstripeh: 12px; }
-  :root[data-scheme="unc-alt"][data-view="mobile"] { --hstripe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' viewBox='0 0 12 10'%3E%3Cpath fill='%236ab6dc' d='M0 0h12v10H0z'/%3E%3Cpath fill='%23ffffff' d='M0 5L6 1.2L12 5L6 8.8z'/%3E%3C/svg%3E"); --hstripeh: 10px; }
+  /* the helmet's stripe, lying down: argyle between two black lines, the same in both */
+  :is(:root[data-uni="unc"], .uniopt[data-k^="unc"]) { --hstripe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='16' viewBox='0 0 15 16'%3E%3Cpath fill='%2317191c' d='M0 0h15v16H0z'/%3E%3Cpath fill='%236ab6dc' d='M0 2h15v12H0z'/%3E%3Cpath fill='%23ffffff' d='M0 8L7.5 3.3L15 8L7.5 12.7z'/%3E%3Cpath fill='none' stroke='%2317191c' stroke-width='0.65' stroke-dasharray='1.5 1.1' d='M7.5 8L15 3.3M7.5 8L15 12.7M7.5 8L0 3.3M7.5 8L0 12.7'/%3E%3C/svg%3E"); --hstripeh: 16px; }
+  :root[data-uni="unc"][data-view="mobile"] { --hstripe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='12' viewBox='0 0 11 12'%3E%3Cpath fill='%2317191c' d='M0 0h11v12H0z'/%3E%3Cpath fill='%236ab6dc' d='M0 1.5h11v9H0z'/%3E%3Cpath fill='%23ffffff' d='M0 6L5.5 2.5L11 6L5.5 9.5z'/%3E%3Cpath fill='none' stroke='%2317191c' stroke-width='0.55' stroke-dasharray='1.5 1.1' d='M5.5 6L11 2.5M5.5 6L11 9.5M5.5 6L0 2.5M5.5 6L0 9.5'/%3E%3C/svg%3E"); --hstripeh: 12px; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] body header.top { border-bottom: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 100% / auto var(--hstripeh) repeat-x border-box, var(--hdrbg, var(--phsep)) !important; box-shadow: none !important; }
-  /* the page you're on, blue (in Main with the black outline round it) */
-  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] body header.top .modes > a[aria-current] { box-shadow: inset 0 -5px 0 0 #6ab6dc !important; }
-  :root[data-uni="unc"][data-scheme][data-uni][data-view] body .pbar > :is([aria-current="page"], button[aria-expanded="true"]) svg { color: #6ab6dc !important; overflow: visible !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] body #pagerbot select, :root[data-uni="unc"][data-scheme][data-uni][data-view] body #pagerbot select option { color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; }
-  /* a table head's names are bold, white on the blue */
+  /* a table head's names are bold */
   :root[data-uni="unc"][data-scheme][data-uni][data-view] body :is(#hub, #xboard, #pitchboard, #pboard, #mkroom, .modal, .pop) table thead :is(th, td), :root[data-uni="unc"][data-scheme][data-uni][data-view] body #colhead .h, :root[data-uni="unc"][data-scheme][data-uni][data-view] body table tr.gmhd th { font-weight: 700 !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] body #mkroom > .mktop.mkesp { border-bottom-color: var(--uo) !important; }
-  /* MAIN: the checkered stripe wherever the site draws a double line ("make every occurrence of the double lines the ... checkered line thing instead", 23 Dec
+  /* the checkered stripe wherever the site draws a double line ("make every occurrence of the double lines the ... checkered line thing instead", 23 Dec
      2026): over the phone's bottom bar, under a player's banner (.pgrule, which pins) and in the draft room's */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view="mobile"] body .pbar { border-top: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x border-box, var(--pbarart, var(--phsep)) !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pbfantband { border-top: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x border-box, var(--paper) !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard > .pgrule { display: block !important; height: var(--hstripeh) !important; margin-bottom: 0 !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard > .pgbar.stuck { border-bottom-color: transparent !important; }   /* the pinned bar's own line doubled the stripe's top one */
+  :root[data-uni="unc"][data-uni][data-scheme][data-view][data-view="mobile"] body .pbar { border-top: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x border-box, var(--pbarart, var(--phsep)) !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body #xboard.xboard .pbfantband { border-top: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x border-box, var(--paper) !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body #xboard.xboard > .pgrule { display: block !important; height: var(--hstripeh) !important; margin-bottom: 0 !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body #xboard > .pgbar.stuck { border-bottom-color: transparent !important; }   /* the pinned bar's own line doubled the stripe's top one */
   /* a smaller one across the boxes, under Bio, Playing time and Workload */
-  :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --tstripe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9'%3E%3Cpath fill='%2317191c' d='M0 0h9v9H0z'/%3E%3Cpath fill='%236ab6dc' d='M0 1.2h9v6.6H0z'/%3E%3Cpath fill='%23ffffff' d='M0 4.5L4.5 1.9L9 4.5L4.5 7.1z'/%3E%3Cpath fill='none' stroke='%2317191c' stroke-width='0.45' stroke-dasharray='1.5 1.1' d='M4.5 4.5L9 1.9M4.5 4.5L9 7.1M4.5 4.5L0 1.9M4.5 4.5L0 7.1'/%3E%3C/svg%3E"); --tstripeh: 9px; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfohd { border-bottom: var(--tstripeh) solid transparent !important; background: var(--tstripe) 0 100% / auto var(--tstripeh) repeat-x border-box, var(--paper) !important; }
+  :is(:root[data-uni="unc"], .uniopt[data-k^="unc"]) { --tstripe: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9' viewBox='0 0 9 9'%3E%3Cpath fill='%2317191c' d='M0 0h9v9H0z'/%3E%3Cpath fill='%236ab6dc' d='M0 1.2h9v6.6H0z'/%3E%3Cpath fill='%23ffffff' d='M0 4.5L4.5 1.9L9 4.5L4.5 7.1z'/%3E%3Cpath fill='none' stroke='%2317191c' stroke-width='0.45' stroke-dasharray='1.5 1.1' d='M4.5 4.5L9 1.9M4.5 4.5L9 7.1M4.5 4.5L0 1.9M4.5 4.5L0 7.1'/%3E%3C/svg%3E"); --tstripeh: 9px; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body #xboard .pbinfo .pbinfohd { border-bottom: var(--tstripeh) solid transparent !important; background: var(--tstripe) 0 100% / auto var(--tstripeh) repeat-x border-box, var(--paper) !important; }
   /* a title has a thin gray line, the one in the player's header and under the groups of percentile bars ("the grey color they used to be", "what they were
      before the double line change", 23 Dec 2026), 12px over what it names */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.sbhead, .rollhd, .mkhomeh) { border-bottom: 1px solid var(--hh) !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead { margin-bottom: 4px !important; }   /* the block's own gap is the other 8 */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .sblock > .sbhead + .sbviews { margin-top: 0 !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body :is(.sbhead, .rollhd, .mkhomeh) { border-bottom: 1px solid var(--hh) !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body .sblock > .sbhead { margin-bottom: 4px !important; }   /* the block's own gap is the other 8 */
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body .sblock > .sbhead + .sbviews { margin-top: 0 !important; }
   /* the date pill in the phone's top bar ("make the final thru sep 27 fill color be the light blue with navy text and borders", 23 Dec 2026) */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .phtop .phthrua span.phthru { background: var(--uj) !important; border-color: var(--uid) !important; }
-  /* the bottom bar's other tabs in navy like the type ("make the bottom tab colors that aren't selected be navy too"), the draft room's as well; the open one is
-     the blue icon with the black outline */
-  /* the jersey's numbers: white with a black outline, on every blue fill */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(#hub, #xboard, #pitchboard, #pboard, #mkroom, .modal, .pop) table thead :is(th, td):not(.lit):not(.sorted), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body table tr.gmhd th, :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #colhead .h:not([aria-sort]) { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body table tr.tot:not(.mkmine) :is(td, th), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.dnew, .bpchip.comm, td.krk.kexp:not(.kneut)) { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] #mkroom :is(.mkpk.now, .mkboard .mkbc.now, .mktop.mine.mkesp:not(.mkc), .mkauc.mkmyturn .mkaucl1) { -webkit-text-stroke: .12em #17191c !important; paint-order: stroke fill !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar :is(.pgctl, .pgx) { border: 1px solid var(--uo) !important; }
-  /* navy between its buttons, not white: the year, the level, a pitcher's Raw / Stuff and Filters (Sean, 23 Dec 2026) */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid var(--uid) !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.ddlist, .ddmenu, .pop), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .ddlist * { -webkit-text-stroke: 0 !important; }
-  /* ALTERNATE: blue and white and nothing else. No edge on a button, box or table; what isn't picked is a pale blue so it still reads as something to tap */
-  :root[data-scheme="unc-alt"] { --nvl: transparent; }
-  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] body :is(#xboard, #modal) section.pbinfo { border-color: transparent !important; }
-  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] body #xboard .btabs .btab:not(.on):not([aria-selected="true"]), :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] body header.top .gsearch input { background: var(--upale) !important; }
-  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body :is(#pboard .stabs .btab:not(.on):not([aria-current]), #pagerbot .pbtn:not([aria-current]), #pagerbot select, .phtop .phthrua span.phthru, .segbtn:not([aria-pressed="true"]):not(.phfilt)) { background: var(--upale) !important; }
-  /* its type is Carolina blue too ("just the unc text color instead"): UNC's own #4b9cd3 on names and titles, a step deeper on the small type, where that one is
-     too pale to read (3 to 1 on white) */
-  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body :is(h2, h3, .rollname), :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body #xboard.xboard :is(.pgbar, .pagehead) .pgbname, :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body header.top .modes > a { color: #4b9cd3 !important; -webkit-text-fill-color: #4b9cd3 !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body .phtop .phthrua span.phthru { background: var(--uj) !important; border-color: var(--uo) !important; }
+  /* the jersey's numbers on every fill in its color: white edged in black in Main, light blue edged in white in Alternate */
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body :is(#hub, #xboard, #pitchboard, #pboard, #mkroom, .modal, .pop) table thead :is(th, td):not(.lit):not(.sorted), :root[data-uni="unc"][data-uni][data-scheme][data-view] body table tr.gmhd th, :root[data-uni="unc"][data-uni][data-scheme][data-view] body #colhead .h:not([aria-sort]) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .1em var(--je) !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body table tr.tot:not(.mkmine) :is(td, th), :root[data-uni="unc"][data-uni][data-scheme][data-view] body :is(.dnew, .bpchip.comm, td.krk.kexp:not(.kneut)) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .1em var(--je) !important; paint-order: stroke fill !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] #mkroom :is(.mkpk.now, .mkboard .mkbc.now, .mktop.mine.mkesp:not(.mkc), .mkauc.mkmyturn .mkaucl1) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .12em var(--je) !important; paint-order: stroke fill !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar :is(.pgctl, .pgx) { border: 1px solid var(--uo) !important; }
+  /* the outline's color between its buttons, not white: the year, the level, a pitcher's Raw / Stuff and Filters (Sean, 23 Dec 2026) */
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid var(--uo) !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] body :is(.ddlist, .ddmenu, .pop), :root[data-uni="unc"][data-uni][data-scheme][data-view] body .ddlist * { -webkit-text-stroke: 0 !important; }
+  /* ALTERNATE's own few, where trading the two blues isn't enough: the date pill's letters are the navy fill's, as everywhere (Main's are navy on the blue); the open tab's icon at the
+     bottom is one color with its name */
+  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] body .phtop .phthrua :is(span.phthru, span.phthru *) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .08em var(--je) !important; paint-order: stroke fill !important; }
+  /* on a dark page a thin line in the navy can't be seen: light blue there */
+  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view][data-dk] body :is(.sblink, .simname, #hub .hcl) { text-decoration-color: var(--uo) !important; }
+  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view][data-dk] body :is(:focus-visible, .hdropt.on) { outline-color: var(--uo) !important; }
+  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] body .bpchip.comm { background: var(--uj) !important; }   /* Bullpens' "Open": the fill its letters are drawn for */
+  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) .pbar > a[aria-current], :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] #mkroom > .mknav > .mknavb[aria-current="page"] { --pe: var(--po); }
   /* Lineups' and Rotations' tinted cells: navy names and numbers, blue on a pink cell can't be read */
   :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body td.dtd :is(.pbname, .dsub) { color: var(--hk) !important; -webkit-text-fill-color: var(--hk) !important; }
   :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body td.softheat { color: var(--hk) !important; }
@@ -4554,28 +4551,26 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .uniopt i { display: flex !important; font-style: normal !important; justify-content: space-between !important; font: 700 11px/1 var(--body) !important; padding: 6px 9px !important; background: #ffffff !important; }
   .uniopt .unitop { height: 14px !important; padding: 0 !important; border-bottom: 6px double var(--uj) !important; box-sizing: content-box !important; }
   .uniopt:not([data-k="cowboys"]) .unitop { border-bottom: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 100% / auto var(--hstripeh) repeat-x border-box, #ffffff !important; }
-  .uniopt .unihead { margin: 8px 9px 0 !important; background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
-  .uniopt .unirow { margin: 0 9px !important; font-weight: 400 !important; box-shadow: inset 0 -1px 0 var(--uxl) !important; }
+  .uniopt .unihead { margin: 8px 9px 0 !important; background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; box-shadow: inset 0 0 0 1px var(--uo) !important; }
+  .uniopt .unirow { margin: 0 9px !important; font-weight: 400 !important; box-shadow: inset 1px 0 0 var(--uo), inset -1px 0 0 var(--uo), inset 0 -1px 0 var(--uo) !important; }
   .uniopt .unirow + .unirow { background: var(--uband) !important; margin-bottom: 9px !important; }
-  .uniopt[data-k="unc-main"] .unihead { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; }
-  .uniopt:not([data-k="unc-alt"]) .unihead { box-shadow: inset 0 0 0 1px var(--uid) !important; }
-  .uniopt:not([data-k="unc-alt"]) .unirow { box-shadow: inset 1px 0 0 var(--uid), inset -1px 0 0 var(--uid), inset 0 -1px 0 var(--uid) !important; }
+  .uniopt[data-k^="unc"] .unihead { -webkit-text-stroke: .1em var(--je) !important; paint-order: stroke fill !important; }
   .uniopt span { padding: 0 9px !important; }
 }
 /* EVERY TABLE'S TOP LINE IS LIKE ITS SIDES (Sean, 23 Dec 2026: "Some of the tables have either a grey upper border or no upper border, give them a navy border like
-   the side and bottom borders"). --xl is a table's line, navy in UNC Main */
+   the side and bottom borders"). --xl is a table's line, navy in UNC Main, light blue in Alternate */
 @layer now {
   /* the season table and the projections: the Regular Season | Playoffs strip sat on their top edge until 22 Dec 2026, and they had no line of their own */
   body .sblock table.sbt thead tr:first-child > :is(td, th):not(.gapc) { box-shadow: inset 0 1px 0 0 var(--xl), inset 0 -1px 0 0 var(--xl) !important; }
   /* the line over the column names, under a group's name ("The piece", "Closer · 2027"): silver on Cowboys' navy, the table's own on the blue; none across the white
      gaps between a table's blocks */
   :root[data-uni] body table.sbt thead tr.over > .gapc { border-bottom-color: transparent !important; }
-  :root[data-scheme="unc-main"][data-uni] body table.sbt thead tr.over > :is(td, th):not(.gapc) { border-bottom-color: var(--xl) !important; }
-  :root[data-scheme="unc-main"][data-uni] body .btabbody table.sbt thead tr.over > :is(td, th):not(.gapc) { box-shadow: inset 0 1px 0 0 var(--xl) !important; }
+  :root[data-uni="unc"][data-uni] body table.sbt thead tr.over > :is(td, th):not(.gapc) { border-bottom-color: var(--xl) !important; }
+  :root[data-uni="unc"][data-uni] body .btabbody table.sbt thead tr.over > :is(td, th):not(.gapc) { box-shadow: inset 0 1px 0 0 var(--xl) !important; }
   /* and the lines drawn apart from it: round the sorted column's name, over the page numbers under the Leaderboard, a saved draft's frame */
-  :root[data-scheme="unc-main"][data-uni][data-view] body #pagerbot { border-top-color: var(--xl) !important; }
-  :root[data-scheme="unc-main"][data-uni] body #pitchboard .mkhist :is(.sbscroll, .brscroll) { border-color: var(--xl) !important; }
-  :root[data-scheme="unc-main"][data-uni]:not([data-view="mobile"]) body .listpage table.listt tbody td:is(.ge, .f3) { border-right-color: var(--xl) !important; }   /* a computer's Bullpens and Depth charts: between the groups */
+  :root[data-uni="unc"][data-uni][data-view] body #pagerbot { border-top-color: var(--xl) !important; }
+  :root[data-uni="unc"][data-uni] body #pitchboard .mkhist :is(.sbscroll, .brscroll) { border-color: var(--xl) !important; }
+  :root[data-uni="unc"][data-uni]:not([data-view="mobile"]) body .listpage table.listt tbody td:is(.ge, .f3) { border-right-color: var(--xl) !important; }   /* a computer's Bullpens and Depth charts: between the groups */
 }
 /* HOME: every table is a box like Bio and Playing time (Sean, 23 Dec 2026, A of three mockups, then "yeah do the split too": hitters and pitchers each in their own):
    its name on the box's own paper, the checkered stripe under it closed by the sides, one row of column names, the players. The names are light blue with a navy edge
@@ -4585,8 +4580,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #hub.home { --hhp: var(--band2, var(--accent-2)); --hht: var(--band2-type, #ffffff); --hhn: color-mix(in srgb, var(--hht) 84%, var(--hhp)); --hnb: var(--band2, var(--accent-2)); --hnt: var(--band2-type, #ffffff);
     --hfr: var(--nvl, var(--nv, var(--xl, #13294b))); --hxl: var(--xl, #1c1c1c); --hln: var(--hh, var(--hair)); --hpd: 12px; }
   #hub.home { max-width: 1180px !important; margin: 0 auto !important; padding: 20px 0 28px !important; }
-  :root[data-uni] #hub.home { --hhp: var(--hpap); --hht: var(--hink); --hhn: var(--hmut); --hnb: var(--uj); --hnt: #ffffff; }
-  :root[data-scheme="unc-main"] #hub.home { --hht: var(--lf); }
+  :root[data-uni] #hub.home { --hhp: var(--hpap); --hht: var(--hink); --hhn: var(--hmut); --hnb: var(--uj); --hnt: var(--jt); }
+  :root[data-uni="unc"] #hub.home { --hht: var(--lf); }
   :root[data-scheme="cowboys"][data-dk] #hub.home { --hhp: var(--paper); --hht: #ffffff; --hhn: #c3cad8; }   /* its headers stay navy on a dark page, Bio's too */
   :root[data-scheme="custom"] #hub.home { --hhp: var(--tbl, var(--paper, var(--surface))); --hht: var(--heading, var(--ink)); --hhn: var(--muted); --hfr: var(--xlt, var(--xl)); --hxl: var(--xlt, var(--xl)); --hln: var(--xl); }   /* the customizer's own picks, down here and at the end */
   :root[data-view="mobile"] #hub.home { --hpd: 10px; }
@@ -4605,7 +4600,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #hub .hcb { display: flex !important; align-items: baseline !important; gap: 10px !important; padding: 10px var(--hpd) 8px !important; background: var(--hhp) !important; border-bottom: 2px solid var(--stripe-line, var(--hfr)) !important; }
   :root[data-uni] #hub .hcb { border-bottom: 4px double var(--ust) !important; }
   :root[data-scheme="cowboys"][data-dk] #hub .hcb { border-bottom-color: var(--xl) !important; }
-  :root[data-scheme="unc-main"][data-uni] #hub .hcb { border-bottom: var(--tstripeh) solid transparent !important; background: var(--tstripe) 0 100% / auto var(--tstripeh) repeat-x border-box, var(--hhp) !important; }
+  :root[data-uni="unc"][data-uni] #hub .hcb { border-bottom: var(--tstripeh) solid transparent !important; background: var(--tstripe) 0 100% / auto var(--tstripeh) repeat-x border-box, var(--hhp) !important; }
   #hub .hcb h2 { white-space: nowrap !important; }
   #hub .hcb h2 { margin: 0 !important; font: 700 24px/1.05 var(--display) !important; letter-spacing: 0 !important; color: var(--hht) !important; -webkit-text-fill-color: var(--hht) !important; }
   :root[data-view="mobile"] #hub .hcb h2 { font-size: 22px !important; }
@@ -4710,100 +4705,100 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #xboard#xboard .tabfold[open] > summary { margin-bottom: 18px !important; }
   /* a filter that's on, at the top of his header ("Jun 1 – Sep 27 ×"), is dressed as what's picked: light blue in a navy outline, white letters with a navy edge ("Make it so it
      is navy outline, light blue fill, white text with navy outline inside", 23 Dec 2026) */
-  :root[data-uni] #xboard#xboard .pgchiprow .fchip { height: 30px !important; padding: 0 2px 0 10px !important; gap: 0 !important; background: var(--uj) !important; border: 1px solid var(--uo) !important; border-radius: 0 !important; font: 600 16px/1 var(--display) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
-  :root[data-uni] #xboard#xboard .pgchiprow .fchipx { align-self: stretch !important; padding: 0 9px !important; font: 600 19px/1 var(--display) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-uni] #xboard#xboard .pgchiprow .fchip { height: 30px !important; padding: 0 2px 0 10px !important; gap: 0 !important; background: var(--uj) !important; border: 1px solid var(--uo) !important; border-radius: 0 !important; font: 600 16px/1 var(--display) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; }
+  :root[data-uni] #xboard#xboard .pgchiprow .fchipx { align-self: stretch !important; padding: 0 9px !important; font: 600 19px/1 var(--display) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; }
   /* the Filters window's own ×, which clears the dates: it was white on almost white, and 13px wide on a phone */
   .phmodal .unadd { flex: none !important; width: 28px !important; height: 28px !important; border: 1px solid var(--uo, var(--ink)) !important; background: transparent !important; font: 400 17px/1 var(--body) !important; color: var(--ink) !important; -webkit-text-fill-color: var(--ink) !important; }
   /* Bio: his whole name in the titles' lettering ("make the player name bold text in the player bio box be the same light blue navy outline style too") */
   #xboard#xboard .pbinfo .pbinfohd { padding: 10px 12px 8px !important; font: 700 24px/1.05 var(--display) !important; }
   :root[data-view="mobile"] #xboard#xboard .pbinfo .pbinfohd { padding: 10px 10px 8px !important; font-size: 22px !important; }
   #xboard#xboard .pbinfo .pbfull { margin-bottom: 4px !important; font: 700 19px/1.15 var(--display) !important; letter-spacing: 0 !important; }
-  :root[data-scheme="unc-main"] #xboard#xboard .pbinfo .pbfull { color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; }
+  :root[data-uni="unc"] #xboard#xboard .pbinfo .pbfull { color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; }
 }
-/* THE LETTERING (Sean, 23 Dec 2026: "make on both mobile and desktop the tab selector area have light blue inside with navy border"): in UNC Main every title, box name, tab, white
+/* THE LETTERING (Sean, 23 Dec 2026: "make on both mobile and desktop the tab selector area have light blue inside with navy border"): in the UNC pair every title, box name, tab,
    button and page link has one face, Barlow Semi Condensed, bigger than the rest of the title face, which stays Barlow Condensed ("is there a way to make the lightl blue with navy
    outline text over white more legible? Like maybe another font, some further size increases", then "do b" of four shown him). The titles are plain navy since 24 Dec 2026 ("Ok actually just do navy with no blue outline"): for a day they were light blue with a navy edge, and that day he looked at
-   white with a navy edge, a thicker edge, and navy edged in light blue. What you press has a block of its own, the next one. --lf is the titles' color (light blue on a dark page),
+   white with a navy edge, a thicker edge, and navy edged in light blue. What you press has a block of its own, the next one. --lf is the titles' color (light blue in Alternate and on a dark page),
    --ls the space between a title's letters */
 @layer now {
-  :root[data-scheme="unc-main"] { --lf: #13294b; --ls: 0em; --lett: "Barlow Semi Condensed", "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif; }
-  :root[data-scheme="unc-main"][data-dk] { --lf: var(--uj); }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(h2, h3, .rollname, .pbinfohd, .pbfull, .tabfold > summary, .mkbamt > span, #hub .hpz b) { color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; -webkit-text-stroke: 0 !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .svpct .svsecname { fill: var(--lf) !important; stroke: none !important; font-family: var(--lett) !important; letter-spacing: var(--ls) !important; font-size: 20px !important; }
+  :root[data-uni="unc"] { --ls: 0em; --lett: "Barlow Semi Condensed", "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif; }
+  :root[data-uni="unc"][data-dk] { --lf: #6ab6dc; }
+  :root[data-scheme="unc-main"] :is(#mkroom, .fanttiles) { --lf: #13294b; }  :root[data-scheme="unc-alt"] :is(#mkroom, .fanttiles) { --lf: #4b9cd3; }   /* both are white on a dark page too */
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(h2, h3, .rollname, .pbinfohd, .pbfull, .tabfold > summary, .mkbamt > span, #hub .hpz b) { color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; -webkit-text-stroke: 0 !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) .svpct .svsecname { fill: var(--lf) !important; stroke: none !important; font-family: var(--lett) !important; letter-spacing: var(--ls) !important; font-size: 20px !important; }
   /* sizes, a phone's then a computer's */
-  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) :is(#hub .hcb h2, .pbinfohd, .sbtitle, .pcthd) { font-size: 24px !important; }
-  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) :is(.rollname, #pitchboard h3) { font-size: 22.5px !important; }
-  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) :is(.pgbname, .tabfold > summary, .mkbamt > span) { font-size: 21.5px !important; }
-  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) #hub .hpz b { font-size: 17px !important; }
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(.pgbname, .mkbamt > span) { font-size: 29.5px !important; }
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(.sbtitle, .pcthd) { font-size: 27.5px !important; }
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#hub .hcb h2, .pbinfohd, .rollname) { font-size: 25px !important; }
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) #pitchboard h3 { font-size: 22px !important; }
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) .tabfold > summary { font-size: 21px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .mkh { font-size: 28px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .ahead { font-size: 30px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .pbfull { font-size: 20px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) #mkroom h3 { font-size: 19px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .sgh { font-size: 18px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) #pboard h3:not(.sgh) { font-size: 16px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .btab .lc { letter-spacing: inherit !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) :is(#hub .hcb h2, .pbinfohd, .sbtitle, .pcthd) { font-size: 24px !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) :is(.rollname, #pitchboard h3) { font-size: 22.5px !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) :is(.pgbname, .tabfold > summary, .mkbamt > span) { font-size: 21.5px !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #hub .hpz b { font-size: 17px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(.pgbname, .mkbamt > span) { font-size: 29.5px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(.sbtitle, .pcthd) { font-size: 27.5px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#hub .hcb h2, .pbinfohd, .rollname) { font-size: 25px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #pitchboard h3 { font-size: 22px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) .tabfold > summary { font-size: 21px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) .mkh { font-size: 28px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) .ahead { font-size: 30px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) .pbfull { font-size: 20px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) #mkroom h3 { font-size: 19px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) .sgh { font-size: 18px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) #pboard h3:not(.sgh) { font-size: 16px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) .btab .lc { letter-spacing: inherit !important; }
   /* a computer's row of tabs sits a little closer, so a pitcher's eleven stay on one line down to a 1230px window, and the Stats panel's five clear its × */
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#xboard, #modal) .btabs { gap: 7px !important; justify-content: flex-start !important; }
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#xboard, #modal) .btabs .btab { padding: 0 10.5px !important; }
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) #pop .lbsetbtns .segbtn { padding-left: 9px !important; padding-right: 9px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#xboard, #modal) .btabs { gap: 7px !important; justify-content: flex-start !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#xboard, #modal) .btabs .btab { padding: 0 10.5px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #pop .lbsetbtns .segbtn { padding-left: 9px !important; padding-right: 9px !important; }
   /* the computer's page links */
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes { gap: 8px !important; align-items: center !important; }
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes > a { align-self: center !important; height: 32px !important; padding: 0 12px !important; font-size: 18.5px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes { gap: 8px !important; align-items: center !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes > a { align-self: center !important; height: 32px !important; padding: 0 12px !important; font-size: 18.5px !important; }
   /* the phone's bottom bar, and the draft room's: a small plain name under each icon, light blue, the open one navy (white on a dark page); the icons keep their navy edge. The names
      were in the lettering for a day, and ran to both edges of the screen once it got bigger ("go back for the tab font size to the smaller one", "just be light blue text and the
      selected one be navy", then "the left side look" of six shown him, 23 Dec 2026). They're UNC's own Carolina blue, a step deeper than the jersey's, which is too pale this small */
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) { gap: 3px !important; opacity: 1 !important; color: var(--uj) !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) svg { width: 27px !important; height: 27px !important; color: var(--uj) !important; overflow: visible !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) svg :is(path, circle, rect, polygon) { stroke: #13294b !important; stroke-width: 1.8px !important; paint-order: stroke fill !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) > span { font: 600 11.5px/13px var(--body) !important; letter-spacing: 0 !important; color: #4b9cd3 !important; -webkit-text-fill-color: #4b9cd3 !important; -webkit-text-stroke: 0 !important; overflow: visible !important; }
-  :root[data-scheme="unc-main"][data-dk] :is(body, #_#_#_) :is(.pbar, #_._) > a > span { color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .pbar { padding-bottom: max(5px, env(safe-area-inset-bottom, 0px)) !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .pbar > a { flex: 1 1 0 !important; min-width: 0 !important; height: 43px !important; margin: 0 !important; padding: 0 !important; }
-  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) #mkroom > .mknav { padding: 3px 0 calc(3px + env(safe-area-inset-bottom, 0px)) !important; }
-  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) #mkroom > .mknav > .mknavb { flex: 1 1 0 !important; min-width: 0 !important; height: 48px !important; min-height: 0 !important; justify-content: center !important; padding: 0 !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) { background: transparent !important; box-shadow: none !important; color: var(--hink) !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) :is(svg, span) { color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) { gap: 3px !important; opacity: 1 !important; color: var(--uj) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) svg { width: 27px !important; height: 27px !important; color: var(--pi, var(--uj)) !important; overflow: visible !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) svg :is(path, circle, rect, polygon) { stroke: var(--pe) !important; stroke-width: 1.8px !important; paint-order: stroke fill !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbar > a, #mkroom > .mknav > .mknavb) > span { font: 600 11.5px/13px var(--body) !important; letter-spacing: 0 !important; color: var(--pn) !important; -webkit-text-fill-color: var(--pn) !important; -webkit-text-stroke: 0 !important; overflow: visible !important; }
+  :root[data-uni="unc"][data-dk] .pbar { --pn: #6ab6dc; --pi: #6ab6dc; --pe: #13294b; --po: #ffffff; }
+  :root[data-uni="unc"] :is(body, #_#_#_) .pbar { padding-bottom: max(5px, env(safe-area-inset-bottom, 0px)) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) .pbar > a { flex: 1 1 0 !important; min-width: 0 !important; height: 43px !important; margin: 0 !important; padding: 0 !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #mkroom > .mknav { padding: 3px 0 calc(3px + env(safe-area-inset-bottom, 0px)) !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #mkroom > .mknav > .mknavb { flex: 1 1 0 !important; min-width: 0 !important; height: 48px !important; min-height: 0 !important; justify-content: center !important; padding: 0 !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) { background: transparent !important; box-shadow: none !important; color: var(--po, var(--hink)) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) :is(svg, span) { color: var(--po, var(--hink)) !important; -webkit-text-fill-color: var(--po, var(--hink)) !important; }
 }
 /* BUTTONS, TABS AND BARS (Sean, 24 Dec 2026: "make all the buttons and filter selector bars by default be light blue white text navy outline by default and then the selected one be
    white with just navy text"): in UNC Main whatever you press is light blue in a thin navy line, its letters white with a navy edge; what's picked, or open, is white with plain navy
-   letters, as a table's sorted column is. The boxes are one list, the bars and the choices in them another, and what's picked in either a third: a new kind of button goes in the first.
+   letters, as a table's sorted column is (in Alternate: navy, a light blue line, light blue letters edged in white; picked, white with blue letters). The boxes are one list, the bars and the choices in them another, and what's picked in either a third: a new kind of button goes in the first.
    Not in them: the bottom bars ("keep the bottom tab selector and bottom tab in general untouched on mobile"), the date pill, links in the text, check boxes, what's typed in,
    Appearance's cards and swatches, an open list's choices. --bt the letters, --be their edge */
 @layer now {
-  :root[data-scheme="unc-main"] { --bt: #ffffff; --be: #13294b; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a) { background-color: var(--bh, var(--uj)) !important; border-color: var(--houl) !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbtn, .mkqsw, #mkroom :is(.mkstep, .mkpause, .mkdraft), header.top .modes > a) { box-shadow: inset 0 0 0 1px var(--houl) !important; }   /* these have no border of their own */
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.sbviews, .mkqsw, #xboard .pgctl) { background: var(--uj) !important; border-color: var(--houl) !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a, .sbviews .sbview, .sbviews .pgpick *, .mkqswb, #xboard .pgctl, #xboard .pgctl :is(button, .pgstat)) { color: var(--bt) !important; -webkit-text-fill-color: var(--bt) !important; -webkit-text-stroke: .12em var(--be) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; text-shadow: none !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.sbviews .sbview, .mkqswb) { background: var(--bh, transparent) !important; }
-  @media (hover: hover) { :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(button, select, a):hover:not(:disabled) { --bh: color-mix(in srgb, var(--uj) 82%, var(--be)); }   /* under a pointer, a shade deeper */
-    :root[data-scheme="unc-main"] :is(body, #_#_#_) #xboard .pgctl button:hover { background: var(--bh) !important; } }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a) { background-color: var(--bh, var(--uj)) !important; border-color: var(--houl) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbtn, .mkqsw, #mkroom :is(.mkstep, .mkpause, .mkdraft), header.top .modes > a) { box-shadow: inset 0 0 0 1px var(--houl) !important; }   /* these have no border of their own */
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.sbviews, .mkqsw, #xboard .pgctl) { background: var(--uj) !important; border-color: var(--houl) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a, .sbviews .sbview, .sbviews .pgpick *, .mkqswb, #xboard .pgctl, #xboard .pgctl :is(button, .pgstat)) { color: var(--bt) !important; -webkit-text-fill-color: var(--bt) !important; -webkit-text-stroke: .12em var(--be) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; text-shadow: none !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.sbviews .sbview, .mkqswb) { background: var(--bh, transparent) !important; }
+  @media (hover: hover) { :root[data-uni="unc"] :is(body, #_#_#_) :is(button, select, a):hover:not(:disabled) { --bh: color-mix(in srgb, var(--uj) 82%, var(--be)); }   /* under a pointer, a shade deeper */
+    :root[data-uni="unc"] :is(body, #_#_#_) #xboard .pgctl button:hover { background: var(--bh) !important; } }
   /* arrows and the magnifying glass are navy, a drop-down's own arrow too, and the line after a page's name in its bar; a × or an arrow that's a letter is big enough for its white to show */
-  :root[data-scheme="unc-main"] :is(body, #_#_#_#_#_) :is(.chev, .chev *, .mkfsearch svg) { color: var(--be) !important; stroke: var(--be) !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_#_#_) select { color: var(--be) !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) #xboard .pgctl :is(.tsl, .pgside) { align-self: stretch !important; height: auto !important; }   /* the year, the level and Raw / Stuff as tall as Filters, or a strip of blue shows under the open one */
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .sbviews .sbview.pgpick::after { background: var(--houl) !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pop-close, .unadd, .mkhubx, .mkx, .xpopx, .pgx, .orm) { font-size: 27px !important; line-height: 16px !important; padding: 0 0 5px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .unadd:not([hidden]) { display: inline-flex !important; align-items: center !important; justify-content: center !important; flex: none !important; width: 26px !important; height: 26px !important; border: 1px solid var(--houl) !important; border-radius: 0 !important; }   /* the × beside a set of dates was 16px, smaller than its own letter now */
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .omove { font-size: 19px !important; line-height: 16px !important; padding: 0 0 4px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .omove:disabled { opacity: .45 !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_#_#_) :is(.chev, .chev *, .mkfsearch svg) { color: var(--ba) !important; stroke: var(--ba) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_#_#_) select { color: var(--ba) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) #xboard .pgctl :is(.tsl, .pgside) { align-self: stretch !important; height: auto !important; }   /* the year, the level and Raw / Stuff as tall as Filters, or a strip of blue shows under the open one */
+  :root[data-uni="unc"] :is(body, #_#_#_) .sbviews .sbview.pgpick::after { background: var(--houl) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.pop-close, .unadd, .mkhubx, .mkx, .xpopx, .pgx, .orm) { font-size: 27px !important; line-height: 16px !important; padding: 0 0 5px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) .unadd:not([hidden]) { display: inline-flex !important; align-items: center !important; justify-content: center !important; flex: none !important; width: 26px !important; height: 26px !important; border: 1px solid var(--houl) !important; border-radius: 0 !important; }   /* the × beside a set of dates was 16px, smaller than its own letter now */
+  :root[data-uni="unc"] :is(body, #_#_#_) .omove { font-size: 19px !important; line-height: 16px !important; padding: 0 0 4px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) .omove:disabled { opacity: .45 !important; }
   :is(body, #_#_#_) .mkbteams .btn { padding: 0 2px !important; }   /* the 30 clubs: three letters are wider than what 16px a side left them, and sat off their middle, in every theme */
   /* what's picked or open */
-  :root[data-scheme="unc-main"] :is(body, #_#_#_#_) :is(.btn.on, .segbtn[aria-pressed="true"], .mkpill[aria-pressed="true"], .ptab.on, .hdropt.on, .pill.ddon, .btabs .btab:is(.on, [aria-selected="true"], [aria-current]), .pbtn[aria-current], .mkfbtn.ddon, .mkqpill:not(.mkqoff), header.top .modes > a[aria-current], .sbviews .sbview:is(.on, .ddon, [aria-pressed="true"], [aria-current]), .mkqswb.on, .sbviews .pgpick.ddon *, #xboard .pgctl :is(.ddon, [aria-pressed="true"]), #xboard .pgctl :is(.ddon, [aria-pressed="true"]) *) { background: var(--hpap) !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; -webkit-text-stroke: 0 !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_#_) :is(.btn.on, .segbtn[aria-pressed="true"], .mkpill[aria-pressed="true"], .ptab.on, .hdropt.on, .pill.ddon, .btabs .btab:is(.on, [aria-selected="true"], [aria-current]), .pbtn[aria-current], .mkfbtn.ddon, .mkqpill:not(.mkqoff), header.top .modes > a[aria-current], .sbviews .sbview:is(.on, .ddon, [aria-pressed="true"], [aria-current]), .mkqswb.on, .sbviews .pgpick.ddon *, #xboard .pgctl :is(.ddon, [aria-pressed="true"]), #xboard .pgctl :is(.ddon, [aria-pressed="true"]) *) { background: var(--hpap) !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; -webkit-text-stroke: 0 !important; }
   /* sizes, a phone's then a computer's */
-  :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) .btabs .btab { font-size: 16px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .mkpagebtns .btn { font-size: 20px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#pboard .btn, #xboard .btabbody .btn, #mkroom .mkfbtn) { font-size: 17px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#mkroom .mkpzb, .mkset :is(.segbtn, .mkpill, select), .pill) { font-size: 16px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.segbtn:not(.pgctl *):not(#mkroom *):not(.mkset *), #mkroom .mksetpane :is(.btn, select), .sbviews .sbview, .mkqswb, .pbtn, #pagerbot select, .hdropt) { font-size: 15px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.mkqpill, #mkroom .mkact .mkdraft, .obrk, .czub) { font-size: 14px !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_#_#_) .pbtn.parr { font-size: 24px !important; line-height: 16px !important; padding: 0 0 5px !important; }   /* the pager's two arrows */
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) .sbviews .sbview { font-size: 16px !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) .btabs .btab { font-size: 16px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) .mkpagebtns .btn { font-size: 20px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(#pboard .btn, #xboard .btabbody .btn, #mkroom .mkfbtn) { font-size: 17px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(#mkroom .mkpzb, .mkset :is(.segbtn, .mkpill, select), .pill) { font-size: 16px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.segbtn:not(.pgctl *):not(#mkroom *):not(.mkset *), #mkroom .mksetpane :is(.btn, select), .sbviews .sbview, .mkqswb, .pbtn, #pagerbot select, .hdropt) { font-size: 15px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.mkqpill, #mkroom .mkact .mkdraft, .obrk, .czub) { font-size: 14px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_#_#_) .pbtn.parr { font-size: 24px !important; line-height: 16px !important; padding: 0 0 5px !important; }   /* the pager's two arrows */
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) .sbviews .sbview { font-size: 16px !important; }
 }
 /* ROOM FOR A LETTER'S EDGE (Sean, 23 Dec 2026, a photo of "James Wood" with the J cut off: "also fix this"): an edge is painted outside the letter, and a J or an x starts right at the
    left of its box, so a box that cuts off what sticks out shaved it. These have a few pixels of room, taken back by the margin: nothing moves */
@@ -4846,21 +4841,21 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #mkroom, #mkroom :is(.mklist, .mkside, .mkpane, .mkscroll, .mkboardw, .mkleave), .mktrends .sbscroll, .depthpage > .sbscroll { overscroll-behavior-y: none !important; }
 }
 /* THE PAGE NUMBERS under the Leaderboard are the table's own blue, like its head (Sean, 23 Dec 2026: "make the bottom page selector part of the table be a lightl blue fill"): the UNC
-   pair, on a phone and a computer. UNC Main's numbers are buttons like the rest since the next day (light blue in a navy line, the open page's white); here, the strip and its words */
+   pair, on a phone and a computer. The numbers are buttons like the rest since the next day, the open page's white; here, the strip and its words */
 @layer now {
-  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot { background: var(--uj) !important; color: #ffffff !important; }
-  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; font-weight: 700 !important; }
+  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot { background: var(--uj) !important; color: var(--jt) !important; }
+  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; font-weight: 700 !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot :is(.pbtn, select) { background-color: #ffffff !important; color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; -webkit-text-stroke: 0 !important; font-weight: 400 !important; }
-  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot .pbtn[aria-current] { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; box-shadow: inset 0 0 0 1px #ffffff !important; }
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { -webkit-text-stroke: .12em var(--be) !important; paint-order: stroke fill !important; }
+  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot .pbtn[aria-current] { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; box-shadow: inset 0 0 0 1px #ffffff !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { -webkit-text-stroke: .12em var(--be) !important; paint-order: stroke fill !important; }
 }
 /* ONE THIN LINE, NO SHADOWS (Sean, 23 Dec 2026: "let's do away with the shadows everywhere", "just one outline width everywhere"): everything outlined is outlined 1px wide, and
-   nothing has a shadow. A menu or a window over the page still needs an edge, so in the looks without outlines (UNC Alternate, the Jets ones) and in the draft room, whose
+   nothing has a shadow. A menu or a window over the page still needs an edge, so in the looks without outlines (the Jets ones) and in the draft room, whose
    list had only its shadow, it has the thin line too. A new floating thing goes in this list */
 @layer now {
-  :is(:root[data-flat], :root[data-scheme="unc-alt"]) :is(body, #_) :is(.ddmenu, .ddlist, .addlist, #glist, .czlist, .pop, #pop, .phwin, .statpop, .textmodal, .infobody),
+  :root[data-flat] :is(body, #_) :is(.ddmenu, .ddlist, .addlist, #glist, .czlist, .pop, #pop, .phwin, .statpop, .textmodal, .infobody),
   body.mkroomon .ddmenu { border: 1px solid var(--uj, var(--flat-ink, #13294b)) !important; }
-  :root[data-scheme="unc-main"] body.mkroomon .ddmenu { border-color: var(--uid) !important; }
+  :root[data-uni="unc"] body.mkroomon .ddmenu { border-color: var(--uo) !important; }
   /* the room's pop-ups are centered on the screen and the gray behind them covers all of it (its panels' 10px side margins had moved both) */
   body #mkroom#mkroom > :is(.mksetbg, .mksetwin) { margin: 0 !important; }
   /* buttons that stood side by side with a line each stand apart, like the rest: One season / Multiple seasons, and Done / Cancel / Reset at a panel's foot */
