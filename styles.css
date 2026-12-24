@@ -990,11 +990,11 @@ button.pill.ddbox { font-family: inherit; text-align: left; }
 /* on the white page the toolbar buttons' outline is the scheme's light blue, not white */
 .tbtns .tbtn, :root[data-view="mobile"] .tbtns .tbtn, .tbtns .tbtn.on, :root[data-view="mobile"] .tbtns .tbtn.on { border-color: var(--accent-2); }
 /* The list pages sit on the player page's pattern */
-body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"], [data-mode="home"]) { background: #fff; }
-body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"], [data-mode="home"])::before, body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"], [data-mode="home"])::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--rule); opacity: 0.75; -webkit-mask: var(--swirl-a); mask: var(--swirl-a); }
-body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap { background: var(--surface); margin: 18px auto 28px; padding-bottom: 16px; }
-body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .notes { padding-inline: 4px; }
-:root[data-view="mobile"] body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap { margin: 10px 6px 18px; }
+body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"], [data-mode="home"]) { background: #fff; }
+body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"], [data-mode="home"])::before, body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"], [data-mode="home"])::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--rule); opacity: 0.75; -webkit-mask: var(--swirl-a); mask: var(--swirl-a); }
+body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]) main.wrap { background: var(--surface); margin: 18px auto 28px; padding-bottom: 16px; }
+body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]) .notes { padding-inline: 4px; }
+:root[data-view="mobile"] body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]) main.wrap { margin: 10px 6px 18px; }
 /* ...and the card stands still: it fills the screen from under the header to a gap at the bottom */
 html:is(html[data-pg="leaderboard"]), body[data-mode="leaderboard"] { height: 100dvh; overflow: hidden; }
 body[data-mode="leaderboard"] main.wrap { height: calc(100dvh - var(--header-h, 64px) - 36px); margin-block: 18px; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 10px; }
@@ -1028,7 +1028,7 @@ body[data-mode="leaderboard"] .board > .board-scroll { padding-bottom: 14px; }
 .btabbody > .uerabox.stuffbox { max-width: 1080px; }
 /* The pattern on white: the same interlocking spirals */
 :root { --swirl-a: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 xmlns:xlink=%22http://www.w3.org/1999/xlink%22 width=%22684%22 height=%22684%22 viewBox=%220 0 76 76%22%3E%3Cdefs%3E%3Cpath id=%22e%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%220.36%22 stroke-linecap=%22square%22 d=%22M-6 -9 -7 -9 -7 -4 -2 -4 -2 -7 -5 -7 -5 -6 -4 -6 -3 -6 -3 -5 -6 -5 -6 -8 -1 -8 -1 -3 -2 -3 M-9 -4 -10 -4 -10 1 -5 1 -5 -2 -8 -2 -8 -1 -7 -1 -6 -1 -6 0 -9 0 -9 -3 -4 -3 -4 2 -5 2 M11 -12 10 -12 10 -7 15 -7 15 -10 12 -10 12 -9 13 -9 14 -9 14 -8 11 -8 11 -11 16 -11 16 -6 15 -6 M8 -7 7 -7 7 -2 12 -2 12 -5 9 -5 9 -4 10 -4 11 -4 11 -3 8 -3 8 -6 13 -6 13 -1 12 -1 M5 -2 4 -2 4 3 9 3 9 0 6 0 6 1 7 1 8 1 8 2 5 2 5 -1 10 -1 10 4 9 4 M2 3 1 3 1 8 6 8 6 5 3 5 3 6 4 6 5 6 5 7 2 7 2 4 7 4 7 9 6 9 M-1 8 -2 8 -2 13 3 13 3 10 0 10 0 11 1 11 2 11 2 12 -1 12 -1 9 4 9 4 14 3 14 M-4 13 -5 13 -5 18 0 18 0 15 -3 15 -3 16 -2 16 -1 16 -1 17 -4 17 -4 14 1 14 1 19 0 19 M-7 18 -8 18 -8 23 -3 23 -3 20 -6 20 -6 21 -5 21 -4 21 -4 22 -7 22 -7 19 -2 19 -2 24 -3 24 M-10 23 -11 23 -11 28 -6 28 -6 25 -9 25 -9 26 -8 26 -7 26 -7 27 -10 27 -10 24 -5 24 -5 29 -6 29 M25 -10 24 -10 24 -5 29 -5 29 -8 26 -8 26 -7 27 -7 28 -7 28 -6 25 -6 25 -9 30 -9 30 -4 29 -4 M22 -5 21 -5 21 0 26 0 26 -3 23 -3 23 -2 24 -2 25 -2 25 -1 22 -1 22 -4 27 -4 27 1 26 1 M19 0 18 0 18 5 23 5 23 2 20 2 20 3 21 3 22 3 22 4 19 4 19 1 24 1 24 6 23 6 M16 5 15 5 15 10 20 10 20 7 17 7 17 8 18 8 19 8 19 9 16 9 16 6 21 6 21 11 20 11 M13 10 12 10 12 15 17 15 17 12 14 12 14 13 15 13 16 13 16 14 13 14 13 11 18 11 18 16 17 16 M10 15 9 15 9 20 14 20 14 17 11 17 11 18 12 18 13 18 13 19 10 19 10 16 15 16 15 21 14 21 M7 20 6 20 6 25 11 25 11 22 8 22 8 23 9 23 10 23 10 24 7 24 7 21 12 21 12 26 11 26 M4 25 3 25 3 30 8 30 8 27 5 27 5 28 6 28 7 28 7 29 4 29 4 26 9 26 9 31 8 31 M1 30 0 30 0 35 5 35 5 32 2 32 2 33 3 33 4 33 4 34 1 34 1 31 6 31 6 36 5 36 M-2 35 -3 35 -3 40 2 40 2 37 -1 37 -1 38 0 38 1 38 1 39 -2 39 -2 36 3 36 3 41 2 41 M-5 40 -6 40 -6 45 -1 45 -1 42 -4 42 -4 43 -3 43 -2 43 -2 44 -5 44 -5 41 0 41 0 46 -1 46 M39 -8 38 -8 38 -3 43 -3 43 -6 40 -6 40 -5 41 -5 42 -5 42 -4 39 -4 39 -7 44 -7 44 -2 43 -2 M36 -3 35 -3 35 2 40 2 40 -1 37 -1 37 0 38 0 39 0 39 1 36 1 36 -2 41 -2 41 3 40 3 M33 2 32 2 32 7 37 7 37 4 34 4 34 5 35 5 36 5 36 6 33 6 33 3 38 3 38 8 37 8 M30 7 29 7 29 12 34 12 34 9 31 9 31 10 32 10 33 10 33 11 30 11 30 8 35 8 35 13 34 13 M27 12 26 12 26 17 31 17 31 14 28 14 28 15 29 15 30 15 30 16 27 16 27 13 32 13 32 18 31 18 M24 17 23 17 23 22 28 22 28 19 25 19 25 20 26 20 27 20 27 21 24 21 24 18 29 18 29 23 28 23 M21 22 20 22 20 27 25 27 25 24 22 24 22 25 23 25 24 25 24 26 21 26 21 23 26 23 26 28 25 28 M18 27 17 27 17 32 22 32 22 29 19 29 19 30 20 30 21 30 21 31 18 31 18 28 23 28 23 33 22 33 M15 32 14 32 14 37 19 37 19 34 16 34 16 35 17 35 18 35 18 36 15 36 15 33 20 33 20 38 19 38 M12 37 11 37 11 42 16 42 16 39 13 39 13 40 14 40 15 40 15 41 12 41 12 38 17 38 17 43 16 43 M9 42 8 42 8 47 13 47 13 44 10 44 10 45 11 45 12 45 12 46 9 46 9 43 14 43 14 48 13 48 M44 9 43 9 43 14 48 14 48 11 45 11 45 12 46 12 47 12 47 13 44 13 44 10 49 10 49 15 48 15 M41 14 40 14 40 19 45 19 45 16 42 16 42 17 43 17 44 17 44 18 41 18 41 15 46 15 46 20 45 20 M38 19 37 19 37 24 42 24 42 21 39 21 39 22 40 22 41 22 41 23 38 23 38 20 43 20 43 25 42 25 M35 24 34 24 34 29 39 29 39 26 36 26 36 27 37 27 38 27 38 28 35 28 35 25 40 25 40 30 39 30 M32 29 31 29 31 34 36 34 36 31 33 31 33 32 34 32 35 32 35 33 32 33 32 30 37 30 37 35 36 35 M29 34 28 34 28 39 33 39 33 36 30 36 30 37 31 37 32 37 32 38 29 38 29 35 34 35 34 40 33 40 M26 39 25 39 25 44 30 44 30 41 27 41 27 42 28 42 29 42 29 43 26 43 26 40 31 40 31 45 30 45 M23 44 22 44 22 49 27 49 27 46 24 46 24 47 25 47 26 47 26 48 23 48 23 45 28 45 28 50 27 50 M43 36 42 36 42 41 47 41 47 38 44 38 44 39 45 39 46 39 46 40 43 40 43 37 48 37 48 42 47 42 M40 41 39 41 39 46 44 46 44 43 41 43 41 44 42 44 43 44 43 45 40 45 40 42 45 42 45 47 44 47%22/%3E%3Cpath id=%22o%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%220.36%22 stroke-linecap=%22square%22 d=%22M1 -8 0 -8 0 -3 5 -3 5 -6 2 -6 2 -5 3 -5 4 -5 4 -4 1 -4 1 -7 6 -7 6 -2 5 -2 M-2 -3 -3 -3 -3 2 2 2 2 -1 -1 -1 -1 0 0 0 1 0 1 1 -2 1 -2 -2 3 -2 3 3 2 3 M-5 2 -6 2 -6 7 -1 7 -1 4 -4 4 -4 5 -3 5 -2 5 -2 6 -5 6 -5 3 0 3 0 8 -1 8 M-8 7 -9 7 -9 12 -4 12 -4 9 -7 9 -7 10 -6 10 -5 10 -5 11 -8 11 -8 8 -3 8 -3 13 -4 13 M-11 12 -12 12 -12 17 -7 17 -7 14 -10 14 -10 15 -9 15 -8 15 -8 16 -11 16 -11 13 -6 13 -6 18 -7 18 M18 -11 17 -11 17 -6 22 -6 22 -9 19 -9 19 -8 20 -8 21 -8 21 -7 18 -7 18 -10 23 -10 23 -5 22 -5 M15 -6 14 -6 14 -1 19 -1 19 -4 16 -4 16 -3 17 -3 18 -3 18 -2 15 -2 15 -5 20 -5 20 0 19 0 M12 -1 11 -1 11 4 16 4 16 1 13 1 13 2 14 2 15 2 15 3 12 3 12 0 17 0 17 5 16 5 M9 4 8 4 8 9 13 9 13 6 10 6 10 7 11 7 12 7 12 8 9 8 9 5 14 5 14 10 13 10 M6 9 5 9 5 14 10 14 10 11 7 11 7 12 8 12 9 12 9 13 6 13 6 10 11 10 11 15 10 15 M3 14 2 14 2 19 7 19 7 16 4 16 4 17 5 17 6 17 6 18 3 18 3 15 8 15 8 20 7 20 M0 19 -1 19 -1 24 4 24 4 21 1 21 1 22 2 22 3 22 3 23 0 23 0 20 5 20 5 25 4 25 M-3 24 -4 24 -4 29 1 29 1 26 -2 26 -2 27 -1 27 0 27 0 28 -3 28 -3 25 2 25 2 30 1 30 M-6 29 -7 29 -7 34 -2 34 -2 31 -5 31 -5 32 -4 32 -3 32 -3 33 -6 33 -6 30 -1 30 -1 35 -2 35 M-9 34 -10 34 -10 39 -5 39 -5 36 -8 36 -8 37 -7 37 -6 37 -6 38 -9 38 -9 35 -4 35 -4 40 -5 40 M32 -9 31 -9 31 -4 36 -4 36 -7 33 -7 33 -6 34 -6 35 -6 35 -5 32 -5 32 -8 37 -8 37 -3 36 -3 M29 -4 28 -4 28 1 33 1 33 -2 30 -2 30 -1 31 -1 32 -1 32 0 29 0 29 -3 34 -3 34 2 33 2 M26 1 25 1 25 6 30 6 30 3 27 3 27 4 28 4 29 4 29 5 26 5 26 2 31 2 31 7 30 7 M23 6 22 6 22 11 27 11 27 8 24 8 24 9 25 9 26 9 26 10 23 10 23 7 28 7 28 12 27 12 M20 11 19 11 19 16 24 16 24 13 21 13 21 14 22 14 23 14 23 15 20 15 20 12 25 12 25 17 24 17 M17 16 16 16 16 21 21 21 21 18 18 18 18 19 19 19 20 19 20 20 17 20 17 17 22 17 22 22 21 22 M14 21 13 21 13 26 18 26 18 23 15 23 15 24 16 24 17 24 17 25 14 25 14 22 19 22 19 27 18 27 M11 26 10 26 10 31 15 31 15 28 12 28 12 29 13 29 14 29 14 30 11 30 11 27 16 27 16 32 15 32 M8 31 7 31 7 36 12 36 12 33 9 33 9 34 10 34 11 34 11 35 8 35 8 32 13 32 13 37 12 37 M5 36 4 36 4 41 9 41 9 38 6 38 6 39 7 39 8 39 8 40 5 40 5 37 10 37 10 42 9 42 M2 41 1 41 1 46 6 46 6 43 3 43 3 44 4 44 5 44 5 45 2 45 2 42 7 42 7 47 6 47 M43 -2 42 -2 42 3 47 3 47 0 44 0 44 1 45 1 46 1 46 2 43 2 43 -1 48 -1 48 4 47 4 M40 3 39 3 39 8 44 8 44 5 41 5 41 6 42 6 43 6 43 7 40 7 40 4 45 4 45 9 44 9 M37 8 36 8 36 13 41 13 41 10 38 10 38 11 39 11 40 11 40 12 37 12 37 9 42 9 42 14 41 14 M34 13 33 13 33 18 38 18 38 15 35 15 35 16 36 16 37 16 37 17 34 17 34 14 39 14 39 19 38 19 M31 18 30 18 30 23 35 23 35 20 32 20 32 21 33 21 34 21 34 22 31 22 31 19 36 19 36 24 35 24 M28 23 27 23 27 28 32 28 32 25 29 25 29 26 30 26 31 26 31 27 28 27 28 24 33 24 33 29 32 29 M25 28 24 28 24 33 29 33 29 30 26 30 26 31 27 31 28 31 28 32 25 32 25 29 30 29 30 34 29 34 M22 33 21 33 21 38 26 38 26 35 23 35 23 36 24 36 25 36 25 37 22 37 22 34 27 34 27 39 26 39 M19 38 18 38 18 43 23 43 23 40 20 40 20 41 21 41 22 41 22 42 19 42 19 39 24 39 24 44 23 44 M16 43 15 43 15 48 20 48 20 45 17 45 17 46 18 46 19 46 19 47 16 47 16 44 21 44 21 49 20 49 M45 20 44 20 44 25 49 25 49 22 46 22 46 23 47 23 48 23 48 24 45 24 45 21 50 21 50 26 49 26 M42 25 41 25 41 30 46 30 46 27 43 27 43 28 44 28 45 28 45 29 42 29 42 26 47 26 47 31 46 31 M39 30 38 30 38 35 43 35 43 32 40 32 40 33 41 33 42 33 42 34 39 34 39 31 44 31 44 36 43 36 M36 35 35 35 35 40 40 40 40 37 37 37 37 38 38 38 39 38 39 39 36 39 36 36 41 36 41 41 40 41 M33 40 32 40 32 45 37 45 37 42 34 42 34 43 35 43 36 43 36 44 33 44 33 41 38 41 38 46 37 46%22/%3E%3C/defs%3E%3Cuse xlink:href=%22%23e%22/%3E%3Cuse xlink:href=%22%23e%22 x=%2238%22 y=%2238%22/%3E%3Cuse xlink:href=%22%23o%22 x=%2238%22/%3E%3Cuse xlink:href=%22%23o%22 y=%2238%22/%3E%3C/svg%3E") 0 0 / 684px 684px repeat; --swirl-b: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 xmlns:xlink=%22http://www.w3.org/1999/xlink%22 width=%22684%22 height=%22684%22 viewBox=%220 0 76 76%22%3E%3Cdefs%3E%3Cpath id=%22e%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%220.36%22 stroke-linecap=%22square%22 d=%22M-6 -9 -7 -9 -7 -4 -2 -4 -2 -7 -5 -7 -5 -6 -4 -6 -3 -6 -3 -5 -6 -5 -6 -8 -1 -8 -1 -3 -2 -3 M-9 -4 -10 -4 -10 1 -5 1 -5 -2 -8 -2 -8 -1 -7 -1 -6 -1 -6 0 -9 0 -9 -3 -4 -3 -4 2 -5 2 M11 -12 10 -12 10 -7 15 -7 15 -10 12 -10 12 -9 13 -9 14 -9 14 -8 11 -8 11 -11 16 -11 16 -6 15 -6 M8 -7 7 -7 7 -2 12 -2 12 -5 9 -5 9 -4 10 -4 11 -4 11 -3 8 -3 8 -6 13 -6 13 -1 12 -1 M5 -2 4 -2 4 3 9 3 9 0 6 0 6 1 7 1 8 1 8 2 5 2 5 -1 10 -1 10 4 9 4 M2 3 1 3 1 8 6 8 6 5 3 5 3 6 4 6 5 6 5 7 2 7 2 4 7 4 7 9 6 9 M-1 8 -2 8 -2 13 3 13 3 10 0 10 0 11 1 11 2 11 2 12 -1 12 -1 9 4 9 4 14 3 14 M-4 13 -5 13 -5 18 0 18 0 15 -3 15 -3 16 -2 16 -1 16 -1 17 -4 17 -4 14 1 14 1 19 0 19 M-7 18 -8 18 -8 23 -3 23 -3 20 -6 20 -6 21 -5 21 -4 21 -4 22 -7 22 -7 19 -2 19 -2 24 -3 24 M-10 23 -11 23 -11 28 -6 28 -6 25 -9 25 -9 26 -8 26 -7 26 -7 27 -10 27 -10 24 -5 24 -5 29 -6 29 M25 -10 24 -10 24 -5 29 -5 29 -8 26 -8 26 -7 27 -7 28 -7 28 -6 25 -6 25 -9 30 -9 30 -4 29 -4 M22 -5 21 -5 21 0 26 0 26 -3 23 -3 23 -2 24 -2 25 -2 25 -1 22 -1 22 -4 27 -4 27 1 26 1 M19 0 18 0 18 5 23 5 23 2 20 2 20 3 21 3 22 3 22 4 19 4 19 1 24 1 24 6 23 6 M16 5 15 5 15 10 20 10 20 7 17 7 17 8 18 8 19 8 19 9 16 9 16 6 21 6 21 11 20 11 M13 10 12 10 12 15 17 15 17 12 14 12 14 13 15 13 16 13 16 14 13 14 13 11 18 11 18 16 17 16 M10 15 9 15 9 20 14 20 14 17 11 17 11 18 12 18 13 18 13 19 10 19 10 16 15 16 15 21 14 21 M7 20 6 20 6 25 11 25 11 22 8 22 8 23 9 23 10 23 10 24 7 24 7 21 12 21 12 26 11 26 M4 25 3 25 3 30 8 30 8 27 5 27 5 28 6 28 7 28 7 29 4 29 4 26 9 26 9 31 8 31 M1 30 0 30 0 35 5 35 5 32 2 32 2 33 3 33 4 33 4 34 1 34 1 31 6 31 6 36 5 36 M-2 35 -3 35 -3 40 2 40 2 37 -1 37 -1 38 0 38 1 38 1 39 -2 39 -2 36 3 36 3 41 2 41 M-5 40 -6 40 -6 45 -1 45 -1 42 -4 42 -4 43 -3 43 -2 43 -2 44 -5 44 -5 41 0 41 0 46 -1 46 M39 -8 38 -8 38 -3 43 -3 43 -6 40 -6 40 -5 41 -5 42 -5 42 -4 39 -4 39 -7 44 -7 44 -2 43 -2 M36 -3 35 -3 35 2 40 2 40 -1 37 -1 37 0 38 0 39 0 39 1 36 1 36 -2 41 -2 41 3 40 3 M33 2 32 2 32 7 37 7 37 4 34 4 34 5 35 5 36 5 36 6 33 6 33 3 38 3 38 8 37 8 M30 7 29 7 29 12 34 12 34 9 31 9 31 10 32 10 33 10 33 11 30 11 30 8 35 8 35 13 34 13 M27 12 26 12 26 17 31 17 31 14 28 14 28 15 29 15 30 15 30 16 27 16 27 13 32 13 32 18 31 18 M24 17 23 17 23 22 28 22 28 19 25 19 25 20 26 20 27 20 27 21 24 21 24 18 29 18 29 23 28 23 M21 22 20 22 20 27 25 27 25 24 22 24 22 25 23 25 24 25 24 26 21 26 21 23 26 23 26 28 25 28 M18 27 17 27 17 32 22 32 22 29 19 29 19 30 20 30 21 30 21 31 18 31 18 28 23 28 23 33 22 33 M15 32 14 32 14 37 19 37 19 34 16 34 16 35 17 35 18 35 18 36 15 36 15 33 20 33 20 38 19 38 M12 37 11 37 11 42 16 42 16 39 13 39 13 40 14 40 15 40 15 41 12 41 12 38 17 38 17 43 16 43 M9 42 8 42 8 47 13 47 13 44 10 44 10 45 11 45 12 45 12 46 9 46 9 43 14 43 14 48 13 48 M44 9 43 9 43 14 48 14 48 11 45 11 45 12 46 12 47 12 47 13 44 13 44 10 49 10 49 15 48 15 M41 14 40 14 40 19 45 19 45 16 42 16 42 17 43 17 44 17 44 18 41 18 41 15 46 15 46 20 45 20 M38 19 37 19 37 24 42 24 42 21 39 21 39 22 40 22 41 22 41 23 38 23 38 20 43 20 43 25 42 25 M35 24 34 24 34 29 39 29 39 26 36 26 36 27 37 27 38 27 38 28 35 28 35 25 40 25 40 30 39 30 M32 29 31 29 31 34 36 34 36 31 33 31 33 32 34 32 35 32 35 33 32 33 32 30 37 30 37 35 36 35 M29 34 28 34 28 39 33 39 33 36 30 36 30 37 31 37 32 37 32 38 29 38 29 35 34 35 34 40 33 40 M26 39 25 39 25 44 30 44 30 41 27 41 27 42 28 42 29 42 29 43 26 43 26 40 31 40 31 45 30 45 M23 44 22 44 22 49 27 49 27 46 24 46 24 47 25 47 26 47 26 48 23 48 23 45 28 45 28 50 27 50 M43 36 42 36 42 41 47 41 47 38 44 38 44 39 45 39 46 39 46 40 43 40 43 37 48 37 48 42 47 42 M40 41 39 41 39 46 44 46 44 43 41 43 41 44 42 44 43 44 43 45 40 45 40 42 45 42 45 47 44 47%22/%3E%3Cpath id=%22o%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%220.36%22 stroke-linecap=%22square%22 d=%22M1 -8 0 -8 0 -3 5 -3 5 -6 2 -6 2 -5 3 -5 4 -5 4 -4 1 -4 1 -7 6 -7 6 -2 5 -2 M-2 -3 -3 -3 -3 2 2 2 2 -1 -1 -1 -1 0 0 0 1 0 1 1 -2 1 -2 -2 3 -2 3 3 2 3 M-5 2 -6 2 -6 7 -1 7 -1 4 -4 4 -4 5 -3 5 -2 5 -2 6 -5 6 -5 3 0 3 0 8 -1 8 M-8 7 -9 7 -9 12 -4 12 -4 9 -7 9 -7 10 -6 10 -5 10 -5 11 -8 11 -8 8 -3 8 -3 13 -4 13 M-11 12 -12 12 -12 17 -7 17 -7 14 -10 14 -10 15 -9 15 -8 15 -8 16 -11 16 -11 13 -6 13 -6 18 -7 18 M18 -11 17 -11 17 -6 22 -6 22 -9 19 -9 19 -8 20 -8 21 -8 21 -7 18 -7 18 -10 23 -10 23 -5 22 -5 M15 -6 14 -6 14 -1 19 -1 19 -4 16 -4 16 -3 17 -3 18 -3 18 -2 15 -2 15 -5 20 -5 20 0 19 0 M12 -1 11 -1 11 4 16 4 16 1 13 1 13 2 14 2 15 2 15 3 12 3 12 0 17 0 17 5 16 5 M9 4 8 4 8 9 13 9 13 6 10 6 10 7 11 7 12 7 12 8 9 8 9 5 14 5 14 10 13 10 M6 9 5 9 5 14 10 14 10 11 7 11 7 12 8 12 9 12 9 13 6 13 6 10 11 10 11 15 10 15 M3 14 2 14 2 19 7 19 7 16 4 16 4 17 5 17 6 17 6 18 3 18 3 15 8 15 8 20 7 20 M0 19 -1 19 -1 24 4 24 4 21 1 21 1 22 2 22 3 22 3 23 0 23 0 20 5 20 5 25 4 25 M-3 24 -4 24 -4 29 1 29 1 26 -2 26 -2 27 -1 27 0 27 0 28 -3 28 -3 25 2 25 2 30 1 30 M-6 29 -7 29 -7 34 -2 34 -2 31 -5 31 -5 32 -4 32 -3 32 -3 33 -6 33 -6 30 -1 30 -1 35 -2 35 M-9 34 -10 34 -10 39 -5 39 -5 36 -8 36 -8 37 -7 37 -6 37 -6 38 -9 38 -9 35 -4 35 -4 40 -5 40 M32 -9 31 -9 31 -4 36 -4 36 -7 33 -7 33 -6 34 -6 35 -6 35 -5 32 -5 32 -8 37 -8 37 -3 36 -3 M29 -4 28 -4 28 1 33 1 33 -2 30 -2 30 -1 31 -1 32 -1 32 0 29 0 29 -3 34 -3 34 2 33 2 M26 1 25 1 25 6 30 6 30 3 27 3 27 4 28 4 29 4 29 5 26 5 26 2 31 2 31 7 30 7 M23 6 22 6 22 11 27 11 27 8 24 8 24 9 25 9 26 9 26 10 23 10 23 7 28 7 28 12 27 12 M20 11 19 11 19 16 24 16 24 13 21 13 21 14 22 14 23 14 23 15 20 15 20 12 25 12 25 17 24 17 M17 16 16 16 16 21 21 21 21 18 18 18 18 19 19 19 20 19 20 20 17 20 17 17 22 17 22 22 21 22 M14 21 13 21 13 26 18 26 18 23 15 23 15 24 16 24 17 24 17 25 14 25 14 22 19 22 19 27 18 27 M11 26 10 26 10 31 15 31 15 28 12 28 12 29 13 29 14 29 14 30 11 30 11 27 16 27 16 32 15 32 M8 31 7 31 7 36 12 36 12 33 9 33 9 34 10 34 11 34 11 35 8 35 8 32 13 32 13 37 12 37 M5 36 4 36 4 41 9 41 9 38 6 38 6 39 7 39 8 39 8 40 5 40 5 37 10 37 10 42 9 42 M2 41 1 41 1 46 6 46 6 43 3 43 3 44 4 44 5 44 5 45 2 45 2 42 7 42 7 47 6 47 M43 -2 42 -2 42 3 47 3 47 0 44 0 44 1 45 1 46 1 46 2 43 2 43 -1 48 -1 48 4 47 4 M40 3 39 3 39 8 44 8 44 5 41 5 41 6 42 6 43 6 43 7 40 7 40 4 45 4 45 9 44 9 M37 8 36 8 36 13 41 13 41 10 38 10 38 11 39 11 40 11 40 12 37 12 37 9 42 9 42 14 41 14 M34 13 33 13 33 18 38 18 38 15 35 15 35 16 36 16 37 16 37 17 34 17 34 14 39 14 39 19 38 19 M31 18 30 18 30 23 35 23 35 20 32 20 32 21 33 21 34 21 34 22 31 22 31 19 36 19 36 24 35 24 M28 23 27 23 27 28 32 28 32 25 29 25 29 26 30 26 31 26 31 27 28 27 28 24 33 24 33 29 32 29 M25 28 24 28 24 33 29 33 29 30 26 30 26 31 27 31 28 31 28 32 25 32 25 29 30 29 30 34 29 34 M22 33 21 33 21 38 26 38 26 35 23 35 23 36 24 36 25 36 25 37 22 37 22 34 27 34 27 39 26 39 M19 38 18 38 18 43 23 43 23 40 20 40 20 41 21 41 22 41 22 42 19 42 19 39 24 39 24 44 23 44 M16 43 15 43 15 48 20 48 20 45 17 45 17 46 18 46 19 46 19 47 16 47 16 44 21 44 21 49 20 49 M45 20 44 20 44 25 49 25 49 22 46 22 46 23 47 23 48 23 48 24 45 24 45 21 50 21 50 26 49 26 M42 25 41 25 41 30 46 30 46 27 43 27 43 28 44 28 45 28 45 29 42 29 42 26 47 26 47 31 46 31 M39 30 38 30 38 35 43 35 43 32 40 32 40 33 41 33 42 33 42 34 39 34 39 31 44 31 44 36 43 36 M36 35 35 35 35 40 40 40 40 37 37 37 37 38 38 38 39 38 39 39 36 39 36 36 41 36 41 41 40 41 M33 40 32 40 32 45 37 45 37 42 34 42 34 43 35 43 36 43 36 44 33 44 33 41 38 41 38 46 37 46%22/%3E%3C/defs%3E%3Cuse xlink:href=%22%23o%22/%3E%3Cuse xlink:href=%22%23o%22 x=%2238%22 y=%2238%22/%3E%3Cuse xlink:href=%22%23e%22 x=%2238%22/%3E%3Cuse xlink:href=%22%23e%22 y=%2238%22/%3E%3C/svg%3E") 0 0 / 684px 684px repeat; }
-body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"], [data-mode="home"])::after { background: var(--accent-2); opacity: 1; -webkit-mask: var(--swirl-b); mask: var(--swirl-b); }
+body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"], [data-mode="home"])::after { background: var(--accent-2); opacity: 1; -webkit-mask: var(--swirl-b); mask: var(--swirl-b); }
 /* the list pages' column header rides inside the rows' box (renderColhead) */
 body[data-mode="leaderboard"] .board-scroll > .colwrap, :root[data-view="mobile"] body[data-mode="leaderboard"] .board-scroll > .colwrap { position: sticky; top: 0; z-index: 5; overflow: visible; width: max-content; min-width: 100%; transform: none; touch-action: auto; }
 /* belt and braces for the frozen rank / name cells (they take their row's colour through "inherit") */
@@ -1038,20 +1038,20 @@ body[data-band="off"] .rows > .row:nth-child(even) { background: var(--surface);
 /* the list as wide as its widest row, so each row's rule and stripe run under every column, not just the first screenful */
 body[data-mode="leaderboard"] .board-scroll > .rows { width: max-content; min-width: 100%; }
 /* Pitch Stuff+ (Leaderboards ▸ Pitch Stuff+) */
-html:is(html[data-pg="mock"], html[data-pg="flaws"], html[data-pg="bullpens"]), body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) { height: 100dvh; overflow: hidden; }
-body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap { height: calc(100dvh - var(--header-h, 64px) - 36px); margin-block: 18px; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 10px; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap { height: calc(100dvh - var(--header-h, 64px) - 20px); margin-block: 10px; }
-body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap > * { flex: none; }
-body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) main.wrap > #pitchboard { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 14px 16px 0; }
-body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) #pitchboard > * { flex: none; }
-body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) #pitchboard > .pbscroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: none; }
-body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) #pitchboard > .note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
-:root[data-view="mobile"]:not(#_#_#_) body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap > #pitchboard { padding: 10px 8px 0; }
-body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap > .notes { display: none; }
+html:is(html[data-pg="mock"], html[data-pg="bullpens"]), body:is([data-mode="mock"], [data-mode="bullpens"]) { height: 100dvh; overflow: hidden; }
+body:is([data-mode="mock"], [data-mode="bullpens"]) main.wrap { height: calc(100dvh - var(--header-h, 64px) - 36px); margin-block: 18px; display: flex; flex-direction: column; overflow: hidden; padding-bottom: 10px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) main.wrap { height: calc(100dvh - var(--header-h, 64px) - 20px); margin-block: 10px; }
+body:is([data-mode="mock"], [data-mode="bullpens"]) main.wrap > * { flex: none; }
+body:is([data-mode="mock"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) main.wrap > #pitchboard { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; padding: 14px 16px 0; }
+body:is([data-mode="mock"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) #pitchboard > * { flex: none; }
+body:is([data-mode="mock"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) #pitchboard > .pbscroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: none; }
+body:is([data-mode="mock"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) #pitchboard > .note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+:root[data-view="mobile"]:not(#_#_#_) body:is([data-mode="mock"], [data-mode="bullpens"]) main.wrap > #pitchboard { padding: 10px 8px 0; }
+body:is([data-mode="mock"], [data-mode="bullpens"]) main.wrap > .notes { display: none; }
 /* One look for everything that stands off the page */
 :root { --lift-card: none; --lift-menu: none; --lift-btn: none; }
-body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(._._) main.wrap { border: var(--lift-line); border-radius: 0; box-shadow: var(--lift-card); }
-body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(._._) main.wrap { overflow: clip; }
+body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]):not(._._) main.wrap { border: var(--lift-line); border-radius: 0; box-shadow: var(--lift-card); }
+body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]):not(._._) main.wrap { overflow: clip; }
 .board:not(._._), section.xboard:not(._._), .btabbody:not(._._), .sitedef:not(._._) { border: var(--lift-line); border-radius: 0; box-shadow: var(--lift-card); }
 .pop:not(._._), .hmenu:not(._._), .addlist:not(._._), .ddmenu:not(._._) { border: var(--lift-line); border-radius: 0; box-shadow: var(--lift-menu); }
 .modes:not(._._) a, .phead:not(._._) .phtoggle, .phead:not(._._) .mplate .btn, .btab:not(._._), .btab:first-child:not(._._), .btab:last-child:not(._._), .tbtns:not(._._) button, .tbtns:not(._._) .btn { border: var(--lift-edge); border-radius: 0; box-shadow: var(--lift-btn); }
@@ -1060,8 +1060,8 @@ body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [dat
 /* eight tabs under a card since Spreadsheet Stats */
 :root:not([data-view="mobile"]) .btab { padding: 0 16px; }
 /* the table box keeps its shadow inside a list page's card */
-body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(._._) main.wrap > .toolbar { background: transparent; }
-body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(._._) main.wrap > .toolbar { border-bottom: 0; }
+body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]):not(._._) main.wrap > .toolbar { background: transparent; }
+body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]):not(._._) main.wrap > .toolbar { border-bottom: 0; }
 /* the button row scrolls sideways */
 .toolrow { padding: 6px 14px 16px; margin: -6px -14px -16px; }
 :root[data-view="mobile"] .toolrow { padding: 6px 0 16px; margin: -6px 0 -16px; }
@@ -1073,9 +1073,9 @@ body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [dat
 :root[data-view="mobile"] .btab, :root[data-view="mobile"] .btab:first-child, :root[data-view="mobile"] .btab:last-child { flex: none; white-space: nowrap; }
 :root[data-view="mobile"] .btabs::after { content: ""; flex: none; width: 16px; }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"], [data-mode="home"]) { background: var(--page); }
+  :root:not([data-theme="light"]) body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"], [data-mode="home"]) { background: var(--page); }
 }
-:root[data-theme="dark"] body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"], [data-mode="home"]) { background: var(--page); }
+:root[data-theme="dark"] body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"], [data-mode="home"]) { background: var(--page); }
 body[data-mode="home"] main.wrap > .notes { display: none; }
 /* the phone card never moves sideways or rubber-bands */
 :root[data-view="mobile"] .modal .cardscroll { overflow-x: hidden; overscroll-behavior: none; }
@@ -1094,7 +1094,7 @@ body[data-mode="home"] main.wrap > .notes { display: none; }
 .pager:not(._._) .pbtn[aria-current="page"] { background: var(--rule); color: #fff; }
 .pager:not(._._) .pbtn:hover:not(:disabled):not([aria-current="page"]) { color: var(--ink); text-decoration: underline; }
 /* two border weights: 2px navy for the outer frame, 1px navy for what sits inside it; the rows share one pale line */
-body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(._._._) main.wrap :is(.board, section.xboard) { border-width: 1px; }
+body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]):not(._._._) main.wrap :is(.board, section.xboard) { border-width: 1px; }
 /* the sorted column is a faint tint, not a box round every value */
 body[data-sorthl="on"] .pct.sorted, body[data-sorthl="on"] .score.sorted { box-shadow: none; }
 .toolrow:not(._._._) > .tools { flex: 1 1 100%; min-width: 0; flex-wrap: wrap; }
@@ -1200,9 +1200,9 @@ main.wrap:not(._._._) .toolbar .tbtns .tbtn { height: 34px; min-height: 34px; fo
 .gamesbox .evrow { display: flex; flex-wrap: wrap; gap: 4px; }
 .gamesbox .evchip { border: 1px solid var(--hair); padding: 2px 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
 .gamesbox .evchip.hh { border-color: var(--rule); font-weight: 700; }
-body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) main.wrap > #pitchboard { overflow: auto; }
+body:is([data-mode="mock"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) main.wrap > #pitchboard { overflow: auto; }
 /* the planner's tables: the Leaderboard's pale header, names left, numbers centred */
-:root[data-view="mobile"]:not(#_#_#_) body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) #pitchboard > .note { display: block; }
+:root[data-view="mobile"]:not(#_#_#_) body:is([data-mode="mock"], [data-mode="bullpens"]) #pitchboard > .note { display: block; }
 :root.nopattern body::before, :root.nopattern body::after { display: none !important; }
 /* 2. no shouting: nothing is set in capitals by the stylesheet any more (data that is capitals — team codes — stays) */
 :root *, :root *::before, :root *::after { text-transform: none !important; letter-spacing: normal !important; }
@@ -1241,7 +1241,7 @@ footer.notes:empty { display: none; }
 /* The card's band is pale (light blue at 24% on the page's white */
 .phead { --accent-2-ink: var(--ink); --accent-2-dim: var(--ink-2); --band-ink: var(--ink); --tab-ink: var(--ink); }
 /* the page's credit line would now show in that strip under a standing list card, so on a phone it stays off those pages */
-:root[data-view="mobile"] body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) > .credit { display: none; }
+:root[data-view="mobile"] body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]) > .credit { display: none; }
 /* the Leaderboard's season row (Filters ▸ Season and level) */
 #lbseason:not(#_#_._._._._._._._._._._._._._._) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 8px; }
 #lbseason:not(#_#_._._._._._._._._._._._._._._) .pill { min-width: 0; }
@@ -1330,7 +1330,7 @@ footer.notes:empty { display: none; }
 .holdpop { z-index: 60; }
 #colhead:not(#_#_._._._._._._._._._._._._._._) .h { -webkit-touch-callout: none; user-select: none; }
 /* the Stuff+ board, League Trends, Call-up Watch and the Weekly Planner on a desktop */
-:root:not([data-view="mobile"]):not(#_#_#_) body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) #pitchboard { border: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
+:root:not([data-view="mobile"]):not(#_#_#_) body:is([data-mode="mock"], [data-mode="bullpens"]) #pitchboard { border: 0 !important; padding: 0 !important; background: none !important; box-shadow: none !important; }
 /* Leaderboard and Trending on a desktop */
 :root:not([data-view="mobile"]) body.filtbar[data-mode="leaderboard"] main.wrap { background: none; border: 0 !important; padding-inline: 0; }
 :root:not([data-view="mobile"]) body.filtbar[data-mode="leaderboard"] main.wrap > .toolbar { background: none; }
@@ -1338,7 +1338,7 @@ footer.notes:empty { display: none; }
 #pagertop:not(#_#_._._._._._._._._._._._._._._) > .tbtns { display: inline-flex; margin: 0 14px 0 0; }
 :root:not([data-view="mobile"]) body.filtbar[data-mode="leaderboard"] main.wrap { padding-top: 0; }
 /* the Stuff+ board family the same way on a desktop: no white card, no board frame — its filters on the ground over the table */
-:root:not([data-view="mobile"]) body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap { background: none; border: 0 !important; padding-inline: 0; }
+:root:not([data-view="mobile"]) body:is([data-mode="mock"], [data-mode="bullpens"]) main.wrap { background: none; border: 0 !important; padding-inline: 0; }
 /* the Leaderboard and Trending sit centred between the site's header and the bottom of the screen */
 :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_._._._._._._._._) body.filtbar[data-mode="leaderboard"] main.wrap > .toolbar:not(:has(.winnote:not(:empty))) { display: none; }
 :root:not([data-view="mobile"]) body.filtbar[data-mode="leaderboard"] main.wrap { padding-bottom: 0; }
@@ -1392,9 +1392,9 @@ footer.notes:empty { display: none; }
 :root[data-view="mobile"] .phead .mplate .hstrip { margin-right: -44px; margin-bottom: 0; align-items: flex-end; }
 :root[data-view="mobile"] .phead .hstrip .phtog { margin-left: auto; }
 /* Mock Draft: a draft room on the Stuff+ board's standing card */
-body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) #pitchboard { gap: 8px; }
+body:is([data-mode="mock"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) #pitchboard { gap: 8px; }
 .mkset { max-width: 760px; margin: 0 auto; width: 100%; overflow: auto; }
-body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) :is(#pitchboard, #mkroom) > .mkset { flex: 1 1 auto; min-height: 0; }
+body:is([data-mode="mock"], [data-mode="bullpens"]):not(#_#_._._._._._._._._._._._._._._) :is(#pitchboard, #mkroom) > .mkset { flex: 1 1 auto; min-height: 0; }
 .mkh { font-family: var(--display); font-size: 26px; color: var(--ink); margin: 4px 0 2px; }
 .mkset .aset { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--hair); }
 .mkset .asetn { color: var(--ink); }
@@ -1473,40 +1473,40 @@ tr.mkmine td { background: var(--accent-wash, var(--surface-2)); }
 :root[data-view="mobile"] .mkslots { max-width: none; justify-content: flex-start; }
 .mkslots .mkpill { min-width: 34px; }
 /* Mock Draft on a phone: one frame instead of two */
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap { padding: 0 4px 4px; }
-:root[data-view="mobile"]:not(#_#_#_) body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) #pitchboard { border: 0; padding: 4px 0 0; gap: 4px; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mktop { gap: 2px 8px; padding: 4px 8px; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mktop .mkclock { font-size: 20px; min-width: 2.4em; line-height: 1.1; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkwhat { font-size: 12px; line-height: 1.25; flex-basis: calc(100% - 4em); }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkbtns { gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkbtns .btn { height: 28px; min-height: 0; padding: 0 7px; font-size: 13px; flex: none; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkbudget { font-size: 12px; white-space: nowrap; flex: none; margin-right: auto; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mktabs { flex: none; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mktabs > * { padding-top: 3px; padding-bottom: 3px; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 6px; padding: 5px 6px; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mksearch { padding: 4px 6px; min-width: 0; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkbar .mksel { padding: 4px 2px; font-size: 13px; max-width: 120px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) main.wrap { padding: 0 4px 4px; }
+:root[data-view="mobile"]:not(#_#_#_) body:is([data-mode="mock"], [data-mode="bullpens"]) #pitchboard { border: 0; padding: 4px 0 0; gap: 4px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mktop { gap: 2px 8px; padding: 4px 8px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mktop .mkclock { font-size: 20px; min-width: 2.4em; line-height: 1.1; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkwhat { font-size: 12px; line-height: 1.25; flex-basis: calc(100% - 4em); }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkbtns { gap: 4px; flex-wrap: nowrap; overflow-x: auto; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkbtns .btn { height: 28px; min-height: 0; padding: 0 7px; font-size: 13px; flex: none; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkbudget { font-size: 12px; white-space: nowrap; flex: none; margin-right: auto; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mktabs { flex: none; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mktabs > * { padding-top: 3px; padding-bottom: 3px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkbar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px 6px; padding: 5px 6px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mksearch { padding: 4px 6px; min-width: 0; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkbar .mksel { padding: 4px 2px; font-size: 13px; max-width: 120px; }
 /* a bare body[data-mode="mock"] in this list hid the whole phone page (found 18 Oct 2026) */
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkpill { flex: none; padding: 2px 9px; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mktable th { padding-top: 4px; padding-bottom: 4px; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mktable td { padding-top: 4px; padding-bottom: 4px; line-height: 1.2; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkauc { padding: 4px 8px; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkauc .btn { height: 30px; min-height: 0; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkhist { display: none; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkbamt { font-size: 20px; line-height: 1.1; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkbctl { gap: 4px; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkbctl .btn { padding: 0 7px; font-size: 13px; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkbctl .mknum { width: 48px; padding: 3px 4px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkpill { flex: none; padding: 2px 9px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mktable th { padding-top: 4px; padding-bottom: 4px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mktable td { padding-top: 4px; padding-bottom: 4px; line-height: 1.2; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkauc { padding: 4px 8px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkauc .btn { height: 30px; min-height: 0; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkhist { display: none; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkbamt { font-size: 20px; line-height: 1.1; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkbctl { gap: 4px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkbctl .btn { padding: 0 7px; font-size: 13px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkbctl .mknum { width: 48px; padding: 3px 4px; }
 .mkbamt, .mkstep { font-variant-numeric: tabular-nums; }
 .mkbwho { display: inline-block; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mkstep { min-width: 98px; justify-content: center; text-align: center; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkstep { min-width: 84px; padding: 0 4px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkstep { min-width: 84px; padding: 0 4px; }
 .mkauc .mkhist { flex-basis: 100%; }
 .mkbwho { width: 120px; }
 .mkstep { width: 98px; }
 .mkteams td.n, .mkteams th.n { text-align: right; font-variant-numeric: tabular-nums; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkbwho { width: auto; }
-:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) .mkstep { width: 84px; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkbwho { width: auto; }
+:root[data-view="mobile"] body:is([data-mode="mock"], [data-mode="bullpens"]) .mkstep { width: 84px; }
 /* The Leaderboard / Recent in the Stuff+ board's dress */
 body[data-mode="leaderboard"]:not(._._._) main.wrap > .board { border: 0; background: none; box-shadow: none; overflow: visible; }
 body[data-mode="leaderboard"]:not(#_#_#_._._._) #pagertop { background: none; border: 0; padding: 0 0 10px; gap: 8px 10px; }
@@ -1523,7 +1523,7 @@ body[data-mode="leaderboard"]:not(#_#_#_._._._) #pagertop > .tbtns { display: in
 body[data-mode="leaderboard"]:not(#_#_#_._._._._) #colhead .h { font-size: 11px; line-height: 1.2; }
 body[data-mode="leaderboard"]:not(#_#_#_._._._._) #colhead { padding-top: 0; padding-bottom: 0; }
 body[data-mode="leaderboard"]:not(#_#_#_._._._._) #rows .row-main { align-items: center; }
-body[data-mode="leaderboard"]:not(._._._._) .board > .board-scroll, body:is([data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]):not(#_#_#_._._._._) #pitchboard > .pbscroll, .fscroll:not(._._._._), .btabbody:not(._._._._) { border: 1px solid var(--frame); }
+body[data-mode="leaderboard"]:not(._._._._) .board > .board-scroll, body:is([data-mode="mock"], [data-mode="bullpens"]):not(#_#_#_._._._._) #pitchboard > .pbscroll, .fscroll:not(._._._._), .btabbody:not(._._._._) { border: 1px solid var(--frame); }
 /* one table skin (items 1, 11): 11px grey column names on the pale ground over a grey hairline, 13px tabular cells, 46px rows */
 .btabbody:not(._._._._) .ubt th, .uerabox:not(._._._._) .ubt th { font-size: 11px; color: var(--muted); font-weight: 400; }
 .btabbody:not(._._._._) .ubt th, .uerabox:not(._._._._) .ubt th { background: var(--surface-2); border-bottom: 1px solid var(--hair); padding-top: 8px; padding-bottom: 8px; }
@@ -1612,7 +1612,7 @@ body:not(._._._._._._)::before, body:not(._._._._._._)::after { display: none !i
 :is(#colhead .h[aria-sort]):not(#_#_#_._._._._._._) { color: var(--ink) !important; }
 /* frames → hairlines; corners → rounded where it is a surface you hold */
 main.wrap:not(._._._._._._), body:not(._._._._._._) main.wrap { border: 1px solid var(--hair) !important; background: var(--surface) !important; box-shadow: none !important; }
-:root:not([data-view="mobile"]):not(._._._._._) body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap { border: 0 !important; background: transparent !important; }
+:root:not([data-view="mobile"]):not(._._._._._) body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]) main.wrap { border: 0 !important; background: transparent !important; }
 :is(#bscroll, .board-scroll, #pitchboard, .pbscroll, .fscroll, .gframe, .kconv, .karch):not(#_#_#_._._._._._._) { border-color: var(--hair) !important; outline-color: var(--hair) !important; box-shadow: none !important; }
 .gframe:not(._._._._._._) { border-radius: 16px; overflow: hidden; }
 :is(#bscroll, .board-scroll, .pbscroll, .fscroll):not(#_#_#_._._._._._._) { border-radius: 16px; }
@@ -2445,36 +2445,13 @@ body.playerwide:not(#_#_#_#_#_._._._._._) #xboard .pbelow2 { margin-inline: calc
 body[data-mode="player"]:not(#_#_#_#_#_._._._._._._._) :is(main.wrap, #xboard:not(.xpop)) { margin-bottom: 0 !important; padding-bottom: 0 !important; border-bottom: 0 !important; }
 /* The page's own bounce on a phone */
 :root[data-view="mobile"]:is(html[data-pg="player"]):not(#_#_._._._._._) { background: var(--band2, var(--accent-2)) !important; }
-/* Fixing the flaw, the page: the table centred like the Leaderboard's */
-body:is([data-mode="flaws"], [data-mode="bullpens"]):not(#_#_#_._._._._._._) #pitchboard { align-items: center; }
-body:is([data-mode="flaws"], [data-mode="bullpens"]):not(#_#_#_._._._._._._) #pitchboard > .flawpage { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; width: fit-content; max-width: 100%; margin: 0 auto; }
-body:is([data-mode="flaws"], [data-mode="bullpens"]):not(._._._._._._) .flawpage > .pbscroll { min-height: 0; overflow: auto; overscroll-behavior: none; }
-body:is([data-mode="flaws"], [data-mode="bullpens"]):not(._._._._._._) .flawpage > :is(.note, .pgrow, .pgline) { width: 0; min-width: 100%; box-sizing: border-box; }
+/* Bullpens and Depth charts: the table centred like the Leaderboard's */
+body[data-mode="bullpens"]:not(#_#_#_._._._._._._) #pitchboard { align-items: center; }
+body[data-mode="bullpens"]:not(#_#_#_._._._._._._) #pitchboard > .listpage { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; width: fit-content; max-width: 100%; margin: 0 auto; }
+body[data-mode="bullpens"]:not(._._._._._._) .listpage > .pbscroll { min-height: 0; overflow: auto; overscroll-behavior: none; }
+body[data-mode="bullpens"]:not(._._._._._._) .listpage > :is(.note, .pgrow, .pgline) { width: 0; min-width: 100%; box-sizing: border-box; }
 /* the table sets the page's width; the text takes it */
-:root[data-view="mobile"]:not(#_#_#_._._._._._) body:is([data-mode="flaws"], [data-mode="bullpens"]) #pitchboard > .flawpage { width: 100%; }
-.phmodal.fxmodal:not(._._._._._._) { background: rgba(12, 35, 64, 0.45); display: flex; align-items: center; justify-content: center; padding: 16px; }
-.phwin.fxwin:not(._._._._._._) { position: relative; width: 960px; max-width: 100%; max-height: calc(100dvh - 32px); display: flex; flex-direction: column; overflow: hidden; }
-.fxwin:not(._._._._._._) .fxhead { padding: 14px 44px 8px 16px; border-bottom: 2px solid var(--stripe-line, #c8102e); display: flex; flex-direction: column; gap: 4px; }
-.fxwin:not(._._._._._._) .fxname { font: 700 24px/1.1 var(--display); color: var(--ink); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
-.fxwin:not(._._._._._._) .fxsub { font: 400 13px var(--body); color: var(--muted); }
-.fxwin:not(._._._._._._) .fxbody { padding: 10px 8px 16px; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
-.fxwin:not(._._._._._._) .fxchd { display: flex; align-items: baseline; gap: 10px; padding: 0 0 2px 8px; }
-.fxwin:not(._._._._._._) .fxchd b { font: 700 17px/1 var(--display); color: var(--ink); }
-.fxwin:not(._._._._._._) .fxchd span { font: 400 12px var(--body); color: var(--muted); }
-:root[data-view="mobile"]:not(._._._._._) .phmodal.fxmodal { padding: 8px; }
-:root[data-view="mobile"]:not(._._._._._) .phwin.fxwin { max-height: calc(100dvh - 16px); }
-/* The flaw popup's build-ups: the card's sections under the flaw / elite ones, then each split's xwOBA build-up */
-.fxbuild { margin-top: 14px; }
-.fxbuild .kbuild { font-size: 12px; }
-.fxbuild .rollhd { padding-left: 3px; }
-.fxcol { min-width: 0; }
-/* the yellow xwOBA mark and its word, as on the card's tab (those rules are anchored on #xboard / #modal) */
-.fxbuild:not(#_._._._._._._._._) table.sbt.kbuild td.krk.kexp { background: #ffe14d !important; color: var(--tk, #141414) !important; font-weight: 700 !important; position: relative; overflow: visible; }
-.fxbuild:not(#_._._._._._._._._) table.sbt.kbuild td.krk.kexp::after { content: attr(data-exp); position: absolute; left: 100%; top: 50%; transform: translateY(-50%); white-space: nowrap; font-weight: 700; color: var(--ink); background: none; pointer-events: none; }
-.fxbuild:not(#_._._._._._._._._) table.sbt.kbuild:has(td.kexp) { border-right: 0 !important; }
-.fxbuild:not(#_._._._._._._._._) .brscroll:has(table.kbuild td.kexp) { width: max-content; max-width: none; overflow: visible; }
-.fxbuild:has(table.kbuild td.kexp):not(#_._._._._._._._._) { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: none; }
-.fxbuild:not(#_._._._._._._._._) table.sbt.kbuild td.krk.kexp::after { font-size: 12px; margin-left: 6px; padding-right: 12px; }
+:root[data-view="mobile"]:not(#_#_#_._._._._._) body[data-mode="bullpens"] #pitchboard > .listpage { width: 100%; }
 /* The card's tabs are the Filters button's box, further apart: the type already matched */
 :is(#xboard, #modal):not(#_#_#_#_#_#_#_#_#_._._._._._._) .btabs .btab:not(#pop *) { height: 40px !important; min-height: 36px !important; padding: 0 14px !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_._._._._._) :is(#xboard, #modal) .btabs .btab:not(#pop *) { height: 36px !important; padding: 0 7px !important; }
@@ -2541,7 +2518,6 @@ body.boardon:not(#_#_._._._._._._._._._._._._._._) #lbtitle span { font: 400 13p
 #pop:not(#_#_#_#_._._._._._._._) .xwpsw .seg { display: flex; flex-wrap: wrap; gap: 6px; border: 0; background: transparent; }
 #pop:not(#_#_#_#_._._._._._._._) .xwpsw .segbtn { border: 1px solid var(--line-soft, #c3d3e3) !important; padding: 6px 12px; }
 #pop:not(#_#_#_#_._._._._._._._) .xwpsw .segbtn[aria-pressed="true"] { background: var(--btn, var(--ink)) !important; color: var(--btn-ink, #fff) !important; border-color: var(--btn, var(--ink)) !important; }
-.fxbuild:not(#_._._._._._._._._) table.sbt.kbuild td.krk.kexp.kneut { background: #cfe3f7 !important; }
 /* The page bar in fixed slots: renderPager draws ‹ */
 .pnav.pslots:not(#_#_._._._._._._._._) { display: grid !important; grid-auto-flow: column !important; grid-auto-columns: 1fr !important; grid-template-columns: none !important; gap: 4px !important; align-items: center !important; justify-content: start !important; flex: none !important; flex-wrap: nowrap !important; }
 .pnav.pslots:not(#_#_._._._._._._._._) > * { width: 100% !important; box-sizing: border-box !important; margin: 0 !important; }
@@ -2589,7 +2565,7 @@ body:not(#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #board #bscroll > #pagerbot
 #lbtitle:not(#_#_#_._._._._._._._._) .pcount { font: 600 14px var(--body) !important; color: var(--ink) !important; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._) #lbtitle .pcount { font-size: 13px !important; }
 /* The framed table's shadow needs room inside the clip */
-:root[data-view="mobile"]:not(._._._) body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap { padding-bottom: 14px; }
+:root[data-view="mobile"]:not(._._._) body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]) main.wrap { padding-bottom: 14px; }
 /* The injured-list badges: a small red IL60 after the name on the Leaderboard */
 .ilb:not(#_#_._._._._._._) { display: inline-block; flex: none; margin-left: 6px; padding: 0 4px; border-radius: 2px; background: #c8102e; color: #fff !important; font: 700 10px/16px var(--body) !important; letter-spacing: 0.02em; vertical-align: 1px; white-space: nowrap; cursor: help; }
 #rows:not(#_#_#_#_#_._._._._._._._) .who .name.hasil { display: flex !important; align-items: center; min-width: 0; max-width: 100%; overflow: visible !important; }
@@ -2605,12 +2581,12 @@ body:not(#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #board #bscroll > #pagerbot
 :root[data-view="mobile"]:not(#_#_#_#_#_._._._._._._) #xboard .pgbar3 .pgbnrow > .pgbil { margin-left: 7px; padding: 2px 5px; font-size: 11.5px !important; vertical-align: 3px; }
 /* the xSLG tab's SLG by season: six columns, narrower than a phone, so its frame hugs the table as it does on a desktop */
 :root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._) :is(#xboard, #modal) .brscroll:has(> table.slgt) { width: max-content !important; max-width: 100% !important; }
-/* The Movers page, one side at a time */
-body:is([data-mode="flaws"], [data-mode="bullpens"]):not(._._._._._._._) .flawpage > .pbscroll { flex: 0 1 auto; }
-body:is([data-mode="flaws"], [data-mode="bullpens"]):not(._._._._._._._) .flawpage > .fxnote:not(.open) { display: none; }
-body:is([data-mode="flaws"], [data-mode="bullpens"]):not(._._._._._._._) .flawpage > .fxnote { flex: none; max-height: 9em; overflow-y: auto; }
+/* the note folded under a list page's count line */
+body[data-mode="bullpens"]:not(._._._._._._._) .listpage > .pbscroll { flex: 0 1 auto; }
+body[data-mode="bullpens"]:not(._._._._._._._) .listpage > .foldnote:not(.open) { display: none; }
+body[data-mode="bullpens"]:not(._._._._._._._) .listpage > .foldnote { flex: none; max-height: 9em; overflow-y: auto; }
 /* open, the table gives up the room (a scroller would shrink to a line) */
-body:is([data-mode="flaws"], [data-mode="bullpens"]):not(._._._._._._._) .flawpage > .fxmore { align-self: flex-start; margin: 8px 0 0; font-size: 12.5px; }
+body[data-mode="bullpens"]:not(._._._._._._._) .listpage > .foldmore { align-self: flex-start; margin: 8px 0 0; font-size: 12.5px; }
 /* The tabs filled, the area under them white */
 #xboard:not(#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._._) .pbelow2 { background: transparent !important; }
 :is(#xboard, #modal):not(#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._) .btabs .btab:not(#pop *) { background: var(--band2, var(--accent-2)) !important; color: #ffffff !important; border-color: transparent !important; box-shadow: none !important; }
@@ -2623,23 +2599,23 @@ body:is([data-mode="flaws"], [data-mode="bullpens"]):not(._._._._._._._) .flawpa
 }
 :root[data-theme="dark"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(#xboard, #modal) .btabs :is(.btab.on, .btab[aria-selected="true"], .btab[aria-pressed="true"]):not(#pop *) { background: #ffffff !important; color: var(--ink-day, #0c2340) !important; }
 :root[data-scheme="warm"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(#xboard, #modal) .btabs :is(.btab.on, .btab[aria-selected="true"], .btab[aria-pressed="true"]):not(#pop *) { background: #ffffff !important; color: var(--ink-day, var(--tk, #141414)) !important; }
-/* Movers up top: one row of pills — position */
-body:is([data-mode="flaws"], [data-mode="bullpens"]):not(#_._._) .flawpage > .fxnote { margin: 0 0 8px; }
-:root:not([data-view="mobile"]):not(#_#_#_#_._._) body:is([data-mode="flaws"], [data-mode="bullpens"]) #pitchboard .flawpage > .pbscroll.brscroll { width: 100%; }
-:root:not([data-view="mobile"]):not(#_#_#_#_._._) body:is([data-mode="flaws"], [data-mode="bullpens"]) #pitchboard .flawpage > .pbscroll > table.flawt { width: 100% !important; }
-:root[data-view="mobile"]:not(#_#_#_#_._._) body:is([data-mode="flaws"], [data-mode="bullpens"]) #pitchboard .flawpage > .pbscroll.brscroll { width: 100%; }
-:root[data-view="mobile"]:not(#_#_#_#_._._) body:is([data-mode="flaws"], [data-mode="bullpens"]) #pitchboard .flawpage > .pbscroll > table.flawt { min-width: 100%; }
+/* a list page's top row, note and table */
+body[data-mode="bullpens"]:not(#_._._) .listpage > .foldnote { margin: 0 0 8px; }
+:root:not([data-view="mobile"]):not(#_#_#_#_._._) body[data-mode="bullpens"] #pitchboard .listpage > .pbscroll.brscroll { width: 100%; }
+:root:not([data-view="mobile"]):not(#_#_#_#_._._) body[data-mode="bullpens"] #pitchboard .listpage > .pbscroll > table.listt { width: 100% !important; }
+:root[data-view="mobile"]:not(#_#_#_#_._._) body[data-mode="bullpens"] #pitchboard .listpage > .pbscroll.brscroll { width: 100%; }
+:root[data-view="mobile"]:not(#_#_#_#_._._) body[data-mode="bullpens"] #pitchboard .listpage > .pbscroll > table.listt { min-width: 100%; }
 /* The review's small fixes. Item 2 */
 :root[data-view="mobile"]:not(._._._._._._._._._._._) .pbsrow { grid-template-columns: 44px minmax(0, 1.2fr) minmax(0, 1.2fr); }
 :root[data-view="mobile"]:not(._._._._._._._._._._._) .pbsv { font-size: clamp(11px, 3.3vw, 13.5px); padding: 0 1px; }
 /* Item 3: the marked numbers' words (xwOBA */
 .kmarks { display: none; }
-:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._) :is(#xboard, #modal, .fxbuild) table.sbt.kbuild td.krk.kexp::after { content: none !important; }
-:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._) :is(#xboard, #modal, .fxbuild) .brscroll:has(table.kbuild td.kexp) { width: max-content !important; max-width: 100% !important; overflow-x: auto !important; overflow-y: hidden !important; }
-:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._) :is(#xboard, #modal, .fxbuild) .kmarks { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 7px 0 2px; font-size: 12.5px; color: var(--ink); }
-:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._) :is(#xboard, #modal, .fxbuild) .kmarks .kmk { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
-:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._) :is(#xboard, #modal, .fxbuild) .kmarks .kmsw { display: inline-block; width: 13px; height: 13px; background: #ffe14d; border: 1px solid rgba(0,0,0,.18); box-sizing: border-box; }
-:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._) :is(#xboard, #modal, .fxbuild) .kmarks .kmk.kneut .kmsw { background: #cfe3f7; }
+:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._) :is(#xboard, #modal) table.sbt.kbuild td.krk.kexp::after { content: none !important; }
+:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._) :is(#xboard, #modal) .brscroll:has(table.kbuild td.kexp) { width: max-content !important; max-width: 100% !important; overflow-x: auto !important; overflow-y: hidden !important; }
+:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._) :is(#xboard, #modal) .kmarks { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 7px 0 2px; font-size: 12.5px; color: var(--ink); }
+:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._) :is(#xboard, #modal) .kmarks .kmk { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; white-space: nowrap; }
+:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._) :is(#xboard, #modal) .kmarks .kmsw { display: inline-block; width: 13px; height: 13px; background: #ffe14d; border: 1px solid rgba(0,0,0,.18); box-sizing: border-box; }
+:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._._) :is(#xboard, #modal) .kmarks .kmk.kneut .kmsw { background: #cfe3f7; }
 /* Item 6: the season table's key is one muted line (it wraps to two on a phone), not three */
 .sblock:not(._._._._._._) .sbkey { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 8px; font-size: 12px; line-height: 1.5; }
 .sblock:not(._._._._._._) .sbkey > div { white-space: nowrap; }
@@ -2662,10 +2638,8 @@ body:is([data-mode="flaws"], [data-mode="bullpens"]):not(#_._._) .flawpage > .fx
 :is(#xboard, #modal):not(#_#_#_._._._._._._) .workbox .worksum b { font-weight: 700; }
 :is(#xboard, #modal):not(#_#_#_._._._._._._) .workbox .alnote { margin: 0 0 10px; font-size: 13px; }
 :is(#xboard, #modal):not(#_#_#_._._._._._._) .workbox td.workhi { font-weight: 700; }
-.alchips:not(._._._._._._) { display: inline-flex; flex-wrap: wrap; gap: 4px; vertical-align: middle; }
 .alchip:not(._._._._._._) { display: inline-block; padding: 1px 6px; font-size: 11px; font-weight: 700; line-height: 1.5; color: #fff; background: var(--ink-day, var(--ink)); white-space: nowrap; }
 .alchip.al-velo:not(._._._._._._) { background: var(--band2, var(--accent-2, #7bafd4)); color: var(--band2-ink, #fff); }
-#pitchboard:not(#_#_#_._._._._._._) td.alcell { white-space: normal; min-width: 150px; }
 /* Year over year: the tab's section headings and tables share the Workload tab's spacing */
 :is(#xboard, #modal):not(#_#_#_._._._._._._) .yoybox .rollhd.worksub { margin-top: 16px; }
 :is(#xboard, #modal):not(#_#_#_._._._._._._) .yoybox .rollhd.sphd { margin-top: 14px; }
@@ -2698,8 +2672,8 @@ body:is([data-mode="flaws"], [data-mode="bullpens"]):not(#_._._) .flawpage > .fx
 :root[data-view="mobile"]:not(#_#_._._._._._._) header.top .modes { display: none !important; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) header.top .gsearch { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; margin: 6px 0 2px !important; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) body { padding-bottom: var(--pbar-h) !important; }
-:root[data-view="mobile"]:not(#_#_._._._._._._) body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) { padding-bottom: 0 !important; }
-:root[data-view="mobile"]:not(#_#_._._._._._._) body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="flaws"], [data-mode="bullpens"]) main.wrap { height: calc(var(--appvh, 100dvh) - var(--header-h, 64px) - 20px - var(--pbar-h)) !important; margin-top: 10px !important; margin-bottom: 0 !important; }
+:root[data-view="mobile"]:not(#_#_._._._._._._) body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]) { padding-bottom: 0 !important; }
+:root[data-view="mobile"]:not(#_#_._._._._._._) body:is([data-mode="leaderboard"], [data-mode="mock"], [data-mode="bullpens"]) main.wrap { height: calc(var(--appvh, 100dvh) - var(--header-h, 64px) - 20px - var(--pbar-h)) !important; margin-top: 10px !important; margin-bottom: 0 !important; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) .board-scroll { max-height: calc(var(--appvh, 100dvh) - 16px - var(--pbar-h)) !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_._._._._._._._) #pop.grppop { height: max(300px, min(560px, calc(100dvh - var(--pop-top, 120px) - 22px - var(--pbar-h)))) !important; }
 :root[data-view="mobile"]:not(#_#_._._._._._._) body[data-mode="player"] { padding-bottom: var(--pbar-h) !important; }
@@ -2730,24 +2704,24 @@ body:is([data-mode="flaws"], [data-mode="bullpens"]):not(#_._._) .flawpage > .fx
 :root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._) body.brlb #pagertop { justify-content: center !important; flex-wrap: nowrap !important; overflow: visible !important; }
 :root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._) body.brlb #pagertop > .tbtns { flex: 0 1 auto !important; min-width: 0 !important; max-width: 100% !important; }
 :root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._) body.brlb #pagertop > .tbtns .sbviews.lbviews { display: flex; flex: 0 1 auto; min-width: 0; max-width: 100%; align-self: auto; }
-/* the board's and Movers' row and line, mirroring #pagertop and #lbtitle */
+/* a list page's row and line, mirroring #pagertop and #lbtitle */
 :is(#pitchboard, #fboard, #mkroom):not(#_#_#_._._._._._._._._) .pgrow { display: flex; align-items: center; gap: 12px; margin: 6px 0 0; padding: 0 0 4px; }
 :is(#pitchboard, #fboard, #mkroom):not(#_#_#_._._._._._._._._) .pgrow .sbviews.lbviews { margin: 0; max-width: 100%; }
 :is(#pitchboard, #fboard, #mkroom):not(#_#_#_._._._._._._._._) .pgline { display: flex; align-items: baseline; gap: 12px; margin: 5px 0 8px; padding-bottom: 5px; border-bottom: 2px solid var(--stripe-line, #c8102e); }
 :is(#pitchboard, #fboard, #mkroom):not(#_#_#_._._._._._._._._) .pgline .pcount { font: 600 14px var(--body) !important; color: var(--ink) !important; }
 :is(#pitchboard, #fboard, #mkroom):not(#_#_#_._._._._._._._._) .pgline .pgby { font: 400 13px var(--body); color: var(--muted); }
 :is(#pitchboard, #fboard, #mkroom):not(#_#_#_._._._._._._._._) .pgline .pgby:empty, :is(#pitchboard, #fboard, #mkroom):not(#_#_#_._._._._._._._._) .pgline .pcount:empty { display: none; }
-:is(#pitchboard, #fboard, #mkroom):not(#_#_#_._._._._._._._._) .pgline .fxmore { margin-left: auto; align-self: center; font-size: 12.5px; white-space: nowrap; }
+:is(#pitchboard, #fboard, #mkroom):not(#_#_#_._._._._._._._._) .pgline .foldmore { margin-left: auto; align-self: center; font-size: 12.5px; white-space: nowrap; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._) :is(#pitchboard, #fboard, #mkroom) .pgrow { justify-content: center; margin: 0; padding: 4px 8px 4px; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._) :is(#pitchboard, #fboard, #mkroom) .pgrow .sbviews.lbviews { display: flex; flex: 0 1 auto; min-width: 0; max-width: 100%; align-self: auto; margin: 0; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._) :is(#pitchboard, #fboard, #mkroom) .pgline { margin: 2px 12px 8px; padding-bottom: 4px; flex-wrap: wrap; row-gap: 2px; width: auto; min-width: calc(100% - 24px); }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._) :is(#pitchboard, #fboard, #mkroom) .pgline .pcount { font-size: 13px !important; }
-/* the board's page in Movers' frame: the table 12px in from each side on a phone, as the Leaderboard's is */
-:root[data-view="mobile"]:not(#_#_#_._._._._._._._) body:is([data-mode="flaws"], [data-mode="bullpens"], [data-mode="mock"]) #pitchboard .flawpage > .pbscroll.brscroll { width: auto !important; margin: 0 12px; max-width: calc(100% - 24px); }
-:root[data-view="mobile"]:not(._._._._._._._) body:is([data-mode="flaws"], [data-mode="bullpens"], [data-mode="mock"]) .flawpage > .fxnote { margin-left: 12px !important; margin-right: 12px !important; width: auto; min-width: 0; }
+/* a list page's frame: the table 12px in from each side on a phone, as the Leaderboard's is */
+:root[data-view="mobile"]:not(#_#_#_._._._._._._._) body:is([data-mode="bullpens"], [data-mode="mock"]) #pitchboard .listpage > .pbscroll.brscroll { width: auto !important; margin: 0 12px; max-width: calc(100% - 24px); }
+:root[data-view="mobile"]:not(._._._._._._._) body:is([data-mode="bullpens"], [data-mode="mock"]) .listpage > .foldnote { margin-left: 12px !important; margin-right: 12px !important; width: auto; min-width: 0; }
 /* and no white card round those two pages on a phone, as the Leaderboard has none */
-:root[data-view="mobile"]:not(#_._._._._._._._) body:is([data-mode="flaws"], [data-mode="bullpens"], [data-mode="mock"]) main.wrap { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 0 14px !important; }
-:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._) body:is([data-mode="flaws"], [data-mode="bullpens"], [data-mode="mock"]) main.wrap > #pitchboard { padding: 0 !important; border: 0 !important; background: transparent !important; gap: 0 !important; }
+:root[data-view="mobile"]:not(#_._._._._._._._) body:is([data-mode="bullpens"], [data-mode="mock"]) main.wrap { background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; padding: 0 0 14px !important; }
+:root[data-view="mobile"]:not(#_#_#_#_._._._._._._._._) body:is([data-mode="bullpens"], [data-mode="mock"]) main.wrap > #pitchboard { padding: 0 !important; border: 0 !important; background: transparent !important; gap: 0 !important; }
 /* The Fantasy pages share the bar (Sean, 29 Oct 2026: "with the fantasy page do kind of the same thing */
 #fboard:not(#_#_#_._._._._._._._._) .pgrow { margin: 0 0 4px; padding: 0 0 4px; }
 :root[data-view="mobile"]:not(#_#_#_._._._._._._._) #fboard .pgrow { margin: 0; padding: 4px 8px 4px; }
@@ -2779,17 +2753,17 @@ body.brlb:not(#_#_#_#_#_._._._._._._._._._._) #pagertop, body.boardon:not(#_#_#_
 .sbviews.lbviews:not(#_#_._._._._._._._._) .sbview.pgpick .pgname > span { grid-area: 1 / 1; white-space: nowrap; justify-self: start; }
 .sbviews.lbviews:not(#_#_._._._._._._._._) .sbview.pgpick .pgname > .pgghost { visibility: hidden; pointer-events: none; }
 /* the Leaderboard's folded note: the link at the right of the count line, the note between the line and the table while open */
-body.brlb:not(#_#_#_#_#_._._._._._._._._._._) #lbtitle .fxmore { margin-left: auto; align-self: center; font-size: 12.5px; white-space: nowrap; }
-#board:not(#_#_#_#_#_._._._._._._._._._._) > .fxnote.lbfold:not(.open) { display: none; }
-body.brlb:not(#_#_#_#_#_._._._._._._._._._._) #board > .fxnote.lbfold { flex: none; margin: 0 0 8px; max-height: 9em; overflow-y: auto; }
-:root[data-view="mobile"]:not(#_#_#_#_#_._._._._._._._._._) body.brlb #board > .fxnote.lbfold { margin: 0 12px 8px; }
+body.brlb:not(#_#_#_#_#_._._._._._._._._._._) #lbtitle .foldmore { margin-left: auto; align-self: center; font-size: 12.5px; white-space: nowrap; }
+#board:not(#_#_#_#_#_._._._._._._._._._._) > .foldnote.lbfold:not(.open) { display: none; }
+body.brlb:not(#_#_#_#_#_._._._._._._._._._._) #board > .foldnote.lbfold { flex: none; margin: 0 0 8px; max-height: 9em; overflow-y: auto; }
+:root[data-view="mobile"]:not(#_#_#_#_#_._._._._._._._._._) body.brlb #board > .foldnote.lbfold { margin: 0 12px 8px; }
 /* Rankings / Draft mode: the toolbar over the board is empty now (the list row sits under the bar) */
 body.boardon:not(#_#_._._._._._._._._._) main.wrap > .toolbar { display: none !important; }
 /* a desktop: the one column, centred, on every Leaders and Fantasy page */
 :root:not([data-view="mobile"]):not(#_#_#_#_#_._._._._._._._._._) body.brlb #board { width: min(100%, var(--lbcol)) !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_#_._._._._._._._._._) body.brlb #bscroll { width: 100% !important; margin-bottom: 10px !important; }
 :root:not([data-view="mobile"]):not(#_#_._._._._._._._._) body.brlb .grid { grid-template-columns: var(--rankw, 44px) minmax(var(--namew, 180px), 1fr) 46px var(--pre1, 0px) var(--pre2, 0px) 58px 60px var(--statcols, repeat(var(--n), var(--colw, 56px))) 104px var(--act, 0px) !important; min-width: 100% !important; }
-:root:not([data-view="mobile"]):not(#_#_#_#_#_._._._._._._._._._) body:is([data-mode="flaws"], [data-mode="bullpens"]) #pitchboard > .flawpage { width: min(100%, var(--lbcol)) !important; min-width: 0 !important; }
+:root:not([data-view="mobile"]):not(#_#_#_#_#_._._._._._._._._._) body[data-mode="bullpens"] #pitchboard > .listpage { width: min(100%, var(--lbcol)) !important; min-width: 0 !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_#_._._._._._._._._._) body[data-mode="mock"] #pitchboard > .pgrow { align-self: center; width: min(100%, var(--lbcol)); box-sizing: border-box; }
 /* the card pages' card: 12px round the column (the card 12px up, so the bar's top is the same 87px as the other pages') */
 :root:not([data-view="mobile"]):not(#_#_._._._._._._._._) body.boardon main.wrap { width: min(calc(100% - 60px), calc(var(--lbcol) + 26px)) !important; height: calc(100dvh - var(--header-h, 64px) - 24px) !important; margin: 6px auto 18px !important; padding: 12px 12px 10px !important; box-sizing: border-box; }
@@ -2978,8 +2952,8 @@ body.brlb:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._) #rows .row-main > :is(.r
 :root[data-tbl]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #rows > li.row:not(.brtot):not(.brgap) .row-main, :root[data-tbl]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) #rows > li.row:not(.brtot):not(.brgap) .row-main > :is(.rank, .who):not([style*="background"]) { background: var(--tbl) !important; color: var(--tbl-ink) !important; }
 :root[data-tbl]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) #rows > li.row:not(.brtot):not(.brgap) .row-main :is(.name, .rank, .pct:not(.hot)) { color: var(--tbl-ink) !important; }
 /* References: every link to a player's page or a table */
-:root[data-ref]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(.linkbtn, .fxmore, .sblink) { color: var(--ref) !important; }
-:root[data-refbold]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(.linkbtn, .fxmore, .sblink) { font-weight: 700 !important; }
+:root[data-ref]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(.linkbtn, .foldmore, .sblink) { color: var(--ref) !important; }
+:root[data-refbold]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._) :is(.linkbtn, .foldmore, .sblink) { font-weight: 700 !important; }
 /* The top bar: logo at the left, the date in the middle. And the customizer's Default button for Subtitles / References. */
 :root[data-view="mobile"]:not(#_#_._._._._._._._._._._._) .phtop .phmark { justify-self: start !important; }
 :root[data-view="mobile"]:not(#_#_._._._._._._._._._._._) .phtop .phthrua { justify-self: center !important; }
@@ -3913,20 +3887,20 @@ body:not(#h2):not(#h3):not(#h4):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_
 :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) main.wrap { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
 /* the Leaders table: no Result / Process band over the column names */
 :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) #colband { display: none !important; }
-/* Movers: light blue column names, only the section breaks as lines */
-:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt thead th { background: var(--band2, #7bafd4) !important; background-color: var(--band2, #7bafd4) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border: 0 !important; }
-:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt tbody td { border: 0 !important; }
-:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt thead th.ge, :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt tbody td.ge { border-right: 1px solid var(--nvl, var(--nv, #13294b)) !important; }
-:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt thead th.ge { border-right-color: #fff !important; }
-:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt thead th.f3, :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .flawpage table.flawt tbody td.f3 { border-right: 1px solid var(--nvl, var(--nv, #13294b)) !important; }
+/* Bullpens and Depth charts: light blue column names, only the section breaks as lines */
+:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .listpage table.listt thead th { background: var(--band2, #7bafd4) !important; background-color: var(--band2, #7bafd4) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; border: 0 !important; }
+:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .listpage table.listt tbody td { border: 0 !important; }
+:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .listpage table.listt thead th.ge, :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .listpage table.listt tbody td.ge { border-right: 1px solid var(--nvl, var(--nv, #13294b)) !important; }
+:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .listpage table.listt thead th.ge { border-right-color: #fff !important; }
+:root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .listpage table.listt thead th.f3, :root:not([data-view="mobile"]) body:not(#dd0):not(#dd1):not(#dd2):not(#dd3):not(#dd4):not(#dd5):not(#dd6):not(#dd7):not(#dd8):not(#dd9):not(#dd10):not(#dd11):not(#dd12):not(#dd13):not(#dd14):not(#dd15):not(#dd16):not(#dd17):not(#dd18):not(#dd19):not(#dd20):not(#dd21):not(#dd22):not(#dd23):not(#dd24):not(#dd25):not(#dd26):not(#dd27):not(#dd28):not(#dd29) .listpage table.listt tbody td.f3 { border-right: 1px solid var(--nvl, var(--nv, #13294b)) !important; }
 /* mock draft: the same gaps on every tab of a wide room, and club buttons centred */
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #mkroom.mkwd > .mktop.mkc { margin: 8px 0 10px 0 !important; translate: none !important; min-height: 78px !important; box-sizing: border-box !important; border-bottom: 1px solid var(--nvl, var(--nv, #13294b)) !important; box-shadow: none !important; overflow: visible !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #mkroom.mkwd > .mkauc { margin: 0 0 10px 0 !important; translate: none !important; box-sizing: border-box !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #mkroom.mkwd:not(.mksplit.mksplit) > .mkmain { margin-top: 0 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) #mkroom .mkbt { display: inline-flex !important; align-items: center !important; justify-content: center !important; text-align: center !important; padding: 0 14px !important; text-indent: 0 !important; letter-spacing: 0 !important; line-height: 1 !important; min-height: 36px; }
-:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead, :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead tr, :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead th, :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead tr.over th { background: var(--band2, #7bafd4) !important; background-color: var(--band2, #7bafd4) !important; background-image: none !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
-:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead th.ge { border-right: 1px solid #fff !important; }
-:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .flawpage table.flawt thead th:not(.ge) { border-right: 0 !important; }
+:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .listpage table.listt thead, :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .listpage table.listt thead tr, :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .listpage table.listt thead th, :root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .listpage table.listt thead tr.over th { background: var(--band2, #7bafd4) !important; background-color: var(--band2, #7bafd4) !important; background-image: none !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
+:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .listpage table.listt thead th.ge { border-right: 1px solid #fff !important; }
+:root:not([data-view="mobile"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._) body .listpage table.listt thead th:not(.ge) { border-right: 0 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom.mkwd > .mktop.mkc, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom.mkwd > .mkauc { margin-left: 9px !important; margin-right: 9px !important; width: calc(100% - 18px) !important; max-width: calc(100% - 18px) !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom.mkwd > .mktop.mkc .mkwhat, body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom.mkwd > .mktop.mkc .mkbtns { display: none !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._._._._) #mkroom.mkwd > .mktop.mkc { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; padding: 6px 16px !important; }
@@ -4171,14 +4145,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) .btabbody .sbt.brt:not(
 :root[data-theme="dark"]:not(._._._._._._._._._._) .bpchip.comm { background: var(--band, #13294b); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
 /* a phone's season table sits under the Bio / Playing time boxes */
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body .depthpage > .sbscroll { width: auto !important; margin: 0 12px !important; max-width: calc(100% - 24px); }
-/* the Movers' Δ took the band's stripe colour, which is clear on Carolina blue: a red of its own, a lighter one in the dark */
-:root { --delta-ink: #c8102e; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --delta-ink: #ff7d7d; }
-  :root:not([data-theme="light"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) body td.up { color: #ff7d7d !important; }
-}
-:root[data-theme="dark"] { --delta-ink: #ff7d7d; }
-:root[data-theme="dark"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._) body td.up { color: #ff7d7d !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #pagerbot .phsize select { background-color: #fff !important; color: var(--nv, #13294b) !important; }
 /* navy bars: navy carries every bar and header, Carolina blue marks only what's picked */
 :root:not([data-view="mobile"])[data-scheme="unc-navy"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body header.top .modes a[aria-current] { color: var(--hl, #7bafd4) !important; box-shadow: inset 0 -5px 0 0 var(--hl, #7bafd4) !important; }
@@ -4191,15 +4157,15 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._.
 :root[data-scheme="unc-navy"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body #xboard .pbsrow .sep { border-left-color: var(--hl, #7bafd4) !important; }
 :root[data-scheme="unc-navy"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body #xboard .pgbar3 > .pgbrk { background: var(--hl, #7bafd4) !important; }
 :root[data-scheme="unc-navy"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body #xboard .pgbar3 > .pgchiprow { border-bottom-color: var(--hl, #7bafd4) !important; }
-/* one size of name in every list table: Movers, Bullpens and Depth charts ran 15px beside the Leaderboard's 12 and home's 12-13 */
-body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._) .flawpage tbody .pbname { font-size: 13px !important; line-height: 1.35 !important; }
+/* one size of name in every list table: Bullpens and Depth charts ran 15px beside the Leaderboard's 12 and home's 12-13 */
+body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._) .listpage tbody .pbname { font-size: 13px !important; line-height: 1.35 !important; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._) #rows .name:not([style*="font-size"]) { font-size: 13px; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._) .depthpage .dcell .dsub { white-space: nowrap; }
 /* dark mode: the draft room and the Fantasy boxes are drawn on white */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body :is(#mkroom, .fanttiles) { color-scheme: light; --band-ink: #141414; --ink: var(--nv, #13294b); --ink-2: #3a4a66; --muted: #6d6b64; --surface: #fbfaf7; --surface-2: #edece7; --ground: #fbfaf7; --page: #f3f2ee; --stripe: #f8fafc; --hair: #e4e2db; --line-soft: #e4e2db; --rail: var(--nv, #13294b); --frame: var(--nv, #13294b); --hover: #eaf2f9; --accent: var(--nv, #13294b); --accent-2-text: #2b6ea6; --rowband: #eceff4; --xl: #1c1c1c; --delta-ink: #c8102e; color: var(--nv, #13294b); }
+  :root:not([data-theme="light"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body :is(#mkroom, .fanttiles) { color-scheme: light; --band-ink: #141414; --ink: var(--nv, #13294b); --ink-2: #3a4a66; --muted: #6d6b64; --surface: #fbfaf7; --surface-2: #edece7; --ground: #fbfaf7; --page: #f3f2ee; --stripe: #f8fafc; --hair: #e4e2db; --line-soft: #e4e2db; --rail: var(--nv, #13294b); --frame: var(--nv, #13294b); --hover: #eaf2f9; --accent: var(--nv, #13294b); --accent-2-text: #2b6ea6; --rowband: #eceff4; --xl: #1c1c1c; color: var(--nv, #13294b); }
 }
-:root[data-theme="dark"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body :is(#mkroom, .fanttiles) { color-scheme: light; --band-ink: #141414; --ink: var(--nv, #13294b); --ink-2: #3a4a66; --muted: #6d6b64; --surface: #fbfaf7; --surface-2: #edece7; --ground: #fbfaf7; --page: #f3f2ee; --stripe: #f8fafc; --hair: #e4e2db; --line-soft: #e4e2db; --rail: var(--nv, #13294b); --frame: var(--nv, #13294b); --hover: #eaf2f9; --accent: var(--nv, #13294b); --accent-2-text: #2b6ea6; --rowband: #eceff4; --xl: #1c1c1c; --delta-ink: #c8102e; color: var(--nv, #13294b); }
+:root[data-theme="dark"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._) body :is(#mkroom, .fanttiles) { color-scheme: light; --band-ink: #141414; --ink: var(--nv, #13294b); --ink-2: #3a4a66; --muted: #6d6b64; --surface: #fbfaf7; --surface-2: #edece7; --ground: #fbfaf7; --page: #f3f2ee; --stripe: #f8fafc; --hair: #e4e2db; --line-soft: #e4e2db; --rail: var(--nv, #13294b); --frame: var(--nv, #13294b); --hover: #eaf2f9; --accent: var(--nv, #13294b); --accent-2-text: #2b6ea6; --rowband: #eceff4; --xl: #1c1c1c; color: var(--nv, #13294b); }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]):not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._) body tr.cur .pwtag { color: var(--nv, #13294b) !important; }
 }
@@ -4314,8 +4280,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   body .sblock .sbscroll.sbwin { max-height: var(--sbh) !important; overflow-y: auto !important; overscroll-behavior: none !important; }
   body .sblock .sbscroll.sbwin.sbend { overscroll-behavior: none auto !important; }
   .gamelogbox tr.gmhd th:not(.gapc) { background: var(--band, #13294b) !important; color: #fff !important; -webkit-text-fill-color: #fff !important; }
-  /* a Leaders page's message in place of its table (Movers in the first week) starts under the count, on a phone too */
-  :root[data-view="mobile"] .flawpage > p.note { margin-left: 12px !important; margin-right: 12px !important; }
+  /* a list page's message in place of its table starts under the count, on a phone too */
+  :root[data-view="mobile"] .listpage > p.note { margin-left: 12px !important; margin-right: 12px !important; }
   /* Bio and the box beside it stay side by side on a 1280-wide window: they wrapped under each other for want of 18px */
   :root:not([data-view="mobile"]) .pbboxrow > .pbinfo { flex: 1 1 420px !important; max-width: none !important; }
   /* the player page's tabs under his header */
@@ -4374,27 +4340,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-view="mobile"] body[data-mode="player"] #xboard:not(.xpop)::after { height: 28px !important; }
   :root[data-view="mobile"] #xboard.xpop::after { height: calc(28px + var(--pbar-h, 0px)) !important; }
   #xboard .ptabs ~ .pbelow2 { padding-bottom: 0 !important; }
-  /* Movers' window: the xwOBA build-up under his bars in the dress it has on his page. Those styles hang on the page, so here it had the browser's gray
-     buttons for the steps, rounded cells, no column gaps and no frame */
-  .fxbuild { padding: 0 1px 2px !important; }
-  .fxbuild .rollhd { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; gap: 4px 12px !important; padding-left: 0 !important; }
-  .fxbuild .rollhd .rollname { font: 700 21px/1.1 var(--display) !important; color: var(--ink) !important; margin-right: auto !important; }
-  .fxbuild .rollhd .rollsub { font-size: 13px !important; color: var(--ink-2) !important; margin-left: 0 !important; }
-  .fxbuild .brscroll { width: fit-content !important; max-width: 100% !important; margin: 8px 0 14px !important; border: 0 !important; background: transparent !important; box-shadow: -1px 0 0 0 var(--xl), 1px 0 0 0 var(--xl) !important; }
-  .fxbuild table.sbt.kbuild { width: auto !important; border-radius: 0 !important; background: transparent !important; font-size: 12.5px !important; }
-  .fxbuild table.sbt.kbuild th { height: 30px !important; padding: 0 5px !important; text-align: center !important; font: 600 12.5px var(--body) !important; }
-  .fxbuild table.sbt.kbuild td { border-radius: 0 !important; font-size: 12.5px !important; }
-  .fxbuild table.sbt.kbuild td.heat { font-weight: 700 !important; }
-  .fxbuild table.sbt.kbuild :is(td, th).gapc { background: transparent !important; }
-  .fxbuild table.sbt.kbuild tr > .gapc + :is(td, th) { border-left: 1px solid var(--xl) !important; }
-  .fxbuild table.sbt.kbuild thead :is(td, th):not(.gapc) { box-shadow: inset 0 1px 0 0 var(--xl), inset 0 -1px 0 0 var(--xl) !important; }
-  .fxbuild .knotebtn { font: inherit !important; color: inherit !important; background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important; box-shadow: none !important; text-align: left !important; text-decoration: underline dotted !important; text-underline-offset: 3px !important; cursor: pointer !important; }
-  .fxbuild > .rollbox { margin: 0 !important; padding: 0 !important; border-radius: 0 !important; overflow: visible !important; }
-  .fxbuild table.sbt.kbuild tr.knote td { max-width: 0 !important; height: auto !important; padding: 8px 10px !important; white-space: normal !important; text-align: left !important; font: 400 13px/1.45 var(--body) !important; }
-  /* and on an iPhone it opens under the clock and over the home strip: 8px from the screen's edge had put his name and the × behind the status bar */
-  :root[data-view="mobile"] .phmodal.fxmodal { padding: calc(8px + env(safe-area-inset-top, 0px)) 8px calc(8px + env(safe-area-inset-bottom, 0px)) !important; }
-  :root[data-view="mobile"] .phwin.fxwin { max-height: 100% !important; }
-  .fxbuild table.sbt.kbuild tbody tr:last-child > :is(td, th):not(.gapc) { border-bottom: 0 !important; box-shadow: inset 0 -1px 0 0 var(--xl) !important; }
   /* the Mock draft's full-screen pages (setup, History, an opened draft, Trends): the × row holds at the top of each. On the setup page it had scrolled away,
      its box being a scroller of its own that never scrolled; and the last line clears the iPhone's home strip */
   body.mkhubon .mkxrow { top: 0 !important; }
@@ -4416,17 +4361,17 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
      --nwf / --nwft a picked choice's fill and type; --hpap / --hink / --houl / --hmut / --hh a header's paper, type, outline, quiet type and thin lines;
      --tk what's typed in black elsewhere (the draft room), --hk the dark numbers on the pale heat colors, --nvl the edges that read --nv */
   :root[data-uni] { --hpap: #ffffff; --hink: var(--uid); --houl: var(--uo); --hmut: var(--uidm); --hh: var(--uh); --hh2: var(--uh2); --upale: var(--uband); --ui: var(--uid); --nvf: var(--uj); --pp: #ffffff; --hl: #ffffff; --paper: #ffffff !important; }
-  :is(:root[data-scheme="cowboys"], .uniopt[data-k="cowboys"]) { --uj: #1f2a44; --uid: #1f2a44; --uid2: #414b62; --uidm: #5d6679; --uo: #1f2a44; --uo2: var(--nwi); --ust: #1f2a44; --ustd: var(--nwi); --usm: transparent; --usmw: #ffffff; --uh: #cfd4dd; --uh2: #b4bbc6; --uhov: #f3f4f7; --uband: #e8eff9; --uxl: #1f2a44; --ume: #e9ebf0; --ufew: #5d6679; --nwp: #ffffff; --nwi: #1f2a44; --nwf: var(--nwi); --nwft: var(--nwp); --nv: #1f2a44; --xl: #1f2a44 !important; --outline: #1f2a44 !important; --rowband: #e8eff9 !important; --delta-ink: #1f2a44 !important; }
-  :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --uj: #6ab6dc; --uid: #13294b; --uid2: #3a4a66; --uidm: #56647d; --uo: #13294b; --uo2: #13294b; --ust: #17191c; --ustd: #17191c; --usm: #6ab6dc; --usmw: #6ab6dc; --uh: #cfdce5; --uh2: #b3c6d2; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #13294b; --ume: #dcf0fa; --ufew: #56647d; --nwp: #ffffff; --nwi: #13294b; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #13294b; --tk: #13294b; --hk: #13294b; --nvl: #13294b; --xl: #13294b !important; --outline: #13294b !important; --rowband: #e9f5fb !important; --delta-ink: #13294b !important; }
-  :is(:root[data-scheme="unc-alt"], .uniopt[data-k="unc-alt"]) { --uj: #6ab6dc; --uid: #2580b4; --uid2: #356f8f; --uidm: #4f7d96; --uo: transparent; --uo2: transparent; --ust: #6ab6dc; --ustd: #6ab6dc; --usm: transparent; --usmw: #ffffff; --uh: #d3e8f4; --uh2: #b9d9ea; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #cbe4f1; --ume: #dcf0fa; --ufew: #417fa3; --nwp: #ffffff; --nwi: #2580b4; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #2580b4; --tk: #2580b4; --hk: #13294b; --xl: #cbe4f1 !important; --outline: transparent !important; --rowband: #e9f5fb !important; --delta-ink: #2580b4 !important; }
+  :is(:root[data-scheme="cowboys"], .uniopt[data-k="cowboys"]) { --uj: #1f2a44; --uid: #1f2a44; --uid2: #414b62; --uidm: #5d6679; --uo: #1f2a44; --uo2: var(--nwi); --ust: #1f2a44; --ustd: var(--nwi); --usm: transparent; --usmw: #ffffff; --uh: #cfd4dd; --uh2: #b4bbc6; --uhov: #f3f4f7; --uband: #e8eff9; --uxl: #1f2a44; --ume: #e9ebf0; --ufew: #5d6679; --nwp: #ffffff; --nwi: #1f2a44; --nwf: var(--nwi); --nwft: var(--nwp); --nv: #1f2a44; --xl: #1f2a44 !important; --outline: #1f2a44 !important; --rowband: #e8eff9 !important; }
+  :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --uj: #6ab6dc; --uid: #13294b; --uid2: #3a4a66; --uidm: #56647d; --uo: #13294b; --uo2: #13294b; --ust: #17191c; --ustd: #17191c; --usm: #6ab6dc; --usmw: #6ab6dc; --uh: #cfdce5; --uh2: #b3c6d2; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #13294b; --ume: #dcf0fa; --ufew: #56647d; --nwp: #ffffff; --nwi: #13294b; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #13294b; --tk: #13294b; --hk: #13294b; --nvl: #13294b; --xl: #13294b !important; --outline: #13294b !important; --rowband: #e9f5fb !important; }
+  :is(:root[data-scheme="unc-alt"], .uniopt[data-k="unc-alt"]) { --uj: #6ab6dc; --uid: #2580b4; --uid2: #356f8f; --uidm: #4f7d96; --uo: transparent; --uo2: transparent; --ust: #6ab6dc; --ustd: #6ab6dc; --usm: transparent; --usmw: #ffffff; --uh: #d3e8f4; --uh2: #b9d9ea; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #cbe4f1; --ume: #dcf0fa; --ufew: #417fa3; --nwp: #ffffff; --nwi: #2580b4; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #2580b4; --tk: #2580b4; --hk: #13294b; --xl: #cbe4f1 !important; --outline: transparent !important; --rowband: #e9f5fb !important; }
   @media (prefers-color-scheme: dark) {
-    :root[data-scheme="cowboys"]:not([data-theme="light"]) { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #2c3853 !important; --paper: #1f2a44 !important; --delta-ink: #ffffff !important; }
-    :root[data-scheme="unc-main"]:not([data-theme="light"]) { --nwp: #0f1418; --nwi: #ffffff; --hpap: #182026; --hink: #ffffff; --houl: #4a5e6b; --hmut: #a5b4be; --hh: #33434e; --hh2: #4a5e6b; --ustd: #ffffff; --xl: #3f5260 !important; --outline: #3f5260 !important; --rowband: #212c34 !important; --paper: #182026 !important; --delta-ink: #ffffff !important; }
-    :root[data-scheme="unc-alt"]:not([data-theme="light"]) { --nwp: #0d1a22; --nwi: #ffffff; --hpap: #152630; --usmw: #152630; --hink: #ffffff; --hmut: #9db7c5; --hh: #29424f; --hh2: #3c5a6b; --upale: #1f3644; --xl: #2a4454 !important; --rowband: #1c323f !important; --paper: #152630 !important; --delta-ink: #ffffff !important; }
+    :root[data-scheme="cowboys"]:not([data-theme="light"]) { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #2c3853 !important; --paper: #1f2a44 !important; }
+    :root[data-scheme="unc-main"]:not([data-theme="light"]) { --nwp: #0f1418; --nwi: #ffffff; --hpap: #182026; --hink: #ffffff; --houl: #4a5e6b; --hmut: #a5b4be; --hh: #33434e; --hh2: #4a5e6b; --ustd: #ffffff; --xl: #3f5260 !important; --outline: #3f5260 !important; --rowband: #212c34 !important; --paper: #182026 !important; }
+    :root[data-scheme="unc-alt"]:not([data-theme="light"]) { --nwp: #0d1a22; --nwi: #ffffff; --hpap: #152630; --usmw: #152630; --hink: #ffffff; --hmut: #9db7c5; --hh: #29424f; --hh2: #3c5a6b; --upale: #1f3644; --xl: #2a4454 !important; --rowband: #1c323f !important; --paper: #152630 !important; }
   }
-  :root[data-scheme="cowboys"][data-theme="dark"] { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #2c3853 !important; --paper: #1f2a44 !important; --delta-ink: #ffffff !important; }
-  :root[data-scheme="unc-main"][data-theme="dark"] { --nwp: #0f1418; --nwi: #ffffff; --hpap: #182026; --hink: #ffffff; --houl: #4a5e6b; --hmut: #a5b4be; --hh: #33434e; --hh2: #4a5e6b; --ustd: #ffffff; --xl: #3f5260 !important; --outline: #3f5260 !important; --rowband: #212c34 !important; --paper: #182026 !important; --delta-ink: #ffffff !important; }
-  :root[data-scheme="unc-alt"][data-theme="dark"] { --nwp: #0d1a22; --nwi: #ffffff; --hpap: #152630; --usmw: #152630; --hink: #ffffff; --hmut: #9db7c5; --hh: #29424f; --hh2: #3c5a6b; --upale: #1f3644; --xl: #2a4454 !important; --rowband: #1c323f !important; --paper: #152630 !important; --delta-ink: #ffffff !important; }
+  :root[data-scheme="cowboys"][data-theme="dark"] { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #2c3853 !important; --paper: #1f2a44 !important; }
+  :root[data-scheme="unc-main"][data-theme="dark"] { --nwp: #0f1418; --nwi: #ffffff; --hpap: #182026; --hink: #ffffff; --houl: #4a5e6b; --hmut: #a5b4be; --hh: #33434e; --hh2: #4a5e6b; --ustd: #ffffff; --xl: #3f5260 !important; --outline: #3f5260 !important; --rowband: #212c34 !important; --paper: #182026 !important; }
+  :root[data-scheme="unc-alt"][data-theme="dark"] { --nwp: #0d1a22; --nwi: #ffffff; --hpap: #152630; --usmw: #152630; --hink: #ffffff; --hmut: #9db7c5; --hh: #29424f; --hh2: #3c5a6b; --upale: #1f3644; --xl: #2a4454 !important; --rowband: #1c323f !important; --paper: #152630 !important; }
   :root[data-uni] body, :root[data-uni] main.wrap, :root[data-uni] #hub, :root[data-uni] #xboard, :root[data-uni] #pboard, :root[data-uni] #pitchboard { background: var(--nwp) !important; }
   /* what's picked on navy: white with navy type, the jersey's numbers */
   :root[data-uni] body #colhead button.h[aria-sort], :root[data-uni] body :is(#xboard, #modal) .btabs :is(.btab.on, .btab[aria-selected="true"]) { background: #ffffff !important; color: var(--ui) !important; -webkit-text-fill-color: var(--ui) !important; box-shadow: inset 0 0 0 1px var(--uo) !important; }
@@ -4467,7 +4412,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni] :is(input, progress) { accent-color: var(--nwi) !important; }
   /* the bars' thin line, and the light boxes drawn inside the dark page (the draft room, Fantasy's tiles), in this theme's own colors */
   :root[data-uni] { --svline: var(--pctrack, #e6e9ef) !important; --pctrule: var(--hair) !important; --svframe: var(--nwi) !important; --svdots: var(--hair) !important; --svsec: var(--nwi) !important; }
-  :root[data-uni] body :is(#mkroom, .fanttiles) { --rowband: var(--uband) !important; --nwp: #ffffff !important; --nwi: var(--uid) !important; --nwf: var(--uj) !important; --nwft: #ffffff !important; --ui: var(--uid) !important; --uo2: var(--uo) !important; --ustd: var(--ust) !important; --accent-2-text: var(--uid) !important; --ink-2: var(--uid2) !important; --muted: var(--uidm) !important; --surface: #ffffff !important; --surface-2: #ffffff !important; --ground: #ffffff !important; --page: #ffffff !important; --stripe: #ffffff !important; --hair: var(--uh) !important; --line-soft: var(--uh) !important; --hover: var(--uhov) !important; --xl: var(--uxl) !important; --delta-ink: var(--uid) !important; --svtext: var(--uid) !important; --hpap: #ffffff !important; --hink: var(--uid) !important; --houl: var(--uo) !important; --hmut: var(--uidm) !important; --hh: var(--uh) !important; --hh2: var(--uh2) !important; --upale: var(--uband) !important; }
+  :root[data-uni] body :is(#mkroom, .fanttiles) { --rowband: var(--uband) !important; --nwp: #ffffff !important; --nwi: var(--uid) !important; --nwf: var(--uj) !important; --nwft: #ffffff !important; --ui: var(--uid) !important; --uo2: var(--uo) !important; --ustd: var(--ust) !important; --accent-2-text: var(--uid) !important; --ink-2: var(--uid2) !important; --muted: var(--uidm) !important; --surface: #ffffff !important; --surface-2: #ffffff !important; --ground: #ffffff !important; --page: #ffffff !important; --stripe: #ffffff !important; --hair: var(--uh) !important; --line-soft: var(--uh) !important; --hover: var(--uhov) !important; --xl: var(--uxl) !important; --svtext: var(--uid) !important; --hpap: #ffffff !important; --hink: var(--uid) !important; --houl: var(--uo) !important; --hmut: var(--uidm) !important; --hh: var(--uh) !important; --hh2: var(--uh2) !important; --upale: var(--uband) !important; }
   :root[data-uni] body .bpchip.few { background: var(--ufew) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   /* a picked choice in a panel (Full season, Standard, All pitchers): navy with white type, white with navy type on the dark page */
   :root[data-uni] body :is(.segbtn[aria-pressed="true"]:not(.phfilt), .hdropt.on, .ptab.on) { background: var(--nwf) !important; color: var(--nwft) !important; -webkit-text-fill-color: var(--nwft) !important; border-color: var(--uo2) !important; }
@@ -4561,10 +4506,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"][data-scheme][data-uni][data-view] body .pbar > :is([aria-current="page"], button[aria-expanded="true"]) svg { color: #6ab6dc !important; overflow: visible !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] body #pagerbot select, :root[data-uni="unc"][data-scheme][data-uni][data-view] body #pagerbot select option { color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; }
   /* a table head's names are bold, white on the blue */
-  :root[data-uni="unc"][data-scheme][data-uni][data-view] body :is(#hub, #xboard, #pitchboard, #pboard, #mkroom, .fxwin, .modal, .pop) table thead :is(th, td), :root[data-uni="unc"][data-scheme][data-uni][data-view] body #colhead .h, :root[data-uni="unc"][data-scheme][data-uni][data-view] body table tr.gmhd th { font-weight: 700 !important; }
-
+  :root[data-uni="unc"][data-scheme][data-uni][data-view] body :is(#hub, #xboard, #pitchboard, #pboard, #mkroom, .modal, .pop) table thead :is(th, td), :root[data-uni="unc"][data-scheme][data-uni][data-view] body #colhead .h, :root[data-uni="unc"][data-scheme][data-uni][data-view] body table tr.gmhd th { font-weight: 700 !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] body #mkroom > .mktop.mkesp { border-bottom-color: var(--uo) !important; }
-
   /* MAIN: the checkered stripe wherever the site draws a double line ("make every occurrence of the double lines the ... checkered line thing instead", 23 Dec
      2026): over the phone's bottom bar, under a player's banner (.pgrule, which pins) and in the draft room's */
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view][data-view="mobile"] body .pbar { border-top: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x border-box, var(--pbarart, var(--phsep)) !important; }
@@ -4584,7 +4527,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* the bottom bar's other tabs in navy like the type ("make the bottom tab colors that aren't selected be navy too"), the draft room's as well; the open one is
      the blue icon with the black outline */
   /* the jersey's numbers: white with a black outline, on every blue fill */
-  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(#hub, #xboard, #pitchboard, #pboard, #mkroom, .fxwin, .modal, .pop) table thead :is(th, td):not(.lit):not(.sorted), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body table tr.gmhd th, :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #colhead .h:not([aria-sort]) { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
+  :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(#hub, #xboard, #pitchboard, #pboard, #mkroom, .modal, .pop) table thead :is(th, td):not(.lit):not(.sorted), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body table tr.gmhd th, :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #colhead .h:not([aria-sort]) { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body table tr.tot:not(.mkmine) :is(td, th), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.dnew, .bpchip.comm, td.krk.kexp:not(.kneut)) { -webkit-text-stroke: .1em #17191c !important; paint-order: stroke fill !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.btabs .btab:is(.on, [aria-selected="true"], [aria-current]), .sbviews .sbview:is(.on, [aria-pressed="true"], [aria-current])),
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.segbtn[aria-pressed="true"]:not(.phfilt), .mkpill[aria-pressed="true"], .hdropt.on > span, .ptab.on, .pnav .pbtn[aria-current], .mkqswb.on),
@@ -4595,20 +4538,17 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid var(--uid) !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body #xboard .pgctl { letter-spacing: .03em !important; }
   :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body :is(.ddlist, .ddmenu, .pop), :root[data-scheme="unc-main"][data-uni][data-scheme][data-view] body .ddlist * { -webkit-text-stroke: 0 !important; }
-
   /* ALTERNATE: blue and white and nothing else. No edge on a button, box or table; what isn't picked is a pale blue so it still reads as something to tap */
   :root[data-scheme="unc-alt"] { --nvl: transparent; }
   :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] body :is(#xboard, #modal) section.pbinfo { border-color: transparent !important; }
   :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] body #xboard .btabs .btab:not(.on):not([aria-selected="true"]), :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] body header.top .gsearch input { background: var(--upale) !important; }
   :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body :is(#pboard .stabs .btab:not(.on):not([aria-current]), #pagerbot .pbtn:not([aria-current]), #pagerbot select, .phtop .phthrua span.phthru, .segbtn:not([aria-pressed="true"]):not(.phfilt)) { background: var(--upale) !important; }
-
   /* its type is Carolina blue too ("just the unc text color instead"): UNC's own #4b9cd3 on names and titles, a step deeper on the small type, where that one is
      too pale to read (3 to 1 on white) */
   :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body :is(h2, h3, .rollname), :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body #xboard.xboard :is(.pgbar, .pagehead) .pgbname, :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body header.top .modes > a { color: #4b9cd3 !important; -webkit-text-fill-color: #4b9cd3 !important; }
   /* Lineups' and Rotations' tinted cells: navy names and numbers, blue on a pink cell can't be read */
   :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body td.dtd :is(.pbname, .dsub) { color: var(--hk) !important; -webkit-text-fill-color: var(--hk) !important; }
   :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body td.softheat { color: var(--hk) !important; }
-
   /* Settings ▸ Appearance ▸ Color scheme: each uniform's card is a piece of the site in its own colors, the header's foot, a table head and two rows */
   .unipick { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; gap: 12px !important; max-width: 560px !important; }
   .uniopt { display: block !important; padding: 0 0 9px !important; text-align: left !important; background: #ffffff !important; border: 1px solid var(--rail) !important; border-radius: 0 !important; box-shadow: none !important; overflow: hidden !important; font: 700 14px/1.2 var(--display) !important; color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; cursor: pointer !important; }
@@ -4631,7 +4571,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 @layer now {
   /* the season table and the projections: the Regular Season | Playoffs strip sat on their top edge until 22 Dec 2026, and they had no line of their own */
   body .sblock table.sbt thead tr:first-child > :is(td, th):not(.gapc) { box-shadow: inset 0 1px 0 0 var(--xl), inset 0 -1px 0 0 var(--xl) !important; }
-  /* the line over the column names, under a group's name ("New clubs", "The piece"): silver on Cowboys' navy, the table's own on the blue; none across the white
+  /* the line over the column names, under a group's name ("The piece", "Closer · 2027"): silver on Cowboys' navy, the table's own on the blue; none across the white
      gaps between a table's blocks */
   :root[data-uni] body table.sbt thead tr.over > .gapc { border-bottom-color: transparent !important; }
   :root[data-scheme="unc-main"][data-uni] body table.sbt thead tr.over > :is(td, th):not(.gapc) { border-bottom-color: var(--xl) !important; }
@@ -4639,7 +4579,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* and the lines drawn apart from it: round the sorted column's name, over the page numbers under the Leaderboard, a saved draft's frame */
   :root[data-scheme="unc-main"][data-uni][data-view] body #pagerbot { border-top-color: var(--xl) !important; }
   :root[data-scheme="unc-main"][data-uni] body #pitchboard .mkhist :is(.sbscroll, .brscroll) { border-color: var(--xl) !important; }
-  :root[data-scheme="unc-main"][data-uni]:not([data-view="mobile"]) body .flawpage table.flawt tbody td:is(.ge, .f3) { border-right-color: var(--xl) !important; }   /* a computer's Movers and Bullpens: between the groups */
+  :root[data-scheme="unc-main"][data-uni]:not([data-view="mobile"]) body .listpage table.listt tbody td:is(.ge, .f3) { border-right-color: var(--xl) !important; }   /* a computer's Bullpens and Depth charts: between the groups */
 }
 /* HOME: every table is a box like Bio and Playing time (Sean, 23 Dec 2026, A of three mockups, then "yeah do the split too": hitters and pitchers each in their own):
    its name on the box's own paper, the checkered stripe under it closed by the sides, one row of column names, the players. The names are light blue with a navy edge
@@ -4650,24 +4590,20 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
     --hfr: var(--nvl, var(--nv, var(--xl, #13294b))); --hxl: var(--xl, #1c1c1c); --hln: var(--hh, var(--hair)); --hpd: 12px; }
   #hub.home { max-width: 1180px !important; margin: 0 auto !important; padding: 20px 0 28px !important; }
   :root[data-uni] #hub.home { --hhp: var(--hpap); --hht: var(--hink); --hhn: var(--hmut); --hnb: var(--uj); --hnt: #ffffff; }
-  :root[data-scheme="unc-main"] #hub.home { --hht: var(--uj); }
+  :root[data-scheme="unc-main"] #hub.home { --hht: var(--lf); }
   :root[data-scheme="cowboys"][data-dk] #hub.home { --hhp: var(--paper); --hht: #ffffff; --hhn: #c3cad8; }   /* its headers stay navy on a dark page, Bio's too */
   :root[data-scheme="custom"] #hub.home { --hhp: var(--tbl, var(--paper, var(--surface))); --hht: var(--heading, var(--ink)); --hhn: var(--muted); --hfr: var(--xlt, var(--xl)); --hxl: var(--xlt, var(--xl)); --hln: var(--xl); }   /* the customizer's own picks, down here and at the end */
   :root[data-view="mobile"] #hub.home { --hpd: 10px; }
   :root[data-view="mobile"] #hub.home { padding: 14px 2px 20px !important; }   /* the player page's 12px at the sides */
   #hub .hc { margin: 0 !important; }
   #hub .hc { min-width: 0 !important; background: var(--paper, var(--surface)) !important; border: 1px solid var(--hfr) !important; border-radius: 0 !important; box-shadow: none !important; }
-  /* the hitters' box and the pitchers' under it, closer together on a phone than two sections are; side by side only where both tables keep their names whole:
-     the narrow ones from 800px, the two broad pairs (.wide) from 1130; from 1200 the three middle pairs are columns, hitters across one row and pitchers across the next */
+  /* the hitters' box and the pitchers' under it, closer together on a phone than two sections are; side by side, hitters on the left, only where both tables keep
+     their names whole: the narrow ones from 800px, the broad pairs (.wide) from 1130 */
   #hub :is(.hgrid, .hpair) { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 24px !important; align-items: start !important; }
   #hub > :is(.hc, .hgrid, .hpair):not(:last-child) { margin: 0 0 24px !important; }
   :root[data-view="mobile"] #hub .hpair { gap: 14px !important; }
   @media (min-width: 800px) { :root:not([data-view="mobile"]) #hub .hpair:not(.wide) { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
   @media (min-width: 1130px) { :root:not([data-view="mobile"]) #hub .hpair.wide { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } }
-  @media (min-width: 1200px) {
-    :root:not([data-view="mobile"]) #hub .hgrid { grid-template: auto auto / repeat(3, minmax(0, 1fr)) !important; grid-auto-flow: column !important; }
-    :root:not([data-view="mobile"]) #hub .hgrid > .hpair { display: contents !important; }
-  }
   :root[data-flat] #hub .hc { border-color: transparent !important; box-shadow: none !important; }
   /* the head: the name, a note and a link, and the line under it that Bio and Playing time have */
   #hub .hcb { display: flex !important; align-items: baseline !important; gap: 10px !important; padding: 10px var(--hpd) 8px !important; background: var(--hhp) !important; border-bottom: 2px solid var(--stripe-line, var(--hfr)) !important; }
@@ -4677,7 +4613,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #hub .hcb h2 { white-space: nowrap !important; }
   #hub .hcb h2 { margin: 0 !important; font: 700 24px/1.05 var(--display) !important; letter-spacing: 0 !important; color: var(--hht) !important; -webkit-text-fill-color: var(--hht) !important; }
   :root[data-view="mobile"] #hub .hcb h2 { font-size: 22px !important; }
-  :root[data-scheme="unc-main"] #hub .hcb h2 { letter-spacing: .02em !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; }
   #hub .hcb > span { flex: 0 1 auto !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; font-size: 13px !important; color: var(--hhn) !important; }
   #hub .hcb .hcl { flex: none !important; margin: -8px 0 !important; padding: 8px 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; font: 400 13px/1.4 var(--body) !important; color: var(--hhn) !important; text-decoration: underline !important; text-decoration-thickness: 1px !important; text-underline-offset: 3px !important; white-space: nowrap !important; cursor: pointer !important; }
   :root[data-uni] #hub .hcb .hcl { color: var(--hink) !important; }
@@ -4698,13 +4633,11 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #hub#hub .htab thead tr > th.heat { background: #ffffff !important; color: var(--ui, var(--ink-day, #13294b)) !important; -webkit-text-fill-color: var(--ui, var(--ink-day, #13294b)) !important; -webkit-text-stroke: 0 !important; box-shadow: inset 1px 0 0 var(--hxl), inset -1px 0 0 var(--hxl) !important; }
   #hub#hub .htab thead tr > th.heat:last-child { box-shadow: inset 1px 0 0 var(--hxl) !important; }
   #hub#hub#hub .htab :is(th, td):is(.c, .rk) { padding: 0 2px !important; text-align: center !important; text-overflow: clip !important; }
-  :root[data-view="mobile"] #hub#hub .htab td.mv { font-size: 12.5px !important; }
   #hub#hub#hub .htab td.rk { padding-left: 6px !important; color: var(--muted) !important; }
   #hub#hub#hub .htab .nm { padding-right: 2px !important; text-align: left !important; }
   #hub#hub#hub .htab .nm:first-child { padding-left: var(--hpd) !important; }
   #hub#hub .htab td.nm .pbname { display: block !important; width: 100% !important; min-height: 27px !important; padding: 0 !important; border: 0 !important; background: none !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; text-align: left !important; font: inherit !important; color: inherit !important; text-decoration: none !important; cursor: pointer !important; }
   #hub#hub .htab td.nm .pbname:hover { text-decoration: underline !important; }
-  #hub#hub#hub .htab td.up { padding-left: 2px !important; font-weight: 600 !important; color: var(--delta-ink, #c8102e) !important; text-overflow: clip !important; }
   #hub#hub#hub .htab :is(th, td):last-child { padding-right: var(--hpd) !important; }
   #hub#hub .htab td.heat { font-weight: 700 !important; }
   :root[data-tbl] #hub .hc, :root[data-tbl] #hub#hub .htab tbody tr:not(._._) { background: var(--tbl) !important; }
@@ -4790,20 +4723,20 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #xboard#xboard .pbinfo .pbinfohd { padding: 10px 12px 8px !important; font: 700 24px/1.05 var(--display) !important; }
   :root[data-view="mobile"] #xboard#xboard .pbinfo .pbinfohd { padding: 10px 10px 8px !important; font-size: 22px !important; }
   #xboard#xboard .pbinfo .pbfull { margin-bottom: 4px !important; font: 700 19px/1.15 var(--display) !important; letter-spacing: 0 !important; }
-  :root[data-scheme="unc-main"] #xboard#xboard .pbinfo .pbfull { color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
+  :root[data-scheme="unc-main"] #xboard#xboard .pbinfo .pbfull { color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; }
 }
-/* LIGHT BLUE LETTERS WITH A NAVY EDGE (Sean, 23 Dec 2026: "make on both mobile and desktop the tab selector area have light blue inside with navy border", "and make all
-   of the header or bolder navy text now be light blue with a navy outline/border"): in UNC Main every title, box name and tab wears the lettering home's boxes have,
-   and the open tab is a light blue box in a navy border with white letters. Type of 13px and under stays navy: the edge fills it in.
-   The face is Barlow Semi Condensed, bigger, with .05em between the letters ("is there a way to make the lightl blue with navy outline text over white more legible? Like maybe
-   another font, some further size increases", then "do b" of four shown him): in the titles' own narrow face, at .02em, 99 edges in 100 ran into the next letter's.
-   It is the lettering's alone; everything else in the title face stays Barlow Condensed */
+/* THE LETTERING (Sean, 23 Dec 2026: "make on both mobile and desktop the tab selector area have light blue inside with navy border"): in UNC Main every title, box name, tab, white
+   button and page link has one face, Barlow Semi Condensed, bigger than the rest of the title face, which stays Barlow Condensed ("is there a way to make the lightl blue with navy
+   outline text over white more legible? Like maybe another font, some further size increases", then "do b" of four shown him); the open tab is a light blue box in a navy border
+   with white letters. Plain navy since 24 Dec 2026 ("Ok actually just do navy with no blue outline"): for a day they were light blue with a navy edge, and that day he looked at
+   white with a navy edge, a thicker edge, and navy edged in light blue. --lf is their color (light blue on a dark page), --ls the space between a title's letters */
 @layer now {
-  :root[data-scheme="unc-main"] { --lett: "Barlow Semi Condensed", "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(h2, h3, .rollname, .pbinfohd, .pbfull, .tabfold > summary, .mkbamt > span, #hub .hpz b, :is(.segbtn:not(.phfilt):not([aria-pressed="true"]), .mkpill:not([aria-pressed="true"]), .btn:not(.mkdraft):not(.mkpause):not(.mkstep):not(.mkresume):not(.on), .mkpzb, .mkfbtn):not(:disabled), header.top .modes > a) { color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: .05em !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) .svpct .svsecname { fill: var(--uj) !important; stroke: #13294b !important; stroke-width: 2px !important; paint-order: stroke fill !important; font-family: var(--lett) !important; letter-spacing: .05em !important; font-size: 20px !important; }
+  :root[data-scheme="unc-main"] { --lf: #13294b; --ls: 0em; --lett: "Barlow Semi Condensed", "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif; }
+  :root[data-scheme="unc-main"][data-dk] { --lf: var(--uj); }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(h2, h3, .rollname, .pbinfohd, .pbfull, .tabfold > summary, .mkbamt > span, #hub .hpz b, :is(.segbtn:not(.phfilt):not([aria-pressed="true"]), .mkpill:not([aria-pressed="true"]), .btn:not(.mkdraft):not(.mkpause):not(.mkstep):not(.mkresume):not(.on), .mkpzb, .mkfbtn):not(:disabled), header.top .modes > a) { color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; -webkit-text-stroke: 0 !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) .svpct .svsecname { fill: var(--lf) !important; stroke: none !important; font-family: var(--lett) !important; letter-spacing: var(--ls) !important; font-size: 20px !important; }
   /* the white letters on a blue fill: the open tab, a picked button, the year / MLB / Filters bar, a filter's tag, Offer and Draft */
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.btabs .btab, .segbtn[aria-pressed="true"]:not(.phfilt), .mkpill[aria-pressed="true"], #xboard .pgctl :is(button, .pgstat), .pgchiprow .fchip, #mkroom :is(.mkstep, .mkpause, .mkdraft, .mkresume)) { font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: .05em !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.btabs .btab, .segbtn[aria-pressed="true"]:not(.phfilt), .mkpill[aria-pressed="true"], #xboard .pgctl :is(button, .pgstat), .pgchiprow .fchip, #mkroom :is(.mkstep, .mkpause, .mkdraft, .mkresume)) { font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; }
   /* sizes, a phone's then a computer's */
   :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) :is(#hub .hcb h2, .pbinfohd, .sbtitle, .pcthd) { font-size: 24px !important; }
   :root[data-scheme="unc-main"][data-view="mobile"] :is(body, #_#_#_) :is(.rollname, #pitchboard h3) { font-size: 22.5px !important; }
@@ -4834,7 +4767,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes { gap: 8px !important; align-items: center !important; }
   :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes > a { align-self: center !important; height: 32px !important; padding: 0 12px !important; font-size: 18.5px !important; }
   :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes > a:hover { box-shadow: inset 0 0 0 1px #13294b !important; }
-  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) header.top .modes > a[aria-current] { background: var(--uj) !important; box-shadow: inset 0 0 0 1px #13294b !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-scheme="unc-main"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#_._._, header.top .modes > a[aria-current]) { background: var(--uj) !important; box-shadow: inset 0 0 0 1px #13294b !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; -webkit-text-stroke: .12em #13294b !important; paint-order: stroke fill !important; }   /* #_._._ outranks the list above: it had been light blue on light blue for a day */
   /* the phone's bottom bar, and the draft room's: a small plain name under each icon, light blue, the open one navy (white on a dark page); the icons keep their navy edge. The names
      were in the lettering for a day, and ran to both edges of the screen once it got bigger ("go back for the tab font size to the smaller one", "just be light blue text and the
      selected one be navy", then "the left side look" of six shown him, 23 Dec 2026). They're UNC's own Carolina blue, a step deeper than the jersey's, which is too pale this small */
@@ -4850,8 +4783,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) { background: transparent !important; box-shadow: none !important; color: var(--hink) !important; }
   :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) :is(svg, span) { color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; }
   /* the player page's tabs and Settings' */
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#xboard, #modal, #pboard) .btabs .btab { border-color: #13294b !important; color: var(--uj) !important; -webkit-text-fill-color: var(--uj) !important; -webkit-text-stroke: .1em #13294b !important; paint-order: stroke fill !important; }
-  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#xboard, #modal, #pboard) .btabs .btab:is(.on, [aria-selected="true"], [aria-current]) { background: var(--uj) !important; box-shadow: none !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#xboard, #modal, #pboard) .btabs .btab { border-color: #13294b !important; color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; -webkit-text-stroke: 0 !important; paint-order: stroke fill !important; }
+  :root[data-scheme="unc-main"] :is(body, #_#_#_) :is(#xboard, #modal, #pboard) .btabs .btab:is(.on, [aria-selected="true"], [aria-current]) { background: var(--uj) !important; box-shadow: none !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; -webkit-text-stroke: .12em #13294b !important; }
 }
 /* ROOM FOR A LETTER'S EDGE (Sean, 23 Dec 2026, a photo of "James Wood" with the J cut off: "also fix this"): an edge is painted outside the letter, and a J or an x starts right at the
    left of its box, so a box that cuts off what sticks out shaved it. These have a few pixels of room, taken back by the margin: nothing moves */
@@ -4909,7 +4842,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
    nothing has a shadow. A menu or a window over the page still needs an edge, so in the looks without outlines (UNC Alternate, the Jets ones) and in the draft room, whose
    list had only its shadow, it has the thin line too. A new floating thing goes in this list */
 @layer now {
-  :is(:root[data-flat], :root[data-scheme="unc-alt"]) :is(body, #_) :is(.ddmenu, .ddlist, .addlist, #glist, .czlist, .pop, #pop, .phwin, .fxwin, .statpop, .textmodal, .infobody),
+  :is(:root[data-flat], :root[data-scheme="unc-alt"]) :is(body, #_) :is(.ddmenu, .ddlist, .addlist, #glist, .czlist, .pop, #pop, .phwin, .statpop, .textmodal, .infobody),
   body.mkroomon .ddmenu { border: 1px solid var(--uj, var(--flat-ink, #13294b)) !important; }
   :root[data-scheme="unc-main"] body.mkroomon .ddmenu { border-color: var(--uid) !important; }
   /* the room's pop-ups are centered on the screen and the gray behind them covers all of it (its panels' 10px side margins had moved both) */
@@ -4926,6 +4859,28 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 @layer now {
   /* on a phone the bars' second column carries on under the first at the sections' own spacing (it stood 9px further down) */
   :root[data-view="mobile"] #xboard#xboard .pctbox .pctcols > * + * { margin-top: -9px !important; }
-  /* Movers' window: the name beside a build-up's last number doesn't take the black edge of the white number */
-  .fxbuild table.sbt.kbuild td.krk.kexp::after { -webkit-text-stroke: 0 !important; letter-spacing: normal !important; }
+}
+/* PLAYING TIME AND WORKLOAD ACROSS THE TOP OF STATS, 24 Dec 2026 ("put it first thing up top in the stats tab") */
+@layer now {
+  /* the title under the box stands as far from it as from the tabs */
+  :is(:root, :root[data-view="mobile"]) #xboard#xboard > .pbboxrow + .sblock { margin-top: 26px !important; }
+  /* as wide as the page on a computer, so the lines under the five numbers (Spots and Last 15, a pitcher's three) share a row */
+  :root:not([data-view="mobile"]) #xboard#xboard .pbplbd { display: flex !important; flex-wrap: wrap !important; }
+  :root:not([data-view="mobile"]) #xboard#xboard .pbplbd > .plgrid { flex: 1 0 100% !important; }
+  :root:not([data-view="mobile"]) #xboard#xboard .pbplbd > .pllast { flex: 1 1 0 !important; min-width: 0 !important; }
+  :root:not([data-view="mobile"]) #xboard#xboard .pbplbd > .pllast + .pllast { border-left: 1px solid color-mix(in srgb, var(--ink) 14%, transparent) !important; }
+  /* its place held while the season's lineups load */
+  #xboard#xboard .plwait .pbplbd { min-height: 115px !important; }
+  :root[data-view="mobile"] #xboard#xboard .plwait .pbplbd { min-height: 147px !important; }
+}
+/* THE LIST PAGES' BAR, 24 Dec 2026 */
+@layer now {
+  /* it starts on the outer line of the table under it (on a phone it began 3px before it, from the days it ran off the screen's edge), and a phone's
+     Leaders page has it exactly as wide as the table, its buttons sharing the row: with the page's name gone all five fit */
+  :root:not([data-view="mobile"]) #pagertop#pagertop .sbviews.lbviews, :root:not([data-view="mobile"]) #pitchboard#pitchboard .pgrow > .sbviews.lbviews { margin-left: -1px !important; }
+  :root[data-view="mobile"] body #pagertop#pagertop, :root[data-view="mobile"] #pitchboard#pitchboard .pgrow { padding-left: 11px !important; padding-right: 11px !important; }
+  :root[data-view="mobile"] body #pagertop#pagertop > .tbtns, :root[data-view="mobile"] body #pagertop#pagertop .sbviews.lbviews { flex: 1 1 auto !important; }
+  :root[data-view="mobile"] body #pagertop#pagertop .sbviews.lbviews > .sbview { flex: 1 1 auto !important; padding: 0 8px !important; }
+  /* a line of text under a phone's table ends where the table does: Bullpens' "Still unsigned" ran 12px past it */
+  :root[data-view="mobile"] #pitchboard#pitchboard .listpage > p.note { width: auto !important; min-width: 0 !important; }
 }

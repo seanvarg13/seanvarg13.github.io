@@ -21,15 +21,15 @@ const IPHONE = { ...PHONE, viewport: { width: 393, height: 793 } }, STRIP = 34;
 const END = (strip) => {
   const cs = getComputedStyle, shown = (e) => e.getClientRects().length > 0 && cs(e).visibility !== "hidden", one = (q) => [...document.querySelectorAll(q)].find(shown), R = (e) => e.getBoundingClientRect(), doc = document.scrollingElement;
   const over = (e) => { const r = R(e), q = document.elementFromPoint(r.left + r.width / 2, r.top + Math.min(24, r.height / 2)); return !!q && e.contains(q); };   // not covered: his page over the draft room hides the room's own tabs on a computer
-  const win = one(".fxwin"), root = win || one("#xboard.xpop") || one("#mkroom") || document.body, bars = win ? [] : [...document.querySelectorAll(".pbar, #mkroom .mknav")].filter((e) => shown(e) && over(e)).map((e) => R(e).top).filter((y) => y > innerHeight / 2);
-  const foot = win ? R(win).bottom : bars.length ? Math.min(...bars) : innerHeight - strip, bad = [], first = root === document.body ? doc : root;
+  const root = one("#xboard.xpop") || one("#mkroom") || document.body, bars = [...document.querySelectorAll(".pbar, #mkroom .mknav")].filter((e) => shown(e) && over(e)).map((e) => R(e).top).filter((y) => y > innerHeight / 2);
+  const foot = bars.length ? Math.min(...bars) : innerHeight - strip, bad = [], first = root === document.body ? doc : root;
   const folded = (e) => { for (let d = e.closest("details:not([open])"); d; d = d.parentElement.closest("details:not([open])")) if (!(d.firstElementChild && d.firstElementChild.contains(e))) return true; return false; };
   const S = [first, ...root.querySelectorAll("*")].filter((e, i) => !i || (e.scrollHeight > e.clientHeight + 2 && /auto|scroll/.test(cs(e).overflowY) && shown(e))), was = S.map((x) => x.scrollTop);
   for (const x of S) { x.scrollTop = 1e7; const box = x === doc ? root : x; let low = 0, who = "";
     for (const e of box.querySelectorAll("*")) { if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || !shown(e) || folded(e) || e.closest(".pbar, .mknav")) continue; const r = R(e); if (r.width < 3 || r.height < 3 || r.bottom <= low) continue;
       let b = r.bottom, out = false; for (let a = e; a && a !== box && !out; a = a.parentElement) { const q = cs(a); if (q.position === "fixed") out = true; else if (a !== e && q.overflowY !== "visible") { const c = R(a).bottom; if (r.top >= c - 1) out = true; b = Math.min(b, c); } }
       if (!out && b > low) { low = b; who = e.textContent.trim().slice(0, 28); } }
-    if (low > foot + 4) bad.push(`scrolled to the end, "${who}" sits ${Math.round(low - foot)} px under the ${bars.length ? "bottom bar" : win ? "window's edge" : "screen's foot"}`);
+    if (low > foot + 4) bad.push(`scrolled to the end, "${who}" sits ${Math.round(low - foot)} px under the ${bars.length ? "bottom bar" : "screen's foot"}`);
     if (x !== first && x.matches(".sbscroll, .brscroll, .pbscroll, .board-scroll, .mklist") && x.clientHeight < 130 && x.scrollHeight > 4 * x.clientHeight) bad.push(`a table's window is ${x.clientHeight} px tall for ${x.scrollHeight} px of rows`); }
   const X = one(".mkhubx, #xboard.xpop .xpopx"); if (X && (R(X).bottom < 4 || R(X).top > innerHeight)) bad.push("the × scrolled away");
   // a player's page from the top down (22 Dec 2026: in the draft room his 2027 boxes had slid over his tabs, and a gray strip showed under the top bar)
@@ -124,6 +124,9 @@ function minorsId() {
     // a Similar name in the Leaderboard's popup opens him in the popup, the × still there (Sean, 21 Oct 2026: under a last-N-PA window it drew his
     // old-style card under the popup, out of sight; with no window it went to his full page, which has no ×)
     const tabTo = (name) => pg.evaluate((n) => { const b = [...document.querySelectorAll("#xboard .ptabs .btab")].find((x) => x.textContent === n); if (!b) throw new Error("no tab " + n); b.click(); }, name);
+    // Stats starts with his Playing time (a pitcher's Workload), as wide as the season table's title under it
+    const topBox = async (name) => { await until((n) => { const row = document.querySelector("#xboard .ptabs + .pbboxrow"), box = row && row.querySelector(".pbplay"); return !!(box && box.querySelector(".pbinfohd").textContent.startsWith(n) && box.querySelectorAll(".plcell").length === 5 && row.nextElementSibling.matches(".sblock")); }, name, 60000);
+      const off = await pg.evaluate(() => { const [a, b] = ["#xboard .pbplay", "#xboard .sblock .sbhead"].map((q) => document.querySelector(q).getBoundingClientRect()); return Math.max(Math.abs(a.left - b.left), Math.abs(a.right - b.right)); }); if (off > 1.5) throw new Error(`${name} is ${off}px out of line with the season table`); };
     const simTap = async () => { await tabTo("Stats"); await count("#xboard.xpop .simname", 1, 60000);
       const who = await pg.evaluate(() => { const b = document.querySelector("#xboard.xpop .simname"), w = b.textContent.replace(/ '\d\d$/, ""); b.click(); return w; });
       await until((w) => { const n = document.querySelector("#xboard.xpop .pgbname"); return !!(n && n.textContent.startsWith(w) && document.querySelector("#xboard.xpop .xpopx") && document.getElementById("modal").hidden && document.querySelector("#xboard.xpop table.sbt tbody tr")); }, who, 90000); };
@@ -146,8 +149,8 @@ function minorsId() {
       await hash("#leaderboard"); await count("#rows > li.row", 20); await foot("first draw"); await marks();
       // the heat map on the sorted column and no other (Sean, 22 Dec 2026)
       const hot = await pg.evaluate(() => [...document.querySelectorAll("#rows > li.row:nth-child(3) :is(.score, .pct)")].filter((x) => x.style.background || x.classList.contains("softheat")).length); if (hot !== 1) throw new Error(`${hot} heat-mapped columns on the Leaderboard, not 1`);
-      // the filters are a row of buttons, one per page, each opening its own dropdown (25 Oct 2026)
-      await count("#tbtns .sbviews .sbview", 5);
+      // the filters are a row of buttons, one per page, each opening its own dropdown (25 Oct 2026), and nothing else: the list of pages that led it went with Movers (24 Dec 2026)
+      await count("#tbtns .sbviews .sbview", 5); const bar = await pg.$$eval("#tbtns .sbviews .sbview", (a) => a.map((x) => x.textContent.trim()).join(" · ")); if (bar !== "Position · Stats · Splits · Dates · Table format") throw new Error("the Leaders bar reads " + bar);
       for (const k of ["positions", "stats", "dates"]) { await pg.evaluate((p) => document.querySelector('#tbtns [data-panel="' + p + '"]').click(), k); await until(() => !document.getElementById("pop").hidden); await foot(k + " panel"); }
       await pg.evaluate(() => document.querySelector('#tbtns [data-panel="dates"]').click()); await until(() => document.getElementById("pop").hidden);
       if (await pg.$("#pagerbot .pbtn[title='Next page']:not([disabled])")) { await pg.evaluate(() => document.querySelector("#pagerbot .pbtn[title='Next page']").click()); await until(() => { const c = document.querySelector("#pagerbot [aria-current]"); return c && c.textContent === "2"; }); } });
@@ -168,53 +171,36 @@ function minorsId() {
         await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); await prefs({ pos: "ALL", lbDs: null }); });
       await step("a player popup", async () => { await pg.reload({ waitUntil: "load" }); await hash("#leaderboard"); await count("#rows > li.row", 20);
         await pg.evaluate(() => document.querySelector("#rows > li.row .name, #rows > li.row .who").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
-        // Overview (Bio and Playing time), Projections, Stats (the season table with the percentile bars under it), and a page opens on Stats (24 Dec 2026)
-        await count("#xboard.xpop .pctbox .svpct", 1, 60000); const row = await pg.$$eval("#xboard .ptabs .btab", (a) => a.map((x) => (x.classList.contains("on") ? "*" : "") + x.textContent).slice(0, 3).join(" ")); if (row !== "Overview Projections *Stats") throw new Error("his tabs start " + row);
-        if (await pg.$("#xboard.xpop :is(.pbinfo, .fgproj)")) throw new Error("Bio or the projections on Stats");
-        await tabTo("Overview"); await count("#xboard.xpop .pbinfo", 2, 60000); if (await pg.$("#xboard.xpop table.sbt")) throw new Error("a table on Overview");
+        // Bio, Projections, Stats (his Playing time or Workload, the season table, the percentile bars), and a page opens on Stats (24 Dec 2026)
+        await count("#xboard.xpop .pctbox .svpct", 1, 60000); const row = await pg.$$eval("#xboard .ptabs .btab", (a) => a.map((x) => (x.classList.contains("on") ? "*" : "") + x.textContent).slice(0, 3).join(" ")); if (row !== "Bio Projections *Stats") throw new Error("his tabs start " + row);
+        if (await pg.$("#xboard.xpop :is(.pbinfo:not(.pbplay), .fgproj)")) throw new Error("Bio or the projections on Stats"); await topBox("Playing time");
+        await tabTo("Bio"); await count("#xboard.xpop .pbinfobd", 1, 60000); if (await pg.$("#xboard.xpop :is(table.sbt, .pbplay)")) throw new Error("more than his bio on Bio");
         await tabTo("Projections"); await count("#xboard.xpop .fgproj", 1, 60000); if (await pg.$("#xboard.xpop :is(.pbinfo, .pctbox)")) throw new Error("more than the projections on their tab");
         await clickAll("#xboard .btabs .btab", "tab"); await tabTo("Stats"); await count("#xboard.xpop table.sbt tbody tr", 1, 60000); await foot("Stats");
         await simTap(); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); });
     }
-    // the Leaders bar (29 Oct 2026): the board draws the Leaderboard's bar with the page picker first; a pick (Role → SP) marks its button and
-    // narrows the rows; the picker's list moves between the three pages
-    // a season's first week has no Movers yet (nobody has the plate appearances), and the page says so (22 Dec 2026)
-    const WAITING = () => /Movers starts once/.test((document.querySelector("#pitchboard .flawpage") || {}).innerText || "");
-    if (!QUICK) await step("movers", async () => { await hash("#movers"); await until(() => document.querySelectorAll(".flawpage table tbody tr").length > 0 || /Movers starts once/.test((document.querySelector("#pitchboard .flawpage") || {}).innerText || ""), null, 120000);
-      if (await pg.evaluate(WAITING)) return;
-      await pg.evaluate(() => document.querySelector(".flawpage table tbody tr .pbname").click()); await count(".fxwin", 1);
-      await pg.evaluate(() => { window.dispatchEvent(new Event("hashchange")); if (!document.querySelector(".fxwin")) throw new Error("a redraw closed the window over Movers"); }); await foot("Movers' window");   // (22 Dec 2026)
-      // his name in the flaw popup opens his page as the Leaderboard's popup over Movers, the flaw popup gone (23 Oct 2026)
-      await pg.evaluate(() => document.querySelector(".fxwin .fxname").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
-      await until(() => !document.querySelector(".fxwin") && !!document.querySelector("#xboard.xpop .xpopx")); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop"));
-      // the pitchers and a position through the bar's Position button (23 Oct 2026; the Leaders bar since 29 Oct), then back, so the next run starts where this one did; a pitcher's row opens the popup too
-      await until(() => document.querySelector("#pitchboard .pgrow .lbviews .pgpick .pgcur")?.textContent.trim() === "Movers");
-      for (const sd of ["All pitchers", "SS", "All hitters"]) { await pg.evaluate((t) => { document.querySelector('#pitchboard .lbviews .sbview[data-pick="pos"]').click(); [...document.querySelectorAll(".ddmenu .ddi")].find((x) => x.textContent === t).click(); }, sd);
-        await until((t) => document.querySelector('#pitchboard .lbviews .sbview[data-pick="pos"]')?.getAttribute("aria-label") === "Position: " + t && (document.querySelectorAll(".flawpage table tbody tr").length > 0 || (t === "SS" && /No SS with an elite base/.test(document.querySelector("#pitchboard .flawpage").innerText))), sd, 120000);
-        if (sd === "All pitchers") { await pg.evaluate(() => document.querySelector(".flawpage table tbody tr .pbname").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
-          await until(() => location.hash === "#movers" && !document.querySelector("#xboard .pbback")); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); } } });
+    // a link to a page that's gone lands on one that isn't: Movers (24 Dec 2026), the Pitching+ board and Recent on the Leaderboard, Rankings on the Mock draft
+    if (!QUICK) await step("old links", async () => { for (const [h, m] of [["#movers", "leaderboard"], ["#flaws", "leaderboard"], ["#pitches", "leaderboard"], ["#trending", "leaderboard"], ["#rankings", "mock"]]) { await hash("#settings"); await until(() => document.body.dataset.mode === "settings"); await hash(h);
+      await until((x) => document.body.dataset.mode === x, m, 15000); if (m === "leaderboard") await count("#rows > li.row", 20, 60000); }
+      if (await pg.$('a[href="#movers"], a[href="#flaws"]')) throw new Error("a link to Movers"); });
     // Bullpens (28 Oct 2026): the overview's 30 teams, one team's pen through the Team pill, a name's popup, back to every team
     if (!QUICK) await step("bullpens", async () => { await hash("#bullpens"); await count(".bppage table tbody tr", 20, 120000);
-      await until(() => document.querySelector("#pitchboard .pgrow .lbviews .pgpick .pgcur")?.textContent.trim() === "Bullpens");   // the Fantasy pages' bar (29 Oct 2026)
+      await until(() => document.querySelector("#pitchboard .pgrow .lbviews .pgpick .pgcur")?.textContent.trim() === "Bullpens");   // Depth charts' bar, its pages as a list first
       for (const [tm, n] of [["NYY", 5], ["All teams", 20]]) { await pg.evaluate((t) => { document.querySelector('#pitchboard .lbviews .sbview[data-pick="team"]').click(); [...document.querySelectorAll(".ddmenu .ddi")].find((x) => x.textContent.startsWith(t)).click(); }, tm);
         await until(([t, k]) => document.querySelector('#pitchboard .lbviews .sbview[data-pick="team"]')?.getAttribute("aria-label") === "Team: " + t && document.querySelectorAll(".bppage table tbody tr").length >= k, [tm === "All teams" ? "All teams" : tm, n], 60000);
         if (tm === "NYY") { await pg.evaluate(() => document.querySelector(".bppage table tbody tr .pbname").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
           await until(() => location.hash === "#bullpens" && !!document.querySelector("#xboard.xpop .xpopx")); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); } } });
-    await step("phone bar", async () => {   // the bottom bar on a phone (29 Oct 2026): Home · Leaders · Fantasy · League · Settings since 11 Nov 2026; three tabs on 30 Oct (Search and Settings moved to the top bar) — Leaders and Fantasy plain links to the page last open in their group, no sheets — and the search from the bar; hidden on a desktop
+    await step("phone bar", async () => {   // the bottom bar on a phone (29 Oct 2026): Home · Leaders · Fantasy · League · Settings since 11 Nov 2026; three tabs on 30 Oct (Search and Settings moved to the top bar) — every tab a plain link, no sheets — and the search from the bar; hidden on a desktop
       const shown = await pg.evaluate(() => { const b = document.querySelector(".pbar"); return b ? getComputedStyle(b).display !== "none" : null; });
       if (shown === null) throw new Error("no .pbar");
       if (name.startsWith("phone")) { if (!shown) throw new Error("the phone bar is hidden");
         const wide = await pg.evaluate(() => [...document.querySelectorAll(".pbar > a")].filter((a) => { const r = document.createRange(); r.selectNodeContents(a.querySelector("span") || a); return r.getBoundingClientRect().width > a.getBoundingClientRect().width; }).map((a) => a.textContent.trim()));
         if (wide.length) throw new Error("a tab's name is wider than its tab: " + wide.join(", "));
         await until(() => document.querySelectorAll(".pbar > a, .pbar > button").length === 5 && document.querySelectorAll(".pbar > a[data-mode]").length === 5 && !document.querySelector('.pbar > a[href="#league"]') && !document.querySelector(".pbarsheet") && document.querySelector(".phtop .phthru") && getComputedStyle(document.querySelector("#gsearch")).display === "none" && document.querySelector('.pbar > a[href="#settings"]') && document.querySelector('.phtop .psbtn') && document.querySelector('.pbar > a[data-mode="home"] svg') && document.querySelector("header.top").offsetHeight <= 90);   // 14 Nov 2026: no top bar, League inside Fantasy, Search the fourth tab
-        // the Leaders tab goes to the Leaders page last open (the steps above left the board or Movers) and lights; once the bar's picker has moved
-        // to the Leaderboard, the tab remembers that instead; the Fantasy tab the same for its five pages
         const lh = await pg.evaluate(() => document.querySelector('.pbar > a[data-mode="leaderboard"]').getAttribute("href"));
-        if (!/^#(leaderboard|pitches|movers)$/.test(lh)) throw new Error("the Leaders tab links to " + lh);
+        if (lh !== "#leaderboard") throw new Error("the Leaders tab links to " + lh);
         await pg.evaluate(() => document.querySelector('.pbar > a[data-mode="leaderboard"]').click());
-        await until((h) => location.hash === h && document.querySelector('.pbar > a[data-mode="leaderboard"]').getAttribute("aria-current") === "page" && !document.querySelector('.pbar > a[data-mode="draftmode"]').hasAttribute("aria-current"), lh);
-        await pg.evaluate(() => { [...document.querySelectorAll(".sbviews.lbviews .pgpick")].find((x) => x.getClientRects().length).click(); [...document.querySelectorAll(".ddmenu .ddi")].find((x) => x.textContent === "Leaderboard").click(); });
-        await until(() => location.hash === "#leaderboard" && document.querySelector('.pbar > a[data-mode="leaderboard"]').getAttribute("href") === "#leaderboard"); await count("#rows > li.row", 20, 60000);
+        await until((h) => location.hash === h && document.querySelector('.pbar > a[data-mode="leaderboard"]').getAttribute("aria-current") === "page" && !document.querySelector('.pbar > a[data-mode="draftmode"]').hasAttribute("aria-current"), lh); await count("#rows > li.row", 20, 60000);
         await pg.evaluate(() => document.querySelector('.pbar > a[data-mode="home"]').click()); await until(() => location.hash === "#home" && document.querySelector('.pbar > a[data-mode="home"]').getAttribute("aria-current") === "page");
         const fh = await pg.evaluate(() => document.querySelector('.pbar > a[data-mode="draftmode"]').getAttribute("href"));
         if (fh !== "#mock") throw new Error("the Fantasy tab links to " + fh);
@@ -229,20 +215,22 @@ function minorsId() {
       else { if (shown) throw new Error("the phone bar shows on a desktop");
         await until(() => getComputedStyle(document.querySelector("header.top")).display !== "none" && getComputedStyle(document.querySelector(".pscancel")).display === "none"); } });
     if (!QUICK) {
-      // the bar in one spot (29 Oct 2026): on every Leaders and Fantasy page the bar's left edge and top are the same pixels, its picker as wide
-      // within a group, and the Leaderboard's, the board's and Movers' table frames share their four edges
+      // the bar in one spot (29 Oct 2026): on the Leaderboard and Depth charts' three pages it starts at the same height, on the outer line of the table under it (24 Dec 2026), the tables
+      // sharing their sides; a phone's Leaders page has it as wide as the table with nothing to swipe to, and the list of Depth charts' pages keeps its width from one to the next
       await step("the bar in one spot", async () => {
         const G = {};
-        for (const [h, ready, fr] of [["#leaderboard", () => document.querySelectorAll("#rows > li.row").length > 20, "#bscroll"],                                        ["#movers", () => document.querySelectorAll("#pitchboard .flawpage table tbody tr").length > 0 || /Movers starts once/.test((document.querySelector("#pitchboard .flawpage") || {}).innerText || ""), "#pitchboard .flawpage > .pbscroll"], 
-                                       ["#bullpens", () => document.querySelectorAll(".bppage table tbody tr").length > 20]/* the Mock draft's home has no bar since 17 Dec 2026; the Fantasy pages are off the site */]) {
+        for (const [h, ready] of [["#leaderboard", () => document.querySelectorAll("#rows > li.row").length > 20], ["#bullpens", () => document.querySelectorAll(".bppage table tbody tr").length > 20],
+                                  ["#depth/lin", () => document.querySelectorAll(".depthpage table tbody tr").length > 5], ["#depth/rot", () => document.querySelectorAll(".depthpage table tbody tr").length > 5]]) {
           await hash(h); await until(ready, undefined, 120000); await pg.waitForTimeout(300);
-          const g = await pg.evaluate((sel) => { const vis = (q) => [...document.querySelectorAll(q)].find((e) => e.getClientRects().length), R = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); };
-            const b = vis(".sbviews.lbviews"), p = b && b.querySelector(".pgpick"), f = sel ? vis(sel) : null; return { bar: b ? R(b) : null, pick: p ? R(p) : null, frame: f ? R(f) : null }; }, fr || null);
-          if (!g.bar || !g.pick) throw new Error(h + ": no bar"); if (fr && !g.frame && !(await pg.evaluate(WAITING))) throw new Error(h + ": no frame"); G[h] = g; }
-        const near = (a, b, n = 1, foot = n) => a.every((v, i) => Math.abs(v - b[i]) <= (i === 3 ? foot : n))   /* the foot may differ: the Leaderboard's 25-row page hugs its rows on a tall screen (14 Nov 2026) */, ref = G["#leaderboard"], grp = (h) => (/^#(leaderboard|pitches|movers)$/.test(h) ? "#leaderboard" : "#bullpens");
-        for (const h in G) { if (!near(G[h].bar.slice(0, 2), ref.bar.slice(0, 2))) throw new Error(`the bar moves: ${h} at ${G[h].bar.slice(0, 2)} vs ${ref.bar.slice(0, 2)}`);
-          const q = G[grp(h)].pick; if (!near(G[h].pick.slice(0, 2), q.slice(0, 2)) || Math.abs(G[h].pick[2] - G[h].pick[0] - (q[2] - q[0])) > 1) throw new Error(`the picker moves: ${h} ${G[h].pick} vs ${q}`);
-          if (G[h].frame && !near(G[h].frame, ref.frame, 10, 12)) throw new Error(`the frame differs: ${h} ${G[h].frame} vs ${ref.frame}`); } });
+          const g = await pg.evaluate(() => { const vis = (q) => [...document.querySelectorAll(q)].find((e) => e.getClientRects().length), R = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+            const b = vis(".sbviews.lbviews"), p = b && b.querySelector(".pgpick"), f = vis("#bscroll, .listpage > :is(.pbscroll, .sbscroll)"); return { bar: b ? R(b) : null, swipe: b ? b.scrollWidth - b.clientWidth : 0, pick: p ? R(p) : null, frame: f ? R(f) : null }; });
+          if (!g.bar) throw new Error(h + ": no bar"); if (!g.frame) throw new Error(h + ": no table"); if (!g.pick !== (h === "#leaderboard")) throw new Error(h + (g.pick ? ": a list of pages in the bar" : ": no list of pages in the bar")); G[h] = g; }
+        const off = (a, b, n = 1) => Math.abs(a - b) > n, ref = G["#leaderboard"], pk = G["#bullpens"].pick;
+        for (const h in G) { const g = G[h]; if (off(g.bar[1], ref.bar[1]) || off(g.bar[0], ref.bar[0])) throw new Error(`the bar moves: ${h} at ${g.bar.slice(0, 2)} vs ${ref.bar.slice(0, 2)}`);
+          if (off(g.bar[0], g.frame[0] - 1, 0.6)) throw new Error(`${h}: the bar starts at ${g.bar[0]}, the table's line is at ${g.frame[0] - 1}`);
+          if (off(g.frame[0], ref.frame[0]) || off(g.frame[2], ref.frame[2])) throw new Error(`the table's sides differ: ${h} ${g.frame} vs ${ref.frame}`);
+          if (g.pick && (off(g.pick[0], pk[0]) || off(g.pick[2] - g.pick[0], pk[2] - pk[0]))) throw new Error(`the list of pages moves: ${h} ${g.pick} vs ${pk}`); }
+        if (name === "phone" && (ref.swipe > 1 || off(ref.bar[2], ref.frame[2] + 1, 0.6))) throw new Error(`the Leaders bar ends at ${ref.bar[2]} (${ref.swipe} px to swipe), its table at ${ref.frame[2] + 1}`); });
       // the Mock draft (29 Oct 2026): the bar's picker says the page; Start draft opens the room as a popup; its × leaves it (the draft pauses) and
       // the page offers Enter the draft room; Enter reopens it; Escape leaves again; the draft is cleared so the next run starts clean
       await step("mock draft", async () => { await hash("#mock"); await until(() => !!document.querySelector("#pitchboard .mkset .mkgo"), null, 90000);
@@ -316,10 +304,14 @@ function minorsId() {
       // the year list opened while his files are still landing stays open (22 Dec 2026: every late file's redraw took it down)
       await pg.evaluate(() => [...document.querySelectorAll("#xboard .pgctl *")].filter((x) => /^20\d\d/.test(x.textContent.trim())).pop().click()); await count(".ddmenu", 1); await pg.waitForTimeout(1500);
       if (!(await pg.evaluate(() => !!document.querySelector(".ddmenu")))) throw new Error("a redraw closed the year list"); await pg.keyboard.press("Escape"); await until(() => !document.querySelector(".ddmenu"));
-      await clickAll("#xboard .btabs .btab", "tab"); await tabTo("Splits"); await count("#xboard .vsptbox table tbody tr", 5);   // vs Pitch type is part of Splits (24 Dec 2026)
+      await clickAll("#xboard .btabs .btab", "tab"); await tabTo("Splits"); await count("#xboard .splitsbox table tbody tr", 3);
+      // what a split shows is one bar, By pitch the last of its choices (24 Dec 2026), and the bar stays put from one to the next
+      const kinds = "#xboard .splitsbox > .sbviews:not(.spby) .sbview", sp = await pg.$$eval(kinds, (a) => a.map((x) => x.textContent.trim()).join(" · ")); if (sp !== "Standard · Fantasy · Raw · By pitch") throw new Error("the Splits bar reads " + sp);
+      const at = () => pg.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.top + scrollY; }, kinds), y0 = await at();
+      for (const [i, q] of [[3, ".vsptbox"], [0, ".splitsbox:not(.vsptbox)"]]) { await pg.evaluate(([k, n]) => document.querySelectorAll(k)[n].click(), [kinds, i]); await count(`#xboard ${q} table tbody tr`, i ? 5 : 3); const y = await at(); if (Math.abs(y - y0) > 0.6) throw new Error(`the Splits bar moves ${y - y0} px`); await foot(i ? "By pitch" : "Splits"); }
       await tabTo("Stats"); await count("table.sbt tbody tr", 5);   // every tab, then back to Stats
       if (!QUICK) { await count(".sbviews .sbview", 5); await clickAll(".sbviews .sbview"); } });   // the five tables, a row of buttons on both layouts again (25 Oct 2026)
-    await step("pitcher page", async () => { await hash("#player/694973"); await count("table.sbt tbody tr", 2, 60000); await clickAll("#xboard .btabs .btab", "tab");
+    await step("pitcher page", async () => { await hash("#player/694973"); await count("table.sbt tbody tr", 2, 60000); await topBox("Workload"); await clickAll("#xboard .btabs .btab", "tab");
       // Raw / Stuff in the header's control row (2 Nov 2026): Stuff, then back to Raw
       await count("#xboard .pgctl .pgcell", 4);
       for (const k of ["Stuff", "Raw"]) { await pg.evaluate(() => document.querySelector("#xboard .pgctl .pgside").click()); await pg.waitForTimeout(300);

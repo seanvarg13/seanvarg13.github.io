@@ -498,10 +498,10 @@ off a list has the list dimmed. Both are built by `playerView()`; top to bottom:
 - **The title** (`pageTitle()`), in the plate and pinned with it: "**2026 MLB Percentiles**", bold, in the name's ink.
   The year and the level are the season pickers for the whole page (`titleSelect()`): each is a word over a dotted
   rule.
-- **Mix wOBA** (`mixw`, the last bar under Batted-Ball Distribution; Sean, 26 Sep 2026) — what a hitter's batted-ball
+- **Mix xwOBA** (`mixw`, under Batted-Ball Distribution; Sean, 26 Sep 2026; called Mix wOBA until 24 Dec, and still that on a pitcher's Raw side, where Mix xwOBA is the Stuff side's) — what a hitter's batted-ball
   distribution alone is worth, **per ball in play**. Every typed ball in play (bunts out) takes the dataset's average
   wOBA for its bucket — ground ball, popup, and line drives and fly balls each pulled / straightaway / the other way
-  (`PULL_LINE`); an air ball with no direction takes its type's average — and Mix wOBA is the average over his. Ground
+  (`PULL_LINE`); an air ball with no direction takes its type's average — and Mix xwOBA is the average over his. Ground
   balls stay one bucket: split by direction they barely moved it and mostly measured handedness and speed. Walks and strikeouts
   don't enter it (Sean). `consts.mix = {lg: the league's average ball, v: the buckets}` from `pitch_flags()`; day rows
   carry `mixsum` / `mixn`, so windows and splits re-derive it. About .365 is average; this season a pulled fly ball is
@@ -550,12 +550,12 @@ off a list has the list dimmed. Both are built by `playerView()`; top to bottom:
     (a stint under a level file's 20-batter floor has no rates; GB% / PU% follow the same rule by batters faced); Rookie ball and short-season A have no
     translation. GB% / Popup% come from career.js / minors.js (appended to each line by `build_career.py`), else from
     the season's own file when it's loaded.
-  - **Mix** (hitters, `renderMixTab`): his Mix wOBA taken apart (the bottom line is `m.mixw` and its pool percentile, the
+  - **Mix** (hitters, `renderMixTab`): his Mix xwOBA taken apart (the bottom line is `m.mixw` and its pool percentile, the
     very numbers on the Batted-Ball Distribution bar). One row per bucket, dearest first — line drives and
     fly balls each pulled / center / oppo, ground balls, popups (and air balls with no direction when he has any) — each with a percentile bar for his share of it among the season's qualifiers
     (a bucket worth more than the league's average ball counts higher-is-better, the rest lower-is-better), the share,
     and the league's wOBA on it on a heat chip from the cheapest (blue) to the dearest (red). Below a rule,
-    **Mix wOBA**: those values weighted by his shares, his average ball in play by where and how he hits it, with its
+    **Mix xwOBA**: those values weighted by his shares, his average ball in play by where and how he hits it, with its
     percentile bar and a chip coloured by that percentile. Counts come from `ctx.mix` (a season) or the
     `mx*` day fields (a window or split), in `build_data.MIX_COLS` order.
   - **Fantasy** (`renderFantasyTab`): his points under a saved scoring preset — the picker lists the fantasy page's
@@ -1046,50 +1046,6 @@ The hitter card has an **xSLG** tab after xwOBA. It builds from the league's pie
 SLG, and under it his SLG and xSLG by season. The Leaderboard's xSLG column, the card's xSLG bar and Fantasy's expected total bases all read
 the new number.
 
-### The Movers page, one side at a time (23 Oct 2026)
-
-The Movers page shows one list at a time under a **Hitters | Pitchers** switch at the top of the page (on a phone it spans the width). The
-two tables used to share the page's height, so on a phone the hitters' table was its header alone. Now the list shown takes the whole page
-and scrolls inside it.
-
-- **Hitters**: elite hitters whose one weak piece has moved, by the xwOBA the move adds if it held all year (or Most credible). The window pill
-  has every window, the last-N-PA ones included.
-- **Pitchers**: his nERA over the window against his season before it, by how far it fell (see below). A pitcher has no PA window, so his
-  list offers the day windows and This season vs last; a PA window picked on the hitters' side reads 30 days here.
-
-The window is shared between the two sides, and the page remembers the side you were on. The count sits beside the pills ("32 hitters ·
-106 elite with a flaw", "133 of 260 pitchers with nERA down"). The explanation is folded under the table behind **More about these numbers**. Home's
-Movers card has **Hitters →** and **Pitchers →** links that open the page on that side and on its 30 days.
-
-On a phone the pages are a bar along the foot of the screen since 29 Oct 2026 (the section at the end); before that the ☰ Menu laid its six pages out three across and two down (Home · Leaders · Pitching+ over Movers · Fantasy ▾ · Settings),
-so it takes less of the screen.
-
-### Pitchers on Movers by nERA (23 Oct 2026)
-
-The pitchers' side of Movers ranks pitchers by how much their **nERA** fell over the window against their season before it. Pitching+ is
-no longer on the page or on home's Movers card. **Since 29 Oct 2026 the pitchers' side works the hitters' way**: nERA is built from four
-pieces — K%, BB%, GB% and Popup% (the shares of his balls in play; the air balls are what's left) — and each is re-read over the window
-(the last 30 days by default, 10+ innings there; the full season needs 40). **If it held** is his season nERA rebuilt with only that piece at
-the window's value — a strikeout or a walk in place of a ball in play, a ground ball or a popup in place of an air ball — and the **Stat**
-column is whichever piece lowers it most (by at least 0.15 runs); the list is ordered by that Δ, or by Δ × Credible. **Credible** is how much
-of the move is likely real: the stat's reliability at the window's batters faced (K% settles in about 140 batters faced, GB% 110, BB% and
-Popup% about 260), raised when last season's value already sat past the middle of the move and lowered when it sat on the far side. "This
-season vs last" does the same with last season's full line as the base. Home's Movers card shows the top four the same way (Move, nERA,
-If held, Δ). A name opens his page on that window's Game Logs.
-
-- **Columns**: nERA before, over the window (coloured among the season's 100+ IP pitchers) and the change, then K-BB% and fastball velocity
-  before and over the window, so you can see whether the drop came from strikeouts and walks or from contact. Then his innings in the window
-  and **Credible**.
-- **Credible** is how much of the move is likely real. nERA settles at about 220 batters faced (odd and even outings split within each
-  season, 2024-26), so a reliever's 30 days (~45 batters) is about a sixth real and a starter's (~130) about a third. Last season's nERA counts
-  as a witness the way it does for hitters: it raises the number if it was already near the new level, and lowers it if it was on the far side.
-- **Order** is shared with the hitters' side: **Biggest nERA drop**, or **Most credible** (the drop × its credibility).
-- **Minimums**: 10 innings in a 30-day window (scaled with the window, 5-25) and 20 before it. This season vs last needs 20 innings in each.
-- **A name** opens his page on that window's dates, at his Game Logs, so the outings that moved it are right there (the band's In Split row
-  shows the window's line against the season's).
-
-Home's card shows the top four: K-BB% before → now, nERA before and now, and the change.
-
 ### The player page's tabs (23 Oct 2026)
 
 Below the percentile bars and Similar, the area with the tabs is white again, as the rest of the page is. The tab buttons carry the
@@ -1113,19 +1069,6 @@ the card's dates and splits.
 
 It's the better power read: first-half xISO calls second-half ISO at r .59 (his own ISO .53, xHR/FB .52), next season's at .67 (.63), and it
 settles in about half the plate appearances ISO needs. The xHR/FB tab is unchanged.
-
-### Movers: position up top (23 Oct 2026)
-
-The Movers page has one row up top: **Position ▾** (all hitters or one position, all pitchers, starters or relievers), the window and the
-order. A hitter's position is his fantasy eligibility, as on the Leaderboard. On a phone the three pills fit one line and the count moves next
-to the title, so the table starts about where the Leaderboard's does and runs to the bottom of the screen; on a desktop the table is as wide as
-the Leaderboard's. The explanation is behind **About** (or **More about these numbers**) at the right of the title.
-
-### Movers opens players as a popup (23 Oct 2026)
-
-On Movers, a pitcher's name, or a hitter's name in his bars window, opens the player as a popup over the page, the same way the Leaderboard
-does. There's a **×** in the top-right corner, with any date window as a chip beside it and Filters / Raw under it, in place of "‹ Back to
-movers". Closing it (the ×, a tap outside it on a desktop, or Escape) puts Movers back exactly where you were.
 
 ### The xISO tab (23 Oct 2026)
 
@@ -1236,7 +1179,7 @@ A pitcher's page has a **Workload** tab: his fastballs' velocity by month (and o
 and innings — how often he went six innings or threw 100 pitches, and his last ten starts with their days of rest — a reliever's outings over the
 last 7 / 14 / 30 days and his back-to-back days, and his innings against last season's and his MLB career high (a chip marks a 30-inning jump).
 It opens with the **arsenal alerts**: his last 30 game days against the season before them — a new pitch, one dropped, a pitch's usage moved 10+
-points, his primary fastball a mile an hour faster or slower. The same alerts are chips in the Movers page's pitchers table on a desktop.
+points, his primary fastball a mile an hour faster or slower.
 Rebuilt with each morning's build (`hist/alerts.js`).
 
 ### Year over year (28 Oct 2026)
@@ -1250,7 +1193,7 @@ last season over this one and the change, headed by what moved: velocity, the gr
 
 ### vs Pitch type (28 Oct 2026)
 
-A hitter's **Splits** tab ends with **vs Pitch type** (a tab of its own until 24 Dec 2026): a row for fastballs 95+ (four-seamers, sinkers and cutters at 95 mph or
+A hitter's **Splits** tab has **By pitch** beside Standard, Fantasy and Raw (a tab of its own, vs Pitch type, until 24 Dec 2026): a row for fastballs 95+ (four-seamers, sinkers and cutters at 95 mph or
 more), fastballs under 95, breaking balls and offspeed — the pitches he saw and their share, his swings and Whiff%, the plate appearances that
 ended on one with his wOBA and the batted-ball model's xwOBA, and that xwOBA against his on every pitch in points (what the group costs him or
 gives him). Whiff%, wOBA and xwOBA are coloured by his percentile among the qualified hitters on the same rate; All pitches is his total and the
@@ -1292,25 +1235,21 @@ through it blurred and lightened, with a white rim along its top edge and a soft
 filled icon over a word each, in the colour scheme's ink (navy on Titans, green on Jets). The page you are on sits in a whiter glass capsule with its
 icon and word in the scheme's accent blue, the way the App Store tints its selected tab. The foot of the screen behind the pill dims and blurs as the
 App Store's does, so content scrolling under the bar fades out beneath it. Leaders and Fantasy each open a glass menu centred over their tab:
-Leaders' has the Leaderboard, Pitching+ and Movers (one tab for the three since 29 Oct 2026), Fantasy's its five pages (Rankings, Fantasy
+Leaders' has the Leaderboard and Pitching+, Fantasy's its five pages (Rankings, Fantasy
 leaderboard, Bullpens, Mock draft, Scoring settings); a pick, a tap elsewhere, a page change or opening the other menu closes it, and the Leaders tab
-stays lit on any of its three pages. Dark mode is the same bar in dark glass with white icons. Everything that used to stop above the iPhone's home bar (the list cards, the popup, the player page's
+stays lit on either of its pages. Dark mode is the same bar in dark glass with white icons. Everything that used to stop above the iPhone's home bar (the list cards, the popup, the player page's
 tab strip, the Filters dropdown) stops above the pill instead. The desktop header is unchanged.
 
 Search is the bar's last tab (29 Oct 2026). A phone has no header at all until you tap it: the search box then opens over the top of the page
 with Cancel beside it and the matches as a list under it, the keyboard up, and only the Search tab is lit while it is open; a pick, Cancel, the tab
 again or a tap on the sheet closes it. So every page starts at the top of the screen on a phone. The desktop keeps its header and its search box.
 
-### One Leaders bar (29 Oct 2026)
+### The Leaders bar (29 Oct 2026; a plain bar since 24 Dec 2026)
 
-The Leaderboard, the Pitching+ board and Movers now share one bar up top. Its first button names the page you are on — **Leaderboard ▾**,
-**Pitching+ ▾** or **Movers ▾** — and opens the other two; after it come the page's own buttons: the Leaderboard's Position · Stats · Splits ·
-Dates · Table format, the board's Pitch · Throws · Role · Minimum · Colour (and Games in spring), Movers' Position · Window · Order. Each opens
-its choices right under itself, and a button with something in effect carries a red dot. The line under the bar says what is listed and what
-the table is sorted by ("1991 pitches · 2026 · 100+ pitches · SP — by Pitching+"; "32 hitters · last 30 days — by Δ xwOBA if it held"), with
-"More about these numbers" at its right where a page has an explanation. On a phone the bar is centred and, when its buttons don't all fit,
-slides sideways inside itself; the three pages' tables sit in the same framed box in the same place, so switching between them moves nothing.
-The board's pills and its phone Filters panel, and Movers' pills and heading, are gone.
+The Leaderboard's bar up top is its five buttons: Position · Stats · Splits · Dates · Table format. Each opens its choices right under itself, and
+a button with something in effect carries a dot. The line under the bar says what is listed and what the table is sorted by, with "More about
+these numbers" at its right. On a phone the bar is as wide as the table. It used to start with the page's name, **Leaderboard ▾**, which opened
+the pages beside it; those are gone. Depth charts' pages (Bullpens, Lineups, Rotations) still have that first button.
 
 ### The Fantasy pages share the bar; the draft room is a popup (29 Oct 2026)
 
@@ -1318,13 +1257,15 @@ The Fantasy pages have the same bar up top: its first button names the page — 
 **Mock draft ▾**, **Scoring settings ▾** — and opens the other four. After it come the page's options: Rankings' Filters; the Fantasy
 leaderboard's Position (hitters' positions and pitchers' roles), Scoring, Season, Window (the full season or recent games) and Filters (the
 dates, hand, home / away, the name search and the minimum fold out under the bar); Bullpens' Team, Window and Order, with the count line under
-the bar as on Movers. On the Mock draft page the bar carries **Enter the draft room** once a draft exists: the room itself is a window over the
+the bar. On the Mock draft page the bar carries **Enter the draft room** once a draft exists: the room itself is a window over the
 page — the whole screen on a phone — with a × in its corner, and the page under it says where the draft stands (round and pick, or players sold)
 with Enter the draft room and End this draft. Starting a draft opens the room; leaving it (the ×, a tap outside it, Escape, or another page)
 pauses the draft, and the room reopens on its Resume button. The old page pill, the Season | Recent switch, the pills and the page headings
 are gone.
 
 ### The playing-time block on the player page (29 Oct 2026)
+
+**Since 24 Dec 2026 it is a box at the top of the Stats tab**, a pitcher's Workload in the same place; the first tab is his Bio alone.
 
 The line under a hitter's Summary that said where he bats and how much he plays is a block in the Summary's own dress now: labels over
 numbers — **Bats** (his usual slot, with the share of his starts there and his next slots under it), **Starts** (the share of his roster games
@@ -1335,12 +1276,12 @@ slot he started in, – on the roster without starting, × off the active roster
 ### The bar in one spot; the bottom bar's dropdowns gone; the Leaders tables one size (29 Oct 2026)
 
 On a phone the bottom bar's **Leaders** and **Fantasy** tabs no longer open a menu: each takes you straight to the page you last had open in its
-group — the Leaderboard, Pitching+ or Movers; Rankings, the Fantasy leaderboard, Bullpens, the Mock draft or Scoring settings — and the bar at
+group — the Leaderboard or Pitching+; Rankings, the Fantasy leaderboard, Bullpens, the Mock draft or Scoring settings — and the bar at
 the top of that page is where you switch to another of them. The top bar itself now sits in the same spot on every page of a group: its left
-edge and its top are the same pixels on the Leaderboard, Pitching+ and Movers, and on all five Fantasy pages, and the page button at its left is
-the same width whichever page it names, so the buttons after it don't shift either. On a desktop the three Leaders pages draw their tables in
+edge and its top are the same pixels on the Leaderboard and Pitching+, and on all five Fantasy pages, and the page button at its left is
+the same width whichever page it names, so the buttons after it don't shift either. On a desktop the Leaders pages draw their tables in
 one frame of the same size — the Leaderboard's table fills the column, its name column taking the extra room — and its explanation folds behind
-"More about these numbers" on the count line as the board's and Movers' do. On Rankings the list and editing tools sit right under the bar
+"More about these numbers" on the count line as the board's does. On Rankings the list and editing tools sit right under the bar
 instead of above it, and on a phone the Rankings, Draft mode and Fantasy pages have no white card round them any more, like the other pages.
 
 ### Cleveland, a colour scheme (29 Oct 2026)
@@ -1483,7 +1424,7 @@ the weighted median of every list; the setup screen's "Where the 2027 ADP comes 
   `styles.css`.
 * **Excel's borders on every table (Sean, 1 Nov 2026: "make it so these tables have like regular borders like on excel and then the line breaks on
   the table are the thicker border on excel")**: every B-Ref-dressed table (`table.sbt`: his season table, the card tabs', the Pitching+ board,
-  home, Fantasy, Bullpens, Movers) and the Leaderboard / Recent grid draw a thin dark line round every cell, the column names and totals rows
+  home, Fantasy, Bullpens) and the Leaderboard / Recent grid draw a thin dark line round every cell, the column names and totals rows
   included. These are `--xl`: `#1c1c1c` in light mode, the ink at 55% in dark mode.
   - **Thick rules (3px, `--xlw`, the same colour)**:
     - every group break (`.ge`)
@@ -1585,7 +1526,7 @@ the weighted median of every list; the setup screen's "Where the 2027 ADP comes 
   - **Borders**: the customizer's Lines is three roles — **Outlines** (buttons, boxes, menus: `--outline`), **Table frame** (the thick frame ring and
     the thick group / header / totals lines: `--xlt`, which every `var(--xlw) solid …` rule and the frame ring now read before `--xl`) and **Table
     lines** (the thin cell lines: `--xl`). An older save starts both table roles at its Lines colour.
-  - **Sorted header** reaches every table: checked on home, the Leaderboard, the Pitching+ board, Movers, Bullpens, Fantasy and every card tab of a
+  - **Sorted header** reaches every table: checked on home, the Leaderboard, the Pitching+ board, Bullpens, Fantasy and every card tab of a
     hitter's and a pitcher's page.
   - **Top bar** (phone): the "Thru Sep 27" pill at the left (a link home, `.phthrua`), the logo alone in the middle at 40px, search at the right.
     **Bottom bar**: Home · Leaders · Fantasy · **Settings** (the gear left the top bar). The page check counts four tabs.
@@ -1773,7 +1714,7 @@ the weighted median of every list; the setup screen's "Where the 2027 ADP comes 
   may peek in from the screen's edge (the layer clips at the page's width, so nothing scrolls sideways). (3) A table or anything that scrolls is never
   taken for the page's own card, however big — on a phone a table is the page's width, and heaps had landed in its empty cells. (4) `pgRule()` pulls the
   rule up by the pixel between the band and the card's foot (`marginTop`), so it meets the band with no white line. A phone's Leaderboard, Pitching+
-  board, Movers and Bullpens are wall-to-wall table with no blank space, so they show none there; every other page on a phone and every page on a
+  board and Bullpens are wall-to-wall table with no blank space, so they show none there; every other page on a phone and every page on a
   desktop does.
 
 * **Leaf piles as mounds, no shadow (Sean, 2 Nov 2026, with five pictures of raked leaf piles: "The leaf piles don't have to have the shadow below them

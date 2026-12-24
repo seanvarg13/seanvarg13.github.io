@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """hist/alerts.js: in-season arsenal alerts (Sean, 28 Oct 2026, item 10 of the review's picks: "in-season arsenal alerts — new pitch 5%+ in the
-last 30 days, usage swing 10+, velo +1 on Movers' pitchers and the card").
+last 30 days, usage swing 10+, velo +1"), a line each in the Workload section of a pitcher's page.
 
 From this season's arsenal day file (hist/ars-<season>.js: pitcher × day × hand × venue × pitch type, with each type's pitches and its velocity
 sum) and data.js's game days: for every pitcher, his last 30 days against the season before them —
