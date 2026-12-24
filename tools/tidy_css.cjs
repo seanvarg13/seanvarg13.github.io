@@ -34,7 +34,7 @@ for(const f of ["app.js","themes.js","defaults.js"]){const ast=ac.parse(fs.readF
 words(fs.readFileSync(R+"index.html","utf8"));
 const P=[...pre].filter(x=>x.length>=2&&!/^\d+$/.test(x));
 const alive=x=>x!=="_"&&(str.has(x)||P.some(p=>x.startsWith(p)&&x.length>p.length));
-const LIVE={"data-mode":new Set("home leaderboard flaws mock bullpens settings player".split(" ")),"data-pg":new Set("home leaderboard flaws mock bullpens settings player".split(" "))};
+const LIVE={"data-mode":new Set("home leaderboard mock bullpens settings player".split(" ")),"data-pg":new Set("home leaderboard mock bullpens settings player".split(" "))};
 const cmp=(a,b)=>a[0]-b[0]||a[1]-b[1]||a[2]-b[2];const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
 const maxs=v=>v.reduce((a,b)=>cmp(a,b)>=0?a:b,[0,0,0]);
 // tokenise a selector into simple parts; returns [{t:text, s:spec, live:bool, kind}] with combinators as kind "comb"
