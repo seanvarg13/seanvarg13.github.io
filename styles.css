@@ -4521,7 +4521,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"][data-uni][data-scheme][data-view] body :is(.sbhead, .rollhd, .mkhomeh) { border-bottom: 1px solid var(--hh) !important; }
   :root[data-uni="unc"][data-uni][data-scheme][data-view] body .sblock > .sbhead { margin-bottom: 4px !important; }   /* the block's own gap is the other 8 */
   :root[data-uni="unc"][data-uni][data-scheme][data-view] body .sblock > .sbhead + .sbviews { margin-top: 0 !important; }
-  /* the date pill in the phone's top bar ("make the final thru sep 27 fill color be the light blue with navy text and borders", 23 Dec 2026) */
+  /* the date pill in the phone's top bar ("make the final thru sep 27 fill color be the light blue with navy text and borders", 23 Dec 2026; its letters are the buttons' since the 24th) */
   :root[data-uni="unc"][data-uni][data-scheme][data-view] body .phtop .phthrua span.phthru { background: var(--uj) !important; border-color: var(--uo) !important; }
   /* the jersey's numbers on every fill in its color: white edged in black in Main, light blue edged in white in Alternate */
   :root[data-uni="unc"][data-uni][data-scheme][data-view] body :is(#hub, #xboard, #pitchboard, #pboard, #mkroom, .modal, .pop) table thead :is(th, td):not(.lit):not(.sorted), :root[data-uni="unc"][data-uni][data-scheme][data-view] body table tr.gmhd th, :root[data-uni="unc"][data-uni][data-scheme][data-view] body #colhead .h:not([aria-sort]) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .1em var(--je) !important; paint-order: stroke fill !important; letter-spacing: .02em !important; }
@@ -4531,9 +4531,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* the outline's color between its buttons, not white: the year, the level, a pitcher's Raw / Stuff and Filters (Sean, 23 Dec 2026) */
   :root[data-uni="unc"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid var(--uo) !important; }
   :root[data-uni="unc"][data-uni][data-scheme][data-view] body :is(.ddlist, .ddmenu, .pop), :root[data-uni="unc"][data-uni][data-scheme][data-view] body .ddlist * { -webkit-text-stroke: 0 !important; }
-  /* ALTERNATE's own few, where trading the two blues isn't enough: the date pill's letters are the navy fill's, as everywhere (Main's are navy on the blue); the open tab's icon at the
-     bottom is one color with its name */
-  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] body .phtop .phthrua :is(span.phthru, span.phthru *) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .08em var(--je) !important; paint-order: stroke fill !important; }
+  /* ALTERNATE's own few, where trading the two blues isn't enough. The open tab's icon at the bottom is one color with its name */
   /* on a dark page a thin line in the navy can't be seen: light blue there */
   :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view][data-dk] body :is(.sblink, .simname, #hub .hcl) { text-decoration-color: var(--uo) !important; }
   :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view][data-dk] body :is(:focus-visible, .hdropt.on) { outline-color: var(--uo) !important; }
@@ -4724,13 +4722,12 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"] { --ls: 0em; --lett: "Barlow Semi Condensed", "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif; }
   :root[data-uni="unc"][data-dk] { --lf: #6ab6dc; }
   :root[data-scheme="unc-main"] :is(#mkroom, .fanttiles) { --lf: #13294b; }  :root[data-scheme="unc-alt"] :is(#mkroom, .fanttiles) { --lf: #4b9cd3; }   /* both are white on a dark page too */
-  :root[data-uni="unc"] :is(body, #_#_#_) :is(h2, h3, .rollname, .pbinfohd, .pbfull, .tabfold > summary, .mkbamt > span, #hub .hpz b) { color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; -webkit-text-stroke: 0 !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(h2, h3, .rollname, .pbinfohd, .pbfull, .tabfold > summary, .mkbamt > span) { color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; -webkit-text-stroke: 0 !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) .svpct .svsecname { fill: var(--lf) !important; stroke: none !important; font-family: var(--lett) !important; letter-spacing: var(--ls) !important; font-size: 20px !important; }
   /* sizes, a phone's then a computer's */
   :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) :is(#hub .hcb h2, .pbinfohd, .sbtitle, .pcthd) { font-size: 24px !important; }
   :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) :is(.rollname, #pitchboard h3) { font-size: 22.5px !important; }
   :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) :is(.pgbname, .tabfold > summary, .mkbamt > span) { font-size: 21.5px !important; }
-  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #hub .hpz b { font-size: 17px !important; }
   :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(.pgbname, .mkbamt > span) { font-size: 29.5px !important; }
   :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(.sbtitle, .pcthd) { font-size: 27.5px !important; }
   :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) :is(#hub .hcb h2, .pbinfohd, .rollname) { font-size: 25px !important; }
@@ -4768,18 +4765,18 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 /* BUTTONS, TABS AND BARS (Sean, 24 Dec 2026: "make all the buttons and filter selector bars by default be light blue white text navy outline by default and then the selected one be
    white with just navy text"): in UNC Main whatever you press is light blue in a thin navy line, its letters white with a navy edge; what's picked, or open, is white with plain navy
    letters, as a table's sorted column is (in Alternate: navy, a light blue line, light blue letters edged in white; picked, white with blue letters). The boxes are one list, the bars and the choices in them another, and what's picked in either a third: a new kind of button goes in the first.
-   Not in them: the bottom bars ("keep the bottom tab selector and bottom tab in general untouched on mobile"), the date pill, links in the text, check boxes, what's typed in,
+   Not in them: the bottom bars ("keep the bottom tab selector and bottom tab in general untouched on mobile"), links in the text, check boxes, what's typed in,
    Appearance's cards and swatches, an open list's choices. --bt the letters, --be their edge */
 @layer now {
-  :root[data-uni="unc"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a) { background-color: var(--bh, var(--uj)) !important; border-color: var(--houl) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a, #hub .hpz a) { background-color: var(--bh, var(--uj)) !important; border-color: var(--houl) !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbtn, .mkqsw, #mkroom :is(.mkstep, .mkpause, .mkdraft), header.top .modes > a) { box-shadow: inset 0 0 0 1px var(--houl) !important; }   /* these have no border of their own */
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.sbviews, .mkqsw, #xboard .pgctl) { background: var(--uj) !important; border-color: var(--houl) !important; }
-  :root[data-uni="unc"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a, .sbviews .sbview, .sbviews .pgpick *, .mkqswb, #xboard .pgctl, #xboard .pgctl :is(button, .pgstat)) { color: var(--bt) !important; -webkit-text-fill-color: var(--bt) !important; -webkit-text-stroke: .12em var(--be) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; text-shadow: none !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a, .sbviews .sbview, .sbviews .pgpick *, .mkqswb, #xboard .pgctl, #xboard .pgctl :is(button, .pgstat), #hub .hpz :is(b, span), .phthru) { color: var(--bt) !important; -webkit-text-fill-color: var(--bt) !important; -webkit-text-stroke: .12em var(--be) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; text-shadow: none !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.sbviews .sbview, .mkqswb) { background: var(--bh, transparent) !important; }
   @media (hover: hover) { :root[data-uni="unc"] :is(body, #_#_#_) :is(button, select, a):hover:not(:disabled) { --bh: color-mix(in srgb, var(--uj) 82%, var(--be)); }   /* under a pointer, a shade deeper */
     :root[data-uni="unc"] :is(body, #_#_#_) #xboard .pgctl button:hover { background: var(--bh) !important; } }
-  /* arrows and the magnifying glass are navy, a drop-down's own arrow too, and the line after a page's name in its bar; a × or an arrow that's a letter is big enough for its white to show */
-  :root[data-uni="unc"] :is(body, #_#_#_#_#_) :is(.chev, .chev *, .mkfsearch svg) { color: var(--ba) !important; stroke: var(--ba) !important; }
+  /* arrows, the magnifying glass and the date's calendar are navy, a drop-down's own arrow too, and the line after a page's name in its bar; a × or an arrow that's a letter is big enough for its white to show */
+  :root[data-uni="unc"] :is(body, #_#_#_#_#_) :is(.chev, .chev *, .mkfsearch svg, .phthru svg) { color: var(--ba) !important; stroke: var(--ba) !important; }
   :root[data-uni="unc"] :is(body, #_#_#_#_#_) select { color: var(--ba) !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) #xboard .pgctl :is(.tsl, .pgside) { align-self: stretch !important; height: auto !important; }   /* the year, the level and Raw / Stuff as tall as Filters, or a strip of blue shows under the open one */
   :root[data-uni="unc"] :is(body, #_#_#_) .sbviews .sbview.pgpick::after { background: var(--houl) !important; }
@@ -4789,7 +4786,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"] :is(body, #_#_#_) .omove:disabled { opacity: .45 !important; }
   :is(body, #_#_#_) .mkbteams .btn { padding: 0 2px !important; }   /* the 30 clubs: three letters are wider than what 16px a side left them, and sat off their middle, in every theme */
   /* what's picked or open */
-  :root[data-uni="unc"] :is(body, #_#_#_#_) :is(.btn.on, .segbtn[aria-pressed="true"], .mkpill[aria-pressed="true"], .ptab.on, .hdropt.on, .pill.ddon, .btabs .btab:is(.on, [aria-selected="true"], [aria-current]), .pbtn[aria-current], .mkfbtn.ddon, .mkqpill:not(.mkqoff), header.top .modes > a[aria-current], .sbviews .sbview:is(.on, .ddon, [aria-pressed="true"], [aria-current]), .mkqswb.on, .sbviews .pgpick.ddon *, #xboard .pgctl :is(.ddon, [aria-pressed="true"]), #xboard .pgctl :is(.ddon, [aria-pressed="true"]) *) { background: var(--hpap) !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; -webkit-text-stroke: 0 !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_#_) :is(.btn.on, .segbtn[aria-pressed="true"], .mkpill[aria-pressed="true"], .ptab.on, .hdropt.on, .pill.ddon, .btabs .btab:is(.on, [aria-selected="true"], [aria-current]), .btabs .btab.on span, .pbtn[aria-current], .mkfbtn.ddon, .mkqpill:not(.mkqoff), header.top .modes > a[aria-current], .sbviews .sbview:is(.on, .ddon, [aria-pressed="true"], [aria-current]), .mkqswb.on, .sbviews .pgpick.ddon *, #xboard .pgctl :is(.ddon, [aria-pressed="true"]), #xboard .pgctl :is(.ddon, [aria-pressed="true"]) *) { background: var(--hpap) !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; -webkit-text-stroke: 0 !important; }
   /* sizes, a phone's then a computer's */
   :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) .btabs .btab { font-size: 16px !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) .mkpagebtns .btn { font-size: 20px !important; }
@@ -4799,6 +4796,12 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.mkqpill, #mkroom .mkact .mkdraft, .obrk, .czub) { font-size: 14px !important; }
   :root[data-uni="unc"] :is(body, #_#_#_#_#_) .pbtn.parr { font-size: 24px !important; line-height: 16px !important; padding: 0 0 5px !important; }   /* the pager's two arrows */
   :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) .sbviews .sbview { font-size: 16px !important; }
+  /* home's three draft-prep buttons, and the date in a phone's top bar (Sean, the same day: "Make these buttons light blue too with white text with navy outline", "make the final thru
+     sept 27 text be white with navy outline") */
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #hub .hpz b, :root[data-uni="unc"] :is(body, #_#_#_) .phthru { font-size: 17px !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) .phthru { padding-bottom: 2px !important; }  :root[data-uni="unc"] :is(body, #_#_#_) .phthru svg { margin-top: 2px !important; }   /* the letters a pixel up, into its middle; the calendar stays */
+  :root[data-uni="unc"] :is(body, #_#_#_) #hub .hpz span { font-size: 14px !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #hub .hpz span { font-size: 13.5px !important; }
 }
 /* ROOM FOR A LETTER'S EDGE (Sean, 23 Dec 2026, a photo of "James Wood" with the J cut off: "also fix this"): an edge is painted outside the letter, and a J or an x starts right at the
    left of its box, so a box that cuts off what sticks out shaved it. These have a few pixels of room, taken back by the margin: nothing moves */

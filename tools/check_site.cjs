@@ -47,6 +47,10 @@ const END = (strip) => {
       if (left < r.left + a.clientLeft - 0.6 || foot > r.top + a.clientTop + a.clientHeight + 0.6) bad.push(`"${e.textContent.trim().slice(0, 20)}" is cut off by its box`); break; } }
   // an edge is painted behind its letters, not over them (24 Dec 2026: without paint-order on the same rule a computer's open page link was all navy edge)
   for (const e of root.querySelectorAll("*")) { const c = cs(e); if (parseFloat(c.webkitTextStrokeWidth) > 0 && !/^stroke/.test(c.paintOrder) && shown(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) bad.push(`the edge of "${e.textContent.trim().slice(0, 20)}" is painted over its letters`); }
+  // a button's letters are one color on one ground (24 Dec 2026: the picked nERA tab had its "n" in a little blue box). Appearance's cards are little pictures of a theme
+  for (const b of root.querySelectorAll("button:not(.uniopt, .fontcard), a.btn, header.top .modes > a")) { if (!shown(b)) continue; const T = [b, ...b.querySelectorAll("*")].filter((e) => shown(e) && !e.closest("svg") && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()));
+    const box = (e) => { for (let a = e; a !== b; a = a.parentElement) { const g = cs(a).backgroundColor; if (!/, 0\)$|transparent/.test(g) && g !== cs(b).backgroundColor) return true; } return false; };
+    if (new Set(T.map((e) => cs(e).webkitTextFillColor)).size > 1 || T.some(box)) bad.push(`the button "${b.textContent.trim().slice(0, 20)}" is in two colors`); }
   // nothing sits under a panel's ×
   const shut = one("#pop .pop-close"); if (shut) for (const e of document.querySelectorAll("#pop :is(button, select, input)")) { if (e === shut || !shown(e)) continue; const r = R(e), x = R(shut); if (r.right > x.left + 1 && r.left < x.right - 1 && r.bottom > x.top + 1 && r.top < x.bottom - 1) bad.push(`"${e.textContent.trim().slice(0, 20)}" sits under the panel's ×`); }
   // the Leaderboard's names stand over their own numbers (23 Dec 2026: with the fonts already in, the first draw's header was measured in another typeface than its rows)
@@ -151,7 +155,7 @@ function minorsId() {
       await pg.goto(base + "#home", { waitUntil: "load", timeout: 120000 });
       await count("#hub .hc table", 6, 90000);
       await until(() => !/Loading game-by-game/.test(document.querySelector("#hub").innerText), null, 120000);
-      await until(() => ["Barlow Semi Condensed", "Source Sans 3"].every((f) => [...document.fonts].some((x) => x.family.replace(/"/g, "") === f && x.status === "loaded")), null, 20000);   // the lettering and the text face, from fonts/
+      await until((t) => [t, "Source Sans 3"].every((f) => [...document.fonts].some((x) => x.family.replace(/"/g, "") === f && x.status === "loaded")), process.env.SCHEME === "cowboys" ? "Barlow Condensed" : "Barlow Semi Condensed", 20000);   // the lettering and the text face, from fonts/
     });
     await step("leaderboard, hitters", async () => { await pg.evaluate(() => Promise.all([...document.fonts].map((f) => f.load().catch(() => 0))));   // every face already in, as on a second visit: a font that lands later measures the columns again and hides a bad first draw
       await hash("#leaderboard"); await count("#rows > li.row", 20); await foot("first draw"); await marks();
