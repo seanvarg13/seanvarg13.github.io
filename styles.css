@@ -4898,3 +4898,49 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* a line of text under a phone's table ends where the table does: Bullpens' "Still unsigned" ran 12px past it */
   :root[data-view="mobile"] #pitchboard#pitchboard .listpage > p.note { width: auto !important; min-width: 0 !important; }
 }
+/* THE PLAYER'S HEADER IS THE JERSEY (Sean, 24 Dec 2026, on the photo of Carolina's light blue uniform: "can we make the player page header be identical to the light blue unc jersey with
+   the light blue fill and the other colors matching the jersey for the other aspects?", "like this area specifically", and of the first drawings "make all of the text like that not just a
+   select portion of it"): under the white top bar, between its two checkered stripes, everything stands on the jersey's blue. Every letter and number is the jersey's: white in a black
+   outline (--jt, --je; light blue in a white one on Alternate's navy), and so are the lines, the boxes' and the pills' edges (--je). In the lettering, a step bigger than the plain type
+   it was, in rows of the same height. A pill keeps its percentile's color, and an open button is white with plain letters, as everywhere */
+@layer now {
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbar, .cardtop) { --be: var(--je); --uo: var(--je); --houl: var(--je); --hh: var(--je); --hh2: var(--je); --uh2: var(--je); }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbar, .cardtop, .pagehead, .pagehead .mplate, .pagehead .pbsum, .pbfantband) { background-color: var(--uj) !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbname, .pbline, .pbline *, .pbsl, .pbsh, .pbsv, .pagehead .phsum, .pagehead .phsum *, .pbfanthd, .pbfantband .outline27, .pbfantband .fanttile > *) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .12em var(--je) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; opacity: 1 !important; text-shadow: none !important; }
+  /* room for the letters' edges, as in the block above on it: under the position line's g, and left of the draft room's title */
+  :root[data-uni="unc"][data-view] :is(body, #_#_#_) #xboard.xboard .pgbar .pgbtxt { margin-bottom: -4px !important; padding-bottom: 4px !important; }
+  :root[data-uni="unc"][data-view] :is(body, #_#_#_) #xboard.xboard .pbfantband > .pbfant { width: calc(100% + 6px) !important; max-width: none !important; margin: 0 -3px !important; padding: 0 3px !important; }
+  /* a percentile's number and the injured list's red badge: white in black in both, since Alternate's white edge would close them */
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pagehead .uchip, .pgbil) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; -webkit-text-stroke: .12em #17191c !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; text-shadow: none !important; box-shadow: 0 0 0 1px var(--je) !important; }
+  /* where the banner and the Summary meet between two pixels of the screen, a row of the white page came through: the Summary's blue starts a pixel higher, under the banner */
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .cardtop { box-shadow: 0 0 0 1px var(--uj) !important; }
+  /* nothing white or navy is left between the bands (the draft room's first had a white foot over the stripe), and its 2027 boxes, white with navy type until then, are the jersey's too */
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.cardtop, .pagehead .mplate:not(.pbfantband)) { border-bottom-color: var(--uj) !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .pbfantband .fanttile { background: var(--uj) !important; border-color: var(--je) !important; }
+  /* his photo, the round patch on the chest */
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .pgbar .pgbmug { background: #ffffff !important; box-shadow: 0 0 0 1px var(--je) !important; }
+  /* sizes, a phone's then a computer's. The year's pill and the career's under it are kept apart, their numbers level with the row's */
+  :root[data-uni="unc"][data-view] :is(body, #_#_#_) #xboard.xboard .pbsv .uchip { display: flex !important; align-items: center !important; justify-content: center !important; padding-top: 0 !important; padding-bottom: 0 !important; line-height: 1 !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #xboard.xboard .pgbar .pbline { font-size: 13.5px !important; }
+  :root[data-uni="unc"][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pagehead .phsum, .pagehead .phsum *) { font-size: 13.5px !important; }   /* "Loading game-by-game data…" */
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #xboard.xboard .pbsrow { grid-template-columns: var(--lsl, 48px) minmax(0, 1.2fr) minmax(0, 1.2fr) minmax(0, 1.15fr) minmax(0, .85fr) !important; }   /* the third number (PA, innings) can be five digits long, the one after it never */
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #xboard.xboard .pbshead :is(.pbsh, .pbsl) { font-size: 12.5px !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #xboard.xboard .pbsrow:not(.pbshead) .pbsl { font-size: 14px !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #xboard.xboard :is(.pbsv, .pbsv .uchip) { font-size: 14.5px !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #xboard.xboard .pbsv .uchip { height: 21px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard .pgbar .pbline { font-size: 16px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard .pbshead :is(.pbsh, .pbsl) { font-size: 14px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard .pbsrow:not(.pbshead) .pbsl { font-size: 16px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard .pbsv { font-size: 19px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard .pbsv .uchip { font-size: 18px !important; height: 24px !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #xboard.xboard .pbfanthd { font-size: 13.5px !important; }
+  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #xboard.xboard .pbfantband .fanttile > :is(span, i) { font-size: 13px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard :is(.pbfanthd, .pbfantband .outline27) { font-size: 15.5px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard .pbfantband .fanttile { flex-basis: 132px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard .pbfantband .fanttile > :is(span, i) { font-size: 14px !important; }
+  /* a phone, in every scheme: MLB sat a pixel over its neighbors in the year / MLB / Filters bar, and "2026 AAA" broke over two lines into "Career" */
+  :root[data-view="mobile"] #xboard#xboard .pbsum.lsl { --lsl: 58px; }
+  :root[data-view="mobile"] #xboard#xboard .pbsum.lsl .pbsrow { grid-template-columns: var(--lsl) minmax(0, 1.2fr) minmax(0, 1.2fr) !important; }
+  :root[data-view="mobile"] #xboard#xboard .pbsum .pbsl { white-space: nowrap !important; }
+  :root[data-view="mobile"] #xboard#xboard .pgbar3 > .pgctl :is(button, .pgstat) { height: 36px !important; }
+}
