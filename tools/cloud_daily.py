@@ -275,7 +275,9 @@ def publish(label, end, dry):
         # the page check (Sean, 20 Oct 2026: "blocks anything that errors"): the site exactly as it's about to be pushed, at a phone's size and a
         # desktop's — a page that throws, draws nothing or misses a file of ours stops the publish, and main keeps what it has. Once per publish
         if attempt == 0:
-            if any(os.path.exists(os.path.join(keep, r)) for r in ("data.js", "days-h.js", "days-p.js")) and not numbers_check():
+            # with this season's files, or any other season's: a run that built only the minors, or a rescore, went out unchecked (25 Dec 2026)
+            kept = [os.path.relpath(os.path.join(r, n), keep) for r, _, files in os.walk(keep) for n in files]
+            if any(re.fullmatch(r"(data|days-[hp])\.js|hist/(mlb|aaa|aa|ap|a)-\d{4}\.js", f) for f in kept) and not numbers_check():
                 say("!! the numbers check failed — not publishing; main keeps what it has")
                 git("reset", "-q", "--hard", "origin/main")
                 return False
