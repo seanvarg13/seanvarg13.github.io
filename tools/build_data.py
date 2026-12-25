@@ -2268,16 +2268,16 @@ def build_pitchers(pit: pd.DataFrame, people: dict, days_p: dict, consts: dict) 
     return rows
 
 
-def games_in(d: pd.DataFrame, end: str) -> dict:
+def games_in(d: pd.DataFrame, end: str, sport: int = 1) -> dict:
     """{in, of, short}: how many of the season's finished games (MLB's schedule) are in the pitches, and the days the missing ones were played (22 Dec
     2026). A morning can start before Savant has posted all of last night: the site publishes what there is, and tools/whats_new.py has the day's
-    later runs build it again. A day gone missing further back stops the publish (tools/check_numbers.py)"""
+    later runs build it again. A day gone missing further back stops the publish (tools/check_numbers.py). sport: 11-14 for a minor-league level (25 Dec 2026)"""
     try:
-        off = seasons.finals(seasons.dates(SEASON)["start"], end)
+        off = seasons.finals(seasons.dates(SEASON, sport)["start"], end, sport)
         have = {int(x) for x in d["game_pk"].dropna().unique()}
         miss = [day for day, pk in off if int(pk) not in have]
         if miss:
-            log(f"  !! {len(miss)} of {len(off)} finished games aren't on Savant yet: {', '.join(sorted(set(miss))[-5:])}")
+            log(f"  !! {len(miss)} of {len(off)} finished games aren't in yet: {', '.join(sorted(set(miss))[-5:])}")
         return {"in": len(off) - len(miss), "of": len(off), "short": sorted(set(miss))[-5:]}   # "short", not "days": build_alerts.py takes the first "days" in the file as the season's
     except Exception as e:                                  # noqa: BLE001 — MLB's schedule didn't answer: no count, the check skips it
         log(f"  (games count skipped: {type(e).__name__}: {e})")

@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_data as bd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+bd.HERE = ROOT                                         # the daily run copies build_data.py there: prior_roles() looks for last season's file beside it
 
 
 def row(p: dict) -> SimpleNamespace:

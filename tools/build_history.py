@@ -70,6 +70,8 @@ def build_season(year: int, kind: str = "reg"):
     d = bd.pitch_flags(bd.load_statcast(end))
     if not len(d):
         bd.log(f"  no {kind} games for {year}"); return
+    if kind == "reg":
+        bd.games_in(d, end)                          # says which days are short of MLB's finished games; check_numbers.py turns the file down if the site's has more
     if set(K["types"]) == {"R"}:                     # Stuff / Pitching grades for a regular season, trained on it and the two before
         d = bd.add_stuff(d, lambda: bd.load_prior_seasons(year), season=year)
     elif kind in ("spring", "post"):                 # spring Stuff+ (Sean, 29 Sep 2026): the last three MLB seasons' models grade the

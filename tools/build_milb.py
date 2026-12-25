@@ -7,7 +7,7 @@ Same metrics and constants as the MLB seasons (build_data.py); no bat speed (no 
 directional model, as in the majors, with sprint speed left blank (Sean, 30 Sep 2026) — it only scores tracked balls, so
 an untracked level (AA, A+) keeps its real results.
 """
-import sys, json, time, io, datetime as dt
+import sys, json, re, time, io, datetime as dt
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -74,7 +74,9 @@ def savant_day(day: str, tag: str | None = None) -> pd.DataFrame:
             bd.log(f"    {day}: http {r.status_code}, retrying"); time.sleep(3 * (attempt + 1))
         except Exception as e:
             bd.log(f"    {day}: {type(e).__name__}, retrying"); time.sleep(3 * (attempt + 1))
-    bd.log(f"    {day}: giving up"); GAVE_UP.append(day); return pd.DataFrame()
+    bd.log(f"    {day}: giving up"); GAVE_UP.append(day)
+    old = next((g for g in (f, CACHE / f"{(tag or LEVEL).lower()}-{day}.csv") if g.exists() and g.stat().st_size > 5), None)      # an earlier morning's copy of it, if there is one
+    return pd.read_csv(old, low_memory=False) if old else pd.DataFrame()
 
 
 def load_milb(start: str, end: str) -> pd.DataFrame:
@@ -403,9 +405,14 @@ def build_season(year: int, level: str = "aaa"):
     d = bd.pitch_flags(load_milb(start, end) if source == "savant" else load_feed(year, start, end), parks=False)
     if level in ("aaa", "a"):
         d = add_milb_stuff(d, year, start, end, level)
-    # a day or a game that didn't come: while the season is played the next morning asks again; a finished one is built once, and the hole would stay (25 Dec 2026)
-    if GAVE_UP and end < seasons.yesterday():
-        raise RuntimeError(f"{len(GAVE_UP)} of its days or games never came ({', '.join(GAVE_UP[:4])})")
+    # MLB's finished games against the ones that came. While the season is played the next morning asks for the rest; a finished one is built once, and a hole in it would stay, so
+    # it fails instead (25 Dec 2026; all 23 seasons stored that day have every game)
+    final = bd.games_in(d, end, SPORT)
+    never = sorted({*GAVE_UP, *final.get("short", [])})
+    if never and end < seasons.yesterday():
+        raise RuntimeError(f"days or games of it never came ({', '.join(never[:4])}{' …' if len(never) > 4 else ''})")
+    if final:
+        final["short"] = [x for x in never if re.fullmatch(r"\d{4}-\d\d-\d\d", x)][-5:]
     tracked = float(d.loc[d["bip"], "launch_speed"].notna().mean()) if d["bip"].any() else 0.0
     hit, pit = bd.hitter_metrics(d), bd.pitcher_metrics(d)
     bd.log(f"  {len(hit)} batters, {len(pit)} pitchers")
@@ -440,6 +447,7 @@ def build_season(year: int, level: str = "aaa"):
     key = f"{level}-{year}"
     ds = {
         "key": key, "label": f"{year} {LEVEL_NAME}", "season": year, "level": LEVEL, "levelName": LEVEL_NAME,
+        "finals": final,                                                  # the finished games that are in it, and the days that came short: tools/whats_new.py asks for those again
         "hist": True, "airNoPU": True, "daysFile": f"days-{key}.js",
         "tracked": round(tracked, 3), "noStatcast": tracked < 0.5,        # no EV / zone data: hitters rank by wOBA, no xwOBA
         "games": int(n_games), "refPA": ref_pa, "consts": consts, "days": days_list,
