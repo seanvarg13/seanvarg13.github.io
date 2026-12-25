@@ -8,6 +8,7 @@
 # tools/cloud.json {"daily": true} is the switch: while it is false the schedule does nothing (the Mac still
 # publishes) and only a manual run (Actions -> Daily update -> Run workflow) builds.
 name: Daily update
+run-name: ${{ inputs.rescore && format('Rebuild {0}', inputs.rescore) || 'Daily update' }}     # tools/start_rescore.py finds the run it started by this
 
 on:
   schedule:

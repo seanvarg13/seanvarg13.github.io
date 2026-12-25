@@ -43,8 +43,8 @@ repo's **`models` release**, which the workflow downloads and pins against. **Re
 back the same evening: same-season r vs wOBA .818 against the old models' .854, next season a tie; the workflow's `restore`
 input takes a `models-prev-<date>` tag, puts those models back and rescores, no training), keeps the replaced
 files on a `models-prev-<date>` release, uploads the new ones with `versions.json` saying `trained.by: github-actions`,
-and then, in the same job, rescores every past season and postseason and rebuilds this one (`cloud_daily.py --rescore …`, then `--steps mlb`) — its own concurrency group, since a scheduled backup arriving in the daily group cancelled a queued retrain (30 Sep 2026). Its last step, and that of
-the pitch models' retrain (`train_stuff.yml`), starts a Daily update run for the minor-league seasons the models grade, Triple-A and Single-A (25 Dec 2026). The Mac's publisher (`upload_models`) no longer
+and then, in the same job, rescores every past season and postseason and rebuilds this one (`cloud_daily.py --rescore …`, then `--steps mlb`) — its own concurrency group, since a scheduled backup arriving in the daily group cancelled a queued retrain (30 Sep 2026). Its last job, and that of
+the pitch models' retrain (`train_stuff.yml`), starts a Daily update run for the minor-league seasons the models grade, Triple-A and Single-A, and waits for it (`tools/start_rescore.py`, 25 Dec 2026). The Mac's publisher (`upload_models`) no longer
 pushes an older model back over a newer one on the release — it fetches the newer one instead (its own kept in
 `model-workspace/prev-<time>/`) and only sends `versions.json` with a model of its own.
 
@@ -579,6 +579,7 @@ Statcast's.
 | `tools/add_baserunning.py` | fills the Base Running numbers into already-built `data.js` / `hist/mlb-YYYY.js`; repo only, run by hand |
 | `tools/season.py` | every season's dates, which season a build day belongs to, and MLB's finished games, a suspended one once (`games()`); the build scripts import it, so it is mirrored too |
 | `tools/whats_new.py` | the morning run's "anything new?" — MLB's schedule against each file's last game day; repo only, run by the workflow |
+| `tools/start_rescore.py` | starts a Daily update run that rebuilds the seasons named, waits for it and ends as it ended; repo only, run by the two retrain workflows |
 | `tools/check_numbers.py` | the numbers check before each publish (22 Dec 2026), everyone's count against MLB's own line and what a rebuilt season has lost among it (`--lines all` for every stored season, `--built aa-2026` for one just built); repo only, run by `cloud_daily.py` |
 | `tools/restate_nera.py` | works every stored season's nERA out again from the counts in its file, after a weight changes (`--check` writes nothing); repo only, run by hand (§8, "nERA and xnERA rebuilt") |
 | `tools/build_xngap.cjs` | the season table's xnERA for the season being built → `hist/xngap.js`, by the site's own code in headless Chrome; repo only, run by `cloud_daily.py` |
@@ -984,7 +985,8 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **The yearly retrain of the pitch models threw its work away**: on 16 November it trained them, skipped the upload and the rescore and said "success". A scheduled run has no inputs, and GitHub takes a blank
     for `false`, so `inputs.publish != false` is false. The run of 13 November had the same seasons in it, so nothing was lost; next year's would have been. On a schedule, ask `github.event_name` too.
   - **The minors kept the old pitch models**: both retrain workflows rescored the majors alone, so Triple-A and Single-A had October's grades beside the majors' November ones (a Triple-A pitcher's xnERA was .16
-    off on average). They're rebuilt with the current models, and a retrain's last step sees to it from now on.
+    off on average). They're rebuilt with the current models, and a retrain's last job sees to it from now on. It waits for that rebuild and fails with it: a run GitHub's
+    bot starts writes to nobody when it fails.
   - **A day that never came**: Savant not answering for a day, or a game that won't download, would leave a hole in a finished season for good. A minors file counts MLB's finished games against its own now
     (`finals`, as data.js does): a finished season with one missing isn't built, and in season a short day is asked for again the next morning, new games or not. A past majors season with fewer games than the
     site's copy is turned down by `vet()`. All 35 stored seasons have every game. "Finished" goes by MLB's calendar (`over`), not by a file's age.
