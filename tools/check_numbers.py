@@ -233,8 +233,9 @@ def over_official(keys):
             for t, f in ((("H", "days-h.js"), ("P", "days-p.js")) if cur else (("", f"hist/{D.get('daysFile') or ''}"),)):
                 if os.path.exists(f) and not f.endswith("/"):
                     for k, rows in (day_rows(f) if cur else body(f)).items():
-                        i = D["dayFields"][k[0]].index("pa" if k[0] == "H" else "bf")
-                        late[k[0], int(k[1:])] = sum(r[i] or 0 for r in rows if days[r[0]] >= cut)
+                        if re.fullmatch(r"[HP]\d+", k):    # not a pitcher's ":er" rows
+                            i = D["dayFields"][k[0]].index("pa" if k[0] == "H" else "bf")
+                            late[k[0], int(k[1:])] = sum(r[i] or 0 for r in rows if days[r[0]] >= cut)
         for t, f, who in (("H", "pa", "hitters"), ("P", "bf", "pitchers")):
             n = [(p.get(f) or 0) - late.get((t, p["id"]), 0) - got[t, p["id"]] for p in D["players"] if p["type"] == t and (p.get(f) or 0) >= 20 and (t, p["id"]) in got]
             hi = [x for x in n if x >= 4]
