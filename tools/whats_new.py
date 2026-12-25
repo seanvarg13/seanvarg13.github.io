@@ -46,12 +46,12 @@ def through_of(rel):
     return m.group(1) if m else None
 
 
-def short_days():
-    """the days data.js was built without all of their games, from its meta.games"""
+def short_days(rel="data.js"):
+    """the days a file was built without all of their games: data.js's meta.games, a minor-league file's finals"""
     try:
-        with open(os.path.join(ROOT, "data.js"), encoding="utf-8") as f:
-            m = re.search(r'"games":\s*\{"in":\s*(\d+),\s*"of":\s*(\d+),\s*"short":\s*\[([^\]]*)\]', f.read(4000))
-        return re.findall(r"\d{4}-\d\d-\d\d", m.group(3)) if m and int(m.group(1)) < int(m.group(2)) else []
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+            m = re.search(r'"(?:games|finals)":\s*\{"in":\s*\d+,\s*"of":\s*\d+,\s*"short":\s*\[([^\]]*)\]', f.read(4000))
+        return re.findall(r"\d{4}-\d\d-\d\d", m.group(1)) if m else []
     except OSError:
         return []
 
@@ -93,8 +93,11 @@ def check(end):
     # spring training and the postseason are rebuilt in their months only, as cloud_daily.py always has
     new["spring"] = finals(1, "S", since(f"hist/mlb-{y}-spring.js", f"{y}-02-15"), end) if mon in (2, 3) else []
     new["post"] = finals(1, POST, since(f"hist/mlb-{y}-post.js", f"{y}-09-01"), end) if mon in (9, 10, 11) else []
+    # a level's day that came in short is asked for again the next morning. With new games it's read again anyway; after a Monday off or a season's last day nothing would have
+    # (25 Dec 2026). Not the same morning: every publish reloads his phone
+    before = str(dt.date.fromisoformat(end) - dt.timedelta(days=1))
     new["minors"] = {lv: days for lv, sport in LEVELS.items()
-                     if (days := finals(sport, "R", since(f"hist/{lv}-{y}.js", f"{y}-03-01"), end))}
+                     if (days := finals(sport, "R", since(f"hist/{lv}-{y}.js", f"{y}-03-01"), end) or [d for d in short_days(f"hist/{lv}-{y}.js") if d == before])}
     return {"end": end, "through": seen, "new": new}
 
 

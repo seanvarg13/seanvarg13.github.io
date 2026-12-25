@@ -8,13 +8,17 @@
   * the stats the site leads with are there for everyone who qualifies, and no column has emptied since the last build;
   * no column's middle has jumped: a day of games moves a season's median a hair, a broken input moves it a lot;
   * his day rows add up to his season;
-  * nobody has more plate appearances or batters faced than MLB's own line gives him, in the majors or at any minor-league level (25 Dec 2026).
+  * nobody has more plate appearances or batters faced than MLB's own line gives him, in the majors or at any minor-league level, and a finished season has all of
+    them (25 Dec 2026);
+  * a season built again still has everything the copy on main has (25 Dec 2026).
+Only what is about to go out can stop a publish: a fault in a file that stays as it was is a line in the log.
 
     python3 tools/check_numbers.py [--new data.js] [--old <a published data.js>]      exits 1 when something is off, and says what
-    python3 tools/check_numbers.py --lines [all | aa-2026 mlb-2025 …]                 only that last one, on these stored seasons
+    python3 tools/check_numbers.py --built aa-2026 [mlb-2025 …]                       the last two, on season files just built
+    python3 tools/check_numbers.py --lines [all | data.js aa-2026 mlb-2025 …]         MLB's own lines alone, on these stored seasons
 
-A change made on purpose (a model retrained, a stat redefined) can trip the last two; run the update with its "accept" box ticked, or set
-ACCEPT_NUMBERS=1. Run by cloud_daily.py inside publish(); standard library only."""
+A change made on purpose: run the update with its "accept" box ticked, or set ACCEPT_NUMBERS=1, and nothing stops it. A retrained model moves columns' middles and nothing else,
+so the retrain workflows set ACCEPT_NUMBERS=moves, which lets those by and still stops for a lost game or column. Run by cloud_daily.py; standard library only."""
 import argparse
 import glob
 import gzip
@@ -25,6 +29,8 @@ import statistics as st
 import subprocess
 import sys
 from datetime import date, timedelta
+
+import season as seasons
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -77,7 +83,7 @@ def nera_league(new, old, games, nights):
     """what nERA stands on. A count lost on the way reads 0 for everyone (the strikeouts gone: Misiorowski 2.11 to 3.27, and no middle moves), so each league rate is set against
     the last build's, which on a season's first morning is last season's. Good builds, 252 mornings of 2021-26 against each of the ten before: hit batters and popups .74 to 1.32
     times, the rest .74 to 1.39 in the first 200 games (or against last season) and .94 to 1.05 after. The league ERA moved .62 at most overnight in those 200 games, then .08,
-    and .03 from 600; more after days without an update, so its limit grows with them. The narrowest good morning had .79 runs between its 10th and 90th pitcher"""
+    and .03 from 600; more after days without an update, so its limit grows with them. The narrowest good morning had .72 runs between its 10th and 90th pitcher"""
     bad = []; m, C = new["meta"], new["meta"].get("consts") or {}; m0 = old["meta"] if old else {}; C0 = m0.get("consts") or {}
     L, L0 = ((c.get("ne") or {}).get("l") or {} for c in (C, C0))
     early = games < 200 or m0["season"] != m["season"] if old else True
@@ -95,12 +101,12 @@ def nera_league(new, old, games, nights):
 
 
 def check(new, old, days=None):
-    bad, note = [], []
+    bad, note, moved = [], [], []
     m, players = new["meta"], new["players"]
     nH, nP = [p for p in players if p["type"] == "H"], [p for p in players if p["type"] == "P"]
     if len(nH) < 100 or len(nP) < 100:
         bad.append(f"only {len(nH)} hitters and {len(nP)} pitchers")
-        return bad, note
+        return bad, note, moved
     G = m.get("games") or {}
     if G.get("of"):
         short, of = G["of"] - G["in"], G["of"]
@@ -161,7 +167,7 @@ def check(new, old, days=None):
                 qs = st.quantiles(x, n=10); sd = max((qs[8] - qs[0]) / 2.56, 0.5 * st.pstdev(x), 1e-9)
                 was_mid, now_mid = middle(x), middle(y); jump = abs(now_mid - was_mid) / sd
                 if jump > lim and abs(now_mid - was_mid) > 1e-3:
-                    bad.append(f"{k}'s middle{', less the league ERA,' if k == 'nera' else ''} moved from {was_mid:.4g} to {now_mid:.4g} {'overnight' if nights == 1 else f'in {nights} nights'} ({jump:.2f} standard deviations)")
+                    moved.append(f"{k}'s middle{', less the league ERA,' if k == 'nera' else ''} moved from {was_mid:.4g} to {now_mid:.4g} {'overnight' if nights == 1 else f'in {nights} nights'} ({jump:.2f} standard deviations)")
     elif old:
         note.append(f"a new season ({m['season']}; the site has {old['meta']['season']}): checked on its own")
     if days:
@@ -172,19 +178,21 @@ def check(new, old, days=None):
         none = [p["name"] for p in nH if f"H{p['id']}" not in days]
         if len(none) > 0.02 * len(nH):
             bad.append(f"{len(none)} hitters have no day rows")
-    return bad, note
+    return bad, note, moved
 
 
 # MLB's own line for everybody (25 Dec 2026). The lower minors' builds had read a suspended game twice, once for each of its days on MLB's schedule, and counted a plate
 # appearance a runner's out cut short: up to 57 batters too many for one pitcher, for months, with every other check here content. Only the high side counts, since a line
-# asked for after a build can only be ahead of it; and in season his last three days are left out, in case MLB's lines are a night behind.
+# asked for after a build can only be ahead of it, and only the days those lines are sure to cover: in season his last three are left out.
 MINORS = {"aaa": ("AAA",), "aa": ("AA",), "ap": ("A+", "A(Adv)"), "a": ("A", "A(Full)")}
+SPORT = {"mlb": 1, "aaa": 11, "aa": 12, "ap": 13, "a": 14}
 
 
-def body(path):
+def body(path, txt=None):
     """a data file's object, whatever name it is stored under (window.X = {…}; window.X["aa-2026"] = {…})"""
-    with (gzip.open(path, "rt", encoding="utf-8") if path.endswith(".gz") else open(path, encoding="utf-8")) as f:
-        txt = f.read()
+    if txt is None:
+        with (gzip.open(path, "rt", encoding="utf-8") if path.endswith(".gz") else open(path, encoding="utf-8")) as f:
+            txt = f.read()
     return json.loads(txt[txt.rindex('"] = {') + 5 if '"] = {' in txt[:400] else txt.index("= {") + 2:].rstrip().rstrip(";"))
 
 
@@ -209,27 +217,47 @@ def official(key, minors, years):
     return out, F.get("through") if y not in years else None
 
 
-def over_official(keys):
-    """what's off, and a line for the log, over these stored seasons: the players whose count here is 4 or more over MLB's own"""
+def over(key):
+    """this season ended three days ago or more, so no morning's build will fill a hole in its file. By MLB's calendar, not by the file's age: a level that couldn't be built for
+    a week in June isn't a finished season, and mustn't hold up everybody else's numbers"""
+    lv, y = key.split("-"); today = date.fromisoformat(seasons.yesterday()) + timedelta(days=1)
+    return int(y) < today.year or seasons.dates(int(y), SPORT[lv])["end"] <= str(today - timedelta(days=3))
+
+
+def live(D):
+    """a file kept up day by day: it runs through one of the last few days"""
+    thru = str(D.get("through") or "")
+    return bool(re.fullmatch(r"\d{4}-\d\d-\d\d", thru)) and (date.today() - date.fromisoformat(thru)).days < 5
+
+
+def over_official(keys, going=None, had=None):
+    """what's off, and a line for the log, over these stored seasons ("aa-2026", or "data.js"): the players whose count here is 4 or more over MLB's own, and a finished season
+    short of its total. A day of games is .6% of a season; the 28 good ones stored on 25 Dec 2026 are all within .02%. going: the ones in this publish (all of them, when not
+    said). What's off in a file that stays as it was is only worth a line: holding the rest back wouldn't mend it. had: {season: the last day of the copy on the site}, which MLB's
+    lines are at least as new as: they're fetched after the seasons are built, so after a week without updates they're a week behind"""
     bad, note = [], []
-    minors = body("hist/minors.js") if any(not k.startswith("mlb") for k in keys) and os.path.exists("hist/minors.js") else {}
+    minors = body("hist/minors.js") if any(k.split("-")[0] in MINORS for k in keys) and os.path.exists("hist/minors.js") else {}
     years = {}
-    if any(k.startswith("mlb") for k in keys) and os.path.exists("hist/fantasy-lines.js"):
+    if any(k.startswith(("mlb", "data")) for k in keys) and os.path.exists("hist/fantasy-lines.js"):
         L = body("hist/fantasy-lines.js"); years = {y: dict(v, hk=L["hk"], pk=L["pk"]) for y, v in L["years"].items()}
     now = parse(open("data.js", encoding="utf-8").read()) if os.path.exists("data.js") else None
     for key in keys:
-        cur = now and key == f"mlb-{now['meta']['season']}"
-        if not cur and not os.path.exists(f"hist/{key}.js"):
+        cur = key == "data.js"
+        if not (now if cur else os.path.exists(f"hist/{key}.js")):
             continue
         D = dict(now["meta"], players=now["players"]) if cur else body(f"hist/{key}.js")
-        got = official(key, minors, years); got, upto = got if isinstance(got, tuple) else (got, None)
-        thru = str(D.get("through") or "")
-        live = re.fullmatch(r"\d{4}-\d\d-\d\d", thru) and (date.today() - date.fromisoformat(thru)).days < 5
-        if not got or upto and re.fullmatch(r"\d{4}-\d\d-\d\d", upto) and upto < thru:
-            note.append(f"{key}: MLB's lines are older than the build, not compared"); continue
+        season, put = f"mlb-{now['meta']['season']}" if cur else key, bad if going is None or key in going else note
+        got = official(season, minors, years); got, upto = got if isinstance(got, tuple) else (got, (had or {}).get(key))
+        if not got:
+            note.append(f"{key}: MLB has no lines for it here yet, not compared"); continue
+        thru = str(D.get("through") or ""); cuts = []
+        if live(D):
+            cuts.append(date.fromisoformat(thru) - timedelta(days=2))
+        if upto and re.fullmatch(r"\d{4}-\d\d-\d\d", upto) and upto < thru:
+            cuts.append(date.fromisoformat(upto) + timedelta(days=1))
         late = {}
-        if live and D.get("dayFields"):                    # in season: what he did in the last three days, off his total
-            cut = str(date.fromisoformat(thru) - timedelta(days=2)); days = D["days"]
+        if cuts and D.get("dayFields"):                    # what he did from this day on, off his total
+            cut, days = str(min(cuts)), D["days"]
             for t, f in ((("H", "days-h.js"), ("P", "days-p.js")) if cur else (("", f"hist/{D.get('daysFile') or ''}"),)):
                 if os.path.exists(f) and not f.endswith("/"):
                     for k, rows in (day_rows(f) if cur else body(f)).items():
@@ -242,15 +270,63 @@ def over_official(keys):
             note.append(f"{key} {who}: {len(n)} against MLB's own lines, {sum(x == 0 for x in n)} the same, {len(hi)} too high" + (f" (by up to {max(hi)})" if hi else ""))
             if len(hi) > max(5, 0.05 * len(n)):
                 names = [p["name"] for p in D["players"] if p["type"] == t and (t, p["id"]) in got and (p.get(f) or 0) - late.get((t, p["id"]), 0) - got[t, p["id"]] >= 4]
-                bad.append(f"{key}: {len(hi)} of {len(n)} {who} have more {'plate appearances' if t == 'H' else 'batters faced'} than MLB's own line gives them, by up to {max(hi)} ({', '.join(names[:3])} …)")
+                put.append(f"{key}: {len(hi)} of {len(n)} {who} have more {'plate appearances' if t == 'H' else 'batters faced'} than MLB's own line gives them, by up to {max(hi)} ({', '.join(names[:3])} …)")
+            whole = sum(got[t, p["id"]] for p in D["players"] if p["type"] == t and (t, p["id"]) in got)
+            less = sum(got[t, p["id"]] - (p.get(f) or 0) for p in D["players"] if p["type"] == t and (p.get(f) or 0) >= 20 and (t, p["id"]) in got)
+            if less > 0.002 * whole and over(season):
+                put.append(f"{key}: the {who} are {less:,} {'plate appearances' if t == 'H' else 'batters faced'} short of MLB's own lines ({whole:,}): a day of games is missing")
     return bad, note
 
 
-def stored(season):
-    """the seasons this publish carries: the one data.js holds with its minors, and any other whose file has changed here"""
+def lost(keys):
+    """what a rebuilt season file has lost against the copy main has. A step that fails costs its own columns, never the build (Stuff+ when the majors' pitches or the
+    models can't be had), and a day Savant doesn't give is only a line in the log, so a rebuild could have wiped a finished season's grades or a day of its games without a word:
+    a game, a column half gone, or one plate appearance in twenty. While a season is being played a lost column is only worth a line: the next morning's build fills it again.
+    With the last day of each copy on the site, for over_official()"""
+    bad, note, had = [], [], {}
+    for key in keys:
+        r = subprocess.run(["git", "show", f"HEAD:hist/{key}.js"], capture_output=True)
+        first = published() if r.returncode and key.startswith("mlb") else None       # in October: the file data.js's season will be read from once data.js moves on
+        if not os.path.exists(f"hist/{key}.js") or r.returncode and (not first or key != f"mlb-{first['meta']['season']}"):
+            continue
+        try:
+            was, now = first or body(None, r.stdout.decode("utf-8")), body(f"hist/{key}.js")
+        except ValueError as e:
+            bad.append(f"{key}: the rebuilt file can't be read ({e})"); continue
+        had[key] = str((first["meta"] if first else was).get("through") or "")
+        g0, g1 = (first["meta"].get("games") or {}).get("in") if first else was.get("games"), now.get("games")
+        if g0 and (g1 or 0) < g0:
+            bad.append(f"{key}: {g1 or 0:,} games, the copy on the site has {g0:,}")
+        for t, f, who in (("H", "pa", "hitters"), ("P", "bf", "pitchers")):
+            a, b = [p for p in was["players"] if p["type"] == t], [p for p in now["players"] if p["type"] == t]
+            n, m = sum(p.get(f) or 0 for p in a), sum(p.get(f) or 0 for p in b)
+            if m < 0.95 * n:
+                bad.append(f"{key}: the {who} have {m:,} {'plate appearances' if t == 'H' else 'batters faced'}, the copy on the site {n:,}")
+            have = lambda ps, k: sum(p["m"].get(k) is not None for p in ps)
+            gone = [k for k in sorted({k for p in a for k in p["m"]}) if have(a, k) >= 20 and have(b, k) < have(a, k) / 2]
+            if not key.startswith("mlb"):                  # a park's effect in the minors was Coors Field's on Columbus, and goes when the file is rebuilt
+                gone = [k for k in gone if k not in ("pkhr", "pkbab", "pkxb", "pkk", "pkbb")]
+            if first:                                      # Savant's own xwOBA is only fetched for the season being played
+                gone = [k for k in gone if k != "xwoba_sav"]
+            if gone:
+                (bad if over(key) else note).append(f"{key}: {len(gone)} of the {who}' columns are empty now or half empty ({', '.join(gone[:6])}{' …' if len(gone) > 6 else ''})")
+    return bad, note, had
+
+
+def changed():
+    """the season files this publish changes"""
     r = subprocess.run(["git", "status", "--porcelain", "--", "hist"], capture_output=True, text=True).stdout
-    keys = re.findall(r"hist/((?:mlb|aaa|aa|ap|a)-\d{4})\.js", r)
-    return list(dict.fromkeys([f"mlb-{season}", *(f"{lv}-{season}" for lv in MINORS), *sorted(set(keys))]))
+    return sorted(set(re.findall(r"hist/((?:mlb|aaa|aa|ap|a)-\d{4})\.js", r)))
+
+
+def seasons_off(keys, going):
+    """what's off in these stored seasons, and lines for the log. MLB's lines not to be had is no reason to stop anything"""
+    bad, note, had = lost([k for k in going if k != "data.js"])
+    try:
+        b, n = over_official(keys, going, had)
+    except (OSError, ValueError, KeyError, IndexError) as e:
+        b, n = [], [f"MLB's own lines not compared ({type(e).__name__}: {e})"]
+    return bad + b, note + n
 
 
 def day_rows(path):
@@ -265,10 +341,13 @@ def day_rows(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--new", default="data.js"); ap.add_argument("--old"); ap.add_argument("--days", default="days-h.js")
-    ap.add_argument("--lines", nargs="*")
-    a = ap.parse_args()
+    ap.add_argument("--lines", nargs="*"); ap.add_argument("--built", nargs="+")
+    a = ap.parse_args(); accept = os.environ.get("ACCEPT_NUMBERS")
+    if a.built:
+        bad, note = seasons_off(a.built, a.built)
+        print("\n".join(["numbers check: " + x for x in note] + ["  - " + x for x in bad])); sys.exit(1 if bad and accept != "1" else 0)
     if a.lines is not None:
-        keys = a.lines if a.lines and a.lines != ["all"] else sorted({os.path.basename(f)[:-3] for f in glob.glob("hist/*-20[0-9][0-9].js") if re.fullmatch(r"(mlb|aaa|aa|ap|a)-\d{4}\.js", os.path.basename(f))})
+        keys = a.lines if a.lines and a.lines != ["all"] else ["data.js"] + sorted({os.path.basename(f)[:-3] for f in glob.glob("hist/*-20[0-9][0-9].js") if re.fullmatch(r"(mlb|aaa|aa|ap|a)-\d{4}\.js", os.path.basename(f))})
         bad, note = over_official(keys)
         print("\n".join(note + ["  - " + x for x in bad])); sys.exit(1 if bad else 0)
     try:
@@ -280,13 +359,18 @@ def main():
         days = day_rows(a.days)
     except ValueError as e:
         print(f"numbers check: {a.days} can't be read ({e})"); sys.exit(1)
-    bad, note = check(new, old, days)
+    bad, note, moved = check(new, old, days)
     m = new["meta"]
     if a.new == "data.js":
-        try:
-            b2, n2 = over_official(stored(m["season"])); bad += b2; note += n2
-        except (OSError, ValueError, KeyError, IndexError) as e:
-            note.append(f"MLB's own lines not compared ({type(e).__name__}: {e})")
+        going = changed()
+        if subprocess.run(["git", "diff", "--quiet", "HEAD", "--", "data.js"], capture_output=True).returncode:
+            going.append("data.js")
+        elif not a.old:                                    # a run that built only the minors, or past seasons: this one stays as it is on the site
+            note += bad + moved; bad, moved = [], []
+        b, n = seasons_off(dict.fromkeys(["data.js", *(f"{lv}-{m['season']}" for lv in MINORS), *going]), going); bad += b; note += n
+    if accept == "moves" and moved:
+        note += [x + ": let by (ACCEPT_NUMBERS=moves)" for x in moved]; moved = []
+    bad += moved
     for x in note:
         print("numbers check: " + x)
     if not bad:
@@ -294,7 +378,7 @@ def main():
     print(f"numbers check: {len(bad)} thing{'s' if len(bad) > 1 else ''} off ({m['season']} through {m['through']})")
     for x in bad[:25]:
         print("  - " + x)
-    if os.environ.get("ACCEPT_NUMBERS") == "1":
+    if accept == "1":
         print("numbers check: accepted (ACCEPT_NUMBERS=1)"); return
     sys.exit(1)
 

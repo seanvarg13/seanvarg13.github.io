@@ -2987,7 +2987,7 @@
       if (onePage()) {
         if (!od && winIdx()) bits.push(state.win.days ? `last ${state.win.days} days` : winLabel());
         if (state.mode === "leaderboard") { const sp = state.lbSplit; if (sp.hand !== "all") bits.push(`vs ${sp.hand}H${pit ? "B" : "P"}`); if (sp.venue !== "all") bits.push(sp.venue); }
-        if (state.teamF) bits.push(state.teamF.kind === "team" ? TEAM_NAMES[state.teamF.v] || state.teamF.v : state.teamF.v);
+        if (state.teamF) bits.push(state.teamF.kind === "team" ? (DS.level === "MLB" && TEAM_NAMES[state.teamF.v]) || state.teamF.v : state.teamF.v);   /* COL is Columbus in Triple-A */
         if (state.q) bits.push(`“${state.q}”`);
       }
       const who = onePage() ? ` ${pit ? "pitchers" : "hitters"} · ${od ? (mobileView() ? fmtDate(od) : gameDayName(od)) : DS.season}${state.mode === "leaderboard" ? (od ? (mobileView() ? "" : " · everyone who played") : ` · ${listMin(g) || 0}+ ${pit ? "IP" : "PA"}${needsDays() ? " in the window" : DS.each && DS.years.map(Number).includes(2020) ? ` (${Math.round(listMin(g) * 60 / 162)}+ in 2020)` : ""}`) : ""}${bits.map((b) => " · " + b).join("")}` : "";   /* its own line since 25 Oct 2026, so a phone reads it too */
@@ -3693,7 +3693,7 @@
     const platChip = (x) => { const L = platOf(x); if (!L) return null; const c = el("span", "mkplat", "PLAT"); c.title = `Platooned in ${LY}: started ${Math.round(L.lsp)}% of games against lefties and ${Math.round(L.rsp)}% against righties`; return c; };
     if (team === "ALL") {
       const heads = view === "rot" ? [["Team", "l f1"], ["1"], ["2"], ["3"], ["4"], ["5"]] : [["Team", "l f1"], ["C"], ["1B"], ["2B"], ["3B"], ["SS"], ["OF"], ["OF"], ["OF"], ["DH"]];
-      const { tb, fin, wrap } = brTable([["", 1], [view === "rot" ? "Rotation · projected starts and ERA" : "Lineup by position · projected PA and wOBA", heads.length - 1]], heads); wrap.querySelector("tr.over th").classList.add("f1");
+      const { tb, fin, wrap } = brTable([["", 1], [view === "rot" ? "Rotation · projected starts and ERA" : "Lineup by position · projected PA and wOBA", heads.length - 1]], heads); const ov = wrap.querySelectorAll("tr.over th"); ov[0].classList.add("f1"); ov[1].classList.add("ovl");
       for (const t of codes) {
         const R = D[t]; if (!R) continue; const tr = el("tr"), tc = el("td", "l f1"), tb0 = el("button", "linkbtn", t); tb0.type = "button"; tb0.title = TEAM_NAMES[t]; tb0.addEventListener("click", () => { depthSet.team = t; save(); }); tc.append(tb0); tr.append(tc);
         if (view === "rot") for (let i = 0; i < 5; i++) { const x = R.sp[i], td = el("td", "dtd"); if (x) { const v = rate(x); td.append(who(x, `${Math.round(x.gp || 0)} GS${v == null ? "" : " · " + rTxt(v)}`)); tint(td, x); } else td.textContent = "–"; tr.append(td); }

@@ -34,6 +34,7 @@ on:
 permissions:
   contents: write
   pages: write
+  actions: write                    # the second job starts a Daily update run
 
 # its own queue (30 Sep 2026): in the daily one a scheduled backup run, arriving while this waited, cancelled it — GitHub
 # keeps one waiting run per group. Publishing is safe alongside a daily run: cloud_daily.py commits on top of main as it is
@@ -46,6 +47,8 @@ jobs:
   retrain:
     runs-on: ubuntu-latest
     timeout-minutes: 350
+    outputs:
+      minors: ${{ steps.minors.outputs.seasons }}
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -129,6 +132,7 @@ jobs:
           ls -la "$MODEL_DIR"
 
       - name: Keep the old models, upload the new ones
+        id: upload
         if: inputs.publish
         run: |
           tag="models-prev-$(date -u +%Y%m%d-%H%M)"
@@ -151,7 +155,7 @@ jobs:
       - name: Rescore every past season, then this one, with the new models
         if: inputs.publish && inputs.rescore
         env:
-          ACCEPT_NUMBERS: "1"          # new models move every scored column on purpose (tools/check_numbers.py)
+          ACCEPT_NUMBERS: moves        # new models move every scored column on purpose; a lost game or column still stops it (tools/check_numbers.py)
         run: |
           # right here rather than as a Daily update run: one queued there can be cancelled by the next scheduled backup
           git config user.name "Sean's Site (GitHub Actions)"
@@ -159,5 +163,29 @@ jobs:
           # this season from data.js (a restore has no PA file to read it from)
           years=$(python -c "import json, os; raw=open('data.js').read(); y=int(json.loads(raw[raw.index('= {') + 2:].rstrip().rstrip(';'))['meta']['season']); print(' '.join([str(x) for x in range(2015, y + 1) if x < y or os.path.exists(f'hist/mlb-{x}.js')] + [f'post-{x}' for x in range(2023, y)]))")
           echo "rescoring $years"
-          python tools/cloud_daily.py --rescore $years
-          python tools/cloud_daily.py --steps mlb
+          bad=0                          # a season that fails marks the run failed; the rest goes out and this season is still rebuilt (25 Dec 2026)
+          python tools/cloud_daily.py --rescore $years || bad=1
+          python tools/cloud_daily.py --steps mlb || bad=1
+          exit $bad
+
+      - name: The minor-league seasons those models grade, for the job below
+        id: minors
+        if: ${{ !cancelled() && steps.upload.outcome == 'success' && inputs.rescore }}
+        run: |
+          # Triple-A, and Single-A's tracked parks. Left out, they kept the old models' grades beside the majors' new ones (13 Nov to 25 Dec 2026)
+          seasons=$(ls hist | sed -nE 's/^(aaa|a)-(20[0-9]{2})\.js$/\1-\2/p' | sort -t- -k2,2r -k1,1r | xargs)
+          echo "seasons=$seasons" | tee -a "$GITHUB_OUTPUT"
+
+  # those seasons, in a Daily update run of their own: with the majors' they could pass the time limit. This job only waits for that run, and fails with it
+  minors:
+    needs: retrain
+    if: ${{ !cancelled() && needs.retrain.outputs.minors != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - run: python3 tools/start_rescore.py ${{ needs.retrain.outputs.minors }}

@@ -70,6 +70,8 @@ def build_season(year: int, kind: str = "reg"):
     d = bd.pitch_flags(bd.load_statcast(end))
     if not len(d):
         bd.log(f"  no {kind} games for {year}"); return
+    if kind == "reg":
+        bd.games_in(d, end)                          # says which days are short of MLB's finished games; check_numbers.py turns the file down if the site's has more
     if set(K["types"]) == {"R"}:                     # Stuff / Pitching grades for a regular season, trained on it and the two before
         d = bd.add_stuff(d, lambda: bd.load_prior_seasons(year), season=year)
     elif kind in ("spring", "post"):                 # spring Stuff+ (Sean, 29 Sep 2026): the last three MLB seasons' models grade the
@@ -185,9 +187,12 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "index"]
     kind = next((a for a in args if a in KINDS), "reg"); args = [a for a in args if a not in KINDS]
     years = [] if "index" in sys.argv else ([int(a) for a in args] or [y for y in SEASONS if y < bd.SEASON and not (OUT / f"mlb-{y}.js").exists()])
+    failed = []
     for y in years:
         try:
             build_season(y, kind)
-        except Exception as e:                       # keep going; the index covers whatever was built
-            bd.log(f"!! {y} failed: {type(e).__name__}: {str(e)[:120]}")
+        except Exception as e:                       # keep going; the index covers whatever was built, and the exit code says one is missing (25 Dec 2026)
+            bd.log(f"!! {y} failed: {type(e).__name__}: {str(e)[:120]}"); failed.append(y)
     build_index()
+    if failed:
+        bd.log("!! not built: " + ", ".join(map(str, failed))); sys.exit(1)

@@ -7,7 +7,7 @@ Same metrics and constants as the MLB seasons (build_data.py); no bat speed (no 
 directional model, as in the majors, with sprint speed left blank (Sean, 30 Sep 2026) — it only scores tracked balls, so
 an untracked level (AA, A+) keeps its real results.
 """
-import sys, json, time, io, datetime as dt
+import sys, json, re, time, io, datetime as dt
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
@@ -45,6 +45,9 @@ FEEDS = CACHE / "feeds"
 LATE = {}                                              # {day: when its suspended game was finished}, days later (season.late), set by the loaders below
 
 
+GAVE_UP: list = []       # the days and games that never came, in the season being built
+
+
 def savant_day(day: str, tag: str | None = None) -> pd.DataFrame:
     """One day of Triple-A pitches from Savant (cached as CSV under .cache/milb). The search carries the Statcast-equipped
     Florida State League parks too, so Single-A reads the same files (tag="aaa") for their pitch tracking."""
@@ -59,7 +62,7 @@ def savant_day(day: str, tag: str | None = None) -> pd.DataFrame:
     url = ("https://baseballsavant.mlb.com/statcast-search-minors/csv?all=true&hfGT=R%7C&player_type=batter"
            f"&hfSea={day[:4]}%7C&game_date_gt={day}&game_date_lt={day}&group_by=name&min_pitches=0&min_results=0"
            "&min_pas=0&sort_col=pitches&player_event_sort=api_p_release_speed&sort_order=desc&type=details&minors=true")
-    for attempt in range(4):
+    for attempt in range(4 if recent else 7):
         try:
             r = requests.get(url, headers=bd.UA, timeout=180)
             txt = r.text.lstrip("\ufeff")
@@ -71,7 +74,9 @@ def savant_day(day: str, tag: str | None = None) -> pd.DataFrame:
             bd.log(f"    {day}: http {r.status_code}, retrying"); time.sleep(3 * (attempt + 1))
         except Exception as e:
             bd.log(f"    {day}: {type(e).__name__}, retrying"); time.sleep(3 * (attempt + 1))
-    bd.log(f"    {day}: giving up"); return pd.DataFrame()
+    bd.log(f"    {day}: giving up"); GAVE_UP.append(day)
+    old = next((g for g in (f, CACHE / f"{(tag or LEVEL).lower()}-{day}.csv") if g.exists() and g.stat().st_size > 5), None)      # an earlier morning's copy of it, if there is one
+    return pd.read_csv(old, low_memory=False) if old else pd.DataFrame()
 
 
 def load_milb(start: str, end: str) -> pd.DataFrame:
@@ -123,41 +128,6 @@ DESC = {"Ball": "ball", "Ball In Dirt": "blocked_ball", "Intent Ball": "intent_b
         "Swinging Pitchout": "swinging_pitchout", "Bunt Foul Tip": "bunt_foul_tip",
         "In play, out(s)": "hit_into_play", "In play, no out": "hit_into_play", "In play, run(s)": "hit_into_play"}
 WOBA_W = {"walk": 0.69, "hit_by_pitch": 0.72, "single": 0.88, "double": 1.25, "triple": 1.58, "home_run": 2.03}
-_XW = None
-
-
-def xwoba_lookup():
-    """Savant's EV x launch-angle xwOBA as a grid, learned from the cached Triple-A pitch files (it is the same
-    function of EV/LA at any level); used for the few lower-level parks that report exit velocity."""
-    global _XW
-    if _XW is not None:
-        return _XW
-    f = CACHE / "xwoba_grid.npy"
-    if f.exists():
-        _XW = np.load(f); return _XW
-    frames = []
-    for c in sorted(CACHE.glob("aaa-*.csv")):
-        if c.stat().st_size < 100:
-            continue
-        frames.append(pd.read_csv(c, usecols=["launch_speed", "launch_angle", "estimated_woba_using_speedangle"], low_memory=False).dropna())
-    d = pd.concat(frames, ignore_index=True)
-    ev = d.launch_speed.round().clip(20, 125).astype(int); la = d.launch_angle.round().clip(-90, 90).astype(int)
-    grid = np.full((126, 181), np.nan)
-    g = d.groupby([ev, la])["estimated_woba_using_speedangle"].mean()
-    for (e, a), v in g.items():
-        grid[e, a + 90] = v
-    filled = grid.copy()                                  # empty cells take the nearest filled neighbours
-    for e in range(126):
-        for a in range(181):
-            if np.isnan(filled[e, a]):
-                for w in (1, 2, 3, 5, 8):
-                    blk = grid[max(0, e - w):e + w + 1, max(0, a - w):a + w + 1]
-                    if np.isfinite(blk).any():
-                        filled[e, a] = np.nanmean(blk); break
-    _XW = np.nan_to_num(filled, nan=0.0)
-    if len(d) >= 50000: np.save(f, _XW)                    # a grid off a season's first days isn't kept
-    bd.log(f"  xwOBA grid from {len(d):,} Triple-A batted balls")
-    return _XW
 
 
 def barrel(ev, la):
@@ -216,6 +186,8 @@ def feed_game(pk: int, game_date: str) -> pd.DataFrame:
             time.sleep(2 * (attempt + 1))
         except Exception:
             time.sleep(2 * (attempt + 1))
+    if not js:
+        GAVE_UP.append(f"game {pk}")
     rows, outs, prev_half = [], 0, None
     for play in js.get("allPlays", []):
         about, res, mu = play.get("about", {}), play.get("result", {}), play.get("matchup", {})
@@ -258,10 +230,9 @@ def feed_game(pk: int, game_date: str) -> pd.DataFrame:
     if len(d):
         ev = pd.to_numeric(d["launch_speed"], errors="coerce"); la = pd.to_numeric(d["launch_angle"], errors="coerce")
         ok = (d["type"] == "X") & ev.notna() & la.notna()
-        if ok.any():
-            grid = xwoba_lookup()
-            d.loc[ok, "estimated_woba_using_speedangle"] = grid[ev[ok].round().clip(20, 125).astype(int).values,
-                                                                 (la[ok].round().clip(-90, 90).astype(int) + 90).values]
+        # pitch_flags takes a ball in play as tracked when this column has a number. The number itself is Statcast's xwOBA, which left the site in September 2026, so the
+        # ball's own result stands in. It came from a table made of the kept Triple-A files: once GitHub had dropped those, every Single-A season failed (25 Dec 2026)
+        d.loc[ok, "estimated_woba_using_speedangle"] = pd.to_numeric(d.loc[ok, "woba_value"], errors="coerce").fillna(0.0)
     d.to_csv(f, index=False, compression="gzip")
     return d
 
@@ -430,10 +401,18 @@ def build_season(year: int, level: str = "aaa"):
     # no sprint speeds in the minors: the directional models read it as missing, as xBA / xSLG always have here
     # (xwOBA too since 30 Sep 2026 — Sean: "AAA doesnt have xwOBA just xba and xslg"), and the card has no Base Running rows
     bd.sprint_speeds = lambda: {}
-    bd.log(f"=== {year} {LEVEL_NAME} ===")
-    d = bd.pitch_flags(load_milb(start, end) if source == "savant" else load_feed(year, start, end))
+    bd.log(f"=== {year} {LEVEL_NAME} ==="); GAVE_UP.clear()
+    d = bd.pitch_flags(load_milb(start, end) if source == "savant" else load_feed(year, start, end), parks=False)
     if level in ("aaa", "a"):
         d = add_milb_stuff(d, year, start, end, level)
+    # MLB's finished games against the ones that came. While the season is played the next morning asks for the rest; a finished one is built once, and a hole in it would stay, so
+    # it fails instead (25 Dec 2026; all 23 seasons stored that day have every game)
+    final = bd.games_in(d, end, SPORT)
+    never = sorted({*GAVE_UP, *final.get("short", [])})
+    if never and end < seasons.yesterday():
+        raise RuntimeError(f"days or games of it never came ({', '.join(never[:4])}{' …' if len(never) > 4 else ''})")
+    if final:
+        final["short"] = [x for x in never if re.fullmatch(r"\d{4}-\d\d-\d\d", x)][-5:]
     tracked = float(d.loc[d["bip"], "launch_speed"].notna().mean()) if d["bip"].any() else 0.0
     hit, pit = bd.hitter_metrics(d), bd.pitcher_metrics(d)
     bd.log(f"  {len(hit)} batters, {len(pit)} pitchers")
@@ -460,7 +439,7 @@ def build_season(year: int, level: str = "aaa"):
     if tracked < 0.05:                                      # nothing tracked: an "xwOBA" would just be K/BB outcomes
         for h in hitters:
             h["m"]["xwoba"] = None
-    consts = bd.league_constants(pit[pit.BF >= floor], people)
+    consts = bd.league_constants(pit[pit.BF >= floor], people, bd.prior_roles(level, year))
     pitchers = bd.build_pitchers(pit, people, rows_p, consts)
     for q in pitchers:
         for r in rows_p.get(q["id"], []):
@@ -468,6 +447,7 @@ def build_season(year: int, level: str = "aaa"):
     key = f"{level}-{year}"
     ds = {
         "key": key, "label": f"{year} {LEVEL_NAME}", "season": year, "level": LEVEL, "levelName": LEVEL_NAME,
+        "finals": final,                                                  # the finished games that are in it, and the days that came short: tools/whats_new.py asks for those again
         "hist": True, "airNoPU": True, "daysFile": f"days-{key}.js",
         "tracked": round(tracked, 3), "noStatcast": tracked < 0.5,        # no EV / zone data: hitters rank by wOBA, no xwOBA
         "games": int(n_games), "refPA": ref_pa, "consts": consts, "days": days_list,
@@ -503,6 +483,7 @@ if __name__ == "__main__":
     # python3 build_milb.py [aaa|aa|ap|a ...] [2026 2025 ...]   — default: Triple-A, every season not built yet
     levels = [a for a in sys.argv[1:] if a in LEVELS] or ["aaa"]
     years = [int(a) for a in sys.argv[1:] if a.isdigit()]
+    failed = []                                            # a season that fails costs only its own file; the exit code says so, or the morning run reads "success" (25 Dec 2026)
     if "index" not in sys.argv:
         for level in levels:
             ys = years or [y for y in SEASONS if y >= (2022 if level == "aaa" else 2021) and not (OUT / f"{level}-{y}.js").exists()]
@@ -511,5 +492,7 @@ if __name__ == "__main__":
                     build_season(y, level)
                 except Exception as e:
                     import traceback; traceback.print_exc()
-                    bd.log(f"!! {level} {y} failed: {type(e).__name__}: {str(e)[:160]}")
+                    bd.log(f"!! {level} {y} failed: {type(e).__name__}: {str(e)[:160]}"); failed.append(f"{level}-{y}")
     bh.build_index()
+    if failed:
+        bd.log("!! not built: " + ", ".join(failed)); sys.exit(1)

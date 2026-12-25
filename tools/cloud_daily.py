@@ -42,7 +42,7 @@ def say(msg):
 # positions or FanGraphs' numbers). Now every step first adopts tools/ as main carries it, and a publish re-runs any step of this run
 # whose script (or a script it imports) changed on main after the step ran, before it pushes.
 DEPS = {"build_data.py": ["season.py"], "build_history.py": ["build_data.py", "season.py"], "build_milb.py": ["build_data.py", "build_history.py", "season.py"]}
-RAN = []                                                 # [(script, args, {script: sha1 of the copy it ran with})] since the last publish
+RAN = []                                                 # [[script, args, {script: sha1 of the copy it ran with}, did all of it hold up]] since the last publish
 
 
 def text_sha(b):
@@ -81,10 +81,14 @@ def script_shas(script):
 
 
 def run(*args):
-    if args and args[0] in SCRIPTS:
-        adopt_main_tools()
-        RAN.append((args[0], args, script_shas(args[0])))
-    return _run(*args)
+    if not (args and args[0] in SCRIPTS):
+        return _run(*args)
+    adopt_main_tools()
+    step = [args[0], args, script_shas(args[0]), False]; RAN.append(step)
+    step[3] = _run(*args)
+    if args[0] in ("build_history.py", "build_milb.py"):
+        step[3] = vet() and step[3]
+    return step[3]
 
 
 def _run(*args):
@@ -127,6 +131,32 @@ def numbers_check():
     True when they hold together, False when something is off (nothing is published, and the run fails so GitHub writes to him)."""
     say("$ python tools/check_numbers.py")
     return subprocess.run([sys.executable, "tools/check_numbers.py"]).returncode == 0
+
+
+VETTED = {}                                              # {season file: its time} of those vet() has seen
+
+
+def vet():
+    """Every season file just built, against MLB's own lines and the copy main has (check_numbers.py --built), before the search index and the career files read it. One that has
+    lost games or a column, or counts them twice, goes back to main's copy (or away, where main has none): False, and the run ends FAILED, but everything else still goes out. One
+    bad file used to hold back all the others, a morning's or a whole rescore's (25 Dec 2026)"""
+    good, mine = True, outputs()
+    for key in re.findall(r"hist/((?:mlb|aaa|aa|ap|a)-\d{4})\.js$", git("status", "--porcelain", "--", "hist", capture=True), re.M):   # the ones that differ from main's copy
+        f = f"hist/{key}.js"
+        if f not in mine or VETTED.get(f) == os.path.getmtime(f):
+            continue
+        VETTED[f] = os.path.getmtime(f)
+        if _run("tools/check_numbers.py", "--built", key):
+            continue
+        good = False; stem = key.removeprefix("mlb-")
+        for part in (f, f"hist/days-{stem}.js", f"hist/ars-{stem}.js"):
+            if os.path.exists(part):
+                os.remove(part)
+            for rel in (part, part + ".gz"):                 # main keeps a finished season's day files packed
+                if subprocess.run(["git", "checkout", "-q", "HEAD", "--", rel], capture_output=True).returncode == 0:
+                    os.utime(rel, (0, 0))                    # not this run's: outputs() leaves it out
+        say(f"!! {key}: this build isn't used" + ("; the site keeps the copy it has" if os.path.exists(f) else ""))
+    return good
 
 
 def finish(y):
@@ -249,8 +279,8 @@ def publish(label, end, dry):
         first = RAN.index(stale[0])                          # everything after the first stale step read its output, so redo from there
         redo = RAN[first:]
         del RAN[first:]
-        for script, args, _ in redo:
-            if not run(*args):
+        for script, args, _, before in redo:
+            if not run(*args) and before:                    # a step that lost a season the first time may lose it again
                 say("!! guard: a re-run failed — not publishing")
                 return False
     RAN.clear()
@@ -275,7 +305,9 @@ def publish(label, end, dry):
         # the page check (Sean, 20 Oct 2026: "blocks anything that errors"): the site exactly as it's about to be pushed, at a phone's size and a
         # desktop's — a page that throws, draws nothing or misses a file of ours stops the publish, and main keeps what it has. Once per publish
         if attempt == 0:
-            if any(os.path.exists(os.path.join(keep, r)) for r in ("data.js", "days-h.js", "days-p.js")) and not numbers_check():
+            # with this season's files, or any other season's: a run that built only the minors, or a rescore, went out unchecked (25 Dec 2026)
+            kept = [os.path.relpath(os.path.join(r, n), keep) for r, _, files in os.walk(keep) for n in files]
+            if any(re.fullmatch(r"(data|days-[hp])\.js|hist/(mlb|aaa|aa|ap|a)-\d{4}\.js", f) for f in kept) and not numbers_check():
                 say("!! the numbers check failed — not publishing; main keeps what it has")
                 git("reset", "-q", "--hard", "origin/main")
                 return False
@@ -334,14 +366,13 @@ def main():
             if "-" in t and t.split("-", 1)[1].isdigit():
                 k0, y0 = t.split("-", 1)
                 (other if k0 in ("spring", "post") else milb).setdefault(k0, []).append(y0)   # "spring-2026": that spring training
-        ok = (not years or run("build_history.py", *years))
-        for kind, ys in other.items():
-            ok = ok and run("build_history.py", kind, *ys)
-        for lvl, ys in milb.items():
-            ok = ok and run("build_milb.py", lvl, *ys)
+        # a season that fails, or that vet() turns down, costs its own file: the others are built and go out, and the run ends FAILED so GitHub writes to him. It had ended "success" (25 Dec 2026)
+        built = [run("build_history.py", *years)] if years else []
+        built += [run("build_history.py", kind, *ys) for kind, ys in other.items()] + [run("build_milb.py", lvl, *ys) for lvl, ys in milb.items()]
         # the search index too, so a newly built spring / postseason shows in the cards' MLB dropdown; and the season table's xnERA (hist/xngap.js), which kept the old models' (25 Dec 2026)
-        ok = ok and run("build_history.py", "index") and run("build_career.py") and (not years or node("tools/build_xngap.cjs", *years) or True) and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and publish(f"rescored {' '.join(toks)}", end, a.dry)
-        sys.exit(0 if ok else 1)
+        ok = run("build_history.py", "index") and run("build_career.py") and (not years or node("tools/build_xngap.cjs", *years) or True) and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and publish(f"rescored {' '.join(toks)}" + ("" if all(built) else ", not all built"), end, a.dry)
+        say(f"=== {dt.datetime.now(ZoneInfo('America/New_York')):%F %T} {'done' if ok and all(built) else 'FAILED'}")
+        sys.exit(0 if ok and all(built) else 1)
     steps = set(a.steps.split(","))
     new = None
     if "auto" in steps:
@@ -403,7 +434,7 @@ def main():
         parts.append("spring training")
     if ok and post and run("build_history.py", "post", year):
         parts.append("postseason")
-    mok = True                                               # a minors build that fails costs its own files and marks the run failed; the rest still goes out (22 Dec 2026)
+    mok = True                                               # a minors build that fails, or that vet() turns down, costs its own files and marks the run failed; the rest still goes out (22 Dec 2026)
     if ok and levels:
         low = [lv for lv in levels if lv != "aaa"]
         mok = ("aaa" not in levels or run("build_milb.py", "aaa", year)) & (not low or run("build_milb.py", *low, year))
