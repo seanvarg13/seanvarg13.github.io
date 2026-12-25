@@ -966,6 +966,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     Only too many counts, and in season the last three days are left out, so lines a few nights behind can't stop a morning. One day of games counted twice does.
   - **Game-winning RBI**: MLB's scoring plays aren't always in order (a balk listed after the homer that followed it, some 25 games a season). They're sorted by the score now; 2024-26 redone.
 
+* **2027 draft positions refreshed (25 Dec 2026, the twice-monthly check)**: NFBC (83 drafts), Fantrax, RT Sports and FanGraphs' projections as of that day. Nobody in the top 60 moved more than two spots. **Teruaki Sato is
+  171st**, on real drafts at last (NFBC 171, Fantrax 197, RT Sports 133); he'd been 269th on his projection alone. Matt Wallner and Heston Kjerstad left the board: Steamer has them under 30 PA now. Twelve mock auctions
+  on the new board still match his 2026 room's prices. Not out yet: ZiPS, THE BAT, ATC, ESPN's 2027 game.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
