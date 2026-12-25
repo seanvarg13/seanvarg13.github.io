@@ -49,17 +49,18 @@ def season_of():
 
 
 def schedule(season):
-    """Every finished regular-season game: (date, gamePk, away team id, home team id), in date order."""
-    js = api(f"/schedule?sportId=1&season={season}&gameType=R&fields=dates,date,games,gamePk,status,abstractGameState,codedGameState,teams,away,home,team,id")
-    out = []
+    """Every finished regular-season game: (date, gamePk, away team id, home team id), in date order. A suspended game is on the schedule twice, the day it
+    began and the day it was finished; it's one game, under the first (it counted as two until 25 Dec 2026)."""
+    js = api(f"/schedule?sportId=1&season={season}&gameType=R&fields=dates,date,games,gamePk,officialDate,status,abstractGameState,codedGameState,teams,away,home,team,id")
+    out = {}
     for d in js.get("dates", []):
         for g in d.get("games", []):
             st = g.get("status") or {}
             if st.get("abstractGameState") != "Final" or st.get("codedGameState") in ("D", "C"):   # postponed / cancelled
                 continue
             t = g.get("teams") or {}
-            out.append((d["date"], g["gamePk"], (t.get("away") or {}).get("team", {}).get("id"), (t.get("home") or {}).get("team", {}).get("id")))
-    return sorted(out)
+            out[g["gamePk"]] = (g.get("officialDate") or d["date"], g["gamePk"], (t.get("away") or {}).get("team", {}).get("id"), (t.get("home") or {}).get("team", {}).get("id"))
+    return sorted(out.values())
 
 
 def box(pk, folder):

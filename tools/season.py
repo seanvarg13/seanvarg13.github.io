@@ -60,14 +60,34 @@ def dates(year, sport=1):
     return {"spring": a, "start": b, "end": c, "last": d}
 
 
-def finals(start, end, sport=1, types="R"):
-    """[(day, gamePk)] of the games of these types final from start to end (inclusive), from MLB's schedule"""
+def games(start, end, sport=1, types="R"):
+    """{gamePk: (its day, the day it was finished)} for the games of these types final from start to end (inclusive), from MLB's schedule. A suspended
+    game is on the schedule twice, the day it began and the day it was finished. It's one game, and its day is the first: MLB's logs and Savant file
+    every pitch of it there. Until 25 Dec 2026 each reader of the schedule counted such a game as two"""
     if start > end:
-        return []
+        return {}
     js = get(f"/schedule?sportId={sport}&gameType={types}&startDate={start}&endDate={end}")
-    kinds = set(types.split(","))
-    return sorted({(d["date"], g["gamePk"]) for d in js.get("dates", []) for g in d.get("games", [])
-                   if (g.get("status") or {}).get("codedGameState") in ("F", "O") and g.get("gameType") in kinds})
+    kinds, out = set(types.split(",")), {}
+    for d in js.get("dates", []):
+        for g in d.get("games", []):
+            if (g.get("status") or {}).get("codedGameState") in ("F", "O") and g.get("gameType") in kinds:
+                out[g["gamePk"]] = (g.get("officialDate") or d["date"], max(d["date"], out.get(g["gamePk"], ("", ""))[1]))
+    return out
+
+
+def finals(start, end, sport=1, types="R"):
+    """[(day, gamePk)] of the same games, each under the day it was finished: that's the morning a suspended one is news (tools/whats_new.py)"""
+    return sorted((done, pk) for pk, (_, done) in games(start, end, sport, types).items())
+
+
+def late(played, days=3):
+    """{day: the day its last game was finished} for the days of `played` (games()) with a game finished `days` or more after it: the rest of that game was
+    posted under a day the builds had stopped reading again, so its kept copy is only the part played that night (14 of them in the majors and Triple-A, 2021-26)"""
+    out = {}
+    for day, done in played.values():
+        if done >= str(dt.date.fromisoformat(day) + dt.timedelta(days=days)):
+            out[day] = max(done, out.get(day, ""))
+    return out
 
 
 @functools.lru_cache(maxsize=None)

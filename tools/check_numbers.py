@@ -7,19 +7,24 @@
   * the league's own constants are ones a season can have (wOBA, ERA, the FIP constant);
   * the stats the site leads with are there for everyone who qualifies, and no column has emptied since the last build;
   * no column's middle has jumped: a day of games moves a season's median a hair, a broken input moves it a lot;
-  * his day rows add up to his season.
+  * his day rows add up to his season;
+  * nobody has more plate appearances or batters faced than MLB's own line gives him, in the majors or at any minor-league level (25 Dec 2026).
 
     python3 tools/check_numbers.py [--new data.js] [--old <a published data.js>]      exits 1 when something is off, and says what
+    python3 tools/check_numbers.py --lines [all | aa-2026 mlb-2025 …]                 only that last one, on these stored seasons
 
 A change made on purpose (a model retrained, a stat redefined) can trip the last two; run the update with its "accept" box ticked, or set
 ACCEPT_NUMBERS=1. Run by cloud_daily.py inside publish(); standard library only."""
 import argparse
+import glob
+import gzip
 import json
 import os
+import re
 import statistics as st
 import subprocess
 import sys
-from datetime import date
+from datetime import date, timedelta
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
@@ -170,6 +175,84 @@ def check(new, old, days=None):
     return bad, note
 
 
+# MLB's own line for everybody (25 Dec 2026). The lower minors' builds had read a suspended game twice, once for each of its days on MLB's schedule, and counted a plate
+# appearance a runner's out cut short: up to 57 batters too many for one pitcher, for months, with every other check here content. Only the high side counts, since a line
+# asked for after a build can only be ahead of it; and in season his last three days are left out, in case MLB's lines are a night behind.
+MINORS = {"aaa": ("AAA",), "aa": ("AA",), "ap": ("A+", "A(Adv)"), "a": ("A", "A(Full)")}
+
+
+def body(path):
+    """a data file's object, whatever name it is stored under (window.X = {…}; window.X["aa-2026"] = {…})"""
+    with (gzip.open(path, "rt", encoding="utf-8") if path.endswith(".gz") else open(path, encoding="utf-8")) as f:
+        txt = f.read()
+    return json.loads(txt[txt.rindex('"] = {') + 5 if '"] = {' in txt[:400] else txt.index("= {") + 2:].rstrip().rstrip(";"))
+
+
+def official(key, minors, years):
+    """{(type, id): plate appearances or batters faced} on MLB's own lines for a season ("mlb-2025", "aa-2026")"""
+    lv, y = key.split("-"); out = {}
+    if lv != "mlb":
+        for pid, r in minors.items():
+            for t, i in (("H", 4), ("P", 17)):
+                rows = [x for x in r.get(t, []) if x[0] == int(y) and x[1] in MINORS[lv]]; whole = [x for x in rows if not x[2]] or rows   # the combined line when he had two clubs
+                if whole:
+                    out[t, int(pid)] = sum(x[i] or 0 for x in whole)
+        return out
+    F = years.get(y) or (body("fantasy.js") if os.path.exists("fantasy.js") else {})
+    if not F.get("hitters") or str(F.get("season", y)) != y:
+        return {}
+    for t, side_, f, names in (("H", "hitters", "PA", F["hk"]), ("P", "pitchers", "BF", F["pk"])):
+        i = names.index(f)
+        for pid, v in F[side_].items():
+            v = v["s"] if isinstance(v, dict) else v
+            out[t, int(pid)] = (v[i] if len(v) > i else 0) or 0
+    return out, F.get("through") if y not in years else None
+
+
+def over_official(keys):
+    """what's off, and a line for the log, over these stored seasons: the players whose count here is 4 or more over MLB's own"""
+    bad, note = [], []
+    minors = body("hist/minors.js") if any(not k.startswith("mlb") for k in keys) and os.path.exists("hist/minors.js") else {}
+    years = {}
+    if any(k.startswith("mlb") for k in keys) and os.path.exists("hist/fantasy-lines.js"):
+        L = body("hist/fantasy-lines.js"); years = {y: dict(v, hk=L["hk"], pk=L["pk"]) for y, v in L["years"].items()}
+    now = parse(open("data.js", encoding="utf-8").read()) if os.path.exists("data.js") else None
+    for key in keys:
+        cur = now and key == f"mlb-{now['meta']['season']}"
+        if not cur and not os.path.exists(f"hist/{key}.js"):
+            continue
+        D = dict(now["meta"], players=now["players"]) if cur else body(f"hist/{key}.js")
+        got = official(key, minors, years); got, upto = got if isinstance(got, tuple) else (got, None)
+        thru = str(D.get("through") or "")
+        live = re.fullmatch(r"\d{4}-\d\d-\d\d", thru) and (date.today() - date.fromisoformat(thru)).days < 5
+        if not got or upto and re.fullmatch(r"\d{4}-\d\d-\d\d", upto) and upto < thru:
+            note.append(f"{key}: MLB's lines are older than the build, not compared"); continue
+        late = {}
+        if live and D.get("dayFields"):                    # in season: what he did in the last three days, off his total
+            cut = str(date.fromisoformat(thru) - timedelta(days=2)); days = D["days"]
+            for t, f in ((("H", "days-h.js"), ("P", "days-p.js")) if cur else (("", f"hist/{D.get('daysFile') or ''}"),)):
+                if os.path.exists(f) and not f.endswith("/"):
+                    for k, rows in (day_rows(f) if cur else body(f)).items():
+                        if re.fullmatch(r"[HP]\d+", k):    # not a pitcher's ":er" rows
+                            i = D["dayFields"][k[0]].index("pa" if k[0] == "H" else "bf")
+                            late[k[0], int(k[1:])] = sum(r[i] or 0 for r in rows if days[r[0]] >= cut)
+        for t, f, who in (("H", "pa", "hitters"), ("P", "bf", "pitchers")):
+            n = [(p.get(f) or 0) - late.get((t, p["id"]), 0) - got[t, p["id"]] for p in D["players"] if p["type"] == t and (p.get(f) or 0) >= 20 and (t, p["id"]) in got]
+            hi = [x for x in n if x >= 4]
+            note.append(f"{key} {who}: {len(n)} against MLB's own lines, {sum(x == 0 for x in n)} the same, {len(hi)} too high" + (f" (by up to {max(hi)})" if hi else ""))
+            if len(hi) > max(5, 0.05 * len(n)):
+                names = [p["name"] for p in D["players"] if p["type"] == t and (t, p["id"]) in got and (p.get(f) or 0) - late.get((t, p["id"]), 0) - got[t, p["id"]] >= 4]
+                bad.append(f"{key}: {len(hi)} of {len(n)} {who} have more {'plate appearances' if t == 'H' else 'batters faced'} than MLB's own line gives them, by up to {max(hi)} ({', '.join(names[:3])} …)")
+    return bad, note
+
+
+def stored(season):
+    """the seasons this publish carries: the one data.js holds with its minors, and any other whose file has changed here"""
+    r = subprocess.run(["git", "status", "--porcelain", "--", "hist"], capture_output=True, text=True).stdout
+    keys = re.findall(r"hist/((?:mlb|aaa|aa|ap|a)-\d{4})\.js", r)
+    return list(dict.fromkeys([f"mlb-{season}", *(f"{lv}-{season}" for lv in MINORS), *sorted(set(keys))]))
+
+
 def day_rows(path):
     if not os.path.exists(path):
         return None
@@ -182,7 +265,12 @@ def day_rows(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--new", default="data.js"); ap.add_argument("--old"); ap.add_argument("--days", default="days-h.js")
+    ap.add_argument("--lines", nargs="*")
     a = ap.parse_args()
+    if a.lines is not None:
+        keys = a.lines if a.lines and a.lines != ["all"] else sorted({os.path.basename(f)[:-3] for f in glob.glob("hist/*-20[0-9][0-9].js") if re.fullmatch(r"(mlb|aaa|aa|ap|a)-\d{4}\.js", os.path.basename(f))})
+        bad, note = over_official(keys)
+        print("\n".join(note + ["  - " + x for x in bad])); sys.exit(1 if bad else 0)
     try:
         new = load(a.new)
     except (OSError, ValueError) as e:
@@ -194,6 +282,11 @@ def main():
         print(f"numbers check: {a.days} can't be read ({e})"); sys.exit(1)
     bad, note = check(new, old, days)
     m = new["meta"]
+    if a.new == "data.js":
+        try:
+            b2, n2 = over_official(stored(m["season"])); bad += b2; note += n2
+        except (OSError, ValueError, KeyError, IndexError) as e:
+            note.append(f"MLB's own lines not compared ({type(e).__name__}: {e})")
     for x in note:
         print("numbers check: " + x)
     if not bad:

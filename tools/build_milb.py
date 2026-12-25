@@ -42,14 +42,18 @@ API = "https://statsapi.mlb.com/api/v1"
 FEEDS = CACHE / "feeds"
 
 
+LATE = {}                                              # {day: when its suspended game was finished}, days later (season.late), set by the loaders below
+
+
 def savant_day(day: str, tag: str | None = None) -> pd.DataFrame:
     """One day of Triple-A pitches from Savant (cached as CSV under .cache/milb). The search carries the Statcast-equipped
     Florida State League parks too, so Single-A reads the same files (tag="aaa") for their pitch tracking."""
     CACHE.mkdir(parents=True, exist_ok=True)
-    f = CACHE / f"{(tag or LEVEL).lower()}-{day}.csv"
+    done = LATE.get(day)                                    # the rest of that game is under this day too: a copy of its own, asked for once it was finished
+    f = CACHE / f"{(tag or LEVEL).lower()}-{day}{'-' + done if done else ''}.csv"
     # the last three days are read again every time, and an empty answer for one isn't kept: a day asked for before Savant posted it, or before
     # it was played, had been written down as "no games" for good, which would have stopped Triple-A at 2027's first morning (22 Dec 2026)
-    recent = day > str(dt.date.fromisoformat(seasons.yesterday()) - dt.timedelta(days=3))
+    recent = (done or day) > str(dt.date.fromisoformat(seasons.yesterday()) - dt.timedelta(days=3))
     if f.exists() and not recent:
         return pd.read_csv(f, low_memory=False) if f.stat().st_size > 5 else pd.DataFrame()
     url = ("https://baseballsavant.mlb.com/statcast-search-minors/csv?all=true&hfGT=R%7C&player_type=batter"
@@ -72,6 +76,11 @@ def savant_day(day: str, tag: str | None = None) -> pd.DataFrame:
 
 def load_milb(start: str, end: str) -> pd.DataFrame:
     days = [str(x.date()) for x in pd.date_range(start, end)]
+    LATE.clear()
+    try:
+        LATE.update(seasons.late(seasons.games(start, end, SPORT)))
+    except Exception as e:                                  # noqa: BLE001 — MLB's schedule didn't answer: the kept copies stand until tomorrow's build
+        bd.log(f"  (suspended games skipped: {type(e).__name__}: {e})")
     out = []
     with ThreadPoolExecutor(max_workers=4) as ex:          # Savant takes ~20 s per day-file; a few in flight at once
         for n, d in enumerate(ex.map(savant_day, days), 1):
@@ -257,17 +266,24 @@ def feed_game(pk: int, game_date: str) -> pd.DataFrame:
     return d
 
 
+# the plays that end a plate appearance (MLB's /eventTypes). On any other the batter was still up: a runner made the inning's last out, or the game was won or
+# called. Savant files those as truncated_pa; Gameday names the runner's play, and each counted as a batter faced until 25 Dec 2026
+PA_EVENTS = {"single", "double", "triple", "home_run", "walk", "intent_walk", "hit_by_pitch", "strikeout", "strike_out", "strikeout_double_play", "strikeout_triple_play",
+             "field_out", "force_out", "double_play", "triple_play", "grounded_into_double_play", "grounded_into_triple_play", "field_error", "fielders_choice",
+             "fielders_choice_out", "sac_fly", "sac_fly_double_play", "sac_bunt", "sac_bunt_double_play", "catcher_interf", "batter_interference", "fan_interference",
+             "os_ruling_pending_primary"}
+
+
 def load_feed(year: int, start: str, end: str) -> pd.DataFrame:
-    sched = requests.get(f"{API}/schedule?sportId={SPORT}&season={year}&gameType=R&startDate={start}&endDate={end}",
-                         headers=bd.UA, timeout=120).json()
-    games = sorted({(g["gamePk"], x["date"]) for x in sched.get("dates", []) for g in x.get("games", [])
-                    if (g.get("status") or {}).get("codedGameState") in ("F", "O") and g.get("gameType") == "R"})
+    played = seasons.games(start, end, SPORT)
+    LATE.clear(); LATE.update(seasons.late(played))
+    games = sorted((pk, day) for pk, (day, _) in played.items())
     bd.log(f"  {len(games)} {LEVEL_NAME} games on the schedule")
     out = []
     with ThreadPoolExecutor(max_workers=8) as ex:
-        for n, d in enumerate(ex.map(lambda g: feed_game(*g), games), 1):
+        for n, (d, (_, day)) in enumerate(zip(ex.map(lambda g: feed_game(*g), games), games), 1):
             if len(d):
-                out.append(d)
+                out.append(d.assign(game_date=day))         # a kept copy may have a suspended game under the day it was finished
             if n % 250 == 0 or n == len(games):
                 bd.log(f"  gameday {n}/{len(games)} — {sum(len(x) for x in out):,} pitches")
     d = pd.concat(out, ignore_index=True)
@@ -275,6 +291,8 @@ def load_feed(year: int, start: str, end: str) -> pd.DataFrame:
     for c in ["launch_speed", "launch_angle", "launch_speed_angle", "zone", "hc_x", "hc_y", "woba_value", "woba_denom",
               "estimated_woba_using_speedangle", "bat_speed", "release_speed", "release_extension", "outs_when_up"]:
         d[c] = pd.to_numeric(d[c], errors="coerce")
+    cut = d["events"].notna() & ~d["events"].isin(PA_EVENTS | {""})
+    d.loc[cut, "events"] = "truncated_pa"; d.loc[cut, ["woba_value", "woba_denom"]] = np.nan
     bip = d["type"] == "X"
     tracked = float(d.loc[bip, "launch_speed"].notna().mean()) if bip.any() else 0.0
     bd.log(f"  {len(d):,} pitches, {d.game_date.min().date()} .. {d.game_date.max().date()}, {d.game_pk.nunique()} games, EV on {100 * tracked:.0f}% of balls in play")
