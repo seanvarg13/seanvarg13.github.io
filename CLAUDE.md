@@ -995,6 +995,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   171st**, on real drafts at last (NFBC 171, Fantrax 197, RT Sports 133); he'd been 269th on his projection alone. Matt Wallner and Heston Kjerstad left the board: Steamer has them under 30 PA now. Twelve mock auctions
   on the new board still match his 2026 room's prices. Not out yet: ZiPS, THE BAT, ATC, ESPN's 2027 game.
 
+* **Two cut-off names on a phone (25 Dec 2026)**: the name over all of Lineups' columns (and Rotations') starts at the left there (`th.ovl`); in the middle of a table three screens wide it had read "Lineup by p". A
+  season table's title and its two links stand 10px apart, so "Batted ball distribution" keeps to one line.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

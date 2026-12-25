@@ -3693,7 +3693,7 @@
     const platChip = (x) => { const L = platOf(x); if (!L) return null; const c = el("span", "mkplat", "PLAT"); c.title = `Platooned in ${LY}: started ${Math.round(L.lsp)}% of games against lefties and ${Math.round(L.rsp)}% against righties`; return c; };
     if (team === "ALL") {
       const heads = view === "rot" ? [["Team", "l f1"], ["1"], ["2"], ["3"], ["4"], ["5"]] : [["Team", "l f1"], ["C"], ["1B"], ["2B"], ["3B"], ["SS"], ["OF"], ["OF"], ["OF"], ["DH"]];
-      const { tb, fin, wrap } = brTable([["", 1], [view === "rot" ? "Rotation · projected starts and ERA" : "Lineup by position · projected PA and wOBA", heads.length - 1]], heads); wrap.querySelector("tr.over th").classList.add("f1");
+      const { tb, fin, wrap } = brTable([["", 1], [view === "rot" ? "Rotation · projected starts and ERA" : "Lineup by position · projected PA and wOBA", heads.length - 1]], heads); const ov = wrap.querySelectorAll("tr.over th"); ov[0].classList.add("f1"); ov[1].classList.add("ovl");
       for (const t of codes) {
         const R = D[t]; if (!R) continue; const tr = el("tr"), tc = el("td", "l f1"), tb0 = el("button", "linkbtn", t); tb0.type = "button"; tb0.title = TEAM_NAMES[t]; tb0.addEventListener("click", () => { depthSet.team = t; save(); }); tc.append(tb0); tr.append(tc);
         if (view === "rot") for (let i = 0; i < 5; i++) { const x = R.sp[i], td = el("td", "dtd"); if (x) { const v = rate(x); td.append(who(x, `${Math.round(x.gp || 0)} GS${v == null ? "" : " · " + rTxt(v)}`)); tint(td, x); } else td.textContent = "–"; tr.append(td); }

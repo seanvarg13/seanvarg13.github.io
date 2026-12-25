@@ -4950,4 +4950,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-view="mobile"] #xboard#xboard .pbsum.lsl .pbsrow { grid-template-columns: var(--lsl) minmax(0, 1.2fr) minmax(0, 1.2fr) !important; }
   :root[data-view="mobile"] #xboard#xboard .pbsum .pbsl { white-space: nowrap !important; }
   :root[data-view="mobile"] #xboard#xboard .pgbar3 > .pgctl :is(button, .pgstat) { height: 36px !important; }
+  /* a phone, 25 Dec 2026: the name over all of Lineups' (or Rotations') columns sat in the middle of a table three screens wide, cut off after "Lineup by p"; and "Batted ball distribution" with its
+     two links was 3px too long for one line */
+  :root[data-view="mobile"][data-view] body table.sbt thead tr.over th.ovl { text-align: left !important; padding-left: 8px !important; }
+  :root[data-view="mobile"][data-view] body .sblock > .sbhead { column-gap: 10px !important; }
 }
