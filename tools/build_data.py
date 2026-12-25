@@ -436,6 +436,14 @@ def load_statcast(end: str) -> pd.DataFrame:
     new = savant_search_days(max(lo, SEASON_START), end, GAME_TYPES, fresh=True)
     if len(new):
         out.append(new[[c for c in COLS if c in new.columns]])
+    # a suspended game's pitches are all filed under the day it began: one finished days later leaves pybaseball holding only the part it was first asked for (25 Dec 2026)
+    try:
+        for day in (x for x in seasons.late(seasons.games(SEASON_START, end), FRESH_DAYS) if x < lo):
+            new = savant_search_days(day, day, GAME_TYPES, fresh=True)
+            if len(new):
+                out = [x[pd.to_datetime(x["game_date"]) != pd.Timestamp(day)] for x in out] + [new[[c for c in COLS if c in new.columns]]]
+    except Exception as e:                              # noqa: BLE001 — MLB's schedule didn't answer: tomorrow's build has it
+        log(f"  (suspended games skipped: {type(e).__name__}: {e})")
     if not out:
         raise SystemExit(f"no {SEASON} pitches through {end}")
     for x in out:

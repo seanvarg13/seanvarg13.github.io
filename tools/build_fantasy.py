@@ -155,7 +155,9 @@ def game_winning_rbi(season, through):
     """ESPN's GWRBI: in every game won, the RBI that gave the winners the lead they never gave back. Walks each final
     game's scoring plays (the schedule hydrates them, ten days a request) and credits the batter on the last play that
     put the winners ahead, when that play drove in a run (not a wild pitch or an error)."""
-    out, day = {}, pd.Timestamp(f"{season}-03-01")
+    # a suspended game is on the schedule twice, the day it began and the day it was finished: counted once, under the first, where the official logs have it
+    # (its game-winner counted twice until 25 Dec 2026)
+    out, day, seen = {}, pd.Timestamp(f"{season}-03-01"), set()
     dated = len(str(through)) == 10 and str(through)[:4] == str(season) and str(through)[4] == "-"
     last = pd.Timestamp(through) if dated else pd.Timestamp(f"{season}-11-30")
     while day <= last:
@@ -164,13 +166,15 @@ def game_winning_rbi(season, through):
                "&hydrate=scoringplays")
         for d in get(url).get("dates", []):
             for g in d.get("games", []):
-                if g.get("status", {}).get("abstractGameState") != "Final":
+                if g.get("status", {}).get("abstractGameState") != "Final" or g["status"].get("codedGameState") in ("D", "C") or g["gamePk"] in seen:
                     continue
+                seen.add(g["gamePk"])
                 a, h = g["teams"]["away"].get("score"), g["teams"]["home"].get("score")
                 if a is None or h is None or a == h:
                     continue
                 home_won, ahead, go = h > a, False, None
-                for sp in g.get("scoringPlays", []):
+                # MLB doesn't always list them in order (a balk after the homer that followed it): the score only goes up
+                for sp in sorted(g.get("scoringPlays", []), key=lambda x: x["result"].get("awayScore", 0) + x["result"].get("homeScore", 0)):
                     r = sp.get("result", {})
                     w, l = (r.get("homeScore", 0), r.get("awayScore", 0)) if home_won else (r.get("awayScore", 0), r.get("homeScore", 0))
                     if w > l and not ahead and (sp.get("about", {}).get("halfInning") == "bottom") == home_won:
@@ -179,7 +183,7 @@ def game_winning_rbi(season, through):
                 if go and go.get("result", {}).get("rbi", 0) > 0:
                     b = go.get("matchup", {}).get("batter", {}).get("id")
                     if b:
-                        dd = out.setdefault(b, {}); k = int(d["date"].replace("-", ""))
+                        dd = out.setdefault(b, {}); k = int((g.get("officialDate") or d["date"]).replace("-", ""))
                         dd[k] = dd.get(k, 0) + 1
         day = end + pd.Timedelta(days=1)
     log(f"  game-winning RBI: {sum(sum(v.values()) for v in out.values())}")
