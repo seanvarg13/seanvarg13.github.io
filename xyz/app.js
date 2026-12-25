@@ -1127,7 +1127,7 @@
       blend = rawBlend.map((b, i) => ranked[i] + b / 1000);    // exact blend breaks ties among equal percentiles
     } else {
       const w = DATA.meta.pitcherWeights, tot = Object.values(w).reduce((a, b) => a + b, 0);
-      score = list.map((_, i) => Object.entries(w).reduce((s, [k, v]) => s + (pct[k][i] ?? 50) * v, 0) / tot);
+      score = list.map((_, i) => Object.entries(w).reduce((s, [k, v]) => s + (((pct[k] || [])[i]) ?? 50) * v, 0) / tot);
       scorePct = score.map((x) => Math.round(x));
     }
     const stats = new Map();

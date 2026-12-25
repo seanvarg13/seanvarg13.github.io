@@ -433,6 +433,7 @@ def build_season(year: int, level: str = "aaa"):
         ref_pa = int(round(ref_pa / 10) * 10)
     floor = min(20, ref_pa)                                  # the minors keep a real floor: MLB ships everyone, not them
     bd.CONST_MIN_BF = floor
+    bd.nera_level(level)                                     # nERA's and xnERA's stretch down here (25 Dec 2026)
     hit_ids = hit[hit.PA >= max(bd.MIN_PA_HITTER, floor)].index
     pit_ids = pit[pit.BF >= max(bd.MIN_BF_PITCHER, floor)].index
     people = milb_people(sorted(set(hit_ids) | set(pit_ids)), year)

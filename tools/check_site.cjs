@@ -327,16 +327,29 @@ function minorsId() {
       await clickAll("#xboard .btabs .btab", "tab"); await tabTo("Splits"); await count("#xboard .splitsbox table tbody tr", 3);
       // what a split shows is one bar, By pitch the last of its choices (24 Dec 2026), and the bar stays put from one to the next
       const kinds = "#xboard .splitsbox > .sbviews:not(.spby) .sbview", sp = await pg.$$eval(kinds, (a) => a.map((x) => x.textContent.trim()).join(" · ")); if (sp !== "Standard · Fantasy · Raw · By pitch") throw new Error("the Splits bar reads " + sp);
-      const at = () => pg.evaluate((q) => { const r = document.querySelector(q).getBoundingClientRect(); return r.top + scrollY; }, kinds), y0 = await at();
+      // measured on a painted page: a redraw puts the header's stripe back in its next frame, and caught before it the bar read 12px high once in a dozen runs (25 Dec 2026)
+      const at = () => pg.evaluate(async (q) => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); const r = document.querySelector(q).getBoundingClientRect(); return r.top + scrollY; }, kinds), y0 = await at();
       for (const [i, q] of [[3, ".vsptbox"], [0, ".splitsbox:not(.vsptbox)"]]) { await pg.evaluate(([k, n]) => document.querySelectorAll(k)[n].click(), [kinds, i]); await count(`#xboard ${q} table tbody tr`, i ? 5 : 3); const y = await at(); if (Math.abs(y - y0) > 0.6) throw new Error(`the Splits bar moves ${y - y0} px`); await foot(i ? "By pitch" : "Splits"); }
       await tabTo("Stats"); await count("table.sbt tbody tr", 5);   // every tab, then back to Stats
       if (!QUICK) { await count(".sbviews .sbview", 5); await clickAll(".sbviews .sbview"); } });   // the five tables, a row of buttons on both layouts again (25 Oct 2026)
     await step("pitcher page", async () => { await hash("#player/694973"); await count("table.sbt tbody tr", 2, 60000); await topBox("Workload"); await clickAll("#xboard .btabs .btab", "tab");
+      // nERA is worked out in two places, the build and app.js: every stored one has to be the page's own (25 Dec 2026), and each build-up has to end on the number its tab is named for
+      const [n, off] = await pg.evaluate(() => window.__neraCheck()); if (!n || off.length) throw new Error(`${off.length} of ${n} stored nERAs differ from the page's: ${JSON.stringify(off.slice(0, 2))}`);
+      // the season table reads xnERA off a stored file (hist/xngap.js, tools/build_xngap.cjs), which a changed formula leaves behind: a finished season's have to be the page's own to the
+      // digit, the season being played may be a morning old (25 Dec 2026)
+      for (const y of [null, ...(QUICK ? [] : [2015])]) { const [yr, n, mid, most, over] = await pg.evaluate(async (y) => { const m = window.DRAFT_DATA.meta, yr = y || m.season, now = await window.__xnGap(yr), G = window.DRAFT_XNGAP || {};
+          const d = Object.keys(now).filter((id) => now[id][0] != null).map((id) => (G[id] && G[id][yr] && G[id][yr][0] != null ? Math.abs(now[id][0] - G[id][yr][0]) : y || (m.games || {}).in >= 2430 ? 9 : 0)).sort((a, b) => a - b);
+          return [yr, d.length, d[d.length >> 1] || 0, d[d.length - 1] || 0, !!y || ((m.games || {}).in ?? 2430) >= 2430]; }, y);
+        if (over ? most > 0.011 : mid > 0.05) throw new Error(`the stored xnERAs of ${yr} (hist/xngap.js) are off the page's by ${mid.toFixed(2)} in the middle of ${n}, ${most.toFixed(2)} at most: run tools/build_xngap.cjs ${yr}`); }
+      for (const [tab, box] of [["xnERA", ".stuffbox"], ["nERA", ".luckbox"]]) { await tabTo(tab); await count(`#xboard ${box} .rollname`, 1, 60000);
+        const [want, end] = await pg.evaluate((q) => [document.querySelector(`#xboard ${q} .rollname`).textContent.split(" ").pop(), [...document.querySelectorAll("#xboard .kbuild tbody tr:not(.tot, .kkid, .knote) .krk")].map((x) => x.textContent).filter(Boolean).pop()], box);
+        if (!/^\d+\.\d\d$/.test(want) || want !== end) throw new Error(`${tab} reads ${want}, its build-up ends on ${end}`); }
       // Raw / Stuff in the header's control row (2 Nov 2026): Stuff, then back to Raw
       await count("#xboard .pgctl .pgcell", 4);
       for (const k of ["Stuff", "Raw"]) { await pg.evaluate(() => document.querySelector("#xboard .pgctl .pgside").click()); await pg.waitForTimeout(300);
         await pg.evaluate((k) => { const o = [...document.querySelectorAll(".ddmenu [role=option], .ddmenu button, .ddmenu li")].find((x) => x.textContent.trim() === k); if (o) o.click(); }, k);
-        await until((k) => (document.querySelector("#xboard .pgctl .pgside") || {}).textContent.startsWith(k), k, 20000); } });
+        await until((k) => (document.querySelector("#xboard .pgctl .pgside") || {}).textContent.startsWith(k), k, 20000); }
+      await tabTo("Stats"); });   // the next steps scroll this page: at desktop size the nERA tab has nothing to scroll, which failed the morning's --quick run and no other (25 Dec 2026)
     // the season table is whole when the career fits one screen, else a window that fits it and scrolls inside itself, the column names and the totals staying put (Sean, 24 Dec 2026).
     // It opens on the latest seasons, a redraw leaves it where he has it, and only at rest at an end does it hand a swipe on to the page
     if (!QUICK) await step("a long career's table", async () => {
