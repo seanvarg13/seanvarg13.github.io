@@ -185,9 +185,12 @@ if __name__ == "__main__":
     args = [a for a in sys.argv[1:] if a != "index"]
     kind = next((a for a in args if a in KINDS), "reg"); args = [a for a in args if a not in KINDS]
     years = [] if "index" in sys.argv else ([int(a) for a in args] or [y for y in SEASONS if y < bd.SEASON and not (OUT / f"mlb-{y}.js").exists()])
+    failed = []
     for y in years:
         try:
             build_season(y, kind)
-        except Exception as e:                       # keep going; the index covers whatever was built
-            bd.log(f"!! {y} failed: {type(e).__name__}: {str(e)[:120]}")
+        except Exception as e:                       # keep going; the index covers whatever was built, and the exit code says one is missing (25 Dec 2026)
+            bd.log(f"!! {y} failed: {type(e).__name__}: {str(e)[:120]}"); failed.append(y)
     build_index()
+    if failed:
+        bd.log("!! not built: " + ", ".join(map(str, failed))); sys.exit(1)

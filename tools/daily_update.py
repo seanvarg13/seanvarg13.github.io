@@ -82,9 +82,10 @@ if ok:
     # leaving it a day stale all morning. Whatever the minors add is published again at the end.
     say(f"--- MLB data through {end} built; publishing it before the minors run")
     publish()
+if ok:                                                  # a level that fails costs only its own file
+    run("build_milb.py", "aaa", year)
+    run("build_milb.py", "aa", "ap", "a", year)
 ok = (ok
-      and run("build_milb.py", "aaa", year)
-      and run("build_milb.py", "aa", "ap", "a", year)
       and run("build_fantasy.py")
       and run("build_history.py", "index")
       # season-by-season / career tables on every card (hist/career.js + hist/minors.js); needs the search

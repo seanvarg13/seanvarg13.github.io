@@ -336,14 +336,13 @@ def main():
             if "-" in t and t.split("-", 1)[1].isdigit():
                 k0, y0 = t.split("-", 1)
                 (other if k0 in ("spring", "post") else milb).setdefault(k0, []).append(y0)   # "spring-2026": that spring training
-        ok = (not years or run("build_history.py", *years))
-        for kind, ys in other.items():
-            ok = ok and run("build_history.py", kind, *ys)
-        for lvl, ys in milb.items():
-            ok = ok and run("build_milb.py", lvl, *ys)
+        # a season that fails costs its own file: the others are built and go out, and the run ends FAILED so GitHub writes to him. It had ended "success" (25 Dec 2026)
+        built = [run("build_history.py", *years)] if years else []
+        built += [run("build_history.py", kind, *ys) for kind, ys in other.items()] + [run("build_milb.py", lvl, *ys) for lvl, ys in milb.items()]
         # the search index too, so a newly built spring / postseason shows in the cards' MLB dropdown; and the season table's xnERA (hist/xngap.js), which kept the old models' (25 Dec 2026)
-        ok = ok and run("build_history.py", "index") and run("build_career.py") and (not years or node("tools/build_xngap.cjs", *years) or True) and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and publish(f"rescored {' '.join(toks)}", end, a.dry)
-        sys.exit(0 if ok else 1)
+        ok = run("build_history.py", "index") and run("build_career.py") and (not years or node("tools/build_xngap.cjs", *years) or True) and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and publish(f"rescored {' '.join(toks)}" + ("" if all(built) else ", not all built"), end, a.dry)
+        say(f"=== {dt.datetime.now(ZoneInfo('America/New_York')):%F %T} {'done' if ok and all(built) else 'FAILED'}")
+        sys.exit(0 if ok and all(built) else 1)
     steps = set(a.steps.split(","))
     new = None
     if "auto" in steps:

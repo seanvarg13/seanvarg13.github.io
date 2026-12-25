@@ -43,7 +43,8 @@ repo's **`models` release**, which the workflow downloads and pins against. **Re
 back the same evening: same-season r vs wOBA .818 against the old models' .854, next season a tie; the workflow's `restore`
 input takes a `models-prev-<date>` tag, puts those models back and rescores, no training), keeps the replaced
 files on a `models-prev-<date>` release, uploads the new ones with `versions.json` saying `trained.by: github-actions`,
-and then, in the same job, rescores every past season and postseason and rebuilds this one (`cloud_daily.py --rescore …`, then `--steps mlb`) — its own concurrency group, since a scheduled backup arriving in the daily group cancelled a queued retrain (30 Sep 2026). The Mac's publisher (`upload_models`) no longer
+and then, in the same job, rescores every past season and postseason and rebuilds this one (`cloud_daily.py --rescore …`, then `--steps mlb`) — its own concurrency group, since a scheduled backup arriving in the daily group cancelled a queued retrain (30 Sep 2026). Its last step, and that of
+the pitch models' retrain (`train_stuff.yml`), starts a Daily update run for the minor-league seasons the models grade, Triple-A and Single-A (25 Dec 2026). The Mac's publisher (`upload_models`) no longer
 pushes an older model back over a newer one on the release — it fetches the newer one instead (its own kept in
 `model-workspace/prev-<time>/`) and only sends `versions.json` with a model of its own.
 
@@ -178,7 +179,8 @@ season only now: `indexReady()` in `app.js` drops them from the index, so nothin
   whose files disagree remaps its members' rows to every field any of them carries (`remapRows`).
 * `meta.consts` (the `K()` accessor in `app.js`) = `{lgERA, fipC, sieraShift, bbw:{gb,ld,fb,pu,ut}, lgwOBA,
   wobaScale: 1.25, pa9, wbb, whbp}` — derived per dataset, so a past season uses its own.
-  `ne` (25 Dec 2026) = nERA's league: `l` the rate of each of its twelve inputs, `s` / `r` how far the starters and relievers sit from it, `x` / `xs` the
+  `ne` (25 Dec 2026) = nERA's league: `l` the rate of each of its twelve inputs, `s` / `r` how far the starters and relievers sit from it (part last season's in a season's first
+  six weeks, `prior_roles`), `x` / `xs` the
   level's stretch for nERA and xnERA, `ib` the pitches in the data for each intentional walk (4; 1 below Triple-A).
 * A pitcher's `ctx.ne` = the counts nERA reads: `[K, BB less intentional, intentional BB, strikes, contact in the zone, swings in the zone, EV sum and count on
   flies, on liners, on grounders, outs in starts, outs]`; `ctx.st` = the pitch models' chances summed over every pitch, `[n, whiff, GB, PU, foul, wOBA on contact,
@@ -577,7 +579,7 @@ Statcast's.
 | `tools/add_baserunning.py` | fills the Base Running numbers into already-built `data.js` / `hist/mlb-YYYY.js`; repo only, run by hand |
 | `tools/season.py` | every season's dates, which season a build day belongs to, and MLB's finished games, a suspended one once (`games()`); the build scripts import it, so it is mirrored too |
 | `tools/whats_new.py` | the morning run's "anything new?" — MLB's schedule against each file's last game day; repo only, run by the workflow |
-| `tools/check_numbers.py` | the numbers check before each publish (22 Dec 2026), everyone's count against MLB's own line among it (`--lines all` for every stored season); repo only, run by `cloud_daily.py` |
+| `tools/check_numbers.py` | the numbers check before each publish (22 Dec 2026), everyone's count against MLB's own line and what a rebuilt season has lost among it (`--lines all` for every stored season); repo only, run by `cloud_daily.py` |
 | `tools/restate_nera.py` | works every stored season's nERA out again from the counts in its file, after a weight changes (`--check` writes nothing); repo only, run by hand (§8, "nERA and xnERA rebuilt") |
 | `tools/build_xngap.cjs` | the season table's xnERA for the season being built → `hist/xngap.js`, by the site's own code in headless Chrome; repo only, run by `cloud_daily.py` |
 | `tools/build_home.cjs`, `tools/headless.cjs` | home's day-file lists → `hist/home.js`, by the site's own code in headless Chrome; repo only, run by `cloud_daily.py` |
@@ -944,6 +946,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **His idea, tested** (r against next season / two seasons on / the other half of the season, weights fitted on the other seasons): SIERA .369 / .310 / .321, the old nERA .374 / .317 / .314. SIERA's inputs with how he did on each kind of ball by results (wOBA over the league's) **.388 / .334 / .344**, though the results themselves add almost nothing, being mostly luck. By **how hard each kind was hit** .396 / .344 / .354, and with strikes per pitch and contact in the zone .399 / .347 / .365, which is what was built. xnERA the same way: expected strikeouts and walks alone .314 / .282 / .303, with ground balls and popups .355 / .312 / .334, with contact quality .378 / .320 / .342. SIERA's squares and products added little, a second slope for ground balls over the league's rate did. Whiffs, called strikes, chases, fouls, first pitches, barrels, homers per fly, his park, his opponents and ERA itself added nothing on top of nERA.
   - **Scores** (every pitcher-season 2015-26 with 100+ batters, r against ERA, runs and wOBA allowed, averaged; before → after): next season nERA .374 → **.398**, xnERA .355 → **.381** (ERA itself .218, FanGraphs' SIERA .367); two seasons on .317 → **.344** and .314 → .324; the other half of the same season .314 → **.361** and .320 → **.348**. The average miss of the same season's ERA (2020-26, 300+ batters): nERA .65 → **.63** runs, xnERA .73 → **.72**, SIERA .67. Checked again from the stored files alone by a script that shares nothing with the fit (next season's ERA and wOBA allowed, 3,631 pairs): nERA .383 → .404, better in 10 of 11 seasons, xnERA .373 → .402 in 11 of 11.
   - **Limits**: for a full season of batters the next-season gain isn't proven (300+ batters: +.008, 95% range −.004 to +.021); most of it is in relievers, part seasons and date ranges, where the old nERA was noise. xnERA's is proven for the other half of a season, not for two seasons on. By innings the average nERA is .1 under the league's ERA: men sent down after a few bad outings had ERAs of 6 and more that were mostly luck. From 250 to 620 batters the two averages agree, so no constant is owed.
+  - **A season's first weeks**: every pitcher is pulled toward his role's average, and that average came from the few games played. On six replayed Aprils it had starters and relievers
+    as groups .3 to .5 runs off on the first two mornings (starters opened .5 to 1.1 under relievers in five of the six) and .1 to .15 on the fifth. `prior_roles` puts last season's in, less of it each day up
+    to 45,000 batters faced: .03 and .05 from the first morning (.03 to .1 in the minors, from .26 to .62). Full seasons don't change.
+  - **An exit velocity counts only where a twentieth of the level's balls are tracked** (`NERA_SEEN`): Double-A 2024 has 47, all from the game at Rickwood Field on 18 June. Read as the league's, they had moved
+    807 of its 841 pitchers by more than .2 (caught comparing the rebuilt file with the old one, before it went out).
   - **The pitch models remember**: they are trained on the other parity's seasons (even / odd), which hold the same pitcher the year before and after, so a pitcher whose nERA was a run better last season gets about a tenth of a run off this year's xnERA (stored against never-saw-him: sd .15 runs in 2026). xnERA's next-season score is flattered by it. The cure is folds by pitcher in `train_stuff.py` and a rescore of every season, which changes everyone's Stuff+: Sean's call, offered 25 Dec 2026.
   - **xBB%** (his questions): for runs, overall Strike% does all the work (the other two move xnERA's score by .002 at most). For forecasting walks all three count: r two seasons on / the other half .418 / .439 on Strike% alone, .436 / .456 with the first pitch, .437 / .451 with three-ball counts, .452 / .467 with both. So xBB% keeps the three, at weights that are what carries over. Walking fewer than the strike rates say is partly a skill (r .46 year to year): .44 of the gap is there the next season at 600+ batters, .34 at 100+.
   - **Intentional walks**: their four balls sat in his Strike%, so xnERA charged a pitcher for being told to put a man on. nERA and xnERA leave them out; the xBB% bar keeps them (it forecasts BB% better with them in). Double-A, High-A and Single-A have one stand-in row a walk. Triple-A's stored counts are MLB's official ones, its older day files not having what the build counts them from. Both build-ups print the page's own K%, BB% and Strike%, with what his intentional walks give back on a row of its own (**IBB**).
@@ -964,7 +971,21 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     plate appearances in the lineups files, 2015 on. The 18 stored level-seasons were rebuilt the same day (`rescore`), and `--lines all` is the check on them.
   - **A standing check**: `check_numbers.py` sets everybody's plate appearances and batters faced against MLB's own line before every publish, the minors too, and stops it when one in twenty has four or more too many.
     Only too many counts, and in season the last three days are left out, so lines a few nights behind can't stop a morning. One day of games counted twice does.
+  - **A season that can't be built marks the run failed** (found rebuilding those 18: seven weren't, and the run said "success"). `build_milb.py` and `build_history.py` end in an error when a season fails;
+    the others are still built and go out, and GitHub writes to him. The numbers check runs whenever any season's file goes out (a minors-only run had skipped it) and stops a finished one that has lost a
+    column, or a plate appearance in twenty, against the copy on the site: a grading step that fails costs the grades, never the build, and nothing rebuilds a finished season (one still being played gets a
+    line in the log). The seven had wanted a table of Statcast's xwOBA made from the kept Triple-A files, which GitHub had dropped. Nothing shows that number, so the table is gone.
   - **Game-winning RBI**: MLB's scoring plays aren't always in order (a balk listed after the homer that followed it, some 25 games a season). They're sorted by the score now; 2024-26 redone.
+
+* **Four quiet faults found rebuilding the minors (25 Dec 2026)**: none of them had said a word.
+  - **Columbus isn't Colorado**: Triple-A's Columbus is COL too, so the hitters with games there in 2026 had Coors Field's effect on their numbers. The 40 with 100+ PA read 19 points too high in xwOBA (Cooper
+    Ingle .422, now .382) and 15 too low in BABIP. The minors have no parks now (`pitch_flags(…, parks=False)`). The pitch grades fit each league's parks by themselves and were right.
+  - **The yearly retrain of the pitch models threw its work away**: on 16 November it trained them, skipped the upload and the rescore and said "success". A scheduled run has no inputs, and GitHub takes a blank
+    for `false`, so `inputs.publish != false` is false. The run of 13 November had the same seasons in it, so nothing was lost; next year's would have been. On a schedule, ask `github.event_name` too.
+  - **The minors kept the old pitch models**: both retrain workflows rescored the majors alone, so Triple-A and Single-A had October's grades beside the majors' November ones (a Triple-A pitcher's xnERA was .16
+    off on average). They're rebuilt with the current models, and a retrain's last step sees to it from now on.
+  - **A day that never came**: Savant not answering for a day, or a game that won't download, would leave a hole in a finished season for good. It fails that season now (`GAVE_UP` in `build_milb.py`), and the
+    numbers check wants a finished season within .2% of MLB's own total. No stored season has such a hole: they're all within .02%.
 
 * **2027 draft positions refreshed (25 Dec 2026, the twice-monthly check)**: NFBC (83 drafts), Fantrax, RT Sports and FanGraphs' projections as of that day. Nobody in the top 60 moved more than two spots. **Teruaki Sato is
   171st**, on real drafts at last (NFBC 171, Fantrax 197, RT Sports 133); he'd been 269th on his projection alone. Matt Wallner and Heston Kjerstad left the board: Steamer has them under 30 PA now. Twelve mock auctions

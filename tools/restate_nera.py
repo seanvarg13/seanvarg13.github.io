@@ -36,7 +36,9 @@ def restate(f: Path, write: bool) -> int:
     bd.nera_level("mlb" if f.name == "data.js" else f.name.split("-")[0])
     bd.CONST_MIN_BF = min(20, H.get("refMinPA") or H.get("refPA") or 20)      # the build's own bar: a young season's is under 20 batters
     P = [(p, row(p)) for p in d["players"] if p["type"] == "P" and "ne" in p["ctx"]]
-    c["ne"] = bd.nera_league(bd.pd.DataFrame([vars(r) for _, r in P if r.BF >= bd.CONST_MIN_BF])); moved = []
+    lv, y = ("mlb", H["season"]) if f.name == "data.js" else f.name[:-3].split("-")[:2]
+    prior = None if f.name.count("-") > 1 else bd.prior_roles(lv, y)          # spring's and October's files stand on their own numbers, as they're built
+    c["ne"] = bd.nera_league(bd.pd.DataFrame([vars(r) for _, r in P if r.BF >= bd.CONST_MIN_BF]), prior); moved = []
     for p, r in P:
         v = bd.neutral_era(r, c)
         if v != p["m"].get("nera"):

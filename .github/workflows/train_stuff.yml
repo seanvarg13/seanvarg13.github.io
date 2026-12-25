@@ -29,6 +29,7 @@ on:
 permissions:
   contents: write
   pages: write
+  actions: write                    # the last step starts a Daily update run
 
 concurrency:
   group: retrain
@@ -96,8 +97,11 @@ jobs:
             .cache
           key: data-cache-${{ github.run_id }}
 
+      # on the schedule there are no inputs, and GitHub reads a blank as false: `inputs.publish != false` skipped both steps below, so the run of
+      # 16 Nov 2026 trained its models, threw them away and said "success" (found 25 Dec 2026)
       - name: Keep the old file, upload the new one
-        if: inputs.publish != false
+        id: upload
+        if: github.event_name == 'schedule' || inputs.publish
         run: |
           if [ -s "$MODEL_DIR/prev/stuff_models.joblib" ]; then
             tag="stuff-prev-$(date -u +%Y%m%d-%H%M)"
@@ -108,7 +112,7 @@ jobs:
           gh release upload models -R "$GITHUB_REPOSITORY" --clobber "$MODEL_DIR/stuff_models.joblib"
 
       - name: Rescore every past season, the postseasons, then this season, with the new models
-        if: inputs.publish != false && inputs.rescore != false
+        if: github.event_name == 'schedule' || (inputs.publish && inputs.rescore)
         env:
           ACCEPT_NUMBERS: "1"          # new models move every graded column on purpose (tools/check_numbers.py)
         run: |
@@ -120,5 +124,15 @@ jobs:
           ls -la "$MODEL_DIR"
           years=$(python -c "import json, os; raw=open('data.js').read(); y=int(json.loads(raw[raw.index('= {') + 2:].rstrip().rstrip(';'))['meta']['season']); print(' '.join([str(x) for x in range(2015, y + 1) if x < y or os.path.exists(f'hist/mlb-{x}.js')] + [f'post-{x}' for x in range(2023, y + 1)]))")
           echo "rescoring $years"
-          python tools/cloud_daily.py --rescore $years
-          python tools/cloud_daily.py --steps mlb
+          bad=0                          # a season that fails marks the run failed; the rest goes out and this season is still rebuilt (25 Dec 2026)
+          python tools/cloud_daily.py --rescore $years || bad=1
+          python tools/cloud_daily.py --steps mlb || bad=1
+          exit $bad
+
+      - name: The minor-league seasons those models grade, as a Daily update run of their own
+        if: ${{ !cancelled() && steps.upload.outcome == 'success' && (github.event_name == 'schedule' || inputs.rescore) }}
+        run: |
+          # Triple-A, and Single-A's tracked parks. Left out, they kept the old models' grades beside the majors' new ones (13 Nov to 25 Dec 2026)
+          seasons=$(ls hist | sed -nE 's/^(aaa|a)-(20[0-9]{2})\.js$/\1-\2/p' | sort -t- -k2,2r -k1,1r | xargs)
+          echo "asking for $seasons"
+          gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/daily.yml/dispatches" -f ref=main -f "inputs[rescore]=$seasons"

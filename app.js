@@ -2987,7 +2987,7 @@
       if (onePage()) {
         if (!od && winIdx()) bits.push(state.win.days ? `last ${state.win.days} days` : winLabel());
         if (state.mode === "leaderboard") { const sp = state.lbSplit; if (sp.hand !== "all") bits.push(`vs ${sp.hand}H${pit ? "B" : "P"}`); if (sp.venue !== "all") bits.push(sp.venue); }
-        if (state.teamF) bits.push(state.teamF.kind === "team" ? TEAM_NAMES[state.teamF.v] || state.teamF.v : state.teamF.v);
+        if (state.teamF) bits.push(state.teamF.kind === "team" ? (DS.level === "MLB" && TEAM_NAMES[state.teamF.v]) || state.teamF.v : state.teamF.v);   /* COL is Columbus in Triple-A */
         if (state.q) bits.push(`“${state.q}”`);
       }
       const who = onePage() ? ` ${pit ? "pitchers" : "hitters"} · ${od ? (mobileView() ? fmtDate(od) : gameDayName(od)) : DS.season}${state.mode === "leaderboard" ? (od ? (mobileView() ? "" : " · everyone who played") : ` · ${listMin(g) || 0}+ ${pit ? "IP" : "PA"}${needsDays() ? " in the window" : DS.each && DS.years.map(Number).includes(2020) ? ` (${Math.round(listMin(g) * 60 / 162)}+ in 2020)` : ""}`) : ""}${bits.map((b) => " · " + b).join("")}` : "";   /* its own line since 25 Oct 2026, so a phone reads it too */

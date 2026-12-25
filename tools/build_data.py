@@ -1155,7 +1155,9 @@ def stuff_grade_type(n, w, g, p, bw, bg, bp, sc: dict, lg_era: float, f=None, d=
     return round(wp, 1), round(bp_, 1), round(wp + bp_ - 100, 1)
 
 
-def pitch_flags(d: pd.DataFrame) -> pd.DataFrame:
+def pitch_flags(d: pd.DataFrame, parks: bool = True) -> pd.DataFrame:
+    """parks: the home clubs are the majors' thirty. Not in the minors, where a code can be another club's: Triple-A's COL is Columbus, and until 25 Dec 2026 its hitters had
+    Coors Field's effect taken off their BABIP and put into their xwOBA"""
     global STUFF
     STUFF = None                                           # add_stuff() sets it again for a dataset that gets Stuff grades
     d = d.copy()
@@ -1268,8 +1270,8 @@ def pitch_flags(d: pd.DataFrame) -> pd.DataFrame:
     d["bhand"] = d["stand"].eq("R").astype(int)            # pitcher split: batter side
     d["bhome"] = d["inning_topbot"].eq("Bot").astype(int)  # batter is the home team
     d["phome"] = 1 - d["bhome"]
-    # the park: the home team's index in PARK_CODES (-1 when the code isn't one of the thirty — the minors, or a frame without home_team)
-    d["pk"] = d["home_team"].astype(str).replace(PARK_ALIAS).map({c: i for i, c in enumerate(PARK_CODES)}).fillna(-1).astype(int) if "home_team" in d.columns else -1
+    # the park: the home team's index in PARK_CODES (-1 in the minors, for a code that isn't one of the thirty, or in a frame without home_team)
+    d["pk"] = d["home_team"].astype(str).replace(PARK_ALIAS).map({c: i for i, c in enumerate(PARK_CODES)}).fillna(-1).astype(int) if parks and "home_team" in d.columns else -1
     d = park_cells(d, SEASON)                                     # each ball's park effect on HR, hits and bases, from the table's cells (15 Oct 2026)
     d["cs"] = d["description"].eq("called_strike")
     d["fbt"] = d["bip"] & d["bb_type"].eq("fly_ball")
@@ -2040,7 +2042,7 @@ def build_hitters(hit: pd.DataFrame, sav: pd.DataFrame, people: dict, days_h: di
     return rows
 
 
-def league_constants(pit: pd.DataFrame, people: dict) -> dict:
+def league_constants(pit: pd.DataFrame, people: dict, prior: dict | None = None) -> dict:
     """FIP constant and SIERA shift so both average out to the league ERA (official ER over Statcast IP), plus the
     luck-neutral ERA inputs: league wOBA on each batted-ball type, league wOBA, and PA per nine innings."""
     ids = [i for i in pit.index if int(i) in people and people[int(i)]["er"] is not None]
@@ -2064,7 +2066,7 @@ def league_constants(pit: pd.DataFrame, people: dict) -> dict:
                     "wbb": round(float(pit.wUBB.sum() / max(1, pit.nUBB.sum())), 3),      # wOBA value of a walk / a hit by pitch
                     "whbp": round(float(pit.wHBP.sum() / max(1, pit.HBP.sum())), 3)})
     if "bbw" in out:                                              # nERA's league values and role averages (25 Dec 2026): every pitcher with 20+ BF
-        ne = nera_league(pit[pit.BF >= CONST_MIN_BF])
+        ne = nera_league(pit[pit.BF >= CONST_MIN_BF], prior)
         if ne:
             out["ne"] = ne
     if MIX:
@@ -2094,6 +2096,8 @@ NERA_K = {"k": 120, "bb": 150, "hbp": 150, "gb": 45, "fb": 60, "ld": 100, "pu": 
 NERA_X, NERA_OFF = 1.5, ()      # the stretch to ERA's spread, and inputs left out
 NERA_IB = 4                     # pitches in the data for each intentional walk, all balls: they come out of Strike%
 XNERA_X = 1.3                   # xnERA's stretch, which the page reads with the rest
+NERA_OWN = 45000                # batters faced (six weeks) from which a season's own starters and relievers say how far apart the two sit; before that, part last season's (prior_roles)
+NERA_SEEN = 0.05                # an exit velocity counts where at least this share of the level's balls of the kind was tracked
 
 
 def nera_level(level: str) -> None:
@@ -2130,22 +2134,40 @@ def _nera_of(r):
     return nera_rates(a, z("BF"), z("HBP"), z("nGB"), z("nFB"), z("nLD"), z("nPU"), z("Pitches")), q
 
 
-def nera_league(pit: pd.DataFrame) -> dict | None:
-    """The league's rate for each input (l), and how far the league's starters (s) and relievers (r) sit from it, over the pitchers given."""
+def prior_roles(level: str, season: int) -> dict:
+    """How far starters and relievers sat from the level's league the season before (consts.ne in its finished file), for a season still too young to say: every pitcher is
+    pulled toward his role's average, and two games' worth of it had starters .3 to .4 runs off as a group on the first mornings (six Aprils replayed, 25 Dec 2026)."""
+    try:
+        with open(HERE / "hist" / f"{level}-{int(season) - 1}.js", encoding="utf-8") as f:
+            m = re.search(r'"ne":\s*\{"l":\s*\{[^{}]*\},\s*"s":\s*(\{[^{}]*\}),\s*"r":\s*(\{[^{}]*\})', f.read(60000))
+        return {"s": json.loads(m[1]), "r": json.loads(m[2])} if m else {}
+    except (OSError, ValueError, TypeError):
+        return {}
+
+
+def nera_league(pit: pd.DataFrame, prior: dict | None = None) -> dict | None:
+    """The league's rate for each input (l), and how far the league's starters (s) and relievers (r) sit from it, over the pitchers given. A young season's s and r are
+    part last season's (prior), by how far it is from NERA_OWN batters."""
     if not {"BBn", "nUBB", "nGB", "Strikes", "outsS"} <= set(pit.columns) or not len(pit):
         return None
     rows = [_nera_of(r) for r in pit.itertuples()]
     ne = {"l": {}, "s": {}, "r": {}, "x": NERA_X, "xs": XNERA_X, "ib": NERA_IB}
+    own = min(1.0, float(pit.BF.sum()) / NERA_OWN) if prior else 1.0
     for k in NERA_W:
         x = [(*rt[k], q) for rt, q in rows if rt[k][1] > 0]
         den = sum(n for _, n, _ in x)
-        if k in NERA_OFF or not den:                               # an input the level doesn't have, or doesn't use: left out for everyone
+        # an input the level doesn't have, or doesn't use: left out for everyone. A few tracked balls don't make a league: Double-A 2024 had 47, all from one game, and read as the
+        # league's they put every starter a run up and every reliever .8 down
+        few = k.startswith("ev") and den < NERA_SEEN * sum(rt[k[2:]][0] for rt, _ in rows) / 100
+        if k in NERA_OFF or not den or few:
             ne["l"][k] = None
             continue
         L = ne["l"][k] = round(sum(v for v, _, _ in x) / den, 4)
         for role, w in (("s", lambda q: q), ("r", lambda q: 1 - q)):
             t = sum(n * w(q) for _, n, q in x)
-            ne[role][k] = round(sum(w(q) * (v - L * n) for v, n, q in x) / t, 4) if t else 0
+            gap = round(sum(w(q) * (v - L * n) for v, n, q in x) / t, 4) if t else 0
+            was = prior[role].get(k) if prior else None
+            ne[role][k] = gap if was is None else round(own * gap + (1 - own) * was, 4)
     return ne
 
 
@@ -2318,7 +2340,7 @@ def main():
         ref_min_pa = int(round(ref_min_pa / 10) * 10)
     global CONST_MIN_BF
     CONST_MIN_BF = min(CONST_MIN_BF, ref_min_pa)              # ... and the league's rates come from everyone past it: only starters reach 20 batters in the first week
-    consts = league_constants(pit[pit.BF >= CONST_MIN_BF], people)
+    consts = league_constants(pit[pit.BF >= CONST_MIN_BF], people, prior_roles("mlb", SEASON))
     log(f"  league ERA {consts['lgERA']}, FIP constant {consts['fipC']}, SIERA shift {consts['sieraShift']}")
     pitchers = build_pitchers(pit, people, days_p, consts)
     meta = {
