@@ -1078,26 +1078,35 @@ league's pieces to his xISO one step at a time (strikeouts and walks, fly balls 
 bases), then the park, the luck and his ISO; under it, his ISO and xISO by season. It follows the card's dates and splits. xSLG is still on the
 Leaderboard and the card's Results bars.
 
-### A strikeout the batter reached on is a strikeout in nERA (23 Oct 2026)
+### nERA (25 Dec 2026)
 
-Statcast prices a strikeout the batter reached on (a wild pitch, a passed ball) at .7, a walk's value, and nERA had charged it as a free pass. It
-comes off now, in the season number, in a date window and in each outing's nERA on Game Logs; the pitcher's wOBA allowed is unchanged.
+The ERA a pitcher's own work is worth, with luck, defense and the order of the hits left out. It starts at the league's ERA and moves with how far he
+sits from the season's league on twelve things: strikeouts, walks and hit batters per batter faced (intentional walks out; a strikeout the batter
+reached on is a strikeout); ground balls, fly balls, line drives and popups per ball in play; the average exit velocity of his flies, liners and
+grounders; strikes per pitch; and contact on swings in the zone. No runs, hits, home runs or outs on balls in play go in.
 
-### nERA prices every ball in the air alike (23 Oct 2026)
+- Each one is pulled toward the average of the league's starters or relievers by how little of it he has shown (120 batters of average for his
+  strikeouts, 45 to 100 balls in play for his batted-ball mix, 40 to 70 balls for his exit velocities, 60 pitches, 40 swings), so a week's nERA is a
+  sensible number. A part of a season (a month, one hand, a park) is pulled toward his own whole season instead, so the parts average out to it. One
+  outing in Game Logs is read as it was, with nothing pulled; when that leaves the total away from what the outings themselves come
+  to, a line under the table says why.
+- Several seasons added up show his seasons' nERAs averaged by batters faced, the same as his Career row.
+- The gaps are added up in runs, stretched to ERA's own spread and bent under the league, so nobody goes below zero.
+- The formula is in two places, `neutral_era` in `tools/build_data.py` and `NE` in `app.js`; the page check compares them for every pitcher. The
+  season's league rates ship as `consts.ne`, his counts as `ctx.ne`.
+- The minors have their own stretch and leave out contact in the zone; exit velocity counts where it's tracked.
+- The nERA tab walks from the league's ERA to his, one piece at a time, then the luck to his ERA. Beside it, what hitters have done on each kind of
+  ball he allowed against the league.
 
-nERA used to price a pitcher's line drives at the league's wOBA on a line drive and his fly balls at a fly ball's. Whether an air ball is
-called a liner or a fly is mostly noise (it repeats at r .32 year to year once his ground-ball rate is held, and the stringer's convention
-has drifted — 57% of air balls were liners in 2015, 47% in 2026), so now every ball in the air takes one value, the league's wOBA over its
-liners and fly balls together; ground balls and popups keep their own. Only the volume of air balls counts.
+### xnERA, xK% and xBB% (25 Dec 2026)
 
-- It repeats better (r .54 year to year, was .52) and forecasts next season's ERA a little better (.35, was .34), with this season's ERA
-  explained the same.
-- Liner-heavy pitchers come down (Wandy Peralta 4.83 → 4.48, Andre Pallante 4.34 → 4.08), fly-ball-heavy ones go up (Eric Lauer 4.86 →
-  5.24, Jameson Taillon 4.41 → 4.75); most moves are under a quarter of a run.
-- Everywhere nERA shows — the Leaderboard, the band, the season table, Game Logs' outings, home — and every past season, re-priced.
-- The nERA tab still lists his wOBA on each type against the league's; the All balls in play row is priced at the one air value.
-- The minor-league seasons (Triple-A down to Single-A, 2021-26) are re-priced too, and the fantasy pages' luck-neutral line prices his
-  liners and fly balls at the same air value.
+The same number from his stuff and his strike-throwing alone: none of his strikeouts, walks, whiffs, hits or runs are in it.
+
+- **xK%** (the Stuff side's): the league's K% moved by the whiffs, fouls, ground balls and popups the pitch models expect of his pitches.
+- **xBB%** (both sides'): the league's BB% moved by his Strike%, 1st-pitch Strike% and 3-ball Strike%, each weighted by what carries over to the next
+  season.
+- **xnERA**: those two, his expected ground balls and popups, and the wOBA his pitches should allow on contact, each against the league's, on nERA's
+  scale. The xnERA tab shows every step and ends there. nERA under it means his results have beaten his stuff.
 
 ### The season table's switch on a phone, and a pitcher's Raw / Stuff (25 Oct 2026)
 

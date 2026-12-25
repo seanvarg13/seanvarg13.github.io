@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// hist/xngap.js: each MLB pitcher-season's nERA − xnERA and batters faced, by the site's own code (window.__xnGap in app.js), which is where the
-// season table's xnERA column comes from. It was made by hand, once, so a new season's row would have read "–" all year (22 Dec 2026, item 1 of the
+// hist/xngap.js: each MLB pitcher-season's nERA − xnERA (null without an xnERA), batters faced and xBB%, by the site's own code (window.__xnGap in app.js):
+// the season table's xnERA and xBB% columns. It was made by hand, once, so a new season's row would have read "–" all year (22 Dec 2026, item 1 of the
 // review). Run by cloud_daily.py after build_data.py with the season being built (and the one just finished, the morning data.js moves on).
 //
 //   node tools/build_xngap.cjs 2027 [2026 …]      (needs playwright-core and a Chrome; see tools/headless.cjs)

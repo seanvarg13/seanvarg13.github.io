@@ -571,7 +571,7 @@ def _xs_parts(i, L, park=False):
 
 
 # a pitcher's season numbers for his season table (Sean, 9 Oct 2026: "ERA, FIP, nERA, and SIERA ... k%, bb%, popup%, gb% ... whiff% and xBB%"):
-# nERA, SIERA, Popup% and the three strike rates xBB% is built from (the app runs XBBF on them), under "pkeys" / "pp" in the same file
+# nERA, SIERA, Popup% and his strike rates, under "pkeys" / "pp" in the same file (his xBB% and xnERA come from hist/xngap.js: tools/build_xngap.cjs)
 SBP_KEYS = ["nera", "siera", "pu", "strk", "fstrk", "b3strk", "zcon", "osw", "stuff", "ppi", "ppa", "ipgs"]   # ppi / ppa (pitches per inning / per PA, 19 Dec 2026) come from the season's pitch count, not p.m
 
 

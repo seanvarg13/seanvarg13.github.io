@@ -339,8 +339,8 @@ def main():
             ok = ok and run("build_history.py", kind, *ys)
         for lvl, ys in milb.items():
             ok = ok and run("build_milb.py", lvl, *ys)
-        # the search index too, so a newly built spring / postseason shows in the cards' MLB dropdown
-        ok = ok and run("build_history.py", "index") and run("build_career.py") and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and publish(f"rescored {' '.join(toks)}", end, a.dry)
+        # the search index too, so a newly built spring / postseason shows in the cards' MLB dropdown; and the season table's xnERA (hist/xngap.js), which kept the old models' (25 Dec 2026)
+        ok = ok and run("build_history.py", "index") and run("build_career.py") and (not years or node("tools/build_xngap.cjs", *years) or True) and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and publish(f"rescored {' '.join(toks)}", end, a.dry)
         sys.exit(0 if ok else 1)
     steps = set(a.steps.split(","))
     new = None
