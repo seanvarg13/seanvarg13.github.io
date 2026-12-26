@@ -4829,7 +4829,10 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
    stretches whatever you scroll past its end and springs it back unless overscroll-behavior is none (contain keeps the spring). Sideways that's everything. Up and down it's what
    scrolls that way itself; a table that only goes sideways has to stay auto, or a swipe that starts on it can't scroll the page. The page's own is html's, at the top of this file */
 @layer now {
-  body * { overscroll-behavior-x: none !important; }
+  /* a finger only for "everything" (26 Dec 2026): with a mouse or trackpad a clipped box (every cell of the Leaderboard) swallowed the sideways swipe before the table got it, so
+     the table wouldn't scroll on a computer. There it's only on what really scrolls sideways */
+  @media (pointer: coarse) { body * { overscroll-behavior-x: none !important; } }
+  @media not (pointer: coarse) { body :is(main.wrap, #pitchboard, #xboard.xpop, #modal, #modal-body, #pop, #pop-body, #bscroll, #colwrap, #glist, #pagertop, .board-scroll, .pbscroll, .sbscroll, .brscroll, .fscroll, .sbviews, .pgbar3 > .pgchiprow, .modes, .btabs, .tabstrip, .toolrow, .hstrip, .cwrap, .ptabs, .gframe, .stuffscroll, .rawscroll, .cardscroll, .pscroll, .modal, .pop, .pop-body, .phwin, .phwinbody, .mklist, .mkside, .mkpane, .mkscroll, .mkboardw) { overscroll-behavior-x: none !important; } }
   body :is(main.wrap, #pitchboard, #xboard.xpop, #modal, #modal-body, #pop, #pop-body, #bscroll, #glist, .modal, .pop, .pop-body, .phwin, .phwinbody, .textmodal, .infobody, .cardscroll, .pscroll, .addlist, .ddmenu, .ddlist, .czlist, .board-scroll, .pbscroll),
   #mkroom, #mkroom :is(.mklist, .mkside, .mkpane, .mkscroll, .mkboardw, .mkleave), .mktrends .sbscroll, .depthpage > .sbscroll { overscroll-behavior-y: none !important; }
 }
