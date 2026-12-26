@@ -64,11 +64,32 @@
   // against what was last synced: a key changed on one side takes that side; changed on both, the fantasy presets and
   // the keyed lists (stars, ranks …) are merged, anything else keeps this device's. A pull that changes anything here
   // reloads the page once, so every screen reads the new copy.
-  const SYNC_KEYS = [LS.drafted, LS.extra, LS.roles, LS.ranks, LS.tiers, LS.tierNames, LS.sets, LS.extraPos, LS.stars, "draft2027.fantasy", "draft2027.watch", "draft2027.auction", "draft2027.league", "draft2027.notes", "draft2027.mock", "draft2027.mockhist"];   /* the rankings, Draft mode and League keys stay in the sync though those pages are gone (22 Dec 2026), so nothing saved is lost */
+  const SYNC_KEYS = [LS.drafted, LS.extra, LS.roles, LS.ranks, LS.tiers, LS.tierNames, LS.sets, LS.extraPos, LS.stars, "draft2027.fantasy", "draft2027.watch", "draft2027.auction", "draft2027.league", "draft2027.notes", "draft2027.mock", "draft2027.mockhist",   /* the rankings, Draft mode and League keys stay in the sync though those pages are gone (22 Dec 2026), so nothing saved is lost */
+    /* everything else he picks, and the mock draft in progress (Sean, 26 Dec 2026: "do everything (obviously with the caveat that i want to keep the intentional phone and desktop differences too)") */
+    LS.prefs, "draft2027.mockdraft", "draft2027.scheme", "draft2027.font", "draft2027.theme", "draft2027.custom", "draft2027.tables", "draft2027.borders", "draft2027.look", "draft2027.hdr",
+    "draft2027.wrc", "draft2027.xwpark", "draft2027.sbtable", "draft2027.recent", "draft2027.depth", "draft2027.bullpens"];
+  // the newer keys: a device with no record of one takes the shared copy, so a newly connected app doesn't push its defaults over his choices
+  const SYNC_SHARED = new Set(SYNC_KEYS.slice(SYNC_KEYS.indexOf(LS.prefs)));
+  const SYNC_DRAFT = "draft2027.mockdraft";
+  // never synced: the layout (phone / computer, draft2027.view), and inside the preferences what belongs to the screen in hand
+  const DEV_PREFS = ["pageSize", "x", "open", "pbtab", "panelTab", "cardTools"];
+  const parseJ = (t) => { try { return JSON.parse(t || "null"); } catch { return null; } };
+  const stable = (v) => JSON.stringify(v, (k, x) => (x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map((q) => [q, x[q]])) : x));
+  const syncRead = (k) => {
+    let v = null; try { v = localStorage.getItem(k); } catch {}
+    if (k !== LS.prefs || v == null) return v;
+    const o = parseJ(v); if (!o) return null; for (const q of DEV_PREFS) delete o[q]; return stable(o);
+  };
+  const syncWrite = (k, v) => {
+    try {
+      if (k === LS.prefs) { if (v == null) return; const cur = parseJ(localStorage.getItem(k)) || {}, n = parseJ(v) || {}; for (const q of DEV_PREFS) if (q in cur) n[q] = cur[q]; localStorage.setItem(k, JSON.stringify(n)); }
+      else if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v);
+    } catch {}
+  };
   const SYNC_LS = "draft2027.sync", GIST_FILE = "sean-site-sync.json", GIST_DESC = "Sean's Site: saved settings (synced by the site)";
   const sync = Object.assign({ token: "", gist: "", base: null, at: "", err: "" }, load(SYNC_LS, {}));
   const syncSave = () => { try { localStorage.setItem(SYNC_LS, JSON.stringify(sync)); } catch {} };
-  const syncSnap = () => { const o = {}; for (const k of SYNC_KEYS) { let v = null; try { v = localStorage.getItem(k); } catch {} o[k] = v; } return o; };
+  const syncSnap = () => { const o = {}; for (const k of SYNC_KEYS) o[k] = syncRead(k); return o; };
   const gh = async (method, path, body) => {
     const r = await fetch("https://api.github.com" + path, { method, cache: "no-store", headers: { Authorization: `Bearer ${sync.token}`, Accept: "application/vnd.github+json",
       ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
@@ -85,7 +106,7 @@
     const ids = []; try { for (const x of JSON.parse(v)) ids.push(x.id); } catch { /* unreadable: no ids */ }
     histSigOf = [v, `${h.toString(36)}.${v.length}|${ids.join(",")}`]; return histSigOf[1];
   }
-  const syncBase = (k, v) => (k === SYNC_HIST ? histSig(v) : v), syncSame = (k, v, B) => syncBase(k, v) === B;
+  const syncBase = (k, v) => (k === SYNC_HIST || k === SYNC_DRAFT ? histSig(v) : v), syncSame = (k, v, B) => syncBase(k, v) === B;
   const syncDue = () => { if (!sync.base) return false; const s0 = syncSnap(); return SYNC_KEYS.some((k) => !syncSame(k, s0[k], sync.base[k] === undefined ? null : sync.base[k])); };   // something here changed since the last sync
   const syncBlob = (data) => ({ files: { [GIST_FILE]: { content: JSON.stringify({ v: 1, at: new Date().toISOString(), data }) } } });
   async function syncGist() {                               // the gist's id: remembered, else found by its description, else made
@@ -101,6 +122,13 @@
   // both sides changed one key: presets and keyed lists are merged (this device wins a clash), anything else stays local
   function syncMerge(k, L, R, B) {
     if (L == null) return R; if (R == null) return L;
+    if (B === undefined && SYNC_SHARED.has(k) && k !== SYNC_DRAFT) return R;
+    if (k === SYNC_DRAFT) return ((parseJ(R) || {}).at || 0) > ((parseJ(L) || {}).at || 0) ? R : L;   // a draft moved on both devices: the later one
+    if (k === LS.prefs) {   // setting by setting: the one that changed since the last sync
+      const l = parseJ(L) || {}, r = parseJ(R) || {}, b = parseJ(B) || {}, o = {};
+      for (const q of new Set([...Object.keys(l), ...Object.keys(r)])) o[q] = stable(l[q]) === stable(b[q]) && q in r ? r[q] : q in l ? l[q] : r[q];
+      return stable(o);
+    }
     let l, r; try { l = JSON.parse(L); r = JSON.parse(R); } catch { return L; }
     if (k === SYNC_HIST) {   // every draft on either device; one that was there last time and is gone from a side was deleted on it
       const had = new Set(String(B || "").split("|")[1] ? String(B).split("|")[1].split(",") : []), inL = new Map(l.map((x) => [x.id, x])), inR = new Map(r.map((x) => [x.id, x])), out = [];
@@ -118,7 +146,8 @@
   let syncBusy = false, syncLastPull = 0;
   async function syncNow() {
     if (!sync.token || syncBusy) return;
-    { const rm = document.getElementById("mkroom"); if (rm && !rm.hidden) return; }   // not over a draft: a pull can reload the page
+    // not over a draft: a pull can reload the page. A paused one is only sent, so it can be picked up elsewhere without closing the room
+    { const rm = document.getElementById("mkroom"); if (rm && !rm.hidden) { if (mk && mk.paused) syncDraftUp(); return; } }
     syncBusy = true;
     try {
       const id = await syncGist();
@@ -127,7 +156,9 @@
       if (f && f.truncated) text = await (await fetch(f.raw_url, { cache: "no-store" })).text();
       const remote = (JSON.parse(text || "{}").data) || {}, local = syncSnap(), base = sync.base, out = {};
       for (const k of SYNC_KEYS) {
-        const L = local[k], R = remote[k] === undefined ? null : remote[k], B = base ? base[k] : undefined;
+        // a key the shared copy has never heard of (an older copy of the site wrote it) is not a deletion
+        if (remote[k] === undefined) { out[k] = local[k]; continue; }
+        const L = local[k], R = remote[k], B = base ? base[k] : undefined;
         out[k] = L === R ? L : base && B !== undefined && syncSame(k, L, B) ? R : base && B !== undefined && syncSame(k, R, B) ? L : syncMerge(k, L, R, B);
       }
       // the saved rankings lists never go to a pull (17 Oct 2026, after Sean's phone lost its lists): an empty or missing copy on the gist
@@ -136,11 +167,12 @@
       { const parse = (t) => { try { return JSON.parse(t || "null"); } catch { return null; } }, lv = parse(local[LS.sets]);
         if (out[LS.sets] !== local[LS.sets] && !noSets(lv)) { if (noSets(parse(out[LS.sets]))) out[LS.sets] = local[LS.sets]; else { try { localStorage.setItem(BAK, local[LS.sets]); } catch {} } } }
       const here = SYNC_KEYS.filter((k) => out[k] !== local[k]), there = SYNC_KEYS.some((k) => out[k] !== (remote[k] === undefined ? null : remote[k]));
-      for (const k of here) { try { if (out[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, out[k]); } catch {} }
+      for (const k of here) syncWrite(k, out[k]);
       if (there) await gh("PATCH", `/gists/${id}`, syncBlob(out));
       sync.base = {}; for (const k of SYNC_KEYS) sync.base[k] = syncBase(k, out[k]); sync.at = new Date().toISOString(); sync.err = ""; syncLastPull = Date.now(); syncSave();
       if (here.includes(SYNC_HIST)) mkHmem = null;           // read from storage each time it's shown, so no reload for it
-      if (here.some((k) => k !== SYNC_HIST)) {               // the new copy is only read at start-up: reload, but never in a loop
+      if (here.includes(SYNC_DRAFT)) { mk = load(SYNC_DRAFT, null); if (mk) mk.paused = true; }
+      if (here.some((k) => k !== SYNC_HIST && k !== SYNC_DRAFT)) {               // the new copy is only read at start-up: reload, but never in a loop
         let last = 0; try { last = Number(sessionStorage.getItem("draft2027.syncReload")) || 0; sessionStorage.setItem("draft2027.syncReload", String(Date.now())); } catch {}
         if (Date.now() - last > 15000) { location.reload(); return; }
       }
@@ -148,10 +180,23 @@
     finally { syncBusy = false; }
     try { if (state.mode === "settings" || (state.mode === "mock" && !mkRoom)) render(); } catch {}   // (state is declared further down)
   }
+  // the paused draft alone, from inside the room; left be if the shared copy has moved since this device last saw it
+  async function syncDraftUp() {
+    const v = syncRead(SYNC_DRAFT), B = sync.base && sync.base[SYNC_DRAFT];
+    if (syncBusy || !sync.gist || v == null || histSig(v) === B) return;
+    syncBusy = true;
+    try {
+      const g = await gh("GET", `/gists/${sync.gist}`), f = g.files && g.files[GIST_FILE];
+      let text = f ? f.content : "{}"; if (f && f.truncated) text = await (await fetch(f.raw_url, { cache: "no-store" })).text();
+      const data = (parseJ(text) || {}).data || {}, R = data[SYNC_DRAFT];
+      if (R == null ? !B : histSig(R) === B) { data[SYNC_DRAFT] = v; await gh("PATCH", `/gists/${sync.gist}`, syncBlob(data)); sync.base[SYNC_DRAFT] = histSig(v); sync.err = ""; syncSave(); }
+    } catch (e) { sync.err = e.message || String(e); syncSave(); }
+    finally { syncBusy = false; }
+  }
   // a pull when the site opens and whenever it comes back to the front; a push a few seconds after anything is saved
   if (sync.token) {
     setTimeout(syncNow, 800);
-    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && Date.now() - syncLastPull > 20000) syncNow(); });
+    document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (Date.now() - syncLastPull > 20000) syncNow(); } else setTimeout(() => { if (syncDue()) syncNow(); }, 0); });   // leaving: send what's new (after the draft has paused itself)
     setInterval(() => { if (syncDue()) syncNow(); }, 4000);
   }
   // MLB teams by league and division (the codes the data uses; the A's were OAK through 2024)
@@ -4657,7 +4702,7 @@
   function renderSyncBox() {
     const wrap = el("section", "syncbox");
     wrap.append(el("h3", "asub", "Sync across devices"));
-    wrap.append(el("p", "note", "Your fantasy scoring, added positions and old rankings lists, kept the same on every device you connect. They're saved in a private note on your GitHub. Colors and layout stay each device's own."));
+    wrap.append(el("p", "note", "Your mock drafts, colors and settings, kept the same on every device you connect. They're saved in a private note on your GitHub. The phone or computer layout and rows per page stay each device's own."));
     if (!sync.token) {
       const ol = el("ol", "syncsteps");
       const a = el("a", null, "Make a key on GitHub"); a.href = "https://github.com/settings/tokens/new?scopes=gist&description=Sean%27s%20Site%20sync"; a.target = "_blank"; a.rel = "noopener";
@@ -4679,9 +4724,14 @@
       wrap.append(el("p", "syncstat", sync.err ? `Couldn't sync: ${sync.err}.` : `Connected · last synced ${when}.`));
       const row = el("div", "syncrow");
       const now = el("button", "btn", "Sync now"); now.type = "button"; now.addEventListener("click", () => { now.disabled = true; now.textContent = "Syncing…"; syncNow(); });
+      const cp = el("button", "btn", "Copy key"); cp.type = "button";   // for the next device: GitHub shows a key only once (Sean, 26 Dec 2026)
+      cp.addEventListener("click", () => {
+        const byHand = () => { const i = el("input"); i.value = sync.token; i.readOnly = true; row.append(i); i.focus(); i.select(); };
+        (navigator.clipboard ? navigator.clipboard.writeText(sync.token) : Promise.reject()).then(() => { cp.textContent = "Copied"; }, byHand);
+      });
       const off = el("button", "btn btn-quiet", "Disconnect this device"); off.type = "button";
       off.addEventListener("click", () => { if (!confirm("Stop syncing on this device? What's saved here stays here.")) return; sync.token = ""; sync.gist = ""; sync.base = null; sync.err = ""; syncSave(); render(); });
-      row.append(now, off); wrap.append(row);
+      row.append(now, cp, off); wrap.append(row);
     }
     if (!sync.token && sync.err) wrap.append(el("p", "syncstat", `Couldn't connect: ${sync.err}.`));
     return wrap;
@@ -4905,7 +4955,7 @@
     const T = window.DRAFT_THEMES; box.innerHTML = "";
     if (!T) { box.append(el("p", "xempty", "themes.js didn't load.")); return; }
     const cur = T.current();
-    const head = el("div", "ahd"); head.append(el("h2", "ahead", "Appearance"), el("p", "hublead", "Changes apply to this device only."));
+    const head = el("div", "ahd"); head.append(el("h2", "ahead", "Appearance"), el("p", "hublead", "With Sync on, these follow you to your other devices. The phone or computer layout stays with each."));
     box.append(head);
     const row = (title, note, ...ctl) => {
       const r = el("section", "aset"), l = el("div", "alab"), c = el("div", "actl");
@@ -4985,7 +5035,7 @@
     const sb = renderSyncBox(), sh = sb.querySelector("h3"), sn = sb.querySelector(":scope > p.note");
     sb.id = "syncbox";
     if (sh) sh.remove(); if (sn) sn.remove();
-    row("Sync across devices", "Finished mock drafts and the draft setup, fantasy scoring, added positions and old rankings lists, kept the same on every device you connect (a private note on your GitHub). Colors and layout stay each device's own.", sb);
+    row("Sync across devices", "Mock drafts (paused ones too), colors, table settings and filters, kept the same on every device you connect (a private note on your GitHub). Phone or computer layout and rows per page stay each device's own.", sb);
   }
   // Settings (Sean, 16 Oct 2026: "Make the three dots thing at the end one button dont have it drop the other stuff down and call it settings and
   // have the stat glossary, appearance, color key, and how this page works just be on that page and each be a different button at the top for it"):
@@ -10166,7 +10216,7 @@
   // its fixed head with no padding over the rows, so the sticky column names sit flush at its top and nothing passes above them
   const MK_FIX = new Set(["team", "teams", "budget", "board"]);
   const mkSaveSet = () => { try { localStorage.setItem("draft2027.mock", JSON.stringify(mkSet)); } catch {} };
-  const mkSave = () => { try { if (mk) localStorage.setItem("draft2027.mockdraft", JSON.stringify(mk)); else localStorage.removeItem("draft2027.mockdraft"); } catch {} };
+  const mkSave = () => { try { if (mk) mk.at = Date.now(); if (mk) localStorage.setItem("draft2027.mockdraft", JSON.stringify(mk)); else localStorage.removeItem("draft2027.mockdraft"); } catch {} };
   // the scoring the room's Proj column and team totals use: one of the saved Fantasy presets, picked at setup (Sean, 2 Oct 2026)
   const mkScoring = () => { const id = mk ? mk.set.scoring : mkSet.scoring; return fpresets().find((p) => p.id === id) || fpreset(); };
   /* the season the board is drawn from: the last one finished before its drafts, 2026 for 2027's. Once 2027's own games are on the site the room and Depth charts
