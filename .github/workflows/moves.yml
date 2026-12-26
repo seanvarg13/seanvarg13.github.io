@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}          # main as it is now: queued behind a build, its push would be turned down
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

@@ -1817,12 +1817,41 @@ def innings_to_float(ip):
     return int(whole) + int(thirds or 0) / 3
 
 
+def last_clubs(ids, season: int, sport: int = 1, kind: str = "R") -> dict:
+    """{id: MLB's number for the club of the last game he played that season at that level}. A season line lists a traded man's clubs in the order of those numbers, not the order
+    he played for them, so half of them carried the club they had left (25 Dec 2026)"""
+    out, ids = {}, [int(i) for i in ids]
+    for i in range(0, len(ids), 60):
+        try:
+            js = seasons.get(f"/people?personIds={','.join(map(str, ids[i:i + 60]))}&hydrate=stats(group=[hitting,pitching],type=[gameLog],season={season},sportId={sport},gameType={kind})"
+                             "&fields=people,id,stats,splits,date,team,id,game,gamePk")
+        except Exception as e:                               # noqa: BLE001 — they keep the club that is listed last
+            log(f"  !! {len(ids[i:i + 60])} players' last clubs not had: {type(e).__name__}: {e}"); continue
+        for p in js.get("people", []):
+            g = [(x.get("date") or "", (x.get("game") or {}).get("gamePk") or 0, x["team"]["id"]) for s in p.get("stats", []) for x in s.get("splits", []) if (x.get("team") or {}).get("id")]
+            if g:
+                out[p["id"]] = max(g)[2]
+    return out
+
+
+def end_clubs(season: int) -> dict:
+    """{id: club} by the 40-man rosters on the season's last day: a man claimed or traded after his last game (19 in 2026) had a new one"""
+    end, out = seasons.dates(season)["end"], {}
+    try:
+        for t in seasons.get(f"/teams?sportId=1&season={season}")["teams"]:
+            for x in seasons.get(f"/teams/{t['id']}/roster?rosterType=40Man&date={end}&fields=roster,person,id").get("roster", []):
+                out.setdefault(x["person"]["id"], []).append(t["abbreviation"])
+    except Exception as e:                                   # noqa: BLE001
+        log(f"  !! the rosters of {end} not had: {type(e).__name__}: {e}"); return {}
+    return {i: c[0] for i, c in out.items() if len(c) == 1}
+
+
 def mlb_people(ids, game_logs: bool = True) -> dict:
     ids = [int(i) for i in ids]
     teams = requests.get(f"https://statsapi.mlb.com/api/v1/teams?sportId=1&season={SEASON}",
                          headers=UA, timeout=60).json()["teams"]
     abbr = {t["id"]: t["abbreviation"] for t in teams}
-    people = {}
+    people, several = {}, []
     for i in range(0, len(ids), 80):
         chunk = ids[i:i + 80]
         url = ("https://statsapi.mlb.com/api/v1/people?personIds=" + ",".join(map(str, chunk)) +
@@ -1834,13 +1863,13 @@ def mlb_people(ids, game_logs: bool = True) -> dict:
             except Exception as e:
                 log("   retry", e); time.sleep(2)
         for p in js.get("people", []):
-            pos_games, ab, ip, era, er, games, season_team, sb, cs = {}, None, None, None, None, [], None, None, None
+            pos_games, ab, ip, era, er, games, clubs, sb, cs = {}, None, None, None, None, [], [], None, None
             for s in p.get("stats", []):
                 grp, typ = s["group"]["displayName"], s["type"]["displayName"]
                 if typ == "season" and grp in ("hitting", "pitching"):
                     for x in s["splits"]:
-                        if "team" in x:
-                            season_team = abbr.get(x["team"].get("id"), season_team)   # last club that season
+                        if "team" in x and x["team"].get("id") in abbr:
+                            clubs.append(abbr[x["team"]["id"]])
                 if typ == "gameLog":
                     if grp == "pitching":
                         games = [(x["date"], 1 if x.get("isHome") else 0, int(x["stat"].get("earnedRuns", 0)))
@@ -1873,15 +1902,21 @@ def mlb_people(ids, game_logs: bool = True) -> dict:
                 prim = "DH"
             people[p["id"]] = {
                 "name": p.get("fullName"),
-                # a man optioned to Triple-A has a minor-league club as his current one, which isn't in abbr: he keeps his last MLB club (he read FA; 22 Dec 2026)
-                "team": abbr.get(p.get("currentTeam", {}).get("id")) or (season_team if p.get("currentTeam") else None) or "FA",
+                "team": abbr.get(p.get("currentTeam", {}).get("id")), "signed": bool(p.get("currentTeam")),
                 "primary": prim,
                 "pos": pos_games,
                 "age": p.get("currentAge"),
                 "ab": ab, "ip": ip, "era": era, "er": er, "games": games, "sb": sb, "cs": cs,
-                "seasonTeam": season_team, "birth": p.get("birthDate"),
+                "seasonTeam": clubs[-1] if clubs else None, "birth": p.get("birthDate"),
             }
+            if len(set(clubs)) > 1:
+                several.append(p["id"])
         log(f"  mlb api: {min(i + 80, len(ids))}/{len(ids)}")
+    for pid, club in last_clubs(several, SEASON, 1, API_GAME_TYPE).items():
+        people[pid]["seasonTeam"] = abbr.get(club) or people[pid]["seasonTeam"]
+    for q in people.values():
+        # a man optioned to Triple-A has a minor-league club as his current one, which isn't in abbr: he keeps his last MLB club (he read FA; 22 Dec 2026)
+        q["team"] = q["team"] or (q["seasonTeam"] if q["signed"] else None) or "FA"; del q["signed"]
     return people
 
 
@@ -2316,10 +2351,11 @@ def main():
     pit_ids = pit[pit.BF >= MIN_BF_PITCHER].index
     people = mlb_people(sorted(set(hit_ids) | set(pit_ids)))
     # a rebuild after the season: MLB's "current club" is next year's by then, or none (319 of 1,500 players read FA in a November rebuild, so home's Winter
-    # moves said "From FA" and Bullpens lost their saves). His last club of the season, as in the finished files; hist/moves.js puts the winter on top
+    # moves said "From FA" and Bullpens lost their saves). The club he was on that season's last day, else his last one; hist/moves.js puts the winter on top
     if str(dt.date.today()) > seasons.dates(SEASON)["end"]:
-        for q in people.values():
-            q["team"] = q.get("seasonTeam") or q["team"]
+        on = end_clubs(SEASON)
+        for pid, q in people.items():
+            q["team"] = on.get(pid) or q.get("seasonTeam") or q["team"]
     # minor-league games by position for hitters who spent part of the year down (ESPN counts them for eligibility)
     few = [i for i in hit_ids if i in people and sum(people[i]["pos"].values()) < MILB_MAX_MLB_GAMES]
     log(f"    minors positions for {len(few)} hitters")

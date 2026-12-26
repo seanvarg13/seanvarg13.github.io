@@ -274,25 +274,31 @@ def minors_positions(stats):
     return {k: pos_string(d) for k, d in games.items()}
 
 
+MISSED: list = []        # players whose minor-league lines MLB didn't answer for this time
+DOWN = [0]               # … and how many of them in a row
+
+
 def minors(pid, fresh):
     """Minor-league year-by-year lines for one player (every level, plus the API's combined 'Minors' line for a
     season spent at several). Cached; refreshed for players active this season."""
-    f = CACHE / f"{pid}.json"
-    if f.exists() and not fresh:
+    f = CACHE / f"{pid}.json"; cached = {}
+    if f.exists():
         try:
             cached = json.loads(f.read_text())
-            if "pos" in cached:                                # a cache written before the positions (8 Oct 2026) is fetched once more
-                return cached
         except ValueError:
             pass
+    if "pos" in cached and not fresh:                          # a cache written before the positions (8 Oct 2026) is fetched once more
+        return cached
     url = f"https://statsapi.mlb.com/api/v1/people/{pid}/stats?stats=yearByYear&group=hitting,pitching,fielding&leagueListId=milb_all"
     out = {"H": [], "P": [], "pos": {}}                   # pos: "season|level|team" -> where he played (hitters' rows take it after our numbers)
-    for attempt in range(3):
+    stats = None
+    for attempt in range(3 if DOWN[0] < 50 else 0):           # fifty in a row without an answer: the rest aren't asked for (all 5,700 would hold a morning up for two hours)
         try:
-            js = requests.get(url, headers=UA, timeout=60).json(); break
-        except Exception:
-            time.sleep(2); js = {}
-    for s in js.get("stats", []):
+            stats = requests.get(url, headers=UA, timeout=60).json()["stats"]; break
+        except Exception:                                      # no answer, or an error page
+            time.sleep(2 * (attempt + 1))
+    DOWN[0] = 0 if stats is not None else DOWN[0] + 1
+    for s in stats or []:
         grp = s["group"]["displayName"]; t = "H" if grp == "hitting" else "P"
         if grp == "fielding":
             continue
@@ -307,7 +313,11 @@ def minors(pid, fresh):
             except (ValueError, KeyError):
                 continue
             out[t].append([season, lvl, team] + [num(st.get(k)) for k in keys])
-    out["pos"] = {"|".join(map(str, k)): v for k, v in minors_positions(js.get("stats", [])).items()}
+    if stats is None or (cached.get("H") or cached.get("P")) and not (out["H"] or out["P"]):
+        # no answer isn't "no lines", and lines don't go away: the copy at hand stands, and nothing is kept (an empty one had been, for good, until 25 Dec 2026)
+        MISSED.append(pid)
+        return cached or out
+    out["pos"] = {"|".join(map(str, k)): v for k, v in minors_positions(stats).items()}
     CACHE.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(out, separators=(",", ":")))
     return out
@@ -886,8 +896,9 @@ def main():
                     f = clubs.get(r[1])
                     r.append(None if b is None and f is None else [f, b])
     print(f"  FanGraphs numbers: {len(sabr)} seasons, {len(tr)} traded seasons split by club, {len(trp)} traded pitching seasons", flush=True)
-    # minor-league lines: threaded, cached; players on this season's board are refreshed every run
-    current = {p["id"] for p in cur["players"]}
+    # minor-league lines: threaded, cached; refreshed every run for everyone in this season's files, the minors' too. Until 25 Dec 2026 only data.js's were, and a minor leaguer's
+    # line stayed as it was his first morning in a file, on his card and in check_numbers.py, which would have turned good files down from the second week of April
+    current = {p["id"] for p in cur["players"]} | {k[0] for k in ours_m if k[1] == last}
     todo = [(pid, pid in current) for pid in ids]
     done = 0
     milb = {}
@@ -908,7 +919,14 @@ def main():
             done += 1
             if done % 500 == 0:
                 print(f"  minors {done}/{len(todo)}", flush=True)
+    print(f"  minors: {len(current & set(ids))} players' lines asked for again" + (f"; !! no answer for {len(MISSED)}, their kept ones stand" if MISSED else ""), flush=True)
     mpath = HERE / "hist" / "minors.js"          # separate file: only fetched when a card switches to MiLB / All levels
+    if MISSED and mpath.exists():                # no answer and no kept copy (GitHub drops the cache now and then): the rows the site has
+        try:
+            had = load_js(mpath, "window.DRAFT_MINORS = ")
+            milb.update({k: had[k] for k in map(str, MISSED) if k not in milb and k in had})
+        except ValueError as e:
+            print(f"  (the site's own minor-league rows not read: {e})", flush=True)
     mpath.write_text("window.DRAFT_MINORS = " + json.dumps(milb, separators=(",", ":")) + ";\n")
     print(f"OK {len(milb)} players with minor-league lines -> {mpath.name} ({mpath.stat().st_size / 1e6:.1f} MB)")
     path = HERE / "hist" / "career.js"

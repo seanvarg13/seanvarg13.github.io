@@ -38,6 +38,7 @@ def level_bounds(year):
 
 
 SPORT, LEVEL, LEVEL_NAME = 11, "AAA", "Triple-A"        # set per build by build_season()
+FSL = 123                                                # MLB's number for the Florida State League
 API = "https://statsapi.mlb.com/api/v1"
 FEEDS = CACHE / "feeds"
 
@@ -46,6 +47,37 @@ LATE = {}                                              # {day: when its suspende
 
 
 GAVE_UP: list = []       # the days and games that never came, in the season being built
+NEED: dict = {}          # {day: the finished games Savant's file for it has to hold}, set by the loaders as well
+THIN: list = []          # Single-A's days with a Florida game Savant's file is without
+
+
+def need(*played):
+    """{day: its games} of season.games()"""
+    NEED.clear()
+    for pk, (day, _) in (x for games in played for x in games.items()):
+        NEED.setdefault(day, set()).add(int(pk))
+
+
+def in_file(x):
+    """the games a day's pitches have whole. Savant's rows go by pitch speed, so an answer that ends early still has some of every game: one counts with 95% of its plate
+    appearances' numbers in it (the least of 2026's 2,925 has 97%)"""
+    if not len(x):
+        return set()
+    n = x[["game_pk", "at_bat_number"]].apply(pd.to_numeric, errors="coerce").dropna().astype(int).groupby("game_pk")["at_bat_number"].agg(["nunique", "max"])
+    return set(n.index[n["nunique"] >= 0.95 * n["max"]])
+
+
+def copy_of(f):
+    """a day's copy in the cache; None without one, or with one that can't be read (a run stopped while writing it, which would have stopped its level every morning)"""
+    try:
+        x = pd.read_csv(f, low_memory=False) if f.stat().st_size > 5 else pd.DataFrame()
+        if len(x) and not {"game_pk", "at_bat_number"} <= set(x.columns):
+            raise ValueError("no games in it")
+        return x
+    except FileNotFoundError:
+        return None
+    except (OSError, ValueError) as e:                      # pandas' own errors are ValueErrors
+        bd.log(f"    {f.name}: {type(e).__name__}, asking for the day again"); return None
 
 
 def savant_day(day: str, tag: str | None = None) -> pd.DataFrame:
@@ -57,8 +89,15 @@ def savant_day(day: str, tag: str | None = None) -> pd.DataFrame:
     # the last three days are read again every time, and an empty answer for one isn't kept: a day asked for before Savant posted it, or before
     # it was played, had been written down as "no games" for good, which would have stopped Triple-A at 2027's first morning (22 Dec 2026)
     recent = (done or day) > str(dt.date.fromisoformat(seasons.yesterday()) - dt.timedelta(days=3))
-    if f.exists() and not recent:
-        return pd.read_csv(f, low_memory=False) if f.stat().st_size > 5 else pd.DataFrame()
+    kept = copy_of(f)
+    # an older day is asked for once, unless its copy is without a game MLB has as finished: a blank answer had been kept as "no games", and a season with such a day in it could
+    # never be built again (25 Dec 2026)
+    due = NEED.get(day, set())
+    if kept is not None and not recent and not due - in_file(kept):
+        return kept
+    if kept is None:                                        # an earlier morning's copy of it, if there is one
+        kept = copy_of(CACHE / f"{(tag or LEVEL).lower()}-{day}.csv")
+    kept = pd.DataFrame() if kept is None else kept
     url = ("https://baseballsavant.mlb.com/statcast-search-minors/csv?all=true&hfGT=R%7C&player_type=batter"
            f"&hfSea={day[:4]}%7C&game_date_gt={day}&game_date_lt={day}&group_by=name&min_pitches=0&min_results=0"
            "&min_pas=0&sort_col=pitches&player_event_sort=api_p_release_speed&sort_order=desc&type=details&minors=true")
@@ -67,25 +106,31 @@ def savant_day(day: str, tag: str | None = None) -> pd.DataFrame:
             r = requests.get(url, headers=bd.UA, timeout=180)
             txt = r.text.lstrip("\ufeff")
             ok = txt.startswith('"pitch_type"') or txt.startswith("pitch_type")
-            if r.status_code == 200 and (ok or txt.strip() == ""):
-                if ok and txt.count("\n") > 1 or not recent:
-                    f.write_text(txt if ok else "")
-                return pd.read_csv(io.StringIO(txt), low_memory=False) if ok and txt.count("\n") > 1 else pd.DataFrame()
-            bd.log(f"    {day}: http {r.status_code}, retrying"); time.sleep(3 * (attempt + 1))
+            got = pd.read_csv(io.StringIO(txt), low_memory=False) if ok and txt.count("\n") > 1 else pd.DataFrame()
+            if r.status_code == 200 and (len(got) or not due and (ok or txt.strip() == "")):
+                had, has = in_file(kept), in_file(got)
+                if due - has and not recent and not attempt:  # a game not there or not whole: once more, since a finished season is built once
+                    time.sleep(3); continue
+                if (had & due if due else had) - has:       # it's without a game the copy at hand has, or has less of it
+                    return kept
+                if len(got) or not recent:
+                    new = f.with_suffix(".part"); new.write_text(txt if ok else ""); new.replace(f)
+                return got
+            bd.log(f"    {day}: {f'http {r.status_code}' if r.status_code != 200 else 'no pitches, and MLB has games that day'}, retrying"); time.sleep(3 * (attempt + 1))
         except Exception as e:
             bd.log(f"    {day}: {type(e).__name__}, retrying"); time.sleep(3 * (attempt + 1))
     bd.log(f"    {day}: giving up"); GAVE_UP.append(day)
-    old = next((g for g in (f, CACHE / f"{(tag or LEVEL).lower()}-{day}.csv") if g.exists() and g.stat().st_size > 5), None)      # an earlier morning's copy of it, if there is one
-    return pd.read_csv(old, low_memory=False) if old else pd.DataFrame()
+    return kept
 
 
 def load_milb(start: str, end: str) -> pd.DataFrame:
     days = [str(x.date()) for x in pd.date_range(start, end)]
-    LATE.clear()
+    LATE.clear(); NEED.clear()
     try:
-        LATE.update(seasons.late(seasons.games(start, end, SPORT)))
+        played = seasons.games(start, end, SPORT)
+        LATE.update(seasons.late(played)); need(played, seasons.games(start, end, LEVELS["a"][0], league=FSL))   # Florida's games are in the same files, for Single-A's tracking
     except Exception as e:                                  # noqa: BLE001 — MLB's schedule didn't answer: the kept copies stand until tomorrow's build
-        bd.log(f"  (suspended games skipped: {type(e).__name__}: {e})")
+        bd.log(f"  (suspended and missing games skipped: {type(e).__name__}: {e})")
     out = []
     with ThreadPoolExecutor(max_workers=4) as ex:          # Savant takes ~20 s per day-file; a few in flight at once
         for n, d in enumerate(ex.map(savant_day, days), 1):
@@ -291,13 +336,13 @@ def milb_people(ids, year: int) -> dict:
 
     def one(pid):
         js = get(f"{API}/people/{pid}/stats?stats=season&group=hitting,pitching,fielding&season={year}&sportId={SPORT}")
-        pos_games, ab, ip, era, er, season_team, pitched = {}, None, None, None, None, None, False
+        pos_games, ab, ip, era, er, clubs, pitched = {}, None, None, None, None, [], False
         for s in js.get("stats", []):
             grp = s["group"]["displayName"]; splits = s.get("splits", [])
             if grp in ("hitting", "pitching"):
                 for x in splits:
-                    if "team" in x:
-                        season_team = abbr.get(x["team"].get("id"), season_team)
+                    if "team" in x and x["team"].get("id") in abbr:
+                        clubs.append(abbr[x["team"]["id"]])
                 tot = [x for x in splits if "team" not in x] or splits[:1]
                 if tot:
                     st = tot[0]["stat"]
@@ -328,16 +373,21 @@ def milb_people(ids, year: int) -> dict:
             prim = "OF"
         if prim in ("TWP", "P", ""):
             prim = "DH"
-        return pid, {"name": p.get("fullName", str(pid)), "team": season_team or "FA", "primary": prim, "pos": pos_games,
+        if len(set(clubs)) > 1:
+            several.append(pid)
+        return pid, {"name": p.get("fullName", str(pid)), "team": clubs[-1] if clubs else "FA", "primary": prim, "pos": pos_games,
                      "age": bh.season_age(p.get("birthDate"), year), "ab": ab, "ip": ip, "era": era, "er": er,
-                     "games": games, "seasonTeam": season_team, "birth": p.get("birthDate")}
+                     "games": games, "seasonTeam": clubs[-1] if clubs else None, "birth": p.get("birthDate")}
 
-    people = {}
+    people, several = {}, []
     with ThreadPoolExecutor(max_workers=8) as ex:
         for n, (pid, info) in enumerate(ex.map(one, ids), 1):
             people[pid] = info
             if n % 200 == 0:
                 bd.log(f"  mlb api ({LEVEL_NAME}): {n}/{len(ids)}")
+    for pid, club in bd.last_clubs(several, year, SPORT).items():   # two clubs at the level: the one he finished with, not the one MLB lists last (25 Dec 2026)
+        if club in abbr:
+            people[pid]["team"] = people[pid]["seasonTeam"] = abbr[club]
     return people
 
 
@@ -350,8 +400,16 @@ def fsl_tracking(d: pd.DataFrame, start: str, end: str) -> pd.DataFrame:
     Savant's minors search, so their pitches get it matched on (game, plate appearance, pitch number)."""
     days = [str(x.date()) for x in pd.date_range(start, end)]
     keep = ["game_pk", "at_bat_number", "pitch_number"] + TRACK
+    try:                                                    # Savant has every game of that league, Daytona's too, which come without tracking
+        need(seasons.games(start, end, SPORT, league=FSL))
+    except Exception as e:                                  # noqa: BLE001 — MLB's schedule didn't answer: the kept copies stand
+        NEED.clear(); bd.log(f"  (Florida's games not counted: {type(e).__name__}: {e})")
     with ThreadPoolExecutor(max_workers=4) as ex:
         parts = [x[[c for c in keep if c in x.columns]] for x in ex.map(lambda day: savant_day(day, "aaa"), days) if len(x)]
+    have = set().union(*map(in_file, parts))
+    THIN.extend(sorted(day for day, due in NEED.items() if due - have))
+    if THIN:
+        bd.log(f"  !! {sum(len(due - have) for due in NEED.values())} finished Florida games aren't in Savant's files: {', '.join(THIN[-5:])}")
     if not parts:
         return d
     s = pd.concat(parts, ignore_index=True)
@@ -401,7 +459,7 @@ def build_season(year: int, level: str = "aaa"):
     # no sprint speeds in the minors: the directional models read it as missing, as xBA / xSLG always have here
     # (xwOBA too since 30 Sep 2026 — Sean: "AAA doesnt have xwOBA just xba and xslg"), and the card has no Base Running rows
     bd.sprint_speeds = lambda: {}
-    bd.log(f"=== {year} {LEVEL_NAME} ==="); GAVE_UP.clear()
+    bd.log(f"=== {year} {LEVEL_NAME} ==="); GAVE_UP.clear(); THIN.clear()
     d = bd.pitch_flags(load_milb(start, end) if source == "savant" else load_feed(year, start, end), parks=False)
     if level in ("aaa", "a"):
         d = add_milb_stuff(d, year, start, end, level)
@@ -412,7 +470,7 @@ def build_season(year: int, level: str = "aaa"):
     if never and end < seasons.yesterday():
         raise RuntimeError(f"days or games of it never came ({', '.join(never[:4])}{' …' if len(never) > 4 else ''})")
     if final:
-        final["short"] = [x for x in never if re.fullmatch(r"\d{4}-\d\d-\d\d", x)][-5:]
+        final["short"] = [x for x in sorted({*never, *THIN}) if re.fullmatch(r"\d{4}-\d\d-\d\d", x)][-5:]
     tracked = float(d.loc[d["bip"], "launch_speed"].notna().mean()) if d["bip"].any() else 0.0
     hit, pit = bd.hitter_metrics(d), bd.pitcher_metrics(d)
     bd.log(f"  {len(hit)} batters, {len(pit)} pitchers")
