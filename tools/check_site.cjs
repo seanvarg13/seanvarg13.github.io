@@ -83,8 +83,12 @@ const END = (strip) => {
     if (parts.some((m) => +m[4] > 0) || /drop-shadow/.test(c.filter) || (c.textShadow !== "none" && !e.matches(".uchip, .uchip *"))) bad.push(`${who()} has a shadow`);
     const wide = ["Top", "Right", "Bottom", "Left"].filter((s) => parseFloat(c[`border${s}Width`]) > 1.05 && c[`border${s}Style`] !== "none" && ink(c[`border${s}Color`])).length;
     if (!e.matches(".bub") && (wide > 1 || parts.some((m) => !+m[2] && !+m[3] && !+m[4] && +m[5] > 1.05))) bad.push(`${who()} has a bold outline`); }
-  // in the UNC pair a box that stands on the jersey's color is white (26 Dec 2026: filled the same, it had only its line to show it was a box). The open page's number is the other way round
+  // in the UNC pair the picked one of a set of buttons is the jersey's color and the others are white (Sean, 26 Dec 2026: "when there are other button options let's make the selected one be the
+  // [light blue] fill and the others be just white fill"), and a box that stands on that color is white too: filled the same, it had only its line to show it was a box
   if (document.documentElement.dataset.uni === "unc") { pen.fillStyle = cs(document.documentElement).getPropertyValue("--uj").trim(); const J = `rgb(${pen.fillStyle.match(/\w\w/g).map((x) => parseInt(x, 16)).join(", ")})`, on = (e) => { while (e && !ink(cs(e).backgroundColor)) e = e.parentElement; return e ? cs(e).backgroundColor : ""; };
+    for (const e of root.querySelectorAll(".segbtn, .mkpill, .ptab, .hdropt, .pbtn, .btab, .sbview, .obrk, .mkbt, .mksnd, .mkqswb, .mkqpill, .mkfbtn, .mkfsearch, header.top .modes > a")) { if (!shown(e)) continue;
+      const it = e.matches('.on, .ddon, [aria-pressed="true"], [aria-selected="true"], [aria-expanded="true"], [aria-current]:not([aria-current="false"]), .mkqpill:not(.mkqoff)');
+      if ((on(e) === J) !== it) bad.push(`"${(e.textContent.trim() || e.className).slice(0, 20)}" is ${it ? "picked and white" : "not picked and filled in"}`); }
     for (const e of root.querySelectorAll("*")) { if (e.closest("svg, .uniopt") || e.matches("table, thead, tbody, tr, th, td, #pagerbot [aria-current]") || !shown(e)) continue; const c = cs(e); if ((ink(c.backgroundColor) && c.backgroundColor !== J) || on(e.parentElement) !== J) continue;
       const line = (q) => ink(q) && q !== J, sides = ["Top", "Right", "Bottom", "Left"].filter((s) => parseFloat(c[`border${s}Width`]) > 0 && c[`border${s}Style`] !== "none" && line(c[`border${s}Color`])).length, ring = c.boxShadow.match(/^(rgba?\([^)]*\)) 0px 0px 0px 1px/);
       if (sides > 2 || (ring && line(ring[1]))) bad.push(`"${(e.textContent.trim() || e.className).slice(0, 20)}" is a box in the color of what it stands on`); } }
@@ -271,6 +275,10 @@ function minorsId() {
         await until(() => { const x = document.querySelector("#xboard"), b = x && x.getBoundingClientRect(); return x && !x.hidden && x.classList.contains("xpop") && !!x.querySelector(".pgbar") && document.querySelector("#modal").hidden
           && b.height > 200 && x.contains(document.elementFromPoint(innerWidth / 2, (b.top + b.bottom) / 2)); });   /* his page over the room; the clock keeps running (6 Dec 2026) */
         await count("#xboard.xpop .ptabs .btab", 1, 60000); await foot("his page in the room");
+        // over his tabs his last season in fantasy points, not his 2027 (26 Dec 2026), and on a phone no top bar: his page has the whole screen
+        await count("#xboard.xpop .pbfant .fanttile", 3, 60000); const rp = await pg.evaluate(() => { const h = document.querySelector("header.top"), x = document.querySelector("#xboard"); return { bar: h.getClientRects().length > 0, top: x.getBoundingClientRect().top, says: x.querySelector(".pbfant").textContent }; });
+        if (!/^20\d\d · /.test(rp.says) || !/points per/.test(rp.says) || /ADP/.test(rp.says)) throw new Error("the boxes in his header read " + rp.says.slice(0, 80));
+        if (name === "phone" ? rp.bar || Math.abs(rp.top) > 1 : !rp.bar) throw new Error(`in the room his page starts at ${rp.top}, the top bar ${rp.bar ? "shows" : "is gone"}`);
         await pg.keyboard.press("Escape"); await until(() => document.querySelector("#xboard").hidden && !document.querySelector("#mkroom").hidden && !/Paused/.test(document.querySelector("#mkclock").textContent));
         await pg.evaluate((ph) => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Settings/.test(x.textContent)).click(), name.startsWith("phone")); await until(() => !!document.querySelector("#mkroom .mksetpane")); await foot("the room's Settings");
         await pg.evaluate((ph) => [...document.querySelectorAll("#mkroom .mknav .mknavb")].find((x) => /Board/.test(x.textContent)).click(), name.startsWith("phone")); await until(() => !document.querySelector("#mkroom .mksetpane"));
@@ -287,6 +295,7 @@ function minorsId() {
         await pg.keyboard.press("Escape"); await until(() => !!document.querySelector("#mkroom .mkleave .mkpause"));
         await press("#mkroom .mkleave .mkpause");
         await until(() => document.querySelector("#mkroom").hidden && /Return to draft/.test(document.querySelector("#pitchboard .mkpagebtns .mkgo")?.textContent || "") && /paused/.test(document.querySelector("#pitchboard .mkcard")?.textContent || "")); await foot("a paused draft's page");
+        const tall = await pg.evaluate(() => Math.max(...[...document.querySelectorAll("#pitchboard .mkpagebtns .btn")].map((b) => b.getBoundingClientRect().height))); if (tall > 40) throw new Error(`the Mock draft page's buttons are ${tall} px tall`);   /* the size of the site's others (26 Dec 2026) */
         const seen = await pg.evaluate(() => { document.querySelector("#pitchboard").scrollTop = 0; const box = document.querySelector("#pitchboard .mkcard"), b = box.getBoundingClientRect(), t = document.querySelector("#pitchboard .mkhomeg").getBoundingClientRect(); return [...box.querySelectorAll("h2, p, .btn")].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 5 || r.bottom > b.bottom + 1 || r.bottom > t.top + 1; }).map((e) => e.textContent.slice(0, 24)); });
         if (seen.length) throw new Error("a paused draft's page hides " + seen.join(", "));
         if (name.startsWith("phone") && await pg.evaluate(() => getComputedStyle(document.querySelector("nav.pbar")).visibility === "hidden")) throw new Error("the site's bottom bar stayed hidden after leaving the room");

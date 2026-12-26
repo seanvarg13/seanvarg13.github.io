@@ -4360,7 +4360,7 @@
     if (state.pos === "EVERY") state.pos = "ALL";   /* a saved "All players" (the rankings room's) reads as all hitters */
     const player = state.mode === "player", home = state.mode === "home", appear = state.mode === "settings", pitches = ["mock", "bullpens"].includes(state.mode), other = pitches || player || home || appear;
     if (xPop && !POP_MODES.includes(state.mode)) xPop = false;   // another page: the popup goes with the list it came from
-    $("xboard").hidden = !player && !xPop; $("xboard").classList.toggle("xpop", xPop); document.body.classList.toggle("xpopon", xPop); xPopBg().hidden = !xPop; $("hub").hidden = !home; $("pboard").hidden = !appear;
+    $("xboard").hidden = !player && !xPop; $("xboard").classList.toggle("xpop", xPop); document.body.classList.toggle("xpopon", xPop); document.body.classList.toggle("xpoproom", xPop && mkRoom && !!mk); xPopBg().hidden = !xPop; $("hub").hidden = !home; $("pboard").hidden = !appear;
     document.body.dataset.mode = state.mode; document.documentElement.dataset.pg = state.mode;   /* the page on <html> too, so the stylesheet needn't ask :has(body[...]) (22 Dec 2026) */
     document.documentElement.classList.toggle("mkhistpg", state.mode === "mock" && !!mkHview && !mkRoom);
     document.body.classList.toggle("brlb", brOn());   // the Leaderboard / Recent in B-Ref's dress (9 Oct 2026)
@@ -4488,10 +4488,9 @@
   const f1 = (x) => (x == null ? "–" : x.toFixed(1)), f2 = (x) => (x == null ? "–" : x.toFixed(2));
 
   // rows for a season: every player of the group with fantasy stats, plus the preset's points
-  function fRows(y, grp) {
+  function fRows(y, grp, pre = fpreset()) {
     const F = fData(y), ds = histDataset(fDsKey(y)); if (!F || !ds) return null;
-    const w = fpreset().w;
-    const out = [];
+    const w = pre.w, out = [];
     for (const p of ds.players) {
       if (p.type !== (grp === "H" ? "H" : "P")) continue;
       const o = grp === "H" ? fHit(F, p.id) : fPit(F, p.id); if (!o) continue;
@@ -5097,8 +5096,7 @@
     return wrap;
   }
   const fantTile = (box, big, small, sub, sub2) => { const t = el("div", "fanttile"); t.append(el("b", null, big), el("span", null, small)); if (sub) t.append(el("i", null, sub)); if (sub2) t.append(el("i", "fpos", sub2)); box.append(t); return t; };
-  // His 2027 as fantasy boxes (Sean, 22 Dec 2026, items 8 and 16 of the review: the draft room's popup should lead "with 2027 projections, $ and ADP instead of
-  // 2026 points", and the Fantasy tab "put 2027 projected points and $ at the top"): where he goes, what your room pays, his projected
+  // His 2027 as fantasy boxes, first thing on the Fantasy tab (Sean, 22 Dec 2026, item 16 of the review: "put 2027 projected points and $ at the top"): where he goes, what your room pays, his projected
   // points with his place among the hitters or pitchers and at his positions, points a game / start / outing, and the projected line under them. The room is
   // the draft in progress, else the one last set up; pre is the scoring. "wait" while the files load, null when nobody projects him
   function outlook27(p, pre) {
@@ -5120,26 +5118,16 @@
     const wrap = el("div", "out27"); wrap.append(tiles, el("p", "outline27", line.filter(Boolean).join(" · ")));
     return wrap;
   }
-  function renderFantasyTab(p) {
-    const box = el("div", "rollbox uerabox fantbox");
-    // the card's own MLB season when it has game logs (the last three seasons), else this season (Sean, 30 Sep 2026: also for
-    // players who didn't play in 2026): a season without logs — an older card, or no 2026 games — is scored from its
-    // official line in hist/fantasy-lines.js, so the points, per game and per PA are always there
-    const cardY = String(DS.season), grp = p.type === "H" ? "H" : "P";
-    let y = DS.level === "MLB" && FYEARS.includes(cardY) ? cardY : String(DATA.meta.season);
+  // His season in fantasy points, as boxes: the total, per game, per plate appearance (a pitcher: per inning), with his place among everyone and at his positions. The Fantasy tab's, and the ones over
+  // his page in the draft room (2 Dec 2026; for four days of December those were his 2027 projection and price, until Sean, 26 Dec 2026: "still make them the prior seasons fantasy stats").
+  // The card's own MLB season when it has game logs (the last three seasons), else this season (Sean, 30 Sep 2026: also for players who didn't play in 2026): a season without logs, an older
+  // card or no 2026 games, is scored from its official line in hist/fantasy-lines.js, so the points, per game and per PA are always there. pre is the scoring, most the latest season to show
+  // (the draft room's prior season, also once the new one has begun). → { y, o, w, grp, vw, vlab, ppaPct, hd, tiles }, or { note } with nothing to show, or not yet
+  function fantSeason(p, pre, most) {
+    const cardY = most && +DS.season > most ? String(most) : String(DS.season), now = String(most ? Math.min(most, +DATA.meta.season) : DATA.meta.season), grp = p.type === "H" ? "H" : "P";
+    let y = DS.level === "MLB" && FYEARS.includes(cardY) ? cardY : now;
     fEnsure(y);
     const F = fData(y);
-    // the scoring picker: every saved preset, the same choice as the fantasy page
-    const top = el("div", "fanttop"), lab = el("label", "field"), sel = el("select");
-    for (const q of fpresets()) { const o = el("option", null, q.name); o.value = q.id; if (q.id === fpreset().id) o.selected = true; sel.append(o); }
-    sel.addEventListener("change", () => { fstore.current = sel.value; fsave(); render(); });
-    lab.append(el("span", null, "Scoring"), sel); top.append(lab);
-    // no "Edit scoring" link (1 Oct 2026): the picker beside it switches presets, and editing lives on the Fantasy page
-    box.append(top); ddSelect(sel);
-    const two = el("div", "tbset tbpair"), part = (...n) => { const d = el("div", "fantsec"); d.append(...n); two.append(d); }; box.append(two);   /* two abreast on a computer */
-    if (+DATA.meta.season < FGP_YEAR) { const O = outlook27(p, fpreset());   // next season first, while it's still ahead
-      if (O === "wait") part(el("p", "note", "Loading the 2027 projections…"));
-      else if (O) { const h = el("div", "rollhd"); h.append(el("span", "rollname", `${FGP_YEAR} projection`), el("span", "rollsub", fpreset().name)); part(h, O); } }
     let o = F ? (grp === "H" ? fHit(F, p.id) : fPit(F, p.id)) : null, fromLine = false;
     if (!o || !o.G || (DS.level === "MLB" && cardY !== y)) {
       ensureScript("hist/fantasy-lines.js", () => !!window.DRAFT_FANTASY_LINES);
@@ -5147,19 +5135,19 @@
       // his card's season if it's there, else the latest season he played
       const ly = L ? (has(cardY) ? cardY : Object.keys(L.years).sort().reverse().find(has)) : null;
       if (ly) { o = fLineObj(L, grp, has(ly)); y = ly; fromLine = true; }
-      else if (!L && !failed.has("hist/fantasy-lines.js")) { box.append(el("p", "note", "Loading fantasy stats…")); return box; }
+      else if (!L && !failed.has("hist/fantasy-lines.js")) return { note: "Loading fantasy stats…" };
     }
-    if (!o || !o.G) { box.append(el("p", "note", "No MLB games for him to score.")); return box; }
+    if (!o || !o.G) return { note: "No MLB games for him to score." };
     // the card's date range / split narrows the points to those games (Sean, 2 Oct 2026); ranks are season-long, so they drop
     const vw = !fromLine && y === String(DS.season) ? fViewLine(p) : null, vlab = vw ? viewLabel(p.type) : "";
-    if (vw === "wait") { box.append(el("p", "note", "Loading fantasy stats…")); return box; }
-    if (vw && vw.empty) { box.append(el("p", "note", `No games in ${vlab || "this view"}.`)); return box; }
+    if (vw === "wait") return { note: "Loading fantasy stats…" };
+    if (vw && vw.empty) return { note: `No games in ${vlab || "this view"}.` };
     if (vw) o = Object.assign(vw, { games: vw.games });
-    const pre = fpreset(), w = pre.w[grp] || {}, tot = fPts(w, o);
+    const w = pre.w[grp] || {}, tot = fPts(w, o);
     const hd = el("div", "rollhd");
     hd.append(el("span", "rollname", `${f1(tot)} pts`), el("span", "rollsub", `${y} · ${pre.name}` + (vw ? ` · ${vlab}` : "") + (fromLine ? " · from his official season line" : y !== String(DS.season) ? " (fantasy covers the last three MLB seasons)" : "")));
     // where he ranks: the season total among every hitter / pitcher, per game among those past the fantasy page's minimum
-    const rows = fromLine || vw ? null : fRows(y, grp);
+    const rows = fromLine || vw ? null : fRows(y, grp, pre);
     const rank = (vals, v) => (vals.length ? `${ordinal(rankOf(vals, v))} of ${vals.length}` : "");
     const tiles = el("div", "fanttiles");
     const tile = (big, small, sub, sub2) => fantTile(tiles, big, small, sub, sub2);
@@ -5174,7 +5162,7 @@
       tile(f2(pip), "points per IP", rows && ok ? rank(qual.filter((r) => r.o.OUTS).map((r) => r.pts / ip(r)), pip) : "", rows && ok ? posRank(qual.filter((r) => r.o.OUTS), (r) => r.pts / ip(r), pip) : ""); }
     // points per PA beside per game, heat-coloured by where it sits among the fantasy page's qualified hitters (Sean, 29 Sep 2026)
     // coloured against this season's qualified hitters, whichever season the tab is showing
-    const cq = fromLine || vw ? (fRows(String(DATA.meta.season), grp) || []).filter(fMinOK) : qual;
+    const cq = fromLine || vw ? (fRows(now, grp, pre) || []).filter(fMinOK) : qual;
     const ppaVals = grp === "H" ? cq.filter((r) => r.o.PA).map((r) => r.pts / r.o.PA) : [];
     const ppaPct = (v) => (ppaVals.length && v != null ? Math.round(100 * ppaVals.filter((x) => x < v).length / ppaVals.length) : null);
     if (grp === "H" && o.PA) { tile((tot / o.PA).toFixed(3), "points per PA", qual.some((r) => r.p.id === p.id) ? rank(ppaVals, tot / o.PA) : "", rows && qual.some((r) => r.p.id === p.id) ? posRank(qual.filter((r) => r.o.PA), (r) => r.pts / r.o.PA, tot / o.PA) : "");
@@ -5186,6 +5174,23 @@
       if (st.length && rl.length) tile(f2(st.reduce((a, g) => a + fPts(w, g), 0) / st.length), "points per start", `${st.length} starts`);
       if (st.length && rl.length) tile(f2(rl.reduce((a, g) => a + fPts(w, g), 0) / rl.length), "points per relief outing", `${rl.length} outings`);
     }
+    return { y, o, w, grp, vw, vlab, ppaPct, hd, tiles };
+  }
+  function renderFantasyTab(p) {
+    const box = el("div", "rollbox uerabox fantbox");
+    // the scoring picker: every saved preset, the same choice as the fantasy page
+    const top = el("div", "fanttop"), lab = el("label", "field"), sel = el("select");
+    for (const q of fpresets()) { const o = el("option", null, q.name); o.value = q.id; if (q.id === fpreset().id) o.selected = true; sel.append(o); }
+    sel.addEventListener("change", () => { fstore.current = sel.value; fsave(); render(); });
+    lab.append(el("span", null, "Scoring"), sel); top.append(lab);
+    // no "Edit scoring" link (1 Oct 2026): the picker beside it switches presets, and editing lives on the Fantasy page
+    box.append(top); ddSelect(sel);
+    const two = el("div", "tbset tbpair"), part = (...n) => { const d = el("div", "fantsec"); d.append(...n); two.append(d); }; box.append(two);   /* two abreast on a computer */
+    if (+DATA.meta.season < FGP_YEAR) { const O = outlook27(p, fpreset());   // next season first, while it's still ahead
+      if (O === "wait") part(el("p", "note", "Loading the 2027 projections…"));
+      else if (O) { const h = el("div", "rollhd"); h.append(el("span", "rollname", `${FGP_YEAR} projection`), el("span", "rollsub", fpreset().name)); part(h, O); } }
+    const S = fantSeason(p, fpreset()); if (S.note) { box.append(el("p", "note", S.note)); return box; }
+    const { y, o, w, grp, vw, vlab, ppaPct, hd, tiles } = S;
     part(hd, tiles);
     // the points-by-category table came off (Sean, 30 Sep 2026: "i just wanna see points per game and pa"); By season below
     // carries points, per game and per PA
@@ -8450,12 +8455,10 @@
     const row1 = el("div", "pbrow1"); row1.append(bioStrip(p, b)); if (backAt || hasChips) row1.append(ctl);   /* Back and the chips at the bio line's right */
     txt.append(row1);   /* the bio rides in the sticky bar under his name (Sean, 9 Oct 2026: "make the bio stuff scroll with it too") */
     if (st && st.pct) plate.append(summaryBlock(p, st));
-    // in the draft room a second band under the Summary carries his fantasy boxes, sliding sideways (Sean, 2 Dec 2026)
+    // in the draft room a second band under the Summary carries his fantasy boxes, sliding sideways (Sean, 2 Dec 2026): last season's, in the draft's scoring (26 Dec 2026)
     let fantBand = null;
-    if (state.mode === "mock" && xPop) { const pre = mk ? mkScoring() : fpreset(), O = outlook27(p, pre);
-      if (O && O !== "wait") { fantBand = el("div", "mplate pbfantband"); const w = el("div", "pbfant"), t = O.querySelector(".fanttiles"), F = fData(String(mkY())), g = p.type === "H" ? "H" : "P", o26 = F ? (g === "H" ? fHit(F, p.id) : fPit(F, p.id)) : null;
-        if (o26 && o26.G) { const v = fPts(pre.w[g] || {}, o26); fantTile(t, f1(v), `${mkY()} points`, `${f2(v / o26.G)} a game`); }
-        w.append(el("div", "pbfanthd", `${FGP_YEAR} · ${pre.name}`), O); fantBand.append(w); } }
+    if (state.mode === "mock" && xPop) { const pre = mk ? mkScoring() : fpreset(), S = fantSeason(p, pre, mkY());
+      if (S.tiles) { fantBand = el("div", "mplate pbfantband"); const w = el("div", "pbfant"); w.append(el("div", "pbfanthd", `${S.y} · ${pre.name}${S.vw ? ` · ${S.vlab}` : ""}`), S.tiles); fantBand.append(w); } }
     if (o.entry && !isMulti(o.key) && !o.stub) { const sum = filtersWindow(p, twoWay, inWin); if (!state.cardTools && sum.childNodes.length) plate.append(sum); }
     top.append(plate); if (fantBand) top.append(fantBand);
     return top;
@@ -8519,7 +8522,7 @@
   function sbFit() {
     const xb = $("xboard"), sc = sbScroller(), t = sc && sc.querySelector("table.sbt"), bar = xb.querySelector(":scope > .pgbar"), rule = xb.querySelector(":scope > .pgrule"); if (!t || !bar || !t.tHead || !t.tBodies[0].rows.length) return;
     const R = (e) => e.getBoundingClientRect(), pop = xb.classList.contains("xpop"), nav = document.querySelector("nav.pbar"), nr = nav && R(nav);
-    const pin = (pop ? R(xb).top : 0) + (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight + (rule ? rule.offsetHeight : 0), foot = Math.min(pop ? R(xb).bottom : innerHeight, nr && nr.height ? nr.top : 1e6);
+    const pin = (pop ? R(xb).top + xb.clientTop : 0) + (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight + (rule ? rule.offsetHeight : 0), foot = Math.min(pop ? R(xb).bottom : innerHeight, nr && nr.height ? nr.top : 1e6);
     const rows = [...t.tBodies[0].rows], one = rows[0].offsetHeight || 28, fixed = t.tHead.offsetHeight + rows.reduce((a, r) => a + (r.classList.contains("tot") ? r.offsetHeight : 0), 0), full = t.offsetHeight;
     const room = foot - pin - (R(sc).top - R(sc.parentNode.firstElementChild).top) - 16, h = Math.round(fixed + (Math.max(5, Math.floor((room - fixed) / one - 0.5)) + 0.5) * one);
     if (full <= room + one / 2 || h >= full) { sc.classList.remove("sbwin", "sbend"); sc.style.removeProperty("--sbh"); }
@@ -11276,7 +11279,7 @@
     const cb2 = el("button", "mkfbtn", lab(COLN, mkUI.col || "per").replace("Proj per game / start / app", "Proj Pts")); cb2.type = "button"; cb2.setAttribute("aria-haspopup", "listbox");
     cb2.addEventListener("click", (e) => { e.stopPropagation(); ddOpenOn(cb2, COLN, mkUI.col || "per", (v) => { mkUI.col = v; mkDraw(); }); });
     const rs = el("button", "mkfreset", "Reset"); rs.type = "button"; rs.addEventListener("click", () => { mkUI.pos = "ALL"; mkUI.col = "per"; mkUI.q = ""; mkUI.sort = "adp"; mkUI.hide = false; mkUI.qOpen = false; mkDraw(); });
-    const sb2 = el("button", "mkfsearch"); sb2.type = "button"; sb2.setAttribute("aria-label", "Search players"); sb2.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"></circle><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>';
+    const sb2 = el("button", "mkfsearch"); sb2.type = "button"; sb2.setAttribute("aria-label", "Search players"); sb2.setAttribute("aria-expanded", String(!!mkUI.qOpen)); sb2.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"></circle><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"></path></svg>';
     sb2.addEventListener("click", () => { mkUI.qOpen = !mkUI.qOpen; if (!mkUI.qOpen) mkUI.q = ""; mkDraw(); if (mkUI.qOpen) { const i = document.getElementById("mkq"); if (i) i.focus(); } });
     
     /* the Draft board | Queue switch back in the filters bar, in the season table's Regular Season / Playoffs dress (Sean, 11 Dec 2026) */
@@ -11285,7 +11288,7 @@
       row.append(sw); }
     row.append(el("span", "mkfsp"), pb, sb2);
     /* the search box follows the icon alone (Sean, 19 Dec 2026): a second tap closes it even with text in it (and drops the filter); open, the bar grows to hold it so the board can't cover it */
-    bar.append(row); if (mkUI.qOpen) { bar.append(q); bar.style.setProperty("height", "auto", "important"); bar.style.setProperty("flex", "0 0 auto", "important"); bar.style.setProperty("overflow", "visible", "important"); q.style.setProperty("flex", "1 1 100%", "important"); q.style.setProperty("min-width", "0", "important"); q.style.setProperty("box-sizing", "border-box", "important"); }
+    bar.append(row); if (mkUI.qOpen) { bar.append(q); bar.style.setProperty("height", "auto", "important"); bar.style.setProperty("flex", "0 0 auto", "important"); bar.style.setProperty("overflow", "visible", "important"); bar.style.setProperty("padding-top", "5px", "important"); /* the buttons stay where they are, off the box's line */ q.style.setProperty("flex", "1 1 100%", "important"); q.style.setProperty("min-width", "0", "important"); q.style.setProperty("box-sizing", "border-box", "important"); }
     const list = el("div", "mklist"); list.append(mkTable(mobileView() && mkUI.plView === "queue"));
     pane.append(bar, list); return pane;
   }
@@ -11385,10 +11388,10 @@
       const sc = el("label", "mkrcell"); const ss = el("select", "mksel"); for (const p of fpresets()) { const o = el("option", null, p.name); o.value = p.id; o.selected = p.id === mkScoring().id; ss.append(o); }
       ss.addEventListener("change", () => { mk.set.scoring = ss.value; mkSet.scoring = ss.value; mkSaveSet(); mkSave(); mkDraw(); }); sc.append(el("span", null, "Scoring"), ss); tp.append(sc);
       
-      const ad = el("label", "mkrcell"), ab = el("button", "btn btn-quiet mksnd", mk.autoQ === false ? "Off" : "On"); ab.type = "button";
+      const ad = el("label", "mkrcell"), ab = el("button", "btn btn-quiet mksnd", mk.autoQ === false ? "Off" : "On"); ab.type = "button"; ab.setAttribute("aria-pressed", String(mk.autoQ !== false));
       ab.addEventListener("click", () => { mk.autoQ = mk.autoQ === false; mkSave(); mkDraw(); }); ad.append(el("span", null, "Auto-draft from my queue"), ab); tp.append(ad);
       if (!/iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent) && !(navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1)) { const fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement), de = document.documentElement, can = !!(de.requestFullscreen || de.webkitRequestFullscreen);
-        const fr = el("label", "mkrcell"), fb = el("button", "btn btn-quiet mksnd", fsOn() ? "On" : "Off"); fb.type = "button";
+        const fr = el("label", "mkrcell"), fb = el("button", "btn btn-quiet mksnd", fsOn() ? "On" : "Off"); fb.type = "button"; fb.setAttribute("aria-pressed", String(fsOn()));
         if (!can) { fb.textContent = "Not here"; fb.disabled = true; fb.title = "This browser can't go full screen. On an iPhone, add the site to your Home Screen (Share, then Add to Home Screen) to run it without Safari's bars."; }
         fb.addEventListener("click", () => { const p = fsOn() ? (document.exitFullscreen || document.webkitExitFullscreen).call(document) : (de.requestFullscreen || de.webkitRequestFullscreen).call(de); Promise.resolve(p).catch(() => {}).then(() => setTimeout(mkDraw, 150)); });
         fr.append(el("span", null, "Full screen"), fb); tp.append(fr); }
