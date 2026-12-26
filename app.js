@@ -381,9 +381,11 @@
   // 100 × (1 + (wOBA − league wOBA) / wobaScale / league runs per PA), each dataset against its own league (a minors season against its level's);
   // a difference (xwOBA − wOBA, a build-up's ± column) shows in wRC+ points. The stored numbers, the pools and every percentile are untouched —
   // a straight line through wOBA keeps every rank — so the switch only changes what prints and what the labels say. Per device, like Tables.
-  const WRC_PREF = { get: () => { try { return localStorage.getItem("draft2027.wrc") === "wrc" ? "wrc" : "woba"; } catch (e) { return "woba"; } },
+  const WRC_PREF = { get: () => { try { return localStorage.getItem("draft2027.wrc") === "woba" ? "woba" : "wrc"; } catch (e) { return "wrc"; } },
                      set: (v) => { try { localStorage.setItem("draft2027.wrc", v); } catch (e) { /* the switch still applies for this visit */ } } };
   const wrcOn = () => WRC_PREF.get() === "wrc";
+  // wRC+ is what the site shows unless the switch says wOBA (Sean, 26 Dec 2026: "make all the hitter xwoba and woba be wrc+ and xwrc+"); every device moves once
+  try { if (!localStorage.getItem("draft2027.wrc1")) { localStorage.setItem("draft2027.wrc", "wrc"); localStorage.setItem("draft2027.wrc1", "1"); } } catch (e) { /* the default is wRC+ anyway */ }
   // xwOBA with his parks, or park-neutral (Sean, 18 Oct 2026: "for Hunter Goodman and other say Rockies players I want to see their park factor
   // included in their xwOBA since it does impact their production and will next year too ... an option on the leaderboards that allows us to
   // switch between park neutral and raw"): the site's xwOBA puts his parks back on every piece (talentCore's rawPk) unless this per-device switch
@@ -414,7 +416,7 @@
   const wrcRpa = (y) => WRC_RPA[y] || WRC_RPA[Math.max(...Object.keys(WRC_RPA).map(Number))];
   const wrcOf = (v, key) => { const L = wrcLg(key); return L.lg == null ? null : 100 * (1 + (v - L.lg) / L.sc / wrcRpa(L.y)); };
   const wrcPts = (dv, key) => { const L = wrcLg(key); return 100 * dv / L.sc / wrcRpa(L.y); };
-  const WS_VAL = new Set(["woba", "xwd", "xwoba", "xwpk", "xwn", "dxw", "EXPW"]), WS_DIF = new Set(["xwdiff"]);
+  const WS_VAL = new Set(["woba", "xwd", "xwoba", "xwpk", "xwn", "dxw", "EXPW", "mixw"]), WS_DIF = new Set(["xwdiff"]);
   const wsV = (v, key) => { if (v == null || isNaN(+v)) return "–"; const r = wrcOf(+v, key); return r == null ? "–" : String(Math.round(r)); };   // a wOBA-scale value as wRC+
   const wsD = (dv, key) => { const r = Math.round(wrcPts(dv, key)); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r); };               // a wOBA difference in wRC+ points
   const fw = (v, key) => (v == null || isNaN(+v) ? "–" : wrcOn() ? wsV(+v, key) : fmtX(+v));                                                 // wOBA or wRC+, whichever is on
@@ -3740,7 +3742,7 @@
     const rate = (x) => { const F = window.DRAFT_FGPROJ, H = x.type === "H", rows = F && (H ? F.H : F.P)[x.id]; if (!rows) return null;
       const i = (H ? F.hk : F.pk).indexOf(H ? "wOBA" : "ERA"), v = fgOwn(F, rows, H).map((r) => r[i]).filter((n) => n != null && isFinite(n)); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
     const sgn = view === "rot" ? -1 : 1, regs = Object.values(D).flatMap((R) => (view === "rot" ? R.sp.slice(0, 5) : R.nine)).map(rate).filter((v) => v != null).map((v) => sgn * v).sort((a, b) => a - b);
-    const rTxt = (v) => (view === "rot" ? v.toFixed(2) + " ERA" : fmtX(v) + " wOBA");
+    const rTxt = (v) => (view === "rot" ? v.toFixed(2) + " ERA" : fw(v) + " " + wsLab("wOBA"));
     const tint = (td, x) => { const v = rate(x); if (v == null || regs.length < 20) return td; const pc = insertPct(regs, sgn * v); td.title = `Projected ${rTxt(v)}: ${ordinal(pc)} percentile among the ${regs.length} projected regulars`; return softHeat(td, pc, 0.45); };
     const platOf = (x) => { const L = luReady(LY) ? luOf(x.p, LY) : null; return L && L.platoon ? L : null; };
     const platChip = (x) => { const L = platOf(x); if (!L) return null; const c = el("span", "mkplat", "PLAT"); c.title = `Platooned in ${LY}: started ${Math.round(L.lsp)}% of games against lefties and ${Math.round(L.rsp)}% against righties`; return c; };
@@ -3765,10 +3767,10 @@
       const ord = R.nine.map((x) => { const L = luReady(LY) ? luOf(x.p, LY) : null; return { x, slot: L && L.slot != null ? L.slot : null, L }; });
       const rk = [...ord].sort((a, b) => (b.x.line ? (b.x.mine) : 0) - (a.x.line ? a.x.mine : 0));
       ord.forEach((o) => { o.k = o.slot != null ? o.slot : 5 + 0.01 * rk.indexOf(o); }); ord.sort((a, b) => a.k - b.k);
-      const heads = [["#", "f1"], ["Player", "l"], ["Pos"], ["Proj PA"], ["Proj wOBA", "", "FanGraphs' 2027 projections averaged"], [`${LY} slot`, "", "His mean lineup slot when he started last season"], ["xwOBA"], ["Flag"]];
+      const heads = [["#", "f1"], ["Player", "l"], ["Pos"], ["Proj PA"], [wsLab("Proj wOBA"), "", "FanGraphs' 2027 projections averaged"], [`${LY} slot`, "", "His mean lineup slot when he started last season"], [wsLab("xwOBA")], ["Flag"]];
       const { tb, fin, wrap } = brTable(null, heads);
       const add = (x, i, slot, bench) => { const tr = el("tr"), c = el("td", "l"); c.append(who(x)); const L = luReady(LY) ? luOf(x.p, LY) : null, pc = platChip(x), fl = el("td"); if (pc) fl.append(pc);
-        tr.append(el("td", "f1", bench ? "bench" : String(i + 1)), c, el("td", null, bench ? x.elig[0] || "" : x.dpos), el("td", null, String(x.time)), (() => { const v = rate(x), c = el("td", null, v == null ? "–" : fmtX(v)); return tint(c, x); })(), el("td", null, L && L.slot != null ? L.slot.toFixed(1) : "–"), el("td", null, (() => { const m = withDataset(mkDS(), () => withWindow(NOWIN, () => withSplit(NONE, () => V(x.p).m))); return m && m.xwd != null ? fmtX(m.xwd) : "–"; })()), fl); tb.append(fin(tr)); };
+        tr.append(el("td", "f1", bench ? "bench" : String(i + 1)), c, el("td", null, bench ? x.elig[0] || "" : x.dpos), el("td", null, String(x.time)), (() => { const v = rate(x), c = el("td", null, v == null ? "–" : view === "rot" ? fmtX(v) : fw(v)); return tint(c, x); })(), el("td", null, L && L.slot != null ? L.slot.toFixed(1) : "–"), el("td", null, (() => { const m = withDataset(mkDS(), () => withWindow(NOWIN, () => withSplit(NONE, () => V(x.p).m))); return m && m.xwd != null ? fw(m.xwd) : "–"; })()), fl); tb.append(fin(tr)); };
       ord.forEach((o, i) => add(o.x, i, o.slot, false)); R.bench.forEach((x, i) => add(x, i, null, true));
       page.append(wrap); page.append(el("p", "note", "The nine best bats by projected plate appearances, placed at their 2027 positions and ordered by where each hit last season (a new bat by his projection). PLAT = platooned last season. Steamer 2027 with Marcel filling the gaps, the winter's moves applied."));
     }
@@ -5008,7 +5010,7 @@
     // per device; the Leaderboard re-measures its column widths in the new type (statCols reads the header's computed font once per layout)
     // wOBA or wRC+ (Sean, 16 Oct 2026): the display scale for every wOBA-scale number — the stored numbers, pools and percentiles are the same either way
     row("wOBA scale", "wOBA as it is, or the same numbers as wRC+ / xwRC+: 100 is the league's average that season, 120 is 20% better — each season against its own league, so seasons compare. Nothing is re-ranked; only what prints changes.",
-      segOf("wOBA scale", [["woba", "wOBA"], ["wrc", "wRC+"]], WRC_PREF.get(), (v) => { WRC_PREF.set(v); for (const k in headFont) delete headFont[k]; statColsMemo.clear(); renderSettings(); }));
+      segOf("Hitting scale", [["wrc", "wRC+"], ["woba", "wOBA"]], WRC_PREF.get(), (v) => { WRC_PREF.set(v); for (const k in headFont) delete headFont[k]; statColsMemo.clear(); renderSettings(); }));
     if (window.DRAFT_LOOK) row("Look", "New: Manrope type, heat shown as colored numbers instead of filled cells, and taller table rows. Classic: the site as it was before 17 Nov 2026.",
       segOf("Look", [["new", "New"], ["classic", "Classic"]], window.DRAFT_LOOK.get(), (v) => { window.DRAFT_LOOK.set(v); colorCache.clear(); render(); }));
     if (window.DRAFT_BORDERS) row("Table borders", "Thick: a 3px frame round every table and 3px lines at the group breaks, under the column names and over the totals. Thin: every table line 1px.",
@@ -5473,16 +5475,16 @@
       heads = grp === "H" ? ["G", "PA", "Pts", "Pts/G", "Pts/PA", "wOBA", "xwOBA", "HR", "R", "RBI", "SB"] : ["G", "GS", "IP", "Pts", "Pts/G", "Pts/GS", "Pts/IP", "K", "ER"];
       groups = [[`${y} · ${pre.name}`, heads.length]];
       cellsOf = (r) => { const gs = gamesOf(r); if (!gs || !gs.length) return null; const o = fSum(gs, grp), tot = fPts(w, o), pg = o.G ? tot / o.G : null;
-        if (grp === "H") { const m = (viewOf(r).pv || {}).m || {}; return [o.G, Math.round(o.PA), f1(tot), f2(pg), o.PA ? (tot / o.PA).toFixed(3) : "–", heat(el("td", null, x3(m.woba)), FS.woba, m.woba), heat(el("td", null, x3(m.xwd)), FS.xwd, m.xwd), N(o.HR), N(o.R), N(o.RBI), N(o.SB)]; }
+        if (grp === "H") { const m = (viewOf(r).pv || {}).m || {}; return [o.G, Math.round(o.PA), f1(tot), f2(pg), o.PA ? (tot / o.PA).toFixed(3) : "–", heat(el("td", null, wrcOn() ? fw(m.woba) : x3(m.woba)), FS.woba, m.woba), heat(el("td", null, wrcOn() ? fw(m.xwd) : x3(m.xwd)), FS.xwd, m.xwd), N(o.HR), N(o.R), N(o.RBI), N(o.SB)]; }
         const st = gs.filter((x) => x.GS); return [o.G, N(o.GS), outsIP(o.OUTS), f1(tot), f2(pg), st.length ? f2(st.reduce((a, x) => a + fPts(w, fDerive(Object.assign({}, x), "P")), 0) / st.length) : "–", o.OUTS ? f2(tot / (o.OUTS / 3)) : "–", N(o.K), N(o.ER)]; };
     } else if (mode === "std") {
       if (grp === "H") {
         heads = ["wOBA", "xwOBA", "G", "PA", "HR", "R", "RBI", "BB%", "K%", "ISO", "BABIP", "AVG", "OBP", "SLG", "OPS"];
         groups = [["", 2], ["", 5], ["", 2], ["", 2], ["", 4]];
         cellsOf = (r) => { const { pv } = viewOf(r), m = (pv && pv.m) || {}, gs = gamesOf(r), o = gs && gs.length ? fSum(gs, "H") : null;
-          const xc = heat(el("td", null, x3(m.xwd)), FS.xwd, m.xwd);
+          const xc = heat(el("td", null, wrcOn() ? fw(m.xwd) : x3(m.xwd)), FS.xwd, m.xwd);
           const d1 = o ? o.AB + o.BB + (o.HBP || 0) + (o.SF || 0) : 0, avg = o && o.AB ? o.H / o.AB : m.ba, obp = o && d1 ? (o.H + o.BB + (o.HBP || 0)) / d1 : null, slg = o && o.AB ? o.TB / o.AB : m.slg;
-          return [x3(m.woba), xc, o ? o.G : "–", o ? N(o.PA) : N(pv && pv.ctx && pv.ctx.PA), o ? N(o.HR) : "–", o ? N(o.R) : "–", o ? N(o.RBI) : "–", PCT(m.bb), PCT(m.k), avg != null && slg != null ? x3(slg - avg) : "–", x3(m.babip),
+          return [wrcOn() ? fw(m.woba) : x3(m.woba), xc, o ? o.G : "–", o ? N(o.PA) : N(pv && pv.ctx && pv.ctx.PA), o ? N(o.HR) : "–", o ? N(o.R) : "–", o ? N(o.RBI) : "–", PCT(m.bb), PCT(m.k), avg != null && slg != null ? x3(slg - avg) : "–", x3(m.babip),
                   x3(avg), x3(obp), x3(slg), obp != null && slg != null ? x3(obp + slg) : "–"]; };
       } else {
         heads = ["SIERA+", "nERA+", "xnERA+", "Z-O", "IP/GS", "P/IP", "P/PA", "G", "GS", "IP", "K%", "BB%", "K-BB%", "PU%", "GB%", "Whiff%", "xBB%"];
@@ -5498,12 +5500,12 @@
         : [["BF", null], ["nERA+", "nera", 0], ["K%", "k", 1, "%"], ["BB%", "bb", 1, "%"], ["K-BB%", "kbb", 1, "%"], ["Whiff%", "whf", 1, "%"], ["GB%", "gb", 1, "%"], ["Popup%", "pu", 1, "%"]];
       heads = keys.map((k) => k[0]); groups = [[`${DS.label || DS.season}`, heads.length]];
       cellsOf = (r) => { const { pv } = viewOf(r), m = (pv && pv.m) || {}, c = (pv && pv.ctx) || {};
-        return keys.map(([, k, dc, u]) => (k == null ? N(grp === "H" ? (c.PA ?? pv.pa) : (c.PAw ?? pv.bf)) : m[k] == null || Number.isNaN(m[k]) ? "–" : (+m[k]).toFixed(dc) + (u || ""))); };
+        return keys.map(([, k, dc, u]) => (k == null ? N(grp === "H" ? (c.PA ?? pv.pa) : (c.PAw ?? pv.bf)) : m[k] == null || Number.isNaN(m[k]) ? "–" : wrcOn() && grp === "H" && WS_VAL.has(k) ? fw(m[k]) : (+m[k]).toFixed(dc) + (u || ""))); };
     }
     // the group rules (a heavier line after each group)
     const ends = new Set(); { let i = 0; for (const [, n] of groups) { i += n; ends.add(i - 1); } }
     const lead = groups.some((g0) => g0[0]);   /* groups without names (Standard) draw no empty over-header row (21 Dec 2026) */
-    const H2 = [[by === "month" ? "Month" : "Split", lead ? "l f1" : "l f1 ge"], ...heads.map((h, i) => [h, ends.has(i) && i < heads.length - 1 ? "ge" : ""])];
+    const H2 = [[by === "month" ? "Month" : "Split", lead ? "l f1" : "l f1 ge"], ...heads.map((h, i) => [grp === "H" ? wsLab(h) : h, ends.has(i) && i < heads.length - 1 ? "ge" : ""])];
     const { tb, fin, wrap } = brTable(lead ? [["", 1], ...groups] : null, H2); if (lead) wrap.querySelector("tr.over th").classList.add("f1");
     for (const r of rows) {
       const tr = el("tr", r.tot ? "tot first" : null), cs = cellsOf(r);
@@ -5533,8 +5535,8 @@
     const { tb, fin, gap, wrap } = brTable([["", 1], ["Seen", 2], ["Swings", 2], ["Plate appearances", 4]],
       [["Pitch", "l f1"], ["#", "", "Pitches of this group he saw"], ["Share", "", "Share of the pitches he saw (the four groups together; pitchouts and unknown types are in none)"],
        ["Sw", "", "Swings at them"], ["Whiff%", "", "Whiffs per swing at them (20+ swings)"],
-       ["PA", "", "Plate appearances that ended on one — a plate appearance counts toward its last pitch, as Savant's splits do"], ["wOBA", "", "His wOBA on those plate appearances (10+)"],
-       ["xwOBA", "", "The batted-ball model's xwOBA on them: each ball in play priced by its speed, angle and direction, strikeouts and walks at their value"],
+       ["PA", "", "Plate appearances that ended on one — a plate appearance counts toward its last pitch, as Savant's splits do"], [wsLab("wOBA"), "", "His wOBA on those plate appearances (10+)"],
+       [wsLab("xwOBA"), "", "The batted-ball model's xwOBA on them: each ball in play priced by its speed, angle and direction, strikeouts and walks at their value"],
        ["vs all", "", "That xwOBA minus his xwOBA on every pitch, in wOBA points: what this group costs him (−) or gives him (+)"]]);
     wrap.querySelector("tr.over th").classList.add("f1");
     const signStyle = (d) => { const t = Math.min(1, Math.abs(d) / 60), mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * t)); const c = mix([214, 212, 206], d > 0 ? [216, 33, 41] : [54, 97, 173]); return { bg: `rgb(${c.join(",")})`, fg: t > (d > 0 ? 0.25 : 0.45) ? "#fff" : "var(--hk, rgb(21,24,26))" }; };
@@ -5543,8 +5545,8 @@
       const tr = el("tr", cls || null), x = xw(a), w = wo(a), h = wh(a), bx = base ? xw(base) : null, d = !tot && x != null && bx != null ? Math.round(1000 * (x - bx)) : null;
       tr.append(el("td", "l f1", lab), el("td", null, String(a[0])), el("td", null, tot ? "100%" : base && base[0] ? (100 * a[0] / base[0]).toFixed(1) + "%" : "–"), el("td", null, String(a[1])),
                 cell(h == null || a[1] < 20 ? "–" : h.toFixed(1) + "%", k && k + "whf"), el("td", null, String(a[4])),
-                cell(w == null || a[4] < 10 ? "–" : fmtX(w), k && k + "woba"), cell(x == null || a[4] < 10 ? "–" : fmtX(x), k && k + "xw"));
-      const dc = el("td", null, d == null || a[4] < 10 ? "–" : (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d));
+                cell(w == null || a[4] < 10 ? "–" : fw(w), k && k + "woba"), cell(x == null || a[4] < 10 ? "–" : fw(x), k && k + "xw"));
+      const dc = el("td", null, d == null || a[4] < 10 ? "–" : wrcOn() ? wsD(d / 1000) : (d > 0 ? "+" : d < 0 ? "−" : "") + Math.abs(d));
       if (d != null && a[4] >= 10) { const sg = signStyle(d); dc.style.background = sg.bg; dc.style.color = sg.fg; dc.classList.add("heat"); }
       tr.append(dc); return fin(tr); };
     box.classList.add("vsptbox"); VS_G.forEach(([k, , name], i) => tb.append(row(name, vpt[i], k, false, S)));
@@ -7315,21 +7317,22 @@
     if (oC.ibb == null || oP.ibb == null) oC.ibb = oP.ibb = null;
     const PCS = [["K%", "xk", (x) => x.toFixed(1) + "%", "the build's K% piece: half his K%, half his xK%"], ["BB%", "xbb", (x) => x.toFixed(1) + "%", "half his BB%, half his xBB%"], ["IBB", "ibb", (x) => x.toFixed(1) + "%", "intentional walks per 100 PA — out of wOBA's walks and plate appearances, so out of xwOBA's"], ["HBP", "hbp", (x) => (100 * x).toFixed(1) + "%", "hit by pitch per plate appearance"],
                  ["Fly balls", "fbs", (x) => (100 * x).toFixed(1) + "%", "fly balls and popups per ball in play"], ["xHR/FB", "xhf", (x) => x.toFixed(1) + "%", "home runs per fly ball his contact says"], ["Extra power", "tph", (x) => x.toFixed(2), "the batted-ball model's bases per non-HR hit once xHR/FB's home runs are out — mostly the model's read of his power beyond xHR/FB"], ["xBABIP", "xbab", fmtX, "the nine-driver xBABIP"],
-                 ["Contact adjustments", "gba", (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(Math.round(1000 * x)), "what his ground-ball rate, EV90 and line-drive rate add beyond the pieces, in wOBA points"]];
+                 ["Contact adjustments", "gba", (x) => (wrcOn() ? wsD(x) : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(Math.round(1000 * x))), "what his ground-ball rate, EV90 and line-drive rate add beyond the pieces, in wOBA points"]];
     const keys = PCS.map((r) => r[1]).filter((k) => oP[k] != null && oC[k] != null && !(k === "gba" && !oP.gba && !oC.gba)), S = shapley(keys, oP, oC, wob);
     const pts = (x) => { const r = Math.round(x); return (r > 0 ? "+" : r < 0 ? "−" : "") + Math.abs(r); }, sg1 = (x, f) => { const d = f(Math.abs(x)).replace(/^\+/, ""); return (x > 0 ? "+" : x < 0 ? "−" : "") + d; };   /* f may sign its own (the ground-ball row) */
-    const effTd = (e) => { const td = el("td", null, pts(e)); heatTd(td, Math.max(2, Math.min(98, Math.round(50 + 2.5 * e)))); return td; };   // ±20 points fills the scale
-    const T = brTable([["", 1], ["The piece", 3], ["", 1]], [["Piece", "l f1"], [String(y0)], [String(y)], ["Δ"], ["± wOBA", "", `what the change is worth in wOBA points: each piece's share of the move from his ${y0} pieces to his ${y} ones, at ${y}'s league scale, averaged over every order the pieces could change in`]], "yoyt");
+    const ep = (x) => pts(wrcOn() ? wrcPts(x / 1000) : x);   // wOBA points, or wRC+ points
+    const effTd = (e) => { const td = el("td", null, ep(e)); heatTd(td, Math.max(2, Math.min(98, Math.round(50 + 2.5 * e)))); return td; };   // ±20 points fills the scale
+    const T = brTable([["", 1], ["The piece", 3], ["", 1]], [["Piece", "l f1"], [String(y0)], [String(y)], ["Δ"], [wsLab("± wOBA"), "", `what the change is worth in wOBA points: each piece's share of the move from his ${y0} pieces to his ${y} ones, at ${y}'s league scale, averaged over every order the pieces could change in`]], "yoyt");
     let sum = 0;
     for (const [lab, k, f, tip] of PCS) { if (!keys.includes(k)) continue; const a = oP[k], b = oC[k], e = 1000 * S[k]; sum += e;
       const tr = el("tr"), lt = el("td", "l f1", lab); lt.title = tip; tr.append(lt, el("td", null, f(a)), el("td", null, f(b)), el("td", null, sg1(b - a, f)), effTd(e)); T.tb.append(T.fin(tr)); }
     { const a = parkPts(tP, oP), b = parkPts(tC, oC); if (Math.abs(a) >= 0.5 || Math.abs(b) >= 0.5) { const e = b - a, tr = el("tr"), lt = el("td", "l f1", "Parks"); lt.title = "what the parks he hit in added to or took from his xwOBA, in wOBA points"; sum += e;
-      tr.append(lt, el("td", null, pts(a)), el("td", null, pts(b)), el("td", null, pts(e)), effTd(e)); T.tb.append(T.fin(tr)); } }
+      tr.append(lt, el("td", null, ep(a)), el("td", null, ep(b)), el("td", null, ep(e)), effTd(e)); T.tb.append(T.fin(tr)); } }
     const total = 1000 * (tC.txw - tP.txw), rest = total - sum;
-    { const tr = el("tr"), lt = el("td", "l f1", "Everything else"); lt.title = "the league's scale moving between the seasons"; tr.append(lt, el("td"), el("td"), el("td"), el("td", null, pts(rest))); T.tb.append(T.fin(tr)); }
-    { const tr = el("tr", "tot"); tr.append(el("td", "l f1", wsLab("xwOBA")), el("td", null, fmtX(tP.txw)), el("td", null, fmtX(tC.txw)), el("td", null, sg1(tC.txw - tP.txw, fmtX)), effTd(total)); T.tb.append(T.gap(), T.fin(tr)); }
+    { const tr = el("tr"), lt = el("td", "l f1", "Everything else"); lt.title = "the league's scale moving between the seasons"; tr.append(lt, el("td"), el("td"), el("td"), el("td", null, ep(rest))); T.tb.append(T.fin(tr)); }
+    { const tr = el("tr", "tot"); tr.append(el("td", "l f1", wsLab("xwOBA")), el("td", null, fw(tP.txw)), el("td", null, fw(tC.txw)), el("td", null, wrcOn() ? wsD(tC.txw - tP.txw) : sg1(tC.txw - tP.txw, fmtX)), effTd(total)); T.tb.append(T.gap(), T.fin(tr)); }
     const two = el("div", "tbset tbpair"), sub = (name, wrap, note) => { const b = el("div", "rollbox brbox tbx"), h = el("div", "rollhd"); h.append(el("span", "rollname", name)); b.append(h, wrap, el("p", "note", note)); two.append(b); };
-    sub("The pieces of his xwOBA", T.wrap, `A piece's ± is its share of the move from his ${y0} pieces to his ${y} ones at ${y}'s scale, averaged over every order the pieces could change in. Everything else is the league's scale moving between the seasons, so the column adds to the xwOBA change.`); box.append(two);
+    sub(wsLab("The pieces of his xwOBA"), T.wrap, `A piece's ± is its share of the move from his ${y0} pieces to his ${y} ones at ${y}'s scale, averaged over every order the pieces could change in. Everything else is the league's scale moving between the seasons, so the column adds to the xwOBA change.`); box.append(two);
     // the skills behind them, both years with their percentiles among that season's 300+ PA hitters
     const SK = [["Whiff%", "whf", false], ["Chase%", "osw", false], ["Z-Contact%", "zcon", true], ["Zone% seen", "zsn", false], ["Avg EV", "ev", true], ["EV90", "ev90", true], ["Bat speed", "bs", true], ["Barrel%", "brl", true], ["Hard-Hit%", "hh", true],
                 ["FB EV", "evfb", true], ["Pull FB%", "pullfb", true], ["FB%", "fb", true], ["LD%", "ld", true], ["GB%", "gb", false], ["Popup%", "pu", false], ["GB EV", "evgb", true], ["LD EV", "evld", true], ["GB Pull%", "gbpull", false], ["Oppo%", "oppo", true], ["Sprint", "spd", true]];
@@ -7513,11 +7516,11 @@
     // the season's hitters to colour a game's xwOBA against
     const ref = DS.players.filter((q) => q.type === "H" && (q.pa || 0) >= (DS.refPA || 300)).map((q) => seasonXwDir(q)).filter((x) => x != null).sort((a, b) => a - b);
     const chip = (v) => { const td = el("td", "gend uera"), ch = el("span", "uchip", v == null ? "–" : fw(v));
-      if (v != null && ref.length) { const pct = insertPct(ref, v); paintBar(ch, pct); ch.style.color = "#fff"; ch.classList.add("on"); td.title = `xwOBA ${fmtX(v)} that game · a ${ordinal(pct)} percentile season rate among ${DS.season} hitters`; }
+      if (v != null && ref.length) { const pct = insertPct(ref, v); paintBar(ch, pct); ch.style.color = "#fff"; ch.classList.add("on"); td.title = `${wsLab("xwOBA")} ${fw(v)} that game · a ${ordinal(pct)} percentile season rate among ${DS.season} hitters`; }
       td.append(ch); return td; };
     const t = el("table", "ubt stufft glog"), th = el("thead"), gr = el("tr", "ggrp"), hr = el("tr");
     for (const [lab, n, c] of [["Game", 2, "gend"], ["Results", 7, "gend"], ["Contact", 4, "gend"], ["Discipline", 2, ""]]) { const e = el("th", c || null, lab); e.colSpan = n; gr.append(e); }
-    const heads = [["Date", "l"], ["xwOBA", "gend", "Expected wOBA that game (the directional model)"], ["PA"], ["H"], ["HR"], ["BB"], ["K"], ["wOBA"],
+    const heads = [["Date", "l"], [wsLab("xwOBA"), "gend", "Expected wOBA that game (the directional model)"], ["PA"], ["H"], ["HR"], ["BB"], ["K"], [wsLab("wOBA")],
                    ["Luck", "gend", "Runs his results that game came in above (+) or below (−) his xwOBA"], ["EV", "", "Average exit velocity"], ["Max EV"], ["Brl", "", "Barrels"],
                    ["HH%", "gend", "Hard-hit (95+ mph) share of batted balls"], ["Whiff%"], ["Chase%"]];
     for (const [h, c, tt] of heads) { const e = el("th", c || null, h); if (tt) e.title = tt; hr.append(e); }
@@ -7527,7 +7530,7 @@
     for (const g of [...log].reverse()) {
       const G = g.g, tr = el("tr", g === pick ? "on" : null); tr.tabIndex = 0; if (g === pick) onRow = tr;
       tr.append(el("td", "l", g.date ? fmtDate(g.date) : "–"), chip(g.xw), el("td", null, n0(G.pa)), el("td", null, n0(G.h)), el("td", null, G.hr == null ? "–" : n0(G.hr)), el("td", null, n0(G.bb)),
-                el("td", null, n0(G.k)), el("td", null, g.woba == null ? "–" : fmtX(g.woba)), el("td", "gend", g.luck == null ? "–" : signed(g.luck)),
+                el("td", null, n0(G.k)), el("td", null, g.woba == null ? "–" : fw(g.woba)), el("td", "gend", g.luck == null ? "–" : signed(g.luck)),
                 el("td", null, f1(g.ev)), el("td", null, f1(g.max)), el("td", null, n0(G.brl)), el("td", "gend", f1(g.hh)), el("td", null, f1(g.whf)), el("td", null, f1(g.osw)));
       const go = () => { state.hGameDay = g.day; render(); };
       tr.addEventListener("click", go); tr.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
@@ -7536,7 +7539,7 @@
     const sum = (k) => log.reduce((a, g) => a + (g.g[k] || 0), 0), slk = log.reduce((a, g) => a + (g.luck || 0), 0), smax = Math.max(...log.map((g) => g.max || 0));
     const tot = el("tr", "ftot");
     tot.append(el("td", "l", "Season"), chip(sxw), el("td", null, String(sum("pa"))), el("td", null, String(sum("h"))), el("td", null, log.some((g) => g.g.hr != null) ? String(sum("hr")) : "–"), el("td", null, String(sum("bb"))),
-               el("td", null, String(sum("k"))), el("td", null, s0.woba == null ? "–" : fmtX(s0.woba)), el("td", "gend", signed(slk)), el("td", null, f1(s0.ev)), el("td", null, smax ? smax.toFixed(1) : "–"),
+               el("td", null, String(sum("k"))), el("td", null, s0.woba == null ? "–" : fw(s0.woba)), el("td", "gend", signed(slk)), el("td", null, f1(s0.ev)), el("td", null, smax ? smax.toFixed(1) : "–"),
                el("td", null, String(sum("brl"))), el("td", "gend", f1(s0.hh)), el("td", null, f1(s0.whf)), el("td", null, f1(s0.osw)));
     tb.append(tot); t.append(tb);
     const sw = el("div", "stuffscroll glogscroll"); sw.append(t); box.append(sw);
@@ -7546,7 +7549,7 @@
     det.append(el("h4", "gdhd", `${pick.date ? fmtDate(pick.date) : ""} · ${G.pa || 0} PA, ${G.h || 0} H${G.hr ? `, ${G.hr} HR` : ""}, ${G.bb || 0} BB, ${G.k || 0} K`));
     { const bx = el("div", "gpart"); bx.append(el("div", "gsub", "That game — his season under it"));
       const grid = el("div", "gbox");
-      for (const [lab, v, sv, fm] of [["xwOBA", pick.xw, sxw, fmtX], ["wOBA", pick.woba, s0.woba, fmtX], ["Avg EV", pick.ev, s0.ev, f1], ["Max EV", pick.max, s0.maxev, f1],
+      for (const [lab, v, sv, fm] of [[wsLab("xwOBA"), pick.xw, sxw, fw], [wsLab("wOBA"), pick.woba, s0.woba, fw], ["Avg EV", pick.ev, s0.ev, f1], ["Max EV", pick.max, s0.maxev, f1],
                                       ["Hard-hit%", pick.hh, s0.hh, f1], ["Whiff%", pick.whf, s0.whf, f1], ["Chase%", pick.osw, s0.osw, f1], ["Barrels", G.brl || 0, null, n0]]) {
         const c = el("div", "gtile"); c.append(el("span", "gl", lab), el("b", null, v == null ? "–" : fm(v)), el("i", null, sv == null ? " " : `season ${fm(sv)}`)); grid.append(c);
       }
@@ -7560,7 +7563,7 @@
       const bx = el("div", "gpart"); bx.append(el("div", "gsub", "Luck"));
       const bb = babipFrom(G), v = el("p", "gverdict");
       v.append(el("span", "chip2 " + (pick.luck >= 0.3 ? "lucky" : pick.luck <= -0.3 ? "unlucky" : "even"), pick.luck >= 0.3 ? "lucky" : pick.luck <= -0.3 ? "unlucky" : "about right"),
-        ` His results were worth ${Math.abs(pick.luck).toFixed(1)} run${Math.abs(pick.luck) >= 0.95 && Math.abs(pick.luck) < 1.05 ? "" : "s"} ${pick.luck >= 0 ? "more" : "less"} than the contact and plate appearances behind them (wOBA ${fmtX(pick.woba)} against xwOBA ${fmtX(pick.xw)})` +
+        ` His results were worth ${Math.abs(pick.luck).toFixed(1)} run${Math.abs(pick.luck) >= 0.95 && Math.abs(pick.luck) < 1.05 ? "" : "s"} ${pick.luck >= 0 ? "more" : "less"} than the contact and plate appearances behind them (${wsLab("wOBA")} ${fw(pick.woba)} against ${wsLab("xwOBA")} ${fw(pick.xw)})` +
         (bb.babip != null && bb.xbabip != null ? `; BABIP ${fmtX(bb.babip)} against the batted-ball model's ${fmtX(bb.xbabip)} for those balls.` : "."));
       bx.append(v); det.append(bx);
     }
@@ -8010,7 +8013,7 @@
     groups.forEach((g, gi) => {
       const first = gi === 0 && scale, G = mk("g", { class: "svgrp", transform: `translate(0,${y})` });
       G.append(mk("rect", { class: "svsecrule", x: 0, y: 34, width: r6, height: 2 }));
-      G.append(mk("text", { class: "svsecname", x: 0, y: 28 }, g.title));
+      G.append(mk("text", { class: "svsecname", x: 0, y: 28 }, wsLab(g.title)));
       if (first) {                                               // POOR / AVERAGE / GREAT, each arrow over its tick
         const S = mk("g", { transform: `translate(${IND + 85},54)` });
         const tri = (cx) => `M${cx},2L${cx - 3},8L${cx + 3},8Z`;
@@ -9205,7 +9208,7 @@
     if (!mine) { box.append(el("p", "note", "No system gives him playing time yet.")); return box; }
     const keys = H ? F.hk : F.pk, at = (v, k) => { const i = keys.indexOf(k); return i < 0 ? null : v[i]; }, rows = F.sys.map(([, lab], i) => [lab, mine[i]]).filter((r) => r[1]);
     const sum = (k) => rows.reduce((a, r) => a + (at(r[1], k) || 0), 0), groups = PJ_COLS[H ? "H" : sum("GS") * 2 >= sum("G") ? "SP" : "RP"].map((g) => g.filter((k) => keys.includes(k))).filter((g) => g.length);
-    const cols = groups.flat(), gEnd = new Set(groups.slice(0, -1).map((g) => g[g.length - 1]));
+    const cols = groups.flat().filter((k) => !(wrcOn() && k === "wOBA" && keys.includes("wRC+"))), gEnd = new Set(groups.slice(0, -1).map((g) => g[g.length - 1]));
     const table = el("table", "sbt pjt"), thead = el("thead"), tr = el("tr"); gapWatch(table);
     for (const h of ["Projection", ...cols]) { const th = el("th", h === "Projection" ? "l f1" : gEnd.has(h) ? "ge" : null, h); if (PJ_TIP[h]) th.title = PJ_TIP[h]; tr.append(th); }
     thead.append(tr); table.append(thead);
@@ -9255,8 +9258,9 @@
     if (!H && !post && sbxReadyFor(p.id)) for (const l of mlb) l.bp = sbpOf(p.id, l.season);   // a pitcher's nERA / SIERA / PU% / xBB%
     if (!H) for (const l of mlb) { const e = l.c.ERA === "" || l.c.ERA == null ? null : plusE(+l.c.ERA, lgEraOf(l.season)); if (e != null) l.bp = Object.assign({}, l.bp, { era: e }); }
     if (!post) for (const l of mlb) ensureLg(l.season);   // each season's heat pools and league leaders (hist/lg/<season>.js), filled in as they land
-    const cols = sx ? SBX_COLS[view] : post ? (H ? SB_H.filter((k) => !["wOBA", "xwOBA", ...SB_FG].includes(k)) : SB_P.filter((k) => !["FIP", "nERA+", "xnERA+", "SIERA+", "Stuff SIERA", "PU%", "GB%", "Whiff%", "xBB%", "fWAR", "bWAR"].includes(k))) : (H ? SB_H : SB_P), b = bio(p.id);
+    let cols = sx ? SBX_COLS[view] : post ? (H ? SB_H.filter((k) => !["wOBA", "xwOBA", ...SB_FG].includes(k)) : SB_P.filter((k) => !["FIP", "nERA+", "xnERA+", "SIERA+", "Stuff SIERA", "PU%", "GB%", "Whiff%", "xBB%", "fWAR", "bWAR"].includes(k))) : (H ? SB_H : SB_P), b = bio(p.id);
     // the group rules: a column whose next column starts a group ends one (FanGraphs' heavier lines)
+    if (wrcOn() && H && !sx && cols.includes("wOBA")) cols = cols.filter((k) => k !== "wRC+");   // the wOBA column reads wRC+ already, level with xwRC+ beside it
     const allCols = [...cols, "Pos"], brk = new Set(sx ? SBX_BRK[view] : SB_BRK[p.type] || []); if (post && H) brk.add("ISO");   /* no HR/FB in October: ISO starts their group */
     const gEnd = new Set(allCols.filter((k, i) => i + 1 < allCols.length && brk.has(allCols[i + 1])));
     const ageIn = (y) => {
@@ -10861,7 +10865,7 @@
       hs.append(wrap);
     }
     const auc = mkSet.type !== "snake", dol = auc ? mkDollars(mkSet) : null, bs = sec("Top of the board", `${mkSet.teams} teams${auc ? ` · $${mkSet.budget || 200}` : ""}`);
-    const { tb, fin, wrap } = brTable(null, [["ADP", "f1"], ["Player", "l"], ["Tm"], ["Pos"], ["Proj", "", "FanGraphs' 2027 projections averaged: a hitter's wOBA, a pitcher's K-BB%"], ...(auc ? [["$", "", "What he should cost in your room"]] : [])]);
+    const { tb, fin, wrap } = brTable(null, [["ADP", "f1"], ["Player", "l"], ["Tm"], ["Pos"], ["Proj", "", wsLab("FanGraphs' 2027 projections averaged: a hitter's wOBA, a pitcher's K-BB%")], ...(auc ? [["$", "", "What he should cost in your room"]] : [])]);
     for (const x of mkPool().slice(0, PH ? 10 : 15)) { const tr = el("tr"), c = el("td", "l"), b = el("button", "linkbtn pbname", x.name); b.type = "button"; b.addEventListener("click", () => mkOpenCard(x)); c.append(b);
       tr.append(el("td", "f1", String(x.adp)), c, el("td", null, x.team || "–"), el("td", null, x.elig.filter((q) => q !== "UTIL").slice(0, 2).join(", ")), el("td", null, mkPer(x)), ...(auc ? [el("td", null, "$" + (dol.get(x.k) || 0))] : [])); tb.append(fin(tr)); }
     bs.append(wrap); return g;
@@ -11347,7 +11351,7 @@
     const H = x.type === "H", rows = (H ? F.H : F.P)[x.id]; if (!rows) return null;
     const i = H ? F.hk.indexOf("wOBA") : F.pk.indexOf("K-BB%"), v = fgOwn(F, rows, H).map((r) => r[i]).filter((n) => n != null && isFinite(n));
     if (!v.length) return null; const m = v.reduce((a, b) => a + b, 0) / v.length;
-    return H ? m.toFixed(3).replace(/^0/, "") : m.toFixed(1) + "%";
+    return H ? fw(m) : m.toFixed(1) + "%";
   }
   function mkPer(x) { const r = mkProjRate(x); if (r != null) return r; return mkPer0(x); }
   function mkPer0(x) { const g = x.gp || 0; if (!(g > 0)) return String(Math.round(x.mine)); return (x.mine / g).toFixed(1) + (x.type === "H" ? "/G" : x.role === "SP" ? "/GS" : "/App"); }

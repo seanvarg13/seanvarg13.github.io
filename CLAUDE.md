@@ -1151,6 +1151,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   1980-2014). No park adjustment, so it isn't Baseball-Reference's ERA+. Left in runs: projections (no league yet), outing logs, the build-ups; rates (K%, BB% …) are as
   they were. Minor-league season rows show no ERA+.
 
+* **Hitters read in wRC+ and xwRC+ (Sean, 26 Dec 2026: "make all the hitter xwoba and woba be wrc+ and xwrc+")**: the 16 October display switch is now wRC+ unless
+  Settings ▸ Appearance ▸ Hitting scale says wOBA (every device moved once, `draft2027.wrc1`). Display only: files, pools, percentiles and build-up arithmetic stay
+  wOBA. With it on, the season table and projections drop FanGraphs' own wRC+ column so there's one; the site's isn't park adjusted the way theirs is. Left in wOBA:
+  the value of a batted-ball type and the park table's His / Lg rates. A new place that prints a hitter's wOBA goes through `fw` / `wsLab`.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
