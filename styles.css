@@ -1195,7 +1195,7 @@ main.wrap:not(._._._) .toolbar .tbtns .tbtn { height: 34px; min-height: 34px; fo
 :is(#modal, #xboard):not(#_#_#_._._) .btabbody .gamesbox .ubt.glog tr.ftot td { position: sticky; bottom: 0; z-index: 2; background: var(--surface-2); font-weight: 700; color: var(--ink); border-top: 1px solid var(--rule); }
 :is(#modal, #xboard):not(#_#_#_._._) .btabbody .gamesbox .ubt.glog tr.ftot td.l { z-index: 3; }
 /* the card's Fantasy tab: points per PA coloured by percentile */
-.fantbox .fanttile b.ppachip { display: inline-block; align-self: flex-start; padding: 0 6px; }
+:is(.fantbox, .pbfant) .fanttile b.ppachip { display: inline-block; align-self: flex-start; padding: 0 6px; }
 /* hitter Game Logs: the same dress as the pitchers', plus every tracked ball's exit velocity as a row of chips */
 .gamesbox .evrow { display: flex; flex-wrap: wrap; gap: 4px; }
 .gamesbox .evchip { border: 1px solid var(--hair); padding: 2px 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -4233,7 +4233,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* the 2027 outlook boxes: the Fantasy tab's first section and the draft room popup's band */
   .out27 { min-width: 0 !important; }
   .outline27 { margin: 8px 0 4px !important; font-size: 12.5px !important; line-height: 1.45 !important; color: var(--ink-2) !important; }
-  .pbfantband .outline27, .pbfantband .pbfanthd { color: #fff !important; }
+  .pbfantband .pbfanthd { color: #fff !important; }
   /* the draft room's 2027 boxes keep the page's own margins, under the Summary (they were centered in the old 1144px column) */
   :root:not([data-view="mobile"]) .pbfantband { display: block !important; padding-inline: min(6vw, 96px) !important; }
   :root:not([data-view="mobile"]) .pbfantband > .pbfant { width: 100% !important; max-width: none !important; margin: 0 !important; box-sizing: border-box !important; }
@@ -4465,7 +4465,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"])[data-view="mobile"] body .pbar > :is([aria-current="page"], button[aria-expanded="true"]) { color: var(--hink) !important; }
   /* the player's banner, on his page and in the popup */
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard :is(.pgbar, .cardtop, .pagehead, .pagehead .mplate, .pagehead .pbsum, .pbfantband) { background: var(--hpap) !important; background-image: none !important; }
-  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard :is(.pgbar, .pagehead) :is(.pgbname, .pbline, .pbline *, .pbsl, .pbsh, .pbsv), :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pbfantband :is(.outline27, .pbfanthd) { color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; text-shadow: none !important; }
+  :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard :is(.pgbar, .pagehead) :is(.pgbname, .pbline, .pbline *, .pbsl, .pbsh, .pbsv), :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pbfantband .pbfanthd { color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; text-shadow: none !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pagehead :is(.uchip, .uchip *) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pgbar .pgctl, :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pgbar .pgctl * { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid #ffffff !important; }
@@ -4762,19 +4762,27 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) { background: transparent !important; box-shadow: none !important; color: var(--po, var(--hink)) !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbar > a[aria-current], #mkroom > .mknav > .mknavb[aria-current="page"]) :is(svg, span) { color: var(--po, var(--hink)) !important; -webkit-text-fill-color: var(--po, var(--hink)) !important; }
 }
-/* BUTTONS, TABS AND BARS (Sean, 24 Dec 2026: "make all the buttons and filter selector bars by default be light blue white text navy outline by default and then the selected one be
-   white with just navy text"): in UNC Main whatever you press is light blue in a thin navy line, its letters white with a navy edge; what's picked, or open, is white with plain navy
-   letters, as a table's sorted column is (in Alternate: navy, a light blue line, light blue letters edged in white; picked, white with blue letters). The boxes are one list, the bars and the choices in them another, and what's picked in either a third: a new kind of button goes in the first.
+/* BUTTONS, TABS AND BARS (Sean, 24 Dec 2026: "make all the buttons and filter selector bars by default be light blue white text navy outline by default", and 26 Dec 2026, after two days with
+   what's picked in white: "when there are other button options let's make the selected one be the light blue fill and the others be just white fill"): in UNC Main a button that stands alone is
+   light blue in a thin navy line, its letters white with a navy edge. Where there's something to pick (tabs, a bar's choices, a row of them, a drop-down, the page numbers, a computer's page
+   links) each choice is white with plain navy letters, and the one that's picked, open or on looks like a button. In Alternate the two blues trade places: navy in a light blue line, light blue
+   letters edged in white; not picked, white with blue letters. On a dark page "white" is the page's own dark paper with white letters.
+   Three lists: every box you press; the ones that are a choice, white; what's picked. A new kind of button goes in the first, a choice in all three.
    Not in them: the bottom bars ("keep the bottom tab selector and bottom tab in general untouched on mobile"), links in the text, check boxes, what's typed in,
-   Appearance's cards and swatches, an open list's choices. --bt the letters, --be their edge */
+   Appearance's cards and swatches, an open list's choices, the draft room's Draft board | Queue and the pairs like it (the Mock draft's block, below). --bt the letters, --be their edge */
 @layer now {
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a, #hub .hpz a) { background-color: var(--bh, var(--uj)) !important; border-color: var(--houl) !important; }
-  :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbtn, .mkqsw, #mkroom :is(.mkstep, .mkpause, .mkdraft), header.top .modes > a) { box-shadow: inset 0 0 0 1px var(--houl) !important; }   /* these have no border of their own */
-  :root[data-uni="unc"] :is(body, #_#_#_) :is(.sbviews, .mkqsw, #xboard .pgctl) { background: var(--uj) !important; border-color: var(--houl) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbtn, #mkroom :is(.mkstep, .mkpause, .mkdraft), header.top .modes > a) { box-shadow: inset 0 0 0 1px var(--houl) !important; }   /* these have no border of their own */
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.sbviews, #xboard .pgctl) { background: var(--hpap) !important; border-color: var(--houl) !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a, .sbviews .sbview, .sbviews .pgpick *, .mkqswb, #xboard .pgctl, #xboard .pgctl :is(button, .pgstat), #hub .hpz :is(b, span), .phthru) { color: var(--bt) !important; -webkit-text-fill-color: var(--bt) !important; -webkit-text-stroke: .12em var(--be) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; text-shadow: none !important; }
-  :root[data-uni="unc"] :is(body, #_#_#_) :is(.sbviews .sbview, .mkqswb) { background: var(--bh, transparent) !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.sbviews .sbview) { background: var(--bh, transparent) !important; }
   @media (hover: hover) { :root[data-uni="unc"] :is(body, #_#_#_) :is(button, select, a):hover:not(:disabled) { --bh: color-mix(in srgb, var(--uj) 82%, var(--be)); }   /* under a pointer, a shade deeper */
     :root[data-uni="unc"] :is(body, #_#_#_) #xboard .pgctl button:hover { background: var(--bh) !important; } }
+  /* the choices: white. The clubs and players the computer teams overrate and an Off / On button are choices; the draft room's Queue, Offer +1 and Skip are white too ("make the offer+1 and skip buttons be white as well", "make the queue buttons be white fill and when a player is queued it
+     will be light blue fill") */
+  :root[data-uni="unc"] :is(body, #_#_#_#_) :is(.segbtn:not(.pgctl *), .mkpill, .ptab, .hdropt, .pill, .pbtn, .btabs .btab, .mkbt, .mksnd, .obrk, .mkfbtn, .mkfsearch, .mkqpill, #mkroom .mkauc :is(.mkstep, .mkskip), select, header.top .modes > a, .sbviews .sbview) { --ba: var(--hink); background-color: var(--bh, var(--hpap)) !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; -webkit-text-stroke: 0 !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_#_) .sbviews .pgpick * { color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; -webkit-text-stroke: 0 !important; }
+  @media (hover: hover) { :root[data-uni="unc"] :is(body, #_#_#_#_) :is(.segbtn:not(.pgctl *), .mkpill, .ptab, .hdropt, .pill, .pbtn, .btabs .btab, .mkbt, .mksnd, .obrk, .mkfbtn, .mkfsearch, .mkqpill, #mkroom .mkauc :is(.mkstep, .mkskip), select, header.top .modes > a, .sbviews .sbview):hover:not(:disabled) { --bh: color-mix(in srgb, var(--hpap) 84%, var(--uj)); } }
   /* arrows, the magnifying glass and the date's calendar are navy, a drop-down's own arrow too, and the line after a page's name in its bar; a × or an arrow that's a letter is big enough for its white to show */
   :root[data-uni="unc"] :is(body, #_#_#_#_#_) :is(.chev, .chev *, .mkfsearch svg, .phthru svg) { color: var(--ba) !important; stroke: var(--ba) !important; }
   :root[data-uni="unc"] :is(body, #_#_#_#_#_) select { color: var(--ba) !important; }
@@ -4785,11 +4793,10 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"] :is(body, #_#_#_) .omove { font-size: 19px !important; line-height: 16px !important; padding: 0 0 4px !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) .omove:disabled { opacity: .45 !important; }
   :is(body, #_#_#_) .mkbteams .btn { padding: 0 2px !important; }   /* the 30 clubs: three letters are wider than what 16px a side left them, and sat off their middle, in every theme */
-  /* what's picked or open */
-  :root[data-uni="unc"] :is(body, #_#_#_#_) :is(.btn.on, .segbtn[aria-pressed="true"], .mkpill[aria-pressed="true"], .ptab.on, .hdropt.on, .pill.ddon, .btabs .btab:is(.on, [aria-selected="true"], [aria-current]), .btabs .btab.on span, .pbtn[aria-current], .mkfbtn.ddon, .mkqpill:not(.mkqoff), header.top .modes > a[aria-current], .sbviews .sbview:is(.on, .ddon, [aria-pressed="true"], [aria-current]), .mkqswb.on, .sbviews .pgpick.ddon *, #xboard .pgctl :is(.ddon, [aria-pressed="true"]), #xboard .pgctl :is(.ddon, [aria-pressed="true"]) *) { background: var(--hpap) !important; color: var(--hink) !important; -webkit-text-fill-color: var(--hink) !important; -webkit-text-stroke: 0 !important; }
+  /* what's picked, open or on */
+  :root[data-uni="unc"] :is(body, #_#_#_#_#_) :is(.segbtn:is([aria-pressed="true"], [aria-expanded="true"]), .mkpill[aria-pressed="true"], .ptab.on, .hdropt.on, .pill.ddon, .btabs .btab:is(.on, [aria-selected="true"], [aria-current]), .btabs .btab.on span, .pbtn[aria-current], .mkbt.on, .mksnd[aria-pressed="true"], .obrk.on, .mkfbtn.ddon, .mkfsearch[aria-expanded="true"], .mkqpill:not(.mkqoff), header.top .modes > a[aria-current], .sbviews .sbview:is(.on, .ddon, [aria-pressed="true"], [aria-current]), .sbviews .pgpick.ddon *, #xboard .pgctl :is(.ddon, [aria-pressed="true"]), #xboard .pgctl :is(.ddon, [aria-pressed="true"]) *) { --ba: var(--be); background-color: var(--uj) !important; border-color: var(--houl) !important; color: var(--bt) !important; -webkit-text-fill-color: var(--bt) !important; -webkit-text-stroke: .12em var(--be) !important; }
   /* sizes, a phone's then a computer's */
   :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) .btabs .btab { font-size: 16px !important; }
-  :root[data-uni="unc"] :is(body, #_#_#_) .mkpagebtns .btn { font-size: 20px !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) :is(#pboard .btn, #xboard .btabbody .btn, #mkroom .mkfbtn) { font-size: 17px !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) :is(#mkroom .mkpzb, .mkset :is(.segbtn, .mkpill, select), .pill) { font-size: 16px !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.segbtn:not(.pgctl *):not(#mkroom *):not(.mkset *), #mkroom .mksetpane :is(.btn, select), .sbviews .sbview, .mkqswb, .pbtn, #pagerbot select, .hdropt) { font-size: 15px !important; }
@@ -4824,7 +4831,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :is(body, #_) .ahead { font: 700 28px/1.05 var(--display) !important; }
   :is(body, #_) .btn { font-family: var(--display) !important; }
   :is(body, #_) .btn:not(#mkroom *, .mkset *) { font-size: 16px !important; }
-  :is(body, #_) .mkpagebtns .btn { font-size: 19px !important; font-weight: 700 !important; }
   /* the smallest type */
   :is(body, #_) :is(.pbsum .pbshead :is(.pbsh, .pbsl), .dnew, .mkplat, .pwtag, .mkupbid, #mkroom .mkptag, #mkroom .mkpk small) { font-size: 11px !important; }
   :root[data-view="mobile"] :is(body, #_) .poschk .pcount { font-size: 11px !important; }
@@ -4904,7 +4910,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 @layer now {
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbar, .cardtop) { --be: var(--je); --uo: var(--je); --houl: var(--je); --hh: var(--je); --hh2: var(--je); --uh2: var(--je); }
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbar, .cardtop, .pagehead, .pagehead .mplate, .pagehead .pbsum, .pbfantband) { background-color: var(--uj) !important; }
-  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbname, .pbline, .pbline *, .pbsl, .pbsh, .pbsv, .pagehead .phsum, .pagehead .phsum *, .pbfanthd, .pbfantband .outline27) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .12em var(--je) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; opacity: 1 !important; text-shadow: none !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbname, .pbline, .pbline *, .pbsl, .pbsh, .pbsv, .pagehead .phsum, .pagehead .phsum *, .pbfanthd) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .12em var(--je) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; opacity: 1 !important; text-shadow: none !important; }
   /* room for the letters' edges, as in the block above on it: under the position line's g, and left of the draft room's title */
   :root[data-uni="unc"][data-view] :is(body, #_#_#_) #xboard.xboard .pgbar .pgbtxt { margin-bottom: -4px !important; padding-bottom: 4px !important; }
   :root[data-uni="unc"][data-view] :is(body, #_#_#_) #xboard.xboard .pbfantband > .pbfant { width: calc(100% + 6px) !important; max-width: none !important; margin: 0 -3px !important; padding: 0 3px !important; }
@@ -4939,7 +4945,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard .pbsv .uchip { font-size: 18px !important; height: 24px !important; }
   :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #xboard.xboard .pbfanthd { font-size: 13.5px !important; }
   :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #xboard.xboard .pbfantband .fanttile > :is(span, i) { font-size: 13px !important; }
-  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard :is(.pbfanthd, .pbfantband .outline27) { font-size: 15.5px !important; }
+  :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard .pbfanthd { font-size: 15.5px !important; }
   :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard .pbfantband .fanttile { flex-basis: 132px !important; }
   :root[data-uni="unc"]:not([data-view="mobile"]) :is(body, #_#_#_) #xboard.xboard .pbfantband .fanttile > :is(span, i) { font-size: 14px !important; }
   /* a phone, in every scheme: MLB sat a pixel over its neighbors in the year / MLB / Filters bar, and "2026 AAA" broke over two lines into "Career" */
@@ -4955,7 +4961,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 /* WHITE BOXES ON THE BLUE (Sean, 26 Dec 2026: "make some of the boxes on the light blue that are also light blue fill right now be a white fill and then properly format their inside color
    themes as well"): a box that stands on the jersey's blue is white in a thin navy line with plain navy letters, as the year / MLB / Raw / Filters bar was already; a light blue one had only
    its line to show it was a box. The page numbers under the Leaderboard, the open one the other way round (the blue, outlined letters); in a player's header the ×, a filter's tag and the
-   draft room's 2027 boxes; Pause in a phone's draft clock when he's up. In Alternate: white on the navy, its light blue line and blue type. A new box on the blue goes in the first two lists;
+   draft room's fantasy boxes; Pause in a phone's draft clock when he's up. In Alternate: white on the navy, its light blue line and blue type. A new box on the blue goes in the first two lists;
    the page check fails on one that's the color of what it stands on */
 @layer now {
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_#_) :is(#pagerbot :is(.pbtn, select), #xboard.xboard .pgbar :is(.pgx, .xpopx, .fchip), #xboard.xboard .pbfantband .fanttile, #mkroom .mktop.mine.mkesp:not(.mkc) .mkpzb) { background-color: var(--bh, #ffffff) !important; border-color: var(--nvl) !important; }
@@ -4971,4 +4977,27 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #pitchboard > .mkhomec { flex: none !important; height: auto !important; max-height: none !important; overflow: visible !important; }
   /* and on a computer the room itself stayed on the screen after Pause or End, over the page: its two-column layout beat the rule that puts it away */
   :is(body, #_#_#_#_) :is(#mkroom, .mkroombg)[hidden] { display: none !important; }
+  /* "you can make those main buttons smaller too, like consistent with the rest of the app/site": the page's own buttons (Return to draft, New mock draft, History …) are the size of the
+     site's others, in a row that wraps; they were 320px wide, 50 tall and one under the other */
+  :is(body, #_#_#_#_) .mkset.mkcard .mkpagebtns { flex-direction: row !important; flex-wrap: wrap !important; gap: 8px !important; margin: 14px auto 0 !important; }
+  :is(body, #_#_#_#_) .mkset.mkcard .mkpagebtns > .btn { flex: none !important; width: auto !important; height: 36px !important; min-height: 0 !important; padding: 0 14px !important; font-size: 16px !important; font-weight: 700 !important; line-height: 1 !important; }
+  /* "on mobile when I'm in the mock draft lobby and go to a player page the top header bar doesn't show up": his page starts at the top of the screen there, as the room does. Its banner's top
+     edge had been the bar's foot, so the window has the uniform's stripe itself: the box that scrolls keeps its border where it is */
+  :root[data-view="mobile"] body.xpoproom header.top { display: none !important; }
+  :root[data-view="mobile"] body.xpoproom #xboard.xpop { top: env(safe-area-inset-top, 0px) !important; }
+  :root[data-uni]:not([data-dk])[data-view="mobile"] body.xpoproom #xboard.xpop { border-top: 6px double var(--ust) !important; }
+  :root[data-uni="unc"][data-scheme][data-view="mobile"] body.xpoproom #xboard.xpop { border-top: var(--hstripeh) solid transparent !important; background: var(--hstripe) 0 0 / auto var(--hstripeh) repeat-x border-box, var(--paper) !important; }
+  /* the room's pairs, Draft board | Queue, Roster | Picks and the like, as they were before the new colors ("there's no outer box for it and the unselected is white and the selected is light
+     blue"): no box round the two, the open one the jersey's color with a button's letters, the other plain letters on white. A computer's Roster view | Budget view stands beside them, so it's one too */
+  :root[data-uni="unc"] :is(body, #_#_#_#_) #mkroom .mkqsw { padding: 0 !important; background: none !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_#_#_) #mkroom :is(.mkqswb, .mkboardsw .segbtn) { background: var(--bh, #ffffff) !important; border-color: transparent !important; color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; -webkit-text-stroke: 0 !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_#_#_) #mkroom :is(.mkqswb.on, .mkboardsw .segbtn[aria-pressed="true"]) { background: var(--uj) !important; color: var(--bt) !important; -webkit-text-fill-color: var(--bt) !important; -webkit-text-stroke: .12em var(--be) !important; }
+  @media (hover: hover) { :root[data-uni="unc"] :is(body, #_#_#_#_#_) #mkroom :is(.mkqswb, .mkboardsw .segbtn):hover { --bh: var(--uhov); } }
+  :root[data-uni="unc"] :is(body, #_#_#_#_#_) #mkroom .mkqpill:not(.mkqoff) { border: 1px solid var(--houl) !important; }   /* Queued has the line Queue has */
+  /* the lot's bar: Offer +1 white, as Skip is, and green with the bar when the high bid is his ("make the big button be colored in green when I am the high bidder too") */
+  :root[data-uni] :is(body, #_#_#_#_#_) #mkroom .mkauc .mkaucp2 .mkstep { background: var(--bh, #ffffff) !important; color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; border: 1px solid var(--uo) !important; box-shadow: none !important; }
+  :root[data-uni] :is(body, #_#_#_#_#_) #mkroom .mkauc.win .mkaucp2 .mkstep { background: #1f9d55 !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_#_#_) #mkroom .mkauc.win .mkaucp2 .mkstep { -webkit-text-stroke: .12em #13294b !important; }
+  /* an empty list's words ("Tap Queue beside a player …") ran into the box's left line */
+  :is(body, #_#_#_#_) #mkroom .mklist p.note { padding: 0 10px !important; }
 }
