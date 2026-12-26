@@ -12,21 +12,44 @@ data.js; a few seconds. Runs after build_data.py in the daily job (cloud_daily.p
 import json
 from pathlib import Path
 
+import build_career as bc
+
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "hist" / "similar.js"
 # the stats behind each half of the match (app.js SIM reads them in this order); a pitcher's uERA lives in the browser, so the
 # luck-neutral ERA stands in for it here
-KEYS = {"H": {"style": ["air", "gb", "pu", "pull", "osw", "zsw", "whf", "k", "bb"],
-              "skill": ["xwoba_dir", "ev", "brl", "hh", "ev90", "bs", "zcon"]},
+# a hitter is matched on the four expected rates alone (Sean, 26 Dec 2026), worked out by build_career.py's copy of the card's arithmetic
+KEYS = {"H": {"style": ["xiso", "xbabip", "xk", "xbb"], "skill": []},
         "P": {"style": ["gb", "pu", "zone", "osw", "swing", "fbv", "ext"],
               "skill": ["stuff", "whf", "strk", "kbb", "nera"]}}
-LOWER = {"k", "bb", "osw", "whf", "pu"}            # hitters: lower is better (only the direction of the rank; a gap is a gap)
+LOWER = {"xk"}                                     # hitters: lower is better (only the direction of the rank; a gap is a gap)
 LOWER_P = {"nera"}
 
 
 def dataset(path):
     raw = path.read_text()
     return json.loads(raw[raw.index("= {") + 2:].rstrip().rstrip(";"))
+
+
+def expected(ds):
+    """{hitter id: {xiso, xbabip, xk, xbb}} for one season: xISO (his parks in, as the card's), the drivers' xBABIP, and the expected K% / BB%
+    before the card's half-and-half with his actual rates (the numbers on its xK% and xBB% bars)"""
+    L = bc.talent_league(ds["players"], ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300)
+    out = {}
+    for p in ds["players"]:
+        if p["type"] != "H":
+            continue
+        i = bc._tw_inputs(p)
+        m = i["m"]
+        c, w = bc.TW_XK
+        xk = L["k"]["k"] + c + sum(v * (m[k] - L["k"][k]) for k, v in w.items()) if all(m.get(k) is not None and L["k"].get(k) is not None for k in w) else None
+        xb = bc.TW_XBB if all(m.get(k) is not None and L.get(k) is not None for k in ("ibbr", "fcon")) else bc.TW_XBB0
+        xbb = L["bb"] + sum(v * (m[k] - L[k]) for k, v in xb.items() if m.get(k) is not None and L.get(k) is not None) if L.get("bb") is not None else None
+        xiso = bc.xiso_of(i, L, park=True)
+        if xiso is None:
+            xiso = bc.xiso_of(i, L)
+        out[p["id"]] = {"xiso": xiso, "xbabip": bc.xbab_drivers(i, L), "xk": xk, "xbb": xbb}
+    return out
 
 
 def ranks(vals, ref=None):
@@ -56,6 +79,7 @@ def main():
     for year, src in files + [(season, None)]:
         ds = cur if src is None else dataset(src)
         short = year == 2020
+        exp = expected(ds)
         for t in ("H", "P"):
             size, floor = ("pa", 110 if short else 300) if t == "H" else ("bf", 60 if short else 150)
             # qualifiers are the matches; a player under the line (100+ PA / 50+ BF) is ranked against them too, so his own card
@@ -67,7 +91,7 @@ def main():
             cols = []
             for k in keys:
                 lower = (k in LOWER) if t == "H" else (k in LOWER_P)
-                v = [p["m"].get(k) for p in ps]
+                v = [exp.get(p["id"], {}).get(k) if t == "H" else p["m"].get(k) for p in ps]
                 v = [None if x is None else (-x if lower else x) for x in v]
                 cols.append(ranks(v, [x for x, ok in zip(v, q) if ok]))
             for i, p in enumerate(ps):

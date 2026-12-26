@@ -1061,6 +1061,16 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   (MLB's when within 3), and every stored season was corrected. `check_numbers.py` now sets everyone's AVG and SLG against MLB's on the same at-bats (the old files were 233 of 518 off).
 * **The playoffs' game logs start on Oct 1 (2024) and Sep 30 (2025) (26 Dec 2026)**: `build_history.py post` had begun after the season's last day plus a day or two of grace, which cut the
   first day's four games off. It begins the day after MLB's own end date now.
+* **Results are the expected rates, and hitters are matched on four numbers (Sean, 26 Dec 2026)**:
+  - **Bars** (`PCT_COLS_H`): Results = wOBA, xwOBA, xISO, xBABIP, xK%, xBB%. The Expected group is gone, and xBA / xSLG with it. xK% also sits under K% in Contact and xBB% under BB% in
+    Swing Decisions ("I want to see that always"), so "each bar once" (22 Dec) no longer holds for those two. Batted-Ball Distribution leads with Mix xISO and Mix xBABIP. **Barrel% is
+    off Batted-Ball Quality**, the bars and the season table's view alike; it stays on the Leaderboard and the Batted balls tab. Below Triple-A there is still no xBB% or xISO (nothing to build them from).
+  - **The components stay drop-downs** (▸ before the name). A pop-up window behind a + was built the same day and taken out before it went live ("I wasn't a big fan of how they looked"):
+    don't bring it back.
+  - **Similar, hitters** ("grade it based on the four measures of xISO xBABIP xK and xBB"): the average percentile gap on those four, equal parts, each ranked within its own season, for the
+    line under the bars, the Similar tab and the same-season match under a filter or in the minors. The other-batting-side penalty went with the old profile / quality / swing / discipline weights.
+    `tools/build_similar.py` works the four out with `build_career.py`'s copy of the card's arithmetic (`talent_league`, `xiso_of`, `xbab_drivers`, the xK% / xBB% fits), so **change those and
+    `app.js` together**. Pitchers are matched as before.
 
 ## 9. Things only Sean can do
 

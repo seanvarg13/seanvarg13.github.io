@@ -7543,13 +7543,12 @@
   // A hitter's percentile box is two columns of headed sections, the card's own groups plus the expected three —
   // wide enough (it takes the right-hand box's place too) that every bar keeps the length it has in one column.
   // EXPW / EXPB / EXPS are the directional model's xwOBA, xBA and xSLG, as everywhere.
-  const PCT_COLS_H = [[["Results", ["woba", "EXPW", "EXPB", "EXPS"]],   // talent xwOBA above xwOBA (Sean, 11 Oct 2026)    // BABIP luck / reliance have their own bottom tab (renderBabipTab)
-                       ["Batted-Ball Quality", ["bs", "brl", "evfb", "evld", "evgb"]],   // Avg EV again (Sean, 8 Oct 2026: "swap fb EV with regular avg EV"); EV on FB / LD / GB on the Mix tab and as columns
-                      ["Contact", ["zcon", "ocon", "whf", "k"]]],   // the columns equal or the left one longer (Sean, 16 Dec 2026): 13 rows and 14
-                      /* xISO and xBABIP with the bars behind them folded: seven had been drawn a second or third time (Sean, 22 Dec 2026, item 14). xBB% and xK% with them, no longer under BB% and K%
-                         ("in the expected column can we add xBB% and xK% as well", 24 Dec 2026; each bar is drawn once) */
-                      [["Swing Decisions", ["zsw", "osw", "bb"]], ["Batted-Ball Distribution", ["gb", "pu", "ld", "fb", "pullfb", "mixiso", "mixbab"]],
-                       ["Expected", [{ k: "xiso", sub: ["mixiso", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }, "xbbh", "xk"]]]];   // Mix xBABIP under the mix (Sean, 16 Oct 2026, and again 23 Dec)   // Air% back (Sean, 8 Oct 2026)   // Base Running came off the card (Sean, 1 Oct 2026); its stats stay Leaderboard columns
+  // Sean, 26 Dec 2026: Results holds the four expected rates with xwOBA (xBA and xSLG off the bars), xK% / xBB% also sit where the actual rates do,
+  // the Expected group is gone, the two Mix numbers lead the distribution, and Barrel% is off Batted-Ball Quality
+  const PCT_COLS_H = [[["Results", ["woba", "EXPW", { k: "xiso", sub: ["mixiso", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }, "xk", "xbbh"]],
+                     ["Batted-Ball Quality", ["bs", "evfb", "evld", "evgb"]],
+                    ["Contact", ["zcon", "ocon", "whf", "k", "xk"]]],
+                    [["Swing Decisions", ["zsw", "osw", "bb", "xbbh"]], ["Batted-Ball Distribution", ["mixiso", "mixbab", "gb", "pu", "ld", "fb", "pullfb"]]]];
   // a pitcher's two columns: what he owns before contact on the left, what comes of it on the right
   // Skills first (Sean, 4 Oct 2026: "make the first section called Skills and then add in gb% and popup% and mix woba"): the four rates the
   // Rating weighs plus Mix wOBA; Stuff is the one Pitching+ grade and its parts (Stuff+ no longer shown apart from it)
@@ -7691,14 +7690,13 @@
   // wise"): two percentile distances, averaged — style is how he gets there (a hitter's batted-ball shape and approach, and his side
   // of the plate; a pitcher's pitch mix, velo / extension, zone and chase, ground balls and popups, and his hand), skill is how good
   // it is (contact quality and xwOBA; Stuff+, whiffs, strikes, K-BB and uERA). Same pool, view and split as the card
-  const SIM = { H: { style: ["air", "gb", "pu", "pull", "osw", "zsw", "whf", "k", "bb"], skill: ["xwd", "ev", "brl", "hh", "ev90", "bs", "zcon"] },
+  const SIM = { H: { keys: ["xiso", "xbabip", "xk", "xbbh"] },   /* hitters: the four expected rates, nothing else (Sean, 26 Dec 2026) */
                 P: { style: ["gb", "pu", "zone", "osw", "swing", "fbv", "ext"], skill: ["pitch", "whf", "strk", "kbb", "nera"] } };
   const pitchMix = (q) => { const a = q.ctx && q.ctx.arsenal; if (!a || !a.length) return null; const t = a.reduce((x, r) => x + (r[1] || 0), 0); if (!t) return null; const m = {}; for (const r of a) m[r[0]] = 100 * (r[1] || 0) / t; return m; };
   // across seasons (Sean, 1 Oct 2026: "player and year ... it doesn't have to be a player from that same year"): hist/similar.js
   // (tools/build_similar.py) holds every qualified MLB player-season 2015-now, each ranked within its own season, so a full-season
   // MLB card is matched against all of them — the same two halves, the same mix and hand terms — and a name opens that season.
   // A date window, a split, a minors or a spring / October card, or a season below the qualifying line keeps the same-season match
-  const SIM_HG = [["Profile", ["air", "gb", "pu", "pull"], 50], ["Quality", ["xwoba_dir", "ev", "brl", "hh", "ev90", "bs"], 30], ["Swing & miss", ["whf", "k", "zcon"], 10], ["Discipline", ["osw", "zsw", "bb"], 10]];
   const simReady = () => !!window.DRAFT_SIMILAR;
   function similarAcross(p, N = 5) {
     if (DS.level !== "MLB" || DS.kind || DS.multi || needsDays() || (SPLIT && (SPLIT.hand !== "all" || SPLIT.venue !== "all" || roleOf(SPLIT) !== "all"))) return null;
@@ -7710,15 +7708,13 @@
     const mv = mine[vi], mix0 = P ? mine[6] : null;
     const gap = (a, b, i0, i1) => { let d = 0, n = 0; for (let i = i0; i < i1; i++) { if (a[i] < 0 || b[i] < 0) continue; d += Math.abs(a[i] - b[i]); n++; } return n >= 3 ? [d, n] : null; };
     const out = [];
-    if (!P) {   // hitters: weighted by area (Sean, 17 Nov 2026) — batted-ball profile 50%, quality 30% (xwOBA half of it), swing and miss 10%, discipline 10%
-      const K = S.keys.H, W = K.map((k) => { const g = SIM_HG.find((x) => x[1].includes(k)); return k === "xwoba_dir" ? 15 : g[0] === "Quality" ? 3 : g[2] / g[1].length; });
+    if (!P) {   // hitters: the average percentile gap on xISO, xBABIP, xK% and xBB%, equal weights (Sean, 26 Dec 2026)
+      const K = S.keys.H; if (K.length !== SIM.H.keys.length) return null;   // a similar.js from before the change
       for (const r of rows) {
         if (r[0] === p.id || !r[5]) continue;
-        const v = r[vi]; let d = 0, w = 0;
-        K.forEach((k, i) => { if (mv[i] < 0 || v[i] < 0) return; d += W[i] * Math.abs(mv[i] - v[i]); w += W[i]; });
-        if (w < 50) continue;
-        const grp = SIM_HG.map(([, ks]) => { let a = 0, n = 0; for (const k of ks) { const i = K.indexOf(k); if (mv[i] < 0 || v[i] < 0) continue; a += Math.abs(mv[i] - v[i]); n++; } return n ? a / n : null; });
-        out.push([d / w + (mine[4] && r[4] && mine[4] !== r[4] ? 4 : 0), r, grp]);
+        const v = r[vi], each = K.map((k, i) => (mv[i] < 0 || v[i] < 0 ? null : Math.abs(mv[i] - v[i]))), have = each.filter((x) => x != null);
+        if (have.length < 3) continue;
+        out.push([have.reduce((a, b) => a + b, 0) / have.length, r, each]);
       }
       out.sort((a, b) => a[0] - b[0]); return out.slice(0, N);
     }
@@ -7740,8 +7736,7 @@
   // the Similar tab (Sean, 17 Nov 2026: "ranks the similar players in order of what player-year is the most similar and then it shows the
   // different areas and how similar they are in those areas"): similarAcross's top 15, each with his match overall, in style, in skill,
   // and on every stat (100 − the percentile gap), heat-filled; a name opens that season
-  const SIM_LAB = { air: "Air%", gb: "GB%", pu: "PU%", pull: "Pull Air%", osw: "Chase%", zsw: "Z-Swing%", whf: "Whiff%", k: "K%", bb: "BB%", xwoba_dir: "xwOBA",
-    ev: "Avg EV", brl: "Brl%", hh: "HH%", ev90: "EV90", bs: "Bat spd", zcon: "Z-Con%", zone: "Zone%", swing: "Swing%", fbv: "FB velo", ext: "Ext",
+  const SIM_LAB = { xiso: "xISO", xbabip: "xBABIP", xk: "xK%", xbb: "xBB%", gb: "GB%", pu: "PU%", osw: "Chase%", whf: "Whiff%", zone: "Zone%", swing: "Swing%", fbv: "FB velo", ext: "Ext",
     stuff: "Stuff+", strk: "Strike%", kbb: "K-BB%", nera: "nERA" };
   function renderSimilarTab(p) {
     const box = el("div", "rollbox brbox simtab tbx");
@@ -7751,9 +7746,9 @@
     if (!A || !A.length) { box.append(el("p", "note", "Similar players are matched on a full MLB regular season of a qualified player. Clear the filters, or pick an MLB season, to see them.")); return box; }
     const S = window.DRAFT_SIMILAR, t = p.type === "P" ? "P" : "H", keys = S.keys[t], ns = S.nstyle[t], vi = t === "P" ? 7 : 6;
     const mine = S[t].find((r) => r[0] === p.id && r[1] === DS.season), mv = mine[vi];
-    const HW = t === "H", ord = HW ? SIM_HG.flatMap((g) => g[1]) : keys, ov = HW ? SIM_HG.map((g) => g[0]) : ["Style", "Skill"];
+    const HW = t === "H", ord = keys, ov = HW ? [] : ["Style", "Skill"];
     const heads = [["Rk", ""], ["Player", "l"], ["Tm", ""], ["Match", ""], ...ov.map((g) => [g, ""]), ...ord.map((k) => [SIM_LAB[k] || k, ""])];
-    const B = brTable([["", 3], ["Overall", 1 + ov.length], ...(HW ? SIM_HG.map((g) => [g[0], g[1].length]) : [["Style", ns], ["Skill", keys.length - ns]])], heads, "simt");
+    const B = brTable([["", 3], ["Overall", 1 + ov.length], ...(HW ? [["Expected", keys.length]] : [["Style", ns], ["Skill", keys.length - ns]])], heads, "simt");
     const sc = (v) => Math.max(0, Math.round(100 - v));
     A.forEach(([all, r, style, skill], i) => {
       const [id, yr, name, team] = r, tr = el("tr"), nm = el("td", "l"), b = el("button", "linkbtn", `${name} '${String(yr).slice(2)}`);
@@ -7761,14 +7756,14 @@
         const ds = yr === DATA.meta.season ? CUR.key : `mlb-${yr}`; if (xPop) { simPop(id, p.type, ds); return; }
         state.pbtab = "none"; state.x = { id, type: p.type, ds }; savePrefs(); location.hash = "#player/" + id; if (state.mode === "player") render(); });
       nm.append(b); tr.append(el("td", null, String(i + 1)), nm, el("td", null, team));
-      for (const v of [all, ...(HW ? style : [style, skill])]) { if (v == null) { tr.append(el("td", null, "–")); continue; } const m = sc(v); tr.append(heatTd(el("td", null, String(m)), m)); }
+      for (const v of [all, ...(HW ? [] : [style, skill])]) { if (v == null) { tr.append(el("td", null, "–")); continue; } const m = sc(v); tr.append(heatTd(el("td", null, String(m)), m)); }
       const v = r[vi];
       ord.forEach((k) => { const j = keys.indexOf(k), a = mv[j], c = v[j], td = el("td");
         if (a < 0 || c < 0) td.textContent = "–"; else { const m = 100 - Math.abs(a - c); td.textContent = String(m); td.title = `${SIM_LAB[k] || k}: his ${a}th percentile, ${name} ${c}th`; heatTd(td, m); }
         tr.append(td); });
       B.tb.append(B.fin(tr));
     });
-    box.append(B.wrap, el("p", "note", `${HW ? "Hitters: Match weighs batted-ball profile 50%, quality 30% (xwOBA half of that), swing and miss 10% and discipline 10%, less 4 for the other batting side. Each stat is 100 − the gap between the two percentiles (each ranked within its own season)." : "Match = 100 − the gap between the two percentiles (each ranked within its own season); Style and Skill average their stats, with the throwing hand, role and pitch mix on Style."} A player can appear for several seasons. Tap a stat for both percentiles.`));
+    box.append(B.wrap, el("p", "note", `${HW ? "Hitters: Match is graded on xISO, xBABIP, xK% and xBB% alone, in equal parts: 100 less the average gap between the two percentiles (each ranked within its own season)." : "Match = 100 − the gap between the two percentiles (each ranked within its own season); Style and Skill average their stats, with the throwing hand, role and pitch mix on Style."} A player can appear for several seasons. Tap a stat for both percentiles.`));
     return box;
   }
   function similarRow(p, st, ref) {
@@ -7779,7 +7774,7 @@
       const row = el("div", "simrow"); row.append(el("span", "simlbl", "Similar"));
       for (const [, r, style, skill] of across) {
         const [id, yr, name, team] = r, b = el("button", "simname", `${name} '${String(yr).slice(2)}`); b.type = "button";
-        b.title = Array.isArray(style) ? `${name} · ${yr} ${team} — ` + SIM_HG.map(([g], i) => `${g} ${style[i] == null ? "–" : Math.round(100 - style[i])}`).join(", ") : `${name} · ${yr} ${team} — style match ${Math.round(100 - style)}, skill match ${Math.round(100 - skill)}`;
+        b.title = Array.isArray(style) ? `${name} · ${yr} ${team} — ` + SIM.H.keys.map((k, i) => `${SIM_LAB[k === "xbbh" ? "xbb" : k]} ${style[i] == null ? "–" : Math.round(100 - style[i])}`).join(", ") : `${name} · ${yr} ${team} — style match ${Math.round(100 - style)}, skill match ${Math.round(100 - skill)}`;
         b.addEventListener("click", (e) => {
           e.stopPropagation();
           state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" };
@@ -7798,6 +7793,7 @@
     const out = [];
     for (const [k, s] of pl.stats) {
       const q = by.get(k); if (k === me || !q) continue;
+      if (!P) { const g = gap(st.pct, s.pct, K.keys); if (g) out.push([g[0] / g[1], q, g[0] / g[1], g[0] / g[1]]); continue; }
       const sk = gap(st.pct, s.pct, K.skill), sy = gap(st.pct, s.pct, K.style); if (!sk || !sy) continue;
       let [sd, sn] = sy;
       if (P) { const mx = pitchMix(q); if (myMix && mx) { let d = 0; for (const t of new Set([...Object.keys(myMix), ...Object.keys(mx)])) d += Math.abs((myMix[t] || 0) - (mx[t] || 0)); sd += d; sn += 2; } }   // the mix counts as two stats
@@ -7810,7 +7806,7 @@
     const row = el("div", "simrow"); row.append(el("span", "simlbl", "Similar"));
     const dk = DS.key;   // the card's season and level (the row is drawn inside its dataset; at a tap DS is the page's own again)
     for (const [, q, style, skill] of out.slice(0, 5)) {
-      const b = el("button", "simname", q.name); b.type = "button"; b.title = `${q.name} · ${q.team} — style match ${Math.round(100 - style)}, skill match ${Math.round(100 - skill)}`;
+      const b = el("button", "simname", q.name); b.type = "button"; b.title = P ? `${q.name} · ${q.team} — style match ${Math.round(100 - style)}, skill match ${Math.round(100 - skill)}` : `${q.name} · ${q.team} — match ${Math.round(100 - style)}`;
       // he opens in the card's window and split, the ones he was matched in. In the Leaderboard's popup he takes the popup's place; this
       // used to draw his old-style card underneath it, out of sight, so a tap seemed to do nothing until the popup was closed (Sean's
       // recording, 21 Oct 2026, under "last 100 PA")
@@ -8634,7 +8630,7 @@
     "Z-Contact%": { k: "zcon", hi: 1, pa: 1 }, "O-Contact%": { k: "ocon", hi: 1, pa: 1 }, "Whiff%": { k: "whf", lo: 1, pa: 1 },
     "xwOBA": { k: "txw", hi: 1, pa: 1 } };   // the xwOBA column is talent xwOBA since 11 Oct 2026 (sbVal falls back to the model's own where a line has none)   // the Standard table's column after xwOBA, heat-mapped like it among the season's qualifiers (Sean, 11 Oct 2026)
   const SBX_COLS = {
-    bbq: ["BBE", "Avg EV", "EV90", "Max EV", "Hard-Hit%", "Barrel%", "Sweet-Spot%", "FB EV", "LD EV", "GB EV", "Bat Speed"],
+    bbq: ["BBE", "Avg EV", "EV90", "Max EV", "Hard-Hit%", "Sweet-Spot%", "FB EV", "LD EV", "GB EV", "Bat Speed"],
     bbd: ["BBE", "GB%", "LD%", "FB%", "PU%", "Pull FB%", "Pull%", "Cent%", "Oppo%", "Mix xISO"],   // Air% / Pull Air% out, Pull FB% in (Sean, 9 Oct 2026)
     pd: ["PA", "K%", "BB%", "Swing%", "Z-Swing%", "O-Swing%", "Contact%", "Z-Contact%", "O-Contact%", "Whiff%"],
     // Baserunning (Sean, 9 Oct 2026: "get rid of the sprint speed and steals from the standard table and add in a new baserunning table and on that
