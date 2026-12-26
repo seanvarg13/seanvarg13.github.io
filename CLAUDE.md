@@ -1121,6 +1121,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **xK% and xBB% open too (Sean, 26 Dec 2026)**: in Expected Stats only (their copies under Contact and Swing Decisions stay plain), each on the inputs of its own fit: xK% = Whiff%,
   Z-Swing%, O-Swing%, Strike% seen (`XKH`); xBB% = O-/Z-Swing, Z-/O-Contact, Zone% seen, EV90, IBB%, Foul/Contact (`TW_XBB`). A bar reads from the good end for that stat (`flip`).
 
+* **A computer has no Bio tab (Sean, 26 Dec 2026)**: Bio stands left of Playing time (a pitcher's Workload) on Stats, one row, centered, neither stretched; the tabs lead with
+  Stats, Fantasy, Projections. A phone keeps its order (Bio, Projections, Stats … Fantasy).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

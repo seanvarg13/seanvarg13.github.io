@@ -4994,4 +4994,12 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
    blue outline"): UNC Main; on a navy day (data-navyday, render()) the jersey under his header is navy, its letters white in a light blue edge, its lines the same light blue */
 @layer now {
   :root[data-scheme="unc-main"][data-navyday] #xboard#xboard :is(.pgbar, .cardtop, .pbfantband) { --uj: #13294b !important; --jt: #ffffff !important; --je: #6ab6dc !important; }
+
+  /* a computer's Bio beside Playing time / Workload, one row, centered, neither stretched across the page (Sean, 26 Dec 2026) */
+  #xboard#xboard .pbboxrow.pbduo { display: flex !important; flex-wrap: wrap !important; justify-content: center !important; align-items: stretch !important; gap: 20px !important; }
+  #xboard#xboard .pbboxrow.pbduo > .pbinfo { flex: 0 1 440px !important; width: auto !important; margin: 0 !important; }
+  #xboard#xboard .pbboxrow.pbduo > .pbinfo.pbplay { flex: 1 1 560px !important; max-width: 700px !important; }
+  /* the narrower box: Spots and Last 15 a row each, so fifteen numbers stay on one line */
+  #xboard#xboard .pbduo .pbplay .pbplbd > .pllast { grid-column: 1 / -1 !important; flex: 1 0 100% !important; border-left: 0 !important; }
+  @media (min-width: 900px) { #xboard#xboard .pbboxrow.pbduo { flex-wrap: nowrap !important; } #xboard#xboard .pbboxrow.pbduo > .pbinfo { min-width: 0 !important; flex-shrink: 1 !important; } }
 }

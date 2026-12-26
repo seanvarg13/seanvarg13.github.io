@@ -6523,7 +6523,10 @@
   // → { strip, pick, body }: body is null on those three, which playerView draws itself
   const FOLDS = new Set();   // the folded sections he has open
   function playerTabs(p, o = {}) {
-    const tabs = p.type === "P" ? BTABS_P : BTABS_H;
+    const all = p.type === "P" ? BTABS_P : BTABS_H;
+    /* a computer has no Bio tab (Sean, 26 Dec 2026): Bio stands beside Playing time on Stats, and Stats leads the row */
+    const lead = ["none", "fantasy", "proj"];
+    const tabs = mobileView() ? all : [...lead.map((k) => all.find((t) => t[0] === k)), ...all.filter(([k]) => !lead.includes(k) && k !== "bio")];
     { const FOLD = { xbabip: "talent", xhrfb: "talent", xkbb: "talent", xiso: "talent", xslg: "talent", mix: "bbq", vspt: "splits", nera: "pitching", work: "games" }; if (FOLD[state.pbtab]) state.pbtab = FOLD[state.pbtab]; }   // a tab saved before it folded into another
     /* a folded section: drawn the first time it is opened */
     const fold = (title, draw) => { const make = inThisView(draw), d = el("details", "tabfold"), sm = el("summary", null, title), key = p.type + p.id + title; d.append(sm); let done = false; if (FOLDS.has(key)) d.open = true;   /* still open after a late file redraws the page */
@@ -9449,7 +9452,9 @@
     // and it is where the season and level are picked (9 Oct 2026): "2026 ▾ MLB ▾ Percentiles", the level a plain word when he has only the one
     const pt = el("h3", "pcthd"), lvName = `${DS.level || "MLB"}${KIND_TAG[DS.kind || ""] || ""}`;
     pt.append(`${DS.season} ${lvName} Percentiles`);   /* the year and level are picked in the header's row now (2 Nov 2026) */
-    row1(p.type === "H" ? lineupLine(p) : workBox(p, st));   // his Playing time or Workload, first thing on the tab (24 Dec 2026)
+    const pt2 = p.type === "H" ? lineupLine(p) : workBox(p, st);   // his Playing time or Workload, first thing on the tab (24 Dec 2026)
+    if (mobileView()) row1(pt2);
+    else { const r = el("div", "pbboxrow pbduo"); r.append(bioBox(p, bio(p.id))); if (pt2) r.append(pt2); box.append(r); }   // Bio left of it, on one row (26 Dec 2026)
     box.append(seasonBlock(p, o), pt, pg);
     bleedBar();   // the table's window is measured before the page's scroll is put back, so a redraw doesn't move what's under it
     // no bar pinned on scroll any more (Sean, 9 Oct 2026: "just get rid of the scrolling headers and not have that at all"); condensedBar /
