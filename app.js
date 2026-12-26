@@ -484,8 +484,20 @@
                   { key: "xwn", label: "Park-neutral xwOBA", hib: true, dec: 3, unit: "" },
                   ...VS_G.flatMap(([g, lab]) => [{ key: g + "woba", label: "wOBA vs " + lab, hib: true, dec: 3, unit: "" }, { key: g + "xw", label: "xwOBA vs " + lab, hib: true, dec: 3, unit: "" }, { key: g + "whf", label: "Whiff% vs " + lab, hib: false, dec: 1, unit: "%" }])];   // vs pitch type (28 Oct 2026)
   // hitter stats that aren't on the card but can be Leaderboard / Trending columns
-  const LB_EXTRA_H = ["xwpk", "xwn", "evfb", "brfb", "fbq", "xhrfb", "xwdiff", "xwcon", "xk", "mixiso", "mixbab", "babip", "xbabip", "bluck", "brel", "spd", "sb", "sba", "sbp", "fpts", "fpg", "fppa", "fpab", "fpwk", "xfpts", "xfpg", "xfppa", "xfpab", "xfpwk", "slot", "stpct", "patg", "lsp", "rsp", ...VS_KEYS];
-  const LB_EXTRA_P = ["xnera", "zco", "ipgs", "ppi", "ppa", "pitch", "pwhf", "pbb", "sloc", "nwhf", "ngb", "npu", "nmiso", "nfpc", "fpc", "xkf", "xbbf", "xks", "xkbb", "xkbbs", "xkw", "xkws", "wgap", "pjwhf", "fpts", "fpg", "fpgs", "fpip", "fpwk", "xfpts", "xfpg", "xfpgs", "xfpip", "xfpwk"];   // Whiff vs exp. and the projected Whiff% (7 Oct 2026)   // Pitching+ family, xRating and the expected (Pitching+) columns off the lists (Sean, 6 Oct 2026: "get rid of pitching+ entirely and just go back to stuff+")   // pERA / pK% / pBB% / Pitching uERA off the lists (Sean, 4 Oct 2026: "I simply just want expected whiffs GBs and pus")   // Stuff uERA / Arsenal Opt. off the lists with Stuff+ (4 Oct 2026)
+  // Every stat on a player's page is a Leaderboard column too (Sean, 26 Dec 2026: "make sure all of the stats on a player card are available to
+  // put in the leaders table"): the season table's own, read off the same career line by the same sbVal (seasonFill), so the two agree
+  const sm = (key, label, sb, o) => Object.assign({ key, label, sb, hib: true, dec: 0, unit: "", showValue: true }, o);
+  const SEA_H = [sm("sb_g", "G", "G", { int: true }), sm("sb_pa", "PA", "PA", { int: true }), sm("sb_hr", "HR", "HR", { int: true }), sm("sb_r", "R", "R", { int: true }), sm("sb_rbi", "RBI", "RBI", { int: true }),
+    sm("sb_hrfb", "HR/FB", "HR/FB", { dec: 1, unit: "%" }), sm("sb_iso", "ISO", "ISO", { dec: 3 }), sm("sb_obp", "OBP", "OBP", { dec: 3 }), sm("sb_ops", "OPS", "OPS", { dec: 3 }), sm("sb_wrc", "FG wRC+", "wRC+", { int: true }),
+    sm("sb_fwar", "fWAR", "fWAR", { dec: 1 }), sm("sb_bwar", "bWAR", "bWAR", { dec: 1 }), sm("sb_bbe", "BBE", "BBE", { int: true }), sm("sb_con", "Contact%", "Contact%", { dec: 1, unit: "%" }),
+    sm("sb_cs", "CS", "CS", { int: true, hib: false }), sm("sb_bsr", "BsR", "BsR", { dec: 1 })];
+  const SEA_P = [sm("sb_whfstr", "Whf+Str", "Whf+Str", { int: true }), sm("sb_g", "G", "G", { int: true }), sm("sb_gs", "GS", "GS", { int: true }), sm("sb_ip", "IP", "IP", { dec: 1 }),
+    sm("sb_pgs", "Pitches / start", "PGS", { dec: 1 }), sm("sb_fwar", "fWAR", "fWAR", { dec: 1 }), sm("sb_bwar", "bWAR", "bWAR", { dec: 1 })];
+  const SEA_KEYS = new Set([...SEA_H, ...SEA_P].map((m) => m.key));
+  // the card's bars and tables that had no column of their own
+  const CARD_MORE_H = ["evld", "evgb", "xiso", "xbbh", "strk", "zsn", "ibbr", "fcon", "mixw", "swing", "pullp", "cent", "oppo"], CARD_MORE_P = ["ncstr"];
+  const LB_EXTRA_H = ["xwpk", "xwn", "evfb", "brfb", "fbq", "xhrfb", "xwdiff", "xwcon", "xk", "mixiso", "mixbab", "babip", "xbabip", "bluck", "brel", "spd", "sb", "sba", "sbp", "fpts", "fpg", "fppa", "fpab", "fpwk", "xfpts", "xfpg", "xfppa", "xfpab", "xfpwk", "slot", "stpct", "patg", "lsp", "rsp", ...VS_KEYS, ...SEA_H.map((m) => m.key), ...CARD_MORE_H];
+  const LB_EXTRA_P = ["xnera", "zco", "ipgs", "ppi", "ppa", "pitch", "pwhf", "pbb", "sloc", "nwhf", "ngb", "npu", "nmiso", "nfpc", "fpc", "xkf", "xbbf", "xks", "xkbb", "xkbbs", "xkw", "xkws", "wgap", "pjwhf", "fpts", "fpg", "fpgs", "fpip", "fpwk", "xfpts", "xfpg", "xfpgs", "xfpip", "xfpwk", ...SEA_P.map((m) => m.key), ...CARD_MORE_P];   // Whiff vs exp. and the projected Whiff% (7 Oct 2026)   // Pitching+ family, xRating and the expected (Pitching+) columns off the lists (Sean, 6 Oct 2026: "get rid of pitching+ entirely and just go back to stuff+")   // pERA / pK% / pBB% / Pitching uERA off the lists (Sean, 4 Oct 2026: "I simply just want expected whiffs GBs and pus")   // Stuff uERA / Arsenal Opt. off the lists with Stuff+ (4 Oct 2026)
   const NEXT_KEYS = new Set(["xrat", "nwhf", "ngb", "npu", "nmiso", "wgap", "pjwhf", "xkf", "xks", "xkbb", "xkbbs", "xkw", "xkws", "nswstr", "ncsw", "ns2whf", "nfoul", "nfpc", "xnera"]);   // xFoul% of contact and xnERA (6 Oct 2026)   // xK% / xK% (4 Oct 2026)
   const XRW = { ksklx: 60, ctrl: 20, nmiso: 20 };   // xRating = the Rating's shape with the stuff models driving whiffs and fouls (Sean, 5 Oct 2026): xStrikeout (xWhiff% / x2-strike Whiff% / xFoul% percentiles averaged) 60, Control 20, Mix xwOBA 20. Was Pitching+ x(K-BB)% 80 / Mix xwOBA 20;   // the Rating's shape (x(K-BB)% 80 / Mix wOBA 20, 4 Oct 2026) with the stuff-side pair: Pitching+ x(K-BB)% and Mix xwOBA. Was xks 55 / xbbf 35 / nmix 10;   // the xRating (Sean, 4 Oct 2026: "xrating xK% ... using their stuff expected whiff rates and stuff expected foul rates ... xBB% as standard ... mix xwoba based on their stuff"), 55 / 35 / 10   // xRating and the expected Mix wOBA too (4 Oct 2026)
   // still computed and on the pool's stats, but off every list, panel and sort (Sean, 4 Oct 2026: one Pitching+; "get rid of pERA and pitching+ uERA")
@@ -736,8 +748,8 @@
     const st = stuffFrom(t.stn, t.stw, t.stg, t.stp, t.stbw, t.stbg, t.stbp, t.stf, t.std, t.stbf, t.stbd);
     return Object.assign(st, pitchingFrom(st, { nl: t.stnl, wl: t.stwl, ws: t.stws, bwl: t.stbwl, bws: t.stbws, nb: t.stnb, gl: t.stgl, pl: t.stpl, gs: t.stgs, ps: t.stps, bgl: t.stbgl, bpl: t.stbpl, bgs: t.stbgs, bps: t.stbps }));
   }
-  const ALL_H = union([...CARD, { metrics: Object.values(SUB).flat() }, { metrics: SIDE_H }, { metrics: FANT_H }, { metrics: LINE_H }], DATA.meta.hitterMetrics);
-  const ALL_P = union([...CARD_P, { metrics: Object.values(SUB_P).flat() }, { metrics: SIDE_P }, { metrics: FANT_P }], DATA.meta.pitcherMetrics);
+  const ALL_H = union([...CARD, { metrics: Object.values(SUB).flat() }, { metrics: SIDE_H }, { metrics: FANT_H }, { metrics: LINE_H }, { metrics: SEA_H }], DATA.meta.hitterMetrics);
+  const ALL_P = union([...CARD_P, { metrics: Object.values(SUB_P).flat() }, { metrics: SIDE_P }, { metrics: FANT_P }, { metrics: SEA_P }], DATA.meta.pitcherMetrics);
   const allFor = (g) => (g === "H" ? ALL_H : ALL_P);
   // Swartz's SIERA (2011) plus this season's shift
   function siera(k, bb, gb, fb, pu, pa) {
@@ -1248,7 +1260,7 @@
   const viewMaps = [], viewMap = () => { const m = new Map(); viewMaps.push(m); return m; }, dropViews = () => { for (const m of viewMaps) m.clear(); xkLKey = null; };
   function V(p) {
     const key = viewKey() + ":" + p.type + p.id;
-    if (valCache.has(key)) return lineFill(hrfbFill(fantFill(valCache.get(key), p), p), p);
+    if (valCache.has(key)) return seasonFill(lineFill(hrfbFill(fantFill(valCache.get(key), p), p), p), p);
     if (needsRows()) provisional.val.add(key);
     let v;
     const w = winIdx() || { lo: 0, hi: seasonDays().length - 1 };
@@ -1473,7 +1485,7 @@
       v = Object.assign({}, v, { m: o });
     }
     valCache.set(key, v);
-    return lineFill(hrfbFill(fantFill(v, p), p), p);
+    return seasonFill(lineFill(hrfbFill(fantFill(v, p), p), p), p);
   }
   // The next-season xwOBA projection is gone (Sean, 25 Oct 2026: "get rid of the next season xwoba projection everywhere, i dont want
   // it to exist anymore"): the pooled Triple-A line, the age curve, hist/aaa-tw.js and the xwOBA proj. column and table went with it.
@@ -1500,6 +1512,41 @@
     const L = luReady() ? luOf(p) : null;
     if (DS.key !== CUR.key || needsDays() || SPLIT.hand !== "all" || SPLIT.venue !== "all" || !L) { v.m = Object.assign({}, v.m, none); v._lu = gen; return v; }
     v.m = Object.assign({}, v.m, { slot: L.slot, stpct: L.stpct, patg: L.patg, lsp: L.lsp, rsp: L.rsp }); v._lu = gen; return v;
+  }
+  // the season-table columns: a full MLB season (or a span of them) off his career lines; under dates or a split only what the page's own
+  // numbers can say (Contact%, ISO, a pitcher's G / GS / IP, Whf+Str against that season's qualified pitchers, as the card's In Split row does)
+  function seasonFill(v, p) {
+    const want = colKeys(p.type === "H" ? "H" : "P").filter((k) => SEA_KEYS.has(k));
+    if (!want.length) return v;
+    const H = p.type === "H", y = +DS.season, gen = [careerReady(), sbxReady(), !!lgOf(y), !!fData(String(y)), want.join()].join();
+    if (v._sea === gen) return v;
+    const list = H ? SEA_H : SEA_P, out = {}; for (const m of list) out[m.key] = null;
+    const whole = !(needsDays() || SPLIT.hand !== "all" || SPLIT.venue !== "all" || roleOf(SPLIT) !== "all");
+    const mlb = !((DS.level && DS.level !== "MLB") || DS.kind);
+    if (mlb && careerReady()) {
+      const years = DS.multi ? p.seasons || [] : [y], rec = careerRecOf(p.id), lines = [];
+      for (const r of (rec && rec[p.type]) || []) if (years.includes(r[0])) { const l = mlbLine(H, r); l.bx = H ? sbxOf(p.id, r[0]) : null; lines.push(l); }
+      if (whole && lines.length) {
+        const l = lines.length > 1 ? Object.assign(sbCombine(H, lines), { bx: H ? sbxCombine(lines) : null, mlb: true }) : lines[0];
+        for (const m of list) if (!["sb_whfstr", "sb_pgs", "sb_con"].includes(m.key)) { const x = sbVal(H, l, m.sb); out[m.key] = x == null || x === "" || isNaN(+x) ? null : +x; }
+      }
+      if (!H) {   // Whf+Str: the two percentiles among that season's qualified pitchers, averaged; a span's seasons by innings
+        let n = 0, d = 0;
+        for (const l of lines) {
+          const P = sbPoolP(l.season), a = l.c.adv || {}, own = !DS.multi && v.m.whf != null, whf = own ? v.m.whf : a.whf, strk = own ? v.m.strk : a.strk, w = DS.multi ? ipNum(l.c.IP) : 1;
+          if (whf == null || strk == null || !(P["Whiff%"] || []).length || !(P["Strike%"] || []).length || !w) continue;
+          n += w * Math.round((insertPct(P["Whiff%"], +whf) + insertPct(P["Strike%"], +strk)) / 2); d += w;
+        }
+        out.sb_whfstr = d ? Math.round(n / d) : null;
+      }
+    }
+    if (H) { out.sb_con = v.m.whf == null ? null : Math.round(10 * (100 - v.m.whf)) / 10; if (!whole) { out.sb_pa = v.pa ?? null; out.sb_iso = v.m.slg == null || v.m.ba == null ? null : v.m.slg - v.m.ba; } }
+    else {
+      if (!whole) { out.sb_g = v.g ?? null; out.sb_gs = v.gs ?? null; out.sb_ip = v.ip == null ? null : +fmtIP(v.ip); }
+      const F = whole && mlb && !DS.multi && fData(String(y)), o = F && fPit(F, p.id), st = o ? o.games.filter((g) => g.GS && g.NP) : [];
+      if (st.length) out.sb_pgs = st.reduce((a, g) => a + g.NP, 0) / st.length;
+    }
+    v.m = Object.assign({}, v.m, out); v._sea = gen; return v;
   }
   function fantFill(v, p) {
     if (v._fg === fantGen) return v;
@@ -1540,7 +1587,7 @@
   const metricsFor = (g) => (isPitcherGroup(g) ? DATA.meta.pitcherMetrics : DATA.meta.hitterMetrics);
   // every card metric in card order, fold-outs right after their parent (the Leaderboard's column order)
   const lbOrder = (g) => { const pit = isPitcherGroup(g), seen = new Set(), out = []; for (const grp of (pit ? CARD_P : CARD)) for (const m of grp.metrics) for (const x of [m, ...((pit ? SUB_P : SUB)[m.key] || [])]) if (!seen.has(x.key)) { seen.add(x.key); out.push(x); }
-    for (const k of pit ? LB_EXTRA_P : LB_EXTRA_H) { const x = [...(pit ? SIDE_P : SIDE_H), ...(pit ? FANT_P : FANT_H), ...(pit ? [] : LINE_H), ...metricsFor(g)].find((m) => m.key === k); if (x && !seen.has(k)) { seen.add(k); out.push(x); } }
+    for (const k of pit ? LB_EXTRA_P : LB_EXTRA_H) { const x = [...(pit ? SIDE_P : SIDE_H), ...(pit ? FANT_P : FANT_H), ...(pit ? [] : LINE_H), ...(pit ? SEA_P : SEA_H), ...metricsFor(g)].find((m) => m.key === k); if (x && !seen.has(k)) { seen.add(k); out.push(x); } }
     return out; };
   // Year and Age: plain columns that always sit right after the name (no percentile)
   const PRE_COLS = { year: { key: "year", label: "Year" }, age: { key: "age", label: "Age" } };
@@ -1564,6 +1611,11 @@
     if (colKeys(g).some((k) => FANT_KEYS.has(k)) && FYEARS.includes(String(DS.season))) fEnsure(String(DS.season));   // points columns need the fantasy file
     if (!isPitcherGroup(g) && colKeys(g).includes("xhrfb")) ensureLg(+DS.season);   // xHR/FB's league (hist/lg/<season>.js)
     if (!isPitcherGroup(g) && colKeys(g).some((k) => LINE_KEYS.has(k))) luEnsure();   // the lineup columns' file (hist/lineups.js)
+    if (colKeys(g).some((k) => SEA_KEYS.has(k))) {   // the season-table columns: the career files, only when one of them is showing
+      ensureScript("hist/career.js", careerReady); ensureScript("hist/career-bb.js", sbxReady);
+      if (colKeys(g).includes("sb_whfstr")) ensureLg(+DS.season);
+      if (colKeys(g).includes("sb_pgs") && FYEARS.includes(String(DS.season))) fEnsure(String(DS.season));
+    }
     if (state.mode === "leaderboard") return lbCols(g);
     const keys = colKeys(g), all = allFor(g), dflt = metricsFor(g);
     return keys.map((k) => dflt.find((m) => m.key === k) || all.find((m) => m.key === k)).filter(Boolean);
@@ -1966,7 +2018,7 @@
   // returns { list: players in pool, stats: Map key -> {pct: {metric: pctl}, score, rank} }
   // a hitter pool built before xHR/FB's files arrived is redone once they're here — only while the column is showing, so a player page loading
   // career.js for its season table doesn't throw its pool away (the 5 Oct lag)
-  const hxKey = (g) => (!isPitcherGroup(g) && colKeys(g).includes("xhrfb") ? ":hx" + hxReady() : "") + (!isPitcherGroup(g) && colKeys(g).some((k) => LINE_KEYS.has(k)) ? ":lu" + luReady() : "");   // + the lineup file's arrival while a lineup column shows
+  const hxKey = (g) => (colKeys(g).some((k) => SEA_KEYS.has(k)) ? ":sea" + [careerReady(), sbxReady(), !!lgOf(+DS.season), !!fData(String(DS.season)), colKeys(g).filter((k) => SEA_KEYS.has(k)).join()].join("") : "") + (!isPitcherGroup(g) && colKeys(g).includes("xhrfb") ? ":hx" + hxReady() : "") + (!isPitcherGroup(g) && colKeys(g).some((k) => LINE_KEYS.has(k)) ? ":lu" + luReady() : "");   // + the lineup file's arrival while a lineup column shows
   function pool(g) {
     const key = g + ":" + effMin(g) + ":" + (needsDays() ? listMin(g) : "") + ":" + refMin(g) + ":" + poolVersion + ":" + viewKey() + ":" + (needsRows() ? daysReady(sideOf(g)) : "") + hxKey(g);
     if (poolCache.has(key)) return poolCache.get(key);
@@ -3571,6 +3623,8 @@
       } }
     { const fm = pit ? FANT_P : FANT_H;   // under the current scoring preset (Sean, 1 Oct 2026); the expected family its own group (16 Oct 2026)
       groups.push({ group: "Fantasy points", metrics: fm.filter((m) => !m.key.startsWith("x")) }, { group: "Expected fantasy points", metrics: fm.filter((m) => m.key.startsWith("x")) }); }
+    groups.push({ group: "Season table", metrics: pit ? SEA_P : SEA_H });
+    groups.push({ group: "More from the card", metrics: (pit ? CARD_MORE_P : CARD_MORE_H).map((k) => lbOrder(g).find((m) => m.key === k)).filter(Boolean) });
     if (!pit) groups.push({ group: "Playing time", metrics: LINE_H });   // lineup slot, starts, PA a game, the platoon sides (28 Oct 2026)
     if (!pit) groups.push({ group: "Vs pitch type", metrics: VS_KEYS.map((k) => SIDE_H.find((m) => m.key === k)).filter(Boolean) });   // wOBA / xwOBA / Whiff% against fastballs 95+, under 95, breaking and offspeed (28 Oct 2026)
     const seen = new Set();
