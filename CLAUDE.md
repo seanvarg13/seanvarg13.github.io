@@ -1115,6 +1115,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   `SIM.H.tiers` / `simTiers` in `app.js`: change both. Weighted, not a strict tie-break, so a near-match on the four can lose to a slightly looser one that is alike underneath.
   Pitchers as before.
 
+* **Mix xwOBA is back as a third Batted-Ball Distribution bar (Sean, 26 Dec 2026)**: under Mix xISO and Mix xBABIP, opening GB%, LD%, FB%, Popup% and Pull FB%. Hitters only, on the card
+  (no Leaderboard column); it reads the build's `mixw` / `mixsum`, which had never been removed. The 26 Dec "replace all cases of Mix xwOBA" stands everywhere else.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
