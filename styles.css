@@ -4997,15 +4997,3 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* an empty list's words ("Tap Queue beside a player …") ran into the box's left line */
   :is(body, #_#_#_#_) #mkroom .mklist p.note { padding: 0 10px !important; }
 }
-/* A BAR'S COMPONENTS in a window (Sean, 26 Dec 2026: "change the drop downs to just a pop up window instead ... a + instead") */
-@layer now {
-  :is(body, #_) .svpct .svplus { font-weight: 700 !important; font-style: normal !important; }
-  .barpop { position: fixed !important; inset: 0 !important; z-index: 400 !important; display: flex !important; align-items: center !important; justify-content: center !important; padding: 12px !important; background: rgba(0, 0, 0, .45) !important; overscroll-behavior: none !important; }
-  .barpopbox { position: relative !important; width: min(460px, 100%) !important; max-height: 80dvh !important; overflow: auto !important; overscroll-behavior: none !important; background: var(--surface) !important; color: var(--ink) !important; border: 1px solid var(--uo, var(--outline, var(--rule))) !important; padding: 0 10px 8px !important; }
-  .barpophd { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; padding: 10px 0 8px !important; }
-  .barpopt { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; gap: 4px 10px !important; }
-  .barpopt b { font: 700 22px/1.1 var(--display) !important; }
-  .barpopt span { font-size: 13px !important; color: var(--ink-2) !important; }
-  :is(body, #_) .barpop .barpophd .barpopx { position: static !important; flex: none !important; width: 30px !important; height: 30px !important; }
-  .barpop .statpop { border-color: var(--uo, var(--outline, var(--rule))) !important; }
-}

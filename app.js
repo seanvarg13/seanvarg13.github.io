@@ -7669,15 +7669,15 @@
       const cols = el("div", "pctcols"), sets = [];
       for (const sections of spec) {
         const LAB = p.type === "P" ? (spec === PCT_COLS_PS ? Object.assign({}, OUTCOME_LABEL_P, STUFF_LABELS) : OUTCOME_LABEL_P) : OUTCOME_LABEL;
-        // a bar with components (Sean, 5 Oct 2026; a pop-up from a + in front of its name since 26 Dec 2026): a spec entry { k, sub: [...] }.
-        // The components are worked out here, in the page's own view, so the window has nothing to recompute; an open one is redrawn with the page
+        // a fold-out under a bar (Sean, 5 Oct 2026: "below Whiff rate have a drop down with ... 2 strike whiff rate, foul%, and called strike
+        // percentage"): a spec entry { k, sub: [...] } draws the parent with a ▸ / ▾ before its name; tapping the name opens the subs under it
         const rowsOf = (keys) => keys.flatMap((spec) => {
           if (spec === "|") return [{ gap: true }];   // a line break between rows (Sean, 6 Oct 2026: "after k% and bb% ... have a line break")
           if (typeof spec === "string") { const r = row(spec, LAB); return r ? [r] : []; }
           const r = row(spec.k, LAB); if (!r) return [];
-          const subs = spec.sub.map((k) => row(k, LAB)).filter(Boolean);
-          if (subs.length) { r.fold = { key: r.who + ":" + spec.k, subs }; if (barPopKey === r.fold.key) barPop(r); }
-          return [r];
+          const ok = "card:" + spec.k, open = !!state.open[ok]; r.fold = { key: ok, open };
+          const subs = open ? spec.sub.map((k) => row(k, LAB)).filter(Boolean).map((s) => Object.assign(s, { sub: true })) : [];
+          return [r, ...subs];
         });
         const groups = sections.map(([title, keys]) => ({ title, rows: rowsOf(keys) })).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return g; }).filter((x) => x.rows.some((r) => !r.gap));
         if (groups.length) sets.push(groups);
@@ -7848,22 +7848,6 @@
   // 12px type throughout (10px for a 100), and dashed rules above every row but the first, under label and value only
   const SVG_NS = "http://www.w3.org/2000/svg";
   let pctROs = [];                                   // one per chart on the page; let go of at each redraw
-  // a bar's components, in a window over the page (Sean, 26 Dec 2026: "change the drop downs to just a pop up window instead"). It lives on the
-  // body, so a redraw under it leaves it up; the redraw hands it the new numbers (rowsOf)
-  let barPopKey = null;
-  const closeBarPop = () => { barPopKey = null; const w = document.getElementById("barpop"); if (w) w.remove(); };
-  function barPop(r) {
-    barPopKey = r.fold.key;
-    let w = document.getElementById("barpop");
-    if (!w) { w = el("div", "barpop"); w.id = "barpop"; w.addEventListener("click", (e) => { e.stopPropagation(); if (e.target === w) closeBarPop(); }); document.body.append(w); }
-    const box = el("div", "barpopbox"), hd = el("div", "barpophd"), x = el("button", "pop-close barpopx", "×");
-    x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", closeBarPop);
-    const t = el("div", "barpopt"); t.append(el("b", null, r.label), el("span", null, `${r.value}${r.pct != null ? " · " + ordinal(r.pct) + " percentile" : ""}`));
-    hd.append(t, x); box.append(hd, pctChart([{ title: "Components", rows: r.fold.subs }], 2, false));
-    w.replaceChildren(box);
-  }
-  window.addEventListener("hashchange", closeBarPop); window.addEventListener("popstate", closeBarPop);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && barPopKey) { e.stopImmediatePropagation(); e.preventDefault(); closeBarPop(); } }, true);
   // A chart isn't on the page yet when it's first drawn, so it starts at the size its column had last time: drawn at a
   // guess and resized a moment later, everything under it would shift — and near the foot of the page the browser
   // would pull the window up to fit, which is what threw a phone's page upward on every tap of a tab.
@@ -7965,12 +7949,11 @@
         if (on) B.append(mk("rect", { width: x(r.pct, bw), height: 20, y: 0, fill: s.bg }));
         for (const tx of [x(50, bw) - 1, 11, bw - 13]) B.append(mk("rect", { class: "svtick", width: 2, height: 20, x: tx }));
         M.append(B);
-        const L = mk("text", { class: "svlbl" + (r.sub ? " svsub" : "") + (r.fold ? " svfold" : ""), x: 80 + IN, y: 10, "text-anchor": "end" }, r.label);
-        if (r.fold) L.insertBefore(mk("tspan", { class: "svplus" }, "+ "), L.firstChild);
+        const L = mk("text", { class: "svlbl" + (r.sub ? " svsub" : "") + (r.fold ? " svfold" : ""), x: 80 + IN, y: 10, "text-anchor": "end" }, (r.fold ? (r.fold.open ? "▾ " : "▸ ") : "") + r.label);
         M.append(L);
         M.append(mk("text", { class: "svlbl svvl" + (r.sub ? " svsub" : ""), x: 85 + bar + VW, y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
-        // a bar with components: its name (the +) opens them in a window; the bar itself still opens the note
-        M.addEventListener("click", (e) => { e.stopPropagation(); if (r.fold && L.contains(e.target)) { barPop(r); return; } statPop(M, r); });
+        // a fold-out parent: tapping the name opens / closes its rows; the bar still opens the note
+        M.addEventListener("click", (e) => { e.stopPropagation(); if (r.fold && e.target === L) { state.open[r.fold.key] = !r.fold.open; savePrefs(); render(); return; } statPop(M, r); });
         M.dataset.k = r.who + ":" + g.title + ":" + r.k; if (state.statPopKey === M.dataset.k) setTimeout(() => { if (M.isConnected && state.statPopKey === M.dataset.k) statPop(M, r); }, 0);   // his note was open: open again
         if (!first_) M.append(mk("path", { class: "svdash", d: "M80,-1.5L0,-1.5" }), mk("path", { class: "svdash", d: `M${85 + bar + 5},-1.5L${85 + bar + VW},-1.5` }));
         if (on) {
