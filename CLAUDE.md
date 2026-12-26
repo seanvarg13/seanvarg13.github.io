@@ -1140,6 +1140,12 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   no-bounce rule, `overscroll-behavior-x: none` sat on every element, and a clipped one (each cell) is a scroll box of its own that swallows a sideways wheel or trackpad
   swipe. "Everything" is for a finger now (`pointer: coarse`); with a mouse it's only the real scrollers. `check_site.cjs` swipes the table on desktop.
 
+* **nERA+ and xnERA+ (Sean, 26 Dec 2026: "Change both to plus", so Cole's 2019 reads over Richards' 2015)**: 100 is that season's league ERA, a point is 1% better, higher is
+  better (200 − 100·ERA/lgERA). Display only: the files, the builds and the arithmetic stay on the ERA scale (keys still `nera` / `xnera`); `V()` turns them into plus
+  numbers (`m.neraE` keeps the ERA), `xnParts()` has `xnp`, `sbpOf` converts the stored season lines with `meta.lgEras` (written by `build_data.py`). A span of seasons
+  averages his seasons' plus numbers by batters faced. The two build-ups still count in runs and say where they end. `hist/topxw.js`, `home.js` and `lg/` rebuilt.
+  Earlier entries' "nERA" / "xnERA" are these.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

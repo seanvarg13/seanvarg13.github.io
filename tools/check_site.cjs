@@ -367,9 +367,10 @@ function minorsId() {
           const d = Object.keys(now).filter((id) => now[id][0] != null).map((id) => (G[id] && G[id][yr] && G[id][yr][0] != null ? Math.abs(now[id][0] - G[id][yr][0]) : y || (m.games || {}).in >= 2430 ? 9 : 0)).sort((a, b) => a - b);
           return [yr, d.length, d[d.length >> 1] || 0, d[d.length - 1] || 0, !!y || ((m.games || {}).in ?? 2430) >= 2430]; }, y);
         if (over ? most > 0.011 : mid > 0.05) throw new Error(`the stored xnERAs of ${yr} (hist/xngap.js) are off the page's by ${mid.toFixed(2)} in the middle of ${n}, ${most.toFixed(2)} at most: run tools/build_xngap.cjs ${yr}`); }
-      for (const [tab, box] of [["xnERA", ".stuffbox"], ["nERA", ".luckbox"]]) { await tabTo(tab); await count(`#xboard ${box} .rollname`, 1, 60000);
+      for (const [tab, box] of [["xnERA+", ".stuffbox"], ["nERA+", ".luckbox"]]) { await tabTo(tab); await count(`#xboard ${box} .rollname`, 1, 60000);
         const [want, end] = await pg.evaluate((q) => [document.querySelector(`#xboard ${q} .rollname`).textContent.split(" ").pop(), [...document.querySelectorAll("#xboard .kbuild tbody tr:not(.tot, .kkid, .knote) .krk")].map((x) => x.textContent).filter(Boolean).pop()], box);
-        if (!/^\d+\.\d\d$/.test(want) || want !== end) throw new Error(`${tab} reads ${want}, its build-up ends on ${end}`); }
+        const lg = await pg.evaluate(() => window.DRAFT_DATA.meta.consts.lgERA);   // the build-up counts in runs; its end as a plus number is the headline
+        if (!/^\d+$/.test(want) || !/^\d+\.\d\d$/.test(end) || Math.abs(200 - 100 * end / lg - want) > 1) throw new Error(`${tab} reads ${want}, its build-up ends on ${end}`); }
       // Raw / Stuff in the header's control row (2 Nov 2026): Stuff, then back to Raw
       await count("#xboard .pgctl .pgcell", 4);
       for (const k of ["Stuff", "Raw"]) { await pg.evaluate(() => document.querySelector("#xboard .pgctl .pgside").click()); await pg.waitForTimeout(300);
