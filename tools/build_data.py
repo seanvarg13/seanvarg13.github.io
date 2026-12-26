@@ -2161,6 +2161,17 @@ def nera_level(level: str) -> None:
     NERA_IB = 4 if level in ("mlb", "aaa") else 1             # Savant has the four pitches, Gameday's levels one stand-in row (build_milb.py)
 
 
+def league_eras():
+    """{season: lgERA} off the stored MLB files beside this script"""
+    out = {}
+    for f in sorted((Path(__file__).resolve().parent / "hist").glob("mlb-[0-9][0-9][0-9][0-9].js")):
+        with open(f, encoding="utf-8") as fh:
+            m = re.search(r'"lgERA":\s*([0-9.]+)', fh.read(200000))
+        if m:
+            out[f.stem.split("-")[1]] = float(m.group(1))
+    return out
+
+
 def nera_line(r) -> list:
     """The counts nERA reads that the record doesn't carry already: strikeouts, walks less the intentional ones, intentional walks, strikes, contact and swings
     in the zone, the exit-velocity sums and balls behind them (flies, liners, grounders), outs in starts, outs."""
@@ -2426,6 +2437,7 @@ def main():
         "pitcherCardFold": PITCHER_CARD_FOLD,
         "pitcherSub": {k: [{"key": kk, "label": l, "hib": h, "dec": dc, "unit": u} for kk, l, h, dc, u in v] for k, v in PITCHER_SUB.items()},
         "consts": consts,
+        "lgEras": league_eras(),   # each finished season's league ERA, for nERA+ / xnERA+ on a player's stored season lines (26 Dec 2026)
         "arsenalFields": STUFF_ARSENAL, "arsDayFields": ARS_DAY,
         "scoreNote": {
             "H": "xwOBA (Statcast expected wOBA from exit velocity and launch angle); the full season uses Savant's "
