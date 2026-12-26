@@ -1077,6 +1077,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   `--rowband` tray with a blue rule down its left; a chevron before the name (down when open). The name or chevron opens it, the bar still opens the note. `pctSvg`; the
   `.svtray` / `.svchev` rules are in `@layer now`.
 
+* **The batted-ball types are a table against the league (Sean, 26 Dec 2026: "Do the compact table but keep the percentile bars identical to what they are
+  now")**: under the Mix xISO / Mix xBABIP bars, a hitter's GB%, LD%, FB%, Popup% and Pull FB% are banded rows with an MLB column (the plain average of the
+  pool his percentiles are ranked in) beside his number. The bars are the same size, place and look as every other bar. `"@MLB"` in `PCT_COLS_H` starts
+  the table; `r.tbl` / `r.avg` in `pctSvg`.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

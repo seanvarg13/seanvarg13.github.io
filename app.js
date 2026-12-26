@@ -7548,7 +7548,7 @@
   const PCT_COLS_H = [[["Results", ["woba", "EXPW", { k: "xiso", sub: ["mixiso", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }, "xk", "xbbh"]],
                      ["Batted-Ball Quality", ["bs", "evfb", "evld", "evgb"]],
                     ["Contact", ["zcon", "ocon", "whf", "k", "xk"]]],
-                    [["Swing Decisions", ["zsw", "osw", "bb", "xbbh"]], ["Batted-Ball Distribution", ["mixiso", "mixbab", "gb", "pu", "ld", "fb", "pullfb"]]]];
+                    [["Swing Decisions", ["zsw", "osw", "bb", "xbbh"]], ["Batted-Ball Distribution", ["mixiso", "mixbab", "@MLB", "gb", "ld", "fb", "pu", "pullfb"]]]];
   // a pitcher's two columns: what he owns before contact on the left, what comes of it on the right
   // Skills first (Sean, 4 Oct 2026: "make the first section called Skills and then add in gb% and popup% and mix woba"): the four rates the
   // Rating weighs plus Mix wOBA; Stuff is the one Pitching+ grade and its parts (Stuff+ no longer shown apart from it)
@@ -7672,14 +7672,20 @@
         // a fold-out under a bar (Sean, 5 Oct 2026: "below Whiff rate have a drop down with ... 2 strike whiff rate, foul%, and called strike
         // percentage"): a spec entry { k, sub: [...] } draws the parent with a chevron before its name; tapping the name opens the subs under it
         const rowsOf = (keys) => keys.flatMap((spec) => {
+          if (spec === "@MLB") { tbl = true; return [{ gap: true, head: "MLB" }]; }   // the rest of the section is a table against the league (Sean, 26 Dec 2026)
           if (spec === "|") return [{ gap: true }];   // a line break between rows (Sean, 6 Oct 2026: "after k% and bb% ... have a line break")
-          if (typeof spec === "string") { const r = row(spec, LAB); return r ? [r] : []; }
+          if (typeof spec === "string") {
+            const r = row(spec, LAB); if (!r) return [];
+            if (tbl) { const a = pool(ref).sorted[r.k]; r.tbl = true; r.avg = a && a.length ? fmt(Math.abs(a.reduce((x, y) => x + y, 0) / a.length), { ...r.m, unit: "" }) : "–"; r.tip += ` · MLB average ${r.avg}`; }
+            return [r];
+          }
           const r = row(spec.k, LAB); if (!r) return [];
           const ok = "card:" + spec.k, open = !!state.open[ok]; r.fold = { key: ok, open };
           const subs = open ? spec.sub.map((k) => row(k, LAB)).filter(Boolean).map((s) => Object.assign(s, { sub: true })) : [];
           return [r, ...subs];
         });
-        const groups = sections.map(([title, keys]) => ({ title, rows: rowsOf(keys) })).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return g; }).filter((x) => x.rows.some((r) => !r.gap));
+        let tbl = false;
+        const groups = sections.map(([title, keys]) => { tbl = false; return { title, rows: rowsOf(keys) }; }).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return g; }).filter((x) => x.rows.some((r) => !r.gap));
         if (groups.length) sets.push(groups);
       }
       sets.forEach((gs, i) => cols.append(pctChart(gs, i, false)));   // no Poor / Average / Great row (Sean, 6 Oct 2026); Savant's charts again (Sean, 6 Oct 2026, from a screenshot: "go back to these percentile bars"); pctRows below is the plain-rows alternative
@@ -7937,7 +7943,10 @@
       const R = mk("g", { transform: `translate(${IND},${44 + (first ? 20 : 0)})` });
       let ry = 0, i = 0;
       g.rows.forEach((r, at) => {
+        if (r.head) { R.append(mk("text", { class: "svlbl svavg", x: 85 + bar + VW + 22, y: ry + 10, "text-anchor": "end" }, r.head)); ry += 16; return; }
         if (r.gap) { ry += 12; return; }   // a line break between rows (6 Oct 2026)
+        // a table row (26 Dec 2026): banded, the MLB average beside his number; the bar is every other row's, same size and place
+        if (r.tbl && i % 2 === 0) R.append(mk("rect", { class: "svband", x: -IND, y: ry - 1.5, width: r6 + 8, height: 23 }));
         // an open fold's components stand on a light blue tray, a blue rule down its left (Sean, 26 Dec 2026: "do A")
         if (r.sub && !(g.rows[at - 1] || {}).sub) {
           let n = 1; while ((g.rows[at + n] || {}).sub) n++;
@@ -7963,11 +7972,12 @@
             mk("path", { d: r.fold.open ? `M${cx - 4},8l4,4l4,-4` : `M${cx - 2},6l4,4l-4,4` }));
           M.append(chev);
         }
-        M.append(mk("text", { class: "svlbl svvl" + (r.sub ? " svsub" : ""), x: 85 + bar + VW, y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
+        M.append(mk("text", { class: "svlbl svvl" + (r.sub ? " svsub" : ""), x: 85 + bar + VW - (r.tbl ? 4 : 0), y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
+        if (r.tbl) M.append(mk("text", { class: "svlbl svavg", x: 85 + bar + VW + 22, y: 10, "text-anchor": "end" }, r.avg));
         // a fold-out parent: tapping the name opens / closes its rows; the bar still opens the note
         M.addEventListener("click", (e) => { e.stopPropagation(); if (r.fold && (e.target === L || chev.contains(e.target))) { state.open[r.fold.key] = !r.fold.open; savePrefs(); render(); return; } statPop(M, r); });
         M.dataset.k = r.who + ":" + g.title + ":" + r.k; if (state.statPopKey === M.dataset.k) setTimeout(() => { if (M.isConnected && state.statPopKey === M.dataset.k) statPop(M, r); }, 0);   // his note was open: open again
-        if (!first_ && !r.sub) M.append(mk("path", { class: "svdash", d: "M80,-1.5L0,-1.5" }), mk("path", { class: "svdash", d: `M${85 + bar + 5},-1.5L${85 + bar + VW},-1.5` }));
+        if (!first_ && !r.sub && !r.tbl) M.append(mk("path", { class: "svdash", d: "M80,-1.5L0,-1.5" }), mk("path", { class: "svdash", d: `M${85 + bar + 5},-1.5L${85 + bar + VW},-1.5` }));
         if (on) {
           const C = mk("g", { transform: `translate(${85 + x(r.pct)},10)` });
           C.append(mk("circle", { class: "svbulb", r: 10, fill: s.bub }));
@@ -7978,7 +7988,7 @@
       });
       G.append(R);
       root.append(G);
-      y += g.rows.reduce((a, r) => a + (r.gap ? 12 : 23), 0) + 34 + 10 + (first ? 20 : 0);
+      y += g.rows.reduce((a, r) => a + (r.head ? 16 : r.gap ? 12 : 23), 0) + 34 + 10 + (first ? 20 : 0);
     });
     const H = y + 20 + top - 10;
     const svg = mk("svg", { class: "svpct", viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": "Percentile rankings" });

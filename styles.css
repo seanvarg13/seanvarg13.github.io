@@ -5002,4 +5002,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .svpct .svchev path { fill: none !important; stroke: var(--ink) !important; stroke-width: 2px !important; }
   .svpct .svchev { cursor: pointer !important; }
   .svpct .svlbl.svsub { fill: var(--ink) !important; font-style: normal !important; font-weight: 400 !important; font-size: 12px !important; }
+  /* the batted-ball table under the Mix bars (26 Dec 2026) */
+  .svband { fill: var(--rowband) !important; }
+  .svpct .svlbl.svavg { font-size: 11px !important; font-weight: 400 !important; fill: var(--muted) !important; }
 }
