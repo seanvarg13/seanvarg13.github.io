@@ -158,7 +158,9 @@ function minorsId() {
     const tabTo = (name) => pg.evaluate((n) => { const b = [...document.querySelectorAll("#xboard .ptabs .btab")].find((x) => x.textContent === n); if (!b) throw new Error("no tab " + n); b.click(); }, name);
     // Stats starts with his Playing time (a pitcher's Workload), as wide as the season table's title under it
     const topBox = async (name) => { await until((n) => { const row = document.querySelector("#xboard .ptabs + .pbboxrow"), box = row && row.querySelector(".pbplay"); return !!(box && box.querySelector(".pbinfohd").textContent.startsWith(n) && box.querySelectorAll(".plcell").length === 5 && row.nextElementSibling.matches(".sblock")); }, name, 60000);
-      const off = await pg.evaluate(() => { const [a, b] = ["#xboard .pbplay", "#xboard .sblock .sbhead"].map((q) => document.querySelector(q).getBoundingClientRect()); return Math.max(Math.abs(a.left - b.left), Math.abs(a.right - b.right)); }); if (off > 1.5) throw new Error(`${name} is ${off}px out of line with the season table`); };
+      const off = await pg.evaluate(() => { const [a, b] = ["#xboard .pbplay", "#xboard .sblock .sbhead"].map((q) => document.querySelector(q).getBoundingClientRect()); return Math.max(Math.abs(a.left - b.left), Math.abs(a.right - b.right)); }); if (await pg.evaluate(() => !!document.querySelector("#xboard .pbduo"))) {   // a computer: Bio left of it on one row
+        const [a, b] = await pg.evaluate(() => [...document.querySelectorAll("#xboard .pbduo > .pbinfo")].map((e) => { const r = e.getBoundingClientRect(); return [r.top, r.right, r.left]; })); if (!b || Math.abs(a[0] - b[0]) > 1.5 || a[1] > b[2]) throw new Error(`Bio isn't left of ${name} on one row`); }
+      else if (off > 1.5) throw new Error(`${name} is ${off}px out of line with the season table`); };
     const simTap = async () => { await tabTo("Stats"); await count("#xboard.xpop .simname", 1, 60000);
       const who = await pg.evaluate(() => { const b = document.querySelector("#xboard.xpop .simname"), w = b.textContent.replace(/ '\d\d$/, ""); b.click(); return w; });
       await until((w) => { const n = document.querySelector("#xboard.xpop .pgbname"); return !!(n && n.textContent.startsWith(w) && document.querySelector("#xboard.xpop .xpopx") && document.getElementById("modal").hidden && document.querySelector("#xboard.xpop table.sbt tbody tr")); }, who, 90000); };
@@ -204,9 +206,9 @@ function minorsId() {
       await step("a player popup", async () => { await pg.reload({ waitUntil: "load" }); await hash("#leaderboard"); await count("#rows > li.row", 20);
         await pg.evaluate(() => document.querySelector("#rows > li.row .name, #rows > li.row .who").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
         // Bio, Projections, Stats (his Playing time or Workload, the season table, the percentile bars), and a page opens on Stats (24 Dec 2026)
-        await count("#xboard.xpop .pctbox .svpct", 1, 60000); const row = await pg.$$eval("#xboard .ptabs .btab", (a) => a.map((x) => (x.classList.contains("on") ? "*" : "") + x.textContent).slice(0, 3).join(" ")); if (row !== "Bio Projections *Stats") throw new Error("his tabs start " + row);
-        if (await pg.$("#xboard.xpop :is(.pbinfo:not(.pbplay), .fgproj)")) throw new Error("Bio or the projections on Stats"); await topBox("Playing time");
-        await tabTo("Bio"); await count("#xboard.xpop .pbinfobd", 1, 60000); if (await pg.$("#xboard.xpop :is(table.sbt, .pbplay)")) throw new Error("more than his bio on Bio");
+        await count("#xboard.xpop .pctbox .svpct", 1, 60000); const row = await pg.$$eval("#xboard .ptabs .btab", (a) => a.map((x) => (x.classList.contains("on") ? "*" : "") + x.textContent).slice(0, 3).join(" ")); if (row !== (name === "phone" ? "Bio Projections *Stats" : "*Stats Fantasy Projections")) throw new Error("his tabs start " + row);
+        if (await pg.$(name === "phone" ? "#xboard.xpop :is(.pbinfo:not(.pbplay), .fgproj)" : "#xboard.xpop .fgproj")) throw new Error("Bio or the projections on Stats"); await topBox("Playing time");
+        if (name === "phone") { await tabTo("Bio"); await count("#xboard.xpop .pbinfobd", 1, 60000); if (await pg.$("#xboard.xpop :is(table.sbt, .pbplay)")) throw new Error("more than his bio on Bio"); }
         await tabTo("Projections"); await count("#xboard.xpop .fgproj", 1, 60000); if (await pg.$("#xboard.xpop :is(.pbinfo, .pctbox)")) throw new Error("more than the projections on their tab");
         await clickAll("#xboard .btabs .btab", "tab"); await tabTo("Stats"); await count("#xboard.xpop table.sbt tbody tr", 1, 60000); await foot("Stats");
         await simTap(); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); });
