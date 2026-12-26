@@ -336,11 +336,11 @@ Strike%, GB% and Popup% shifted up to the majors by a fixed table per level, the
 The table comes from `tools/models/milb_translate.py` (same-season pairs at two levels, 2021 on, reliability-corrected
 shifts, chained to MLB); re-run it by hand and paste the printed `MILB_X` when it goes stale.
 
-**Mix xwOBA** (`mixw`, hitters; Mix wOBA until 24 Dec 2026, and still that on a pitcher's Raw side, where Mix xwOBA is the Stuff side's `nmix`; built in `pitch_flags()` / `build_hitters`, re-derived from `mixsum` / `mixn` day
-fields in a window): the average over his balls in play (bunts out) of the dataset's wOBA for each ball's bucket (GB,
-PU, and LD / FB each pulled, straightaway or oppo — ground balls are one bucket on purpose: by direction they tracked
-handedness and speed, not the mix). Per ball in play — walks and strikeouts don't enter it (Sean,
-26 Sep 2026). Past seasons get it when rebuilt.
+**Mix xISO** (`mixiso`; hitters' and a pitcher's Stuff-side `nmiso`, a pitcher's Raw side **Mix ISO**; since 26 Dec 2026 in place of Mix xwOBA / Mix wOBA, Sean's ask): the ISO an average
+hitter would have with his batted balls. Every ball in play (bunts out) takes the dataset's extra bases for its type (GB, PU, LD / FB each pulled, center or oppo; `consts.mix.xb`, ground balls
+one bucket), and the average is put per at-bat with strikeouts at the league's rate (`consts.mix.isoK`), so the league's hitters average its ISO (`consts.mix.iso`). Hitters read `ctx.mix`
+(so windows and splits work); pitchers their GB / popup shares and `xb.air`; the Pitching+ side its expected mix. Worked out in the browser (`mixIso`, `mixIsoP`, `mixIsoOf`), and by
+`build_career.py`'s `mix_iso` for the season table. The build still writes `mixw` / `mixsum` / `mixn` (his October copy at `/xyz/` reads them).
 
 **Stuff+** (`add_stuff` / `stuff_grade` in `build_data.py`, `stuffFrom` in `app.js`; Sean, 26 Sep 2026): each pitch
 graded on its traits alone — velocity, spin rate and axis, induced vertical / horizontal break (lefties mirrored), release
@@ -913,7 +913,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **The Leaders bar** ("it can be a normal bar now"): Position · Stats · Splits · Dates · Table format, no page's name first. A phone's is as wide as the table, and it starts on the table's outer line on every list page. Depth charts' three pages keep their list first.
   - **Splits** ("make by pitch be a selector next to standard fantasy raw"): Standard · Fantasy · Raw · By pitch, the last a hitter's vs Pitch type table (`byPitch`). Pitchers and the minors have no pitch-type sums, so no such choice.
   - **ISO** ("in the group with babip and hr to fb and put it after hr to fb"): HR/FB · ISO · BABIP in the season table; the projections, the playoffs and the Splits tab, which have no HR/FB, read ISO · BABIP, then AVG on.
-  - **Mix xwOBA** ("make mix wOBA be mix xwoba"): a hitter's, everywhere it shows. A pitcher's Raw side keeps **Mix wOBA** (his actual mix), because Mix xwOBA is already the name of his Stuff side's (the mix his stuff should get).
+  - **Mix xwOBA** ("make mix wOBA be mix xwoba"; Mix xISO since the 26th, below): a hitter's, everywhere it shows. A pitcher's Raw side keeps **Mix wOBA** (his actual mix), because Mix xwOBA is already the name of his Stuff side's (the mix his stuff should get).
   - A pitcher's Workload title said "last 60 PA" for his last 60 innings.
 
 * **UNC Main's titles are plain navy (Sean, 24 Dec 2026: "Ok actually just do navy with no blue outline and put that on the site")**: every title, box name and player's name, and the names over the percentile bars (tabs, buttons and page links for an hour, then light blue boxes, below). The face and the sizes are the 23rd's.
@@ -1051,6 +1051,16 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **`inThisView(fn)`** keeps the season, dates and split in effect when it's called. **Anything drawn later than its page, on a tap, a hold or a timer, goes through it**: `V()`, `pool()` and `K()` read the
     season in effect, not the player's own. A handler that only changes `state` and calls `render()` needs nothing.
   - `tools/check_site.cjs` ("a past season's sections") opens them all on 2024 pages, compares the leagues, and checks that the player's current season reads the same afterwards.
+
+* **Mix xISO in place of Mix xwOBA (Sean, 26 Dec 2026: "lets do a mix xISO instead and replace all cases of mix xwoba with mix xISO")**: he asked why Wood's 2024 xISO (.155) sat so far under Elly's 2026 (.219)
+  with the same exit velocities and the same Mix xwOBA (.349): Elly hit half again as many flies (26.4% FB against 18.2%), and Mix xwOBA can't say so, since it prices a fly to center like a grounder.
+  Mix xISO reads .107 and .127. Every Mix xwOBA and Mix wOBA on the site is Mix xISO (the pitchers' Raw side Mix ISO), saved column lists and sorts follow, and it's a hitters' Leaderboard column
+  too (Mix xwOBA never had one). The Batted balls tab's table has a "Lg ISO" column, and its bottom line is that column weighted by his shares. Over 267 regulars r with xISO .61 (Mix xwOBA .45).
+* **At-bats no longer count sacrifice bunts and catcher's interference (26 Dec 2026, found building the above)**: full-season AVG, SLG and ISO (and the ball-by-ball xBA / xSLG) took
+  PA − BB − HBP − SF, so about a third of hitters read a point or more low (Nicky Lopez .257 for .270 in 2026); date ranges were right. `pa_outcomes` counts `NON_AB`'s own at-bats
+  (MLB's when within 3), and every stored season was corrected. `check_numbers.py` now sets everyone's AVG and SLG against MLB's on the same at-bats (the old files were 233 of 518 off).
+* **The playoffs' game logs start on Oct 1 (2024) and Sep 30 (2025) (26 Dec 2026)**: `build_history.py post` had begun after the season's last day plus a day or two of grace, which cut the
+  first day's four games off. It begins the day after MLB's own end date now.
 
 ## 9. Things only Sean can do
 

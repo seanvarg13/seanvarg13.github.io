@@ -9,7 +9,7 @@
   * no column's middle has jumped: a day of games moves a season's median a hair, a broken input moves it a lot;
   * his day rows add up to his season;
   * nobody has more plate appearances or batters faced than MLB's own line gives him, in the majors or at any minor-league level, and a finished season has all of
-    them (25 Dec 2026);
+    them (25 Dec 2026), and a hitter's AVG and SLG are MLB's on the same at-bats;
   * a season built again still has everything the copy on main has (25 Dec 2026).
 Only what is about to go out can stop a publish: a fault in a file that stays as it was is a line in the log.
 
@@ -217,6 +217,26 @@ def official(key, minors, years):
     return out, F.get("through") if y not in years else None
 
 
+def rates(key, minors, years):
+    """{id: (plate appearances, at-bats, hits, total bases)} on MLB's own hitting lines for a season"""
+    lv, y = key.split("-"); out = {}
+    if lv != "mlb":
+        for pid, r in minors.items():
+            rows = [x for x in r.get("H", []) if x[0] == int(y) and x[1] in MINORS[lv]]; whole = [x for x in rows if not x[2]] or rows
+            if whole:
+                pa, ab, h, d2, d3, hr = (sum(x[i] or 0 for x in whole) for i in (4, 5, 7, 8, 9, 10))
+                out[int(pid)] = (pa, ab, h, h + d2 + 2 * d3 + 3 * hr)
+        return out
+    F = years.get(y) or (body("fantasy.js") if os.path.exists("fantasy.js") else {})
+    if not F.get("hitters") or str(F.get("season", y)) != y:
+        return {}
+    at = [F["hk"].index(k) for k in ("PA", "AB", "H", "TB")]
+    for pid, v in F["hitters"].items():
+        v = v["s"] if isinstance(v, dict) else v
+        out[int(pid)] = tuple((v[i] if len(v) > i else 0) or 0 for i in at)
+    return out
+
+
 def over(key):
     """this season ended five days ago or more, so no morning's build will fill a hole in its file (tools/whats_new.py asks for one on four). By MLB's calendar, not by the file's
     age: a level that couldn't be built for a week in June isn't a finished season, and mustn't hold up everybody else's numbers"""
@@ -264,6 +284,19 @@ def over_official(keys, going=None, had=None):
                         if re.fullmatch(r"[HP]\d+", k):    # not a pitcher's ":er" rows
                             i = D["dayFields"][k[0]].index("pa" if k[0] == "H" else "bf")
                             late[k[0], int(k[1:])] = sum(r[i] or 0 for r in rows if days[r[0]] >= cut)
+        # AVG and SLG against MLB's own, for hitters with the same plate appearances and at-bats there (25 Dec 2026: sacrifice bunts had been counted as at-bats)
+        L2 = rates(season, minors, years); same = off = 0; who2 = []
+        for p in D["players"]:
+            r = L2.get(p["id"]) if p["type"] == "H" else None
+            ba, slg = (p.get("m") or {}).get("ba"), (p.get("m") or {}).get("slg")
+            if r and r[1] >= 50 and p.get("pa") == r[0] and p.get("ab") == r[1] and ba is not None and slg is not None:
+                same += 1
+                if abs(ba - r[2] / r[1]) > 0.0011 or abs(slg - r[3] / r[1]) > 0.0011:
+                    off += 1; who2.append(p["name"])
+        if same:
+            note.append(f"{key} hitters: AVG and SLG against MLB's own for {same}, {off} off by more than a point")
+            if off > max(5, 0.02 * same):
+                put.append(f"{key}: {off} of {same} hitters' AVG or SLG differ from MLB's own on the same at-bats ({', '.join(who2[:3])} …)")
         for t, f, who in (("H", "pa", "hitters"), ("P", "bf", "pitchers")):
             n = [(p.get(f) or 0) - late.get((t, p["id"]), 0) - got[t, p["id"]] for p in D["players"] if p["type"] == t and (p.get(f) or 0) >= 20 and (t, p["id"]) in got]
             hi = [x for x in n if x >= 4]

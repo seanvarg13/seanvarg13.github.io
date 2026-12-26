@@ -342,7 +342,7 @@ def load_js(path, prefix):
 # data.js and hist/mlb-*.js, [BBE, …SBX_KEYS] by id and season, in hist/career-bb.js — its own file, loaded only when one of those tables is
 # picked. The app reads it by SBX_KEYS' order, so append to the end only.
 SBX_KEYS = ["ev", "ev90", "maxev", "hh", "brl", "ss", "bs", "evfb", "evld", "evgb",
-            "gb", "ld", "fb", "pu", "air", "pull", "pullp", "cent", "oppo", "mixw",
+            "gb", "ld", "fb", "pu", "air", "pull", "pullp", "cent", "oppo", "mixiso",   # Mix xISO in Mix xwOBA's place (Sean, 26 Dec 2026; mix_iso below)
             "swing", "zsw", "osw", "con", "zcon", "ocon", "whf",
             "brfb", "brld",   # barrels per fly ball / line drive, xHR/FB's inputs (8-9 Oct 2026)
             "pullfb",         # Pull FB%: his pulled fly balls over all his balls in play, from the Mix buckets (ctx.mix; Sean, 9-10 Oct 2026)
@@ -585,6 +585,21 @@ def _xs_parts(i, L, park=False):
 SBP_KEYS = ["nera", "siera", "pu", "strk", "fstrk", "b3strk", "zcon", "osw", "stuff", "ppi", "ppa", "ipgs"]   # ppi / ppa (pitches per inning / per PA, 19 Dec 2026) come from the season's pitch count, not p.m
 
 
+MIX_ORDER = ["gb", "pu", "ld_p", "ld_c", "ld_o", "fb_p", "fb_c", "fb_o", "x"]      # build_data.MIX_COLS' order
+def mix_iso(mx, c):
+    """Mix xISO: the ISO an average hitter would have with this batted-ball mix. app.js's mixIso is the same arithmetic; keep the two in step."""
+    x = (c or {}).get("mix") or {}; xb, k = x.get("xb"), x.get("isoK"); s = n = 0
+    if not xb or not k:
+        return None
+    for b, q in zip(MIX_ORDER, mx or []):
+        v = xb.get(b)
+        if v is None and b == "x":
+            v = ((xb.get("ld_x") or 0) + (xb.get("fb_x") or 0)) / 2
+        if q and v is not None:
+            s += q * v; n += q
+    return k * s / n if n else None
+
+
 def season_bb():
     out, pout, lgs = {}, {}, {}
     files = [HERE / "data.js"] + sorted((HERE / "hist").glob("mlb-*.js"))
@@ -595,6 +610,7 @@ def season_bb():
         y = int(ds["meta"]["season"] if "meta" in ds else ds["season"])
         if f.name != "data.js" and str(y) in lgs:
             continue                                       # the finished file of the season data.js still holds: data.js's is the live copy (22 Dec 2026)
+        C = (ds.get("meta") or ds).get("consts")
         TL = talent_league(ds["players"], ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300)
         if TL.get("woba") is not None: lgs[str(y)] = round(TL["woba"], 4)   # the season's talent league (its 300+ PA hitters' wOBA), what each season's talent is measured against
         for p in ds["players"]:
@@ -613,8 +629,8 @@ def season_bb():
             fbs = sum(x or 0 for x in mx) if len(mx) >= 8 else 0      # every ball in the mix (MIX_COLS order: gb, pu, ld p/c/o, fb p/c/o, x)
             ti = _tw_inputs(p); tw = talent_of(ti, TL); xd = xbab_drivers(ti, TL); twp = talent_of(ti, TL, park=True); xs, xsp = xslg_of(ti, TL), xslg_of(ti, TL, park=True); xi, xip = xiso_of(ti, TL), xiso_of(ti, TL, park=True)
             gd = cx.get("gbdir"); gn = sum(gd) if gd else 0
-            val = lambda k: (100 * mx[5] / fbs if fbs else None) if k == "pullfb" else tw if k == "txw" else twp if k == "txwpk" else xd if k == "xbabd" else xs if k == "xslg" else xsp if k == "xslgpk" else xi if k == "xiso" else xip if k == "xisopk" else (100 * gd[0] / gn if gn else None) if k == "gbp" else p.get("pa") if k == "pa" else m.get(k)
-            out.setdefault(str(p["id"]), {})[str(y)] = [cx.get("BBE")] + [(int(val(k)) if val(k) is not None else None) if k == "pa" else r(val(k), 3 if k in ("mixw", "babip", "xbabip", "txw", "xbabd", "txwpk", "xslg", "xslgpk", "xiso", "xisopk") else 1) for k in SBX_KEYS]
+            val = lambda k: (100 * mx[5] / fbs if fbs else None) if k == "pullfb" else mix_iso(mx, C) if k == "mixiso" else tw if k == "txw" else twp if k == "txwpk" else xd if k == "xbabd" else xs if k == "xslg" else xsp if k == "xslgpk" else xi if k == "xiso" else xip if k == "xisopk" else (100 * gd[0] / gn if gn else None) if k == "gbp" else p.get("pa") if k == "pa" else m.get(k)
+            out.setdefault(str(p["id"]), {})[str(y)] = [cx.get("BBE")] + [(int(val(k)) if val(k) is not None else None) if k == "pa" else r(val(k), 3 if k in ("mixiso", "babip", "xbabip", "txw", "xbabd", "txwpk", "xslg", "xslgpk", "xiso", "xisopk") else 1) for k in SBX_KEYS]
     path = HERE / "hist" / "career-bb.js"
     path.write_text("window.DRAFT_CAREER_BB = " + json.dumps({"keys": SBX_KEYS, "p": out, "pkeys": SBP_KEYS, "pp": pout, "lg": lgs}, separators=(",", ":")) + ";\n")
     print(f"OK {len(out)} hitters' batted-ball / discipline seasons, {len(pout)} pitchers' -> {path.name} ({path.stat().st_size / 1e6:.1f} MB)", flush=True)
