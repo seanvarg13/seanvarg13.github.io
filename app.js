@@ -7670,7 +7670,7 @@
       for (const sections of spec) {
         const LAB = p.type === "P" ? (spec === PCT_COLS_PS ? Object.assign({}, OUTCOME_LABEL_P, STUFF_LABELS) : OUTCOME_LABEL_P) : OUTCOME_LABEL;
         // a fold-out under a bar (Sean, 5 Oct 2026: "below Whiff rate have a drop down with ... 2 strike whiff rate, foul%, and called strike
-        // percentage"): a spec entry { k, sub: [...] } draws the parent with a ▸ / ▾ before its name; tapping the name opens the subs under it
+        // percentage"): a spec entry { k, sub: [...] } draws the parent with a chevron before its name; tapping the name opens the subs under it
         const rowsOf = (keys) => keys.flatMap((spec) => {
           if (spec === "|") return [{ gap: true }];   // a line break between rows (Sean, 6 Oct 2026: "after k% and bb% ... have a line break")
           if (typeof spec === "string") { const r = row(spec, LAB); return r ? [r] : []; }
@@ -7894,7 +7894,7 @@
     if (!lblCtx) { try { lblCtx = document.createElement("canvas").getContext("2d"); } catch { lblCtx = null; } }
     if (!lblCtx) return 80;
     lblCtx.font = `12px ${getComputedStyle(document.body).fontFamily}`;
-    let w = 0; for (const g of groups) for (const r of g.rows) w = Math.max(w, lblCtx.measureText(r.label).width);
+    let w = 0; for (const g of groups) for (const r of g.rows) w = Math.max(w, lblCtx.measureText(r.label).width + (r.fold ? 16 : 0));   // a fold's chevron stands before its name
     return Math.min(120, Math.ceil(w));
   }
   function pctSvg(groups, W, scale = true) {
@@ -7936,28 +7936,40 @@
       }
       const R = mk("g", { transform: `translate(${IND},${44 + (first ? 20 : 0)})` });
       let ry = 0, i = 0;
-      g.rows.forEach((r) => {
+      g.rows.forEach((r, at) => {
         if (r.gap) { ry += 12; return; }   // a line break between rows (6 Oct 2026)
+        // an open fold's components stand on a light blue tray, a blue rule down its left (Sean, 26 Dec 2026: "do A")
+        if (r.sub && !(g.rows[at - 1] || {}).sub) {
+          let n = 1; while ((g.rows[at + n] || {}).sub) n++;
+          R.append(mk("rect", { class: "svtray", x: -IND, y: ry - 1.5, width: r6, height: n * 23 }), mk("rect", { class: "svtrayedge", x: -IND, y: ry - 1.5, width: 3, height: n * 23 }));
+        }
         const M = mk("g", { class: "svrow", transform: `translate(0,${ry})` }); ry += 23; const first_ = i === 0; i++;
         M.append(mk("title", {}, r.tip));
         const on = r.pct != null, s = on ? savantStyle(r.pct) : null;
-        // a drop-down's bar stands in from the one it belongs to, name and all, and ends where that one does (Sean, 23 Dec 2026: "indented margins so they
-        // arent aligned with their above thing, and make their text italics too")
-        const IN = r.sub ? (W < 420 ? 20 : 26) : 0, bw = bar - IN;
-        const B = mk("g", { transform: `translate(${85 + IN},0)`, opacity: on ? 1 : 0.35 });
-        B.append(mk("rect", { class: "svline", width: bw, height: 5, y: 7.5 }));
-        if (on) B.append(mk("rect", { width: x(r.pct, bw), height: 20, y: 0, fill: s.bg }));
-        for (const tx of [x(50, bw) - 1, 11, bw - 13]) B.append(mk("rect", { class: "svtick", width: 2, height: 20, x: tx }));
+        // a component's bar is the size of the one it belongs to and starts where it does: no indent (Sean, 26 Dec 2026: "no indented margin and the boxes are the same height and width too")
+        const B = mk("g", { transform: "translate(85,0)", opacity: on ? 1 : 0.35 });
+        B.append(mk("rect", { class: "svline", width: bar, height: 5, y: 7.5 }));
+        if (on) B.append(mk("rect", { width: x(r.pct), height: 20, y: 0, fill: s.bg }));
+        for (const tx of [x(50) - 1, 11, bar - 13]) B.append(mk("rect", { class: "svtick", width: 2, height: 20, x: tx }));
         M.append(B);
-        const L = mk("text", { class: "svlbl" + (r.sub ? " svsub" : "") + (r.fold ? " svfold" : ""), x: 80 + IN, y: 10, "text-anchor": "end" }, (r.fold ? (r.fold.open ? "▾ " : "▸ ") : "") + r.label);
+        const L = mk("text", { class: "svlbl" + (r.sub ? " svsub" : "") + (r.fold ? " svfold" : ""), x: 80, y: 10, "text-anchor": "end" }, r.label);
         M.append(L);
+        let chev = null;
+        if (r.fold) {   // the chevron before a fold's name: down when open, right when shut
+          if (lblCtx) lblCtx.font = `600 12.5px ${getComputedStyle(document.body).fontFamily}`;
+          const cx = 80 - Math.ceil(lblCtx ? lblCtx.measureText(r.label).width : 34) - 9;
+          chev = mk("g", { class: "svchev" });
+          chev.append(mk("rect", { x: cx - 9, y: -1, width: 18, height: 22, fill: "transparent" }),
+            mk("path", { d: r.fold.open ? `M${cx - 4},8l4,4l4,-4` : `M${cx - 2},6l4,4l-4,4` }));
+          M.append(chev);
+        }
         M.append(mk("text", { class: "svlbl svvl" + (r.sub ? " svsub" : ""), x: 85 + bar + VW, y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
         // a fold-out parent: tapping the name opens / closes its rows; the bar still opens the note
-        M.addEventListener("click", (e) => { e.stopPropagation(); if (r.fold && e.target === L) { state.open[r.fold.key] = !r.fold.open; savePrefs(); render(); return; } statPop(M, r); });
+        M.addEventListener("click", (e) => { e.stopPropagation(); if (r.fold && (e.target === L || chev.contains(e.target))) { state.open[r.fold.key] = !r.fold.open; savePrefs(); render(); return; } statPop(M, r); });
         M.dataset.k = r.who + ":" + g.title + ":" + r.k; if (state.statPopKey === M.dataset.k) setTimeout(() => { if (M.isConnected && state.statPopKey === M.dataset.k) statPop(M, r); }, 0);   // his note was open: open again
-        if (!first_) M.append(mk("path", { class: "svdash", d: "M80,-1.5L0,-1.5" }), mk("path", { class: "svdash", d: `M${85 + bar + 5},-1.5L${85 + bar + VW},-1.5` }));
+        if (!first_ && !r.sub) M.append(mk("path", { class: "svdash", d: "M80,-1.5L0,-1.5" }), mk("path", { class: "svdash", d: `M${85 + bar + 5},-1.5L${85 + bar + VW},-1.5` }));
         if (on) {
-          const C = mk("g", { transform: `translate(${85 + IN + x(r.pct, bw)},10)` });
+          const C = mk("g", { transform: `translate(${85 + x(r.pct)},10)` });
           C.append(mk("circle", { class: "svbulb", r: 10, fill: s.bub }));
           C.append(mk("text", { class: "svnum" + (r.pct >= 100 ? " c3" : ""), y: 1 }, r.pct));   // Savant's bubble
           M.append(C);

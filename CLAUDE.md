@@ -1072,6 +1072,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     `tools/build_similar.py` works the four out with `build_career.py`'s copy of the card's arithmetic (`talent_league`, `xiso_of`, `xbab_drivers`, the xK% / xBB% fits), so **change those and
     `app.js` together**. Pitchers are matched as before.
 
+* **An open drop-down bar stands on a light blue tray (Sean, 26 Dec 2026: "Do A but make it so there's no indented margin and the boxes are the same height and width too")**:
+  of three mockups. Components start where the other bars do, at the same size, their names upright and lighter (the indent and italics of 23 December are gone), on a
+  `--rowband` tray with a blue rule down its left; a chevron before the name (down when open). The name or chevron opens it, the bar still opens the note. `pctSvg`; the
+  `.svtray` / `.svchev` rules are in `@layer now`.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
