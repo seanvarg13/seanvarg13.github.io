@@ -4636,13 +4636,11 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-refbold] #hub .hcb .hcl { font-weight: 700 !important; }
   /* the off-season's three ways in */
   #hub .hpz { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-  #hub .hpz a { display: grid !important; gap: 2px !important; align-content: start !important; padding: 12px 15px !important; color: var(--ink) !important; text-decoration: none !important; }
-  :root[data-view="mobile"] #hub .hpz a { padding: 10px var(--hpd) !important; }
+  #hub .hpz a { display: flex !important; align-items: center !important; justify-content: center !important; min-height: 44px !important; padding: 0 6px !important; color: var(--ink) !important; text-decoration: none !important; white-space: nowrap !important; }
   #hub .hpz a + a { border-left: 1px solid var(--hxl) !important; }
   #hub .hpz a:hover { background: var(--rowband) !important; }
   #hub .hpz b { font: 600 19px/1.2 var(--display) !important; color: var(--ink) !important; }
   :root[data-view="mobile"] #hub .hpz b { font-size: 18px !important; }
-  #hub .hpz span { font-size: 12.5px !important; line-height: 1.35 !important; color: var(--muted) !important; }
 }
 /* THE PLAYER PAGE (Sean, 23 Dec 2026: its tables stood in boxes like home's for an afternoon, then "lets get rid of the boxes outlining the table stuff"): a table stands open.
    Its name over it with the thin gray line, its bars, the table in its own navy lines from side to side, what explains it under that. That's a .tbx: the head first, .sbhead or
@@ -4774,7 +4772,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a, #hub .hpz a) { background-color: var(--bh, var(--uj)) !important; border-color: var(--houl) !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.pbtn, #mkroom :is(.mkstep, .mkpause, .mkdraft), header.top .modes > a) { box-shadow: inset 0 0 0 1px var(--houl) !important; }   /* these have no border of their own */
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.sbviews, #xboard .pgctl) { background: var(--hpap) !important; border-color: var(--houl) !important; }
-  :root[data-uni="unc"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a, .sbviews .sbview, .sbviews .pgpick *, .mkqswb, #xboard .pgctl, #xboard .pgctl :is(button, .pgstat), #hub .hpz :is(b, span), .phthru) { color: var(--bt) !important; -webkit-text-fill-color: var(--bt) !important; -webkit-text-stroke: .12em var(--be) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; text-shadow: none !important; }
+  :root[data-uni="unc"] :is(body, #_#_#_) :is(.btn, .segbtn, .mkpill, .ptab, .hdropt, .pill, .linkpill, .fchip, .pbback, .pbtn, .btabs .btab, .pop-close, .unadd, .pgx, .xpopx, .mkhubx, .mkx, .omove, .orm, .obrk, .czub, .mkpzb, .mkfbtn, .mkfsearch, .mkqpill, select, header.top .modes > a, .sbviews .sbview, .sbviews .pgpick *, .mkqswb, #xboard .pgctl, #xboard .pgctl :is(button, .pgstat), #hub .hpz b, .phthru) { color: var(--bt) !important; -webkit-text-fill-color: var(--bt) !important; -webkit-text-stroke: .12em var(--be) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; text-shadow: none !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) :is(.sbviews .sbview) { background: var(--bh, transparent) !important; }
   @media (hover: hover) { :root[data-uni="unc"] :is(body, #_#_#_) :is(button, select, a):hover:not(:disabled) { --bh: color-mix(in srgb, var(--uj) 82%, var(--be)); }   /* under a pointer, a shade deeper */
     :root[data-uni="unc"] :is(body, #_#_#_) #xboard .pgctl button:hover { background: var(--bh) !important; } }
@@ -4807,8 +4805,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
      sept 27 text be white with navy outline") */
   :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #hub .hpz b, :root[data-uni="unc"] :is(body, #_#_#_) .phthru { font-size: 17px !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) .phthru { padding-bottom: 2px !important; }  :root[data-uni="unc"] :is(body, #_#_#_) .phthru svg { margin-top: 2px !important; }   /* the letters a pixel up, into its middle; the calendar stays */
-  :root[data-uni="unc"] :is(body, #_#_#_) #hub .hpz span { font-size: 14px !important; }
-  :root[data-uni="unc"][data-view="mobile"] :is(body, #_#_#_) #hub .hpz span { font-size: 13.5px !important; }
 }
 /* ROOM FOR A LETTER'S EDGE (Sean, 23 Dec 2026, a photo of "James Wood" with the J cut off: "also fix this"): an edge is painted outside the letter, and a J or an x starts right at the
    left of its box, so a box that cuts off what sticks out shaved it. These have a few pixels of room, taken back by the margin: nothing moves */
