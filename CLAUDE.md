@@ -1109,6 +1109,12 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **UNC Alternate is gone, and UNC Main is called UNC (Sean, 26 Dec 2026)**: Settings ▸ Appearance offers UNC and Cowboys. The scheme's key stays `unc-main` (`unc` is the
   older Carolina blue), and a device that had picked Alternate falls back to the default. Earlier entries' "UNC Main" means UNC; don't bring Alternate back.
 
+* **Similar hitters are matched in layers (Sean, 26 Dec 2026: the four, "then after that it goes further" into the batted-ball makeup, then swing habits, exit velos by
+  type, "even if need be ... bat speed")**: Expected (xISO, xBABIP, xK%, xBB%) 55, Batted balls (GB, LD, FB, PU, Pull FB%) 20, Swing (O-/Z-Swing, Z-/O-Contact) 12, Exit
+  velo (FB, LD, GB) 8, Speed (bat speed, EV90, sprint) 5; each layer's average percentile gap, a missing layer's weight shared. `TIERS` in `tools/build_similar.py` and
+  `SIM.H.tiers` / `simTiers` in `app.js`: change both. Weighted, not a strict tie-break, so a near-match on the four can lose to a slightly looser one that is alike underneath.
+  Pitchers as before.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
