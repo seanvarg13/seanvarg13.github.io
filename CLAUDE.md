@@ -1156,6 +1156,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   wOBA. With it on, the season table and projections drop FanGraphs' own wRC+ column so there's one; the site's isn't park adjusted the way theirs is. Left in wOBA:
   the value of a batted-ball type and the park table's His / Lg rates. A new place that prints a hitter's wOBA goes through `fw` / `wsLab`.
 
+* **The pitcher's season table reordered (Sean, 26 Dec 2026)**: Whiff% and Strike% alone, then SIERA+ FIP+ nERA+ xnERA+ Z-O, then ERA+ K% BB% K-BB% PU% GB%, then G GS IP
+  IP/GS P/IP P/PA, then the WARs; xBB% left this table and FIP+ joined it. Whiff% and Strike% are heat mapped (higher is better for a pitcher: the hitters' `SBX`
+  direction no longer colors a pitcher's column).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
