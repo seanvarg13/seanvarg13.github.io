@@ -4,7 +4,7 @@
    deliberate change the lines say exactly what else it reached.
      git show HEAD:styles.css > /tmp/old.css; node tools/css_same.cjs /tmp/old.css phone pages
    Usage: node tools/css_same.cjs <other.css> [phone|desk|wide|mid] [pages|hit|pit|mock] [light|dark]     repo only, run by hand; ~1 minute each
-   SCHEME=cowboys (or unc-alt …) compares in that color scheme, UNC Main otherwise; LSET='{"draft2027.look":"new"}' sets other saved Appearance settings first;
+   SCHEME=cowboys (or another) compares in that color scheme, UNC Main otherwise; LSET='{"draft2027.look":"new"}' sets other saved Appearance settings first;
    TMAX (ms) caps the clicking. SKIP='#xboard > .pgbar, #xboard > .cardtop' leaves those boxes and what's in them out: a page lists its first 8 changes only, so a restyled header hides
    anything else it touched (24 Dec 2026). */
 const fs = require("fs"), path = require("path"), { serve, launch, PHONE, DESK } = require("./headless.cjs");

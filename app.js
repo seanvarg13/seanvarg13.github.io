@@ -4915,7 +4915,7 @@
     };
     {   // the uniforms (Sean, 22 Dec 2026: "do two versions UNC Main and UNC Alternate ... and save the current color scheme as Cowboys")
       const grid = el("div", "unipick");
-      for (const k of ["unc-main", "unc-alt", "cowboys"]) {
+      for (const k of ["unc-main", "cowboys"]) {
         const b = el("button", "uniopt" + (cur.scheme === k ? " on" : "")), two = (cls, x, y) => { const i = el("i", cls); i.append(el("em", null, x), el("em", null, y)); return i; };
         b.type = "button"; b.dataset.k = k; b.setAttribute("aria-pressed", String(cur.scheme === k));
         b.append(el("i", "unitop"), two("unihead", "Player", "xwOBA"), two("unirow", "Yordan Alvarez", ".422"), two("unirow", "Juan Soto", ".390"), el("span", null, T.schemes[k].name));
