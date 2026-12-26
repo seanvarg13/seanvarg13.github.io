@@ -188,6 +188,12 @@ function minorsId() {
       for (const k of ["positions", "stats", "dates"]) { await pg.evaluate((p) => document.querySelector('#tbtns [data-panel="' + p + '"]').click(), k); await until(() => !document.getElementById("pop").hidden); await foot(k + " panel"); }
       await pg.evaluate(() => document.querySelector('#tbtns [data-panel="dates"]').click()); await until(() => document.getElementById("pop").hidden);
       if (await pg.$("#pagerbot .pbtn[title='Next page']:not([disabled])")) { await pg.evaluate(() => document.querySelector("#pagerbot .pbtn[title='Next page']").click()); await until(() => { const c = document.querySelector("#pagerbot [aria-current]"); return c && c.textContent === "2"; }); } });
+    // a sideways swipe on a cell reaches the table (26 Dec 2026: the no-bounce rule had made every cell swallow it on a computer)
+    if (name === "desktop") await step("the table scrolls sideways", async () => { await pg.setViewportSize({ width: 900, height: 700 }); await hash("#home"); await hash("#leaderboard"); await count("#rows > li.row", 20); await pg.waitForTimeout(600);
+      const at = await pg.evaluate(() => { const b = document.getElementById("bscroll"), r = document.querySelector("#rows > li.row .who").getBoundingClientRect(); b.scrollLeft = 0; return { more: b.scrollWidth - b.clientWidth, x: r.left + 10, y: r.top + r.height / 2 }; });
+      if (at.more > 5) { await pg.mouse.move(at.x, at.y); await pg.mouse.wheel(200, 0); await pg.waitForTimeout(500);
+        if (!(await pg.evaluate(() => document.getElementById("bscroll").scrollLeft > 0))) throw new Error("a sideways swipe doesn't move the table"); }
+      await pg.evaluate(() => { document.getElementById("bscroll").scrollLeft = 0; }); await pg.setViewportSize(DESK.viewport); });
     await step("leaderboard, pitchers", async () => { await prefs({ pos: "SP" }); await pg.reload({ waitUntil: "load" }); await count("#rows > li.row", 20); });
     if (!QUICK) {
       await step("leaderboard, last 100 PA", async () => { await prefs({ pos: "ALL" }); await pg.reload({ waitUntil: "load" }); await hash("#home"); await count("#hub .hc a.hcl", 2);

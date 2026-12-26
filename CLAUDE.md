@@ -1136,6 +1136,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   edged in navy (the sorted one stays white). It went live the other way round first (a light blue title row over navy column names) and he had it swapped back. A computer's boxes are a phone's: 365px wide, 30px rows, the phone's columns and four game rows, two
   abreast in the middle; the draft prep box is as wide as the two. The block is at the end of `styles.css` (`.hc.htb`).
 
+* **The Leaderboard scrolls sideways on a computer again (Sean, 26 Dec 2026: "i can go up and down but left to right on the desktop version is an issue")**: since 23 December's
+  no-bounce rule, `overscroll-behavior-x: none` sat on every element, and a clipped one (each cell) is a scroll box of its own that swallows a sideways wheel or trackpad
+  swipe. "Everything" is for a finger now (`pointer: coarse`); with a mouse it's only the real scrollers. `check_site.cjs` swipes the table on desktop.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
