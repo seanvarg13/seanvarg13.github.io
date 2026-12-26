@@ -4266,6 +4266,8 @@
     if (drawT) { clearTimeout(drawT); drawT = 0; drawnAt = window.performance.now(); }   // what drawSoon was waiting to draw is in this one
     if (!state.keepPop) leaveBox(); clearTimeout(leftT); leftT = 0; dateDraw = false;
     document.querySelectorAll(".phmodal").forEach((x) => x.remove());   // the Filters window is rebuilt with the page's header
+    // his header is the light blue jersey one day and the navy the next (Sean, 26 Dec 2026), by the date where he is
+    { const d = new Date(); document.documentElement.toggleAttribute("data-navyday", Math.floor((d.getTime() - d.getTimezoneOffset() * 6e4) / 864e5) % 2 === 0); }
 
     const keep = keepScroll();
     const wasCard = !$("modal").hidden;
