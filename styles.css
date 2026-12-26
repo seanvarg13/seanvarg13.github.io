@@ -5003,3 +5003,21 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #xboard#xboard .pbduo .pbplay .pbplbd > .pllast { grid-column: 1 / -1 !important; flex: 1 0 100% !important; border-left: 0 !important; }
   @media (min-width: 900px) { #xboard#xboard .pbboxrow.pbduo { flex-wrap: nowrap !important; } #xboard#xboard .pbboxrow.pbduo > .pbinfo { min-width: 0 !important; flex-shrink: 1 !important; } }
 }
+/* HOME'S TABLE BOXES (Sean, 26 Dec 2026): the title row is a row like the players', its name in their size and centered both ways, "All →" at its right; a computer's
+   boxes are a phone's width and row height, two abreast. UNC: the title row the jersey's blue with white letters edged in navy, the column names navy with white
+   letters edged in light blue */
+@layer now {
+  #hub#hub .hc.htb > .hcb { position: relative !important; display: flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; height: 30px !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; }
+  :root[data-uni="unc"] #hub#hub .hc.htb > .hcb { height: calc(30px + var(--tstripeh)) !important; }   /* the checkered stripe under the row */
+  #hub#hub#hub#hub#hub#hub .hc.htb > .hcb h2 { font-size: 13px !important; line-height: 1.3 !important; margin: 0 !important; padding: 0 4px !important; }
+  #hub#hub#hub#hub#hub#hub .hc.htb > .hcb .hcl { position: absolute !important; right: var(--hpd) !important; top: 0 !important; bottom: 0 !important; display: flex !important; align-items: center !important; margin: 0 !important; padding: 0 !important; font-size: 13px !important; line-height: 1.3 !important; }
+  #hub#hub .htab :is(th, td) { height: 30px !important; }
+  :root:not([data-view="mobile"]) #hub#hub > .hc { width: 100% !important; max-width: 754px !important; margin-left: auto !important; margin-right: auto !important; }   /* draft prep, as wide as the two under it */
+  :root:not([data-view="mobile"]) #hub#hub .hpair { grid-template-columns: minmax(0, 365px) !important; justify-content: center !important; }
+  @media (min-width: 800px) { :root:not([data-view="mobile"]) #hub#hub .hpair:is(.hpair, .wide) { grid-template-columns: repeat(2, 365px) !important; } }
+
+  :root[data-uni="unc"] #hub#hub .hc.htb > .hcb { background: var(--tstripe) 0 100% / auto var(--tstripeh) repeat-x border-box, var(--uj) !important; }
+  :root[data-uni="unc"] #hub#hub#hub#hub#hub#hub .hc.htb > .hcb :is(h2, .hcl) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; -webkit-text-stroke: 2.4px #13294b !important; paint-order: stroke fill !important; letter-spacing: .03em !important; text-decoration-color: #ffffff !important; }
+  :root[data-uni="unc"] #hub#hub#hub#hub .htab thead tr { background: #13294b !important; }
+  :root[data-uni="unc"] #hub#hub#hub#hub .htab thead tr > th:not(.heat) { background: #13294b !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; -webkit-text-stroke: 2.4px #6ab6dc !important; paint-order: stroke fill !important; }
+}
