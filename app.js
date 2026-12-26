@@ -7696,7 +7696,7 @@
   // wise"): two percentile distances, averaged — style is how he gets there (a hitter's batted-ball shape and approach, and his side
   // of the plate; a pitcher's pitch mix, velo / extension, zone and chase, ground balls and popups, and his hand), skill is how good
   // it is (contact quality and xwOBA; Stuff+, whiffs, strikes, K-BB and uERA). Same pool, view and split as the card
-  const SIM = { H: { keys: ["xiso", "xbabip", "xk", "xbbh"] },   /* hitters: the four expected rates, nothing else (Sean, 26 Dec 2026) */
+  const SIM = { H: { tiers: [["Expected", 55, ["xiso", "xbabip", "xk", "xbbh"]], ["Batted balls", 20, ["gb", "ld", "fb", "pu", "pullfb"]], ["Swing", 12, ["osw", "zsw", "zcon", "ocon"]], ["Exit velo", 8, ["evfb", "evld", "evgb"]], ["Speed", 5, ["bs", "ev90", "spd"]]] },   /* hitters, in layers (Sean, 26 Dec 2026), the four expected rates first: tools/build_similar.py's TIERS */
                 P: { style: ["gb", "pu", "zone", "osw", "swing", "fbv", "ext"], skill: ["pitch", "whf", "strk", "kbb", "nera"] } };
   const pitchMix = (q) => { const a = q.ctx && q.ctx.arsenal; if (!a || !a.length) return null; const t = a.reduce((x, r) => x + (r[1] || 0), 0); if (!t) return null; const m = {}; for (const r of a) m[r[0]] = 100 * (r[1] || 0) / t; return m; };
   // across seasons (Sean, 1 Oct 2026: "player and year ... it doesn't have to be a player from that same year"): hist/similar.js
@@ -7704,6 +7704,14 @@
   // MLB card is matched against all of them — the same two halves, the same mix and hand terms — and a name opens that season.
   // A date window, a split, a minors or a spring / October card, or a season below the qualifying line keeps the same-season match
   const simReady = () => !!window.DRAFT_SIMILAR;
+  // a hitter against another, layer by layer: each layer's average percentile gap (null where there's nothing to compare), then the weighted
+  // average over the layers there are. The four expected rates have to be there (three of them at least)
+  const simTiers = (tiers, a, b) => {
+    const layers = tiers.map(([, , keys]) => { const d = []; for (const k of keys) { const x = a(k), y = b(k); if (x != null && y != null && x >= 0 && y >= 0) d.push(Math.abs(x - y)); } return d.length ? [d.reduce((u, v) => u + v, 0) / d.length, d.length] : null; });
+    if (!layers[0] || layers[0][1] < 3) return null;
+    let s = 0, w = 0; layers.forEach((l, i) => { if (l) { s += l[0] * tiers[i][1]; w += tiers[i][1]; } });
+    return [s / w, layers.map((l) => (l ? l[0] : null))];
+  };
   function similarAcross(p, N = 5) {
     if (DS.level !== "MLB" || DS.kind || DS.multi || needsDays() || (SPLIT && (SPLIT.hand !== "all" || SPLIT.venue !== "all" || roleOf(SPLIT) !== "all"))) return null;
     ensureScript("hist/similar.js", simReady);
@@ -7714,13 +7722,13 @@
     const mv = mine[vi], mix0 = P ? mine[6] : null;
     const gap = (a, b, i0, i1) => { let d = 0, n = 0; for (let i = i0; i < i1; i++) { if (a[i] < 0 || b[i] < 0) continue; d += Math.abs(a[i] - b[i]); n++; } return n >= 3 ? [d, n] : null; };
     const out = [];
-    if (!P) {   // hitters: the average percentile gap on xISO, xBABIP, xK% and xBB%, equal weights (Sean, 26 Dec 2026)
-      const K = S.keys.H; if (K.length !== SIM.H.keys.length) return null;   // a similar.js from before the change
+    if (!P) {   // hitters, in layers (simTiers); a row carries each layer's gap
+      if (!S.tiers) return null;   // a similar.js from before the change
+      const K = S.keys.H, at = (v) => (k) => v[K.indexOf(k)];
       for (const r of rows) {
         if (r[0] === p.id || !r[5]) continue;
-        const v = r[vi], each = K.map((k, i) => (mv[i] < 0 || v[i] < 0 ? null : Math.abs(mv[i] - v[i]))), have = each.filter((x) => x != null);
-        if (have.length < 3) continue;
-        out.push([have.reduce((a, b) => a + b, 0) / have.length, r, each]);
+        const g = simTiers(S.tiers, at(mv), at(r[vi]));
+        if (g) out.push([g[0], r, g[1]]);
       }
       out.sort((a, b) => a[0] - b[0]); return out.slice(0, N);
     }
@@ -7742,7 +7750,7 @@
   // the Similar tab (Sean, 17 Nov 2026: "ranks the similar players in order of what player-year is the most similar and then it shows the
   // different areas and how similar they are in those areas"): similarAcross's top 15, each with his match overall, in style, in skill,
   // and on every stat (100 − the percentile gap), heat-filled; a name opens that season
-  const SIM_LAB = { xiso: "xISO", xbabip: "xBABIP", xk: "xK%", xbb: "xBB%", gb: "GB%", pu: "PU%", osw: "Chase%", whf: "Whiff%", zone: "Zone%", swing: "Swing%", fbv: "FB velo", ext: "Ext",
+  const SIM_LAB = { xiso: "xISO", xbabip: "xBABIP", xk: "xK%", xbb: "xBB%", gb: "GB%", pu: "PU%", osw: "Chase%", whf: "Whiff%", zone: "Zone%", swing: "Swing%", fbv: "FB velo", ext: "Ext", ld: "LD%", fb: "FB%", pullfb: "Pull FB%", zsw: "Z-Swing%", zcon: "Z-Contact%", ocon: "O-Contact%", evfb: "FB EV", evld: "LD EV", evgb: "GB EV", bs: "Bat speed", ev90: "EV90", spd: "Sprint",
     stuff: "Stuff+", strk: "Strike%", kbb: "K-BB%", nera: "nERA" };
   function renderSimilarTab(p) {
     const box = el("div", "rollbox brbox simtab tbx");
@@ -7752,9 +7760,9 @@
     if (!A || !A.length) { box.append(el("p", "note", "Similar players are matched on a full MLB regular season of a qualified player. Clear the filters, or pick an MLB season, to see them.")); return box; }
     const S = window.DRAFT_SIMILAR, t = p.type === "P" ? "P" : "H", keys = S.keys[t], ns = S.nstyle[t], vi = t === "P" ? 7 : 6;
     const mine = S[t].find((r) => r[0] === p.id && r[1] === DS.season), mv = mine[vi];
-    const HW = t === "H", ord = keys, ov = HW ? [] : ["Style", "Skill"];
-    const heads = [["Rk", ""], ["Player", "l"], ["Tm", ""], ["Match", ""], ...ov.map((g) => [g, ""]), ...ord.map((k) => [SIM_LAB[k] || k, ""])];
-    const B = brTable([["", 3], ["Overall", 1 + ov.length], ...(HW ? [["Expected", keys.length]] : [["Style", ns], ["Skill", keys.length - ns]])], heads, "simt");
+    const HW = t === "H", ord = HW ? S.tiers[0][2] : keys, deep = HW ? S.tiers.slice(1) : [], ov = HW ? [] : ["Style", "Skill"];
+    const heads = [["Rk", ""], ["Player", "l"], ["Tm", ""], ["Match", ""], ...ov.map((g) => [g, ""]), ...ord.map((k) => [SIM_LAB[k] || k, ""]), ...deep.map((t) => [t[0], ""])];
+    const B = brTable([["", 3], ["Overall", 1 + ov.length], ...(HW ? [["Expected", ord.length], ["Deeper", deep.length]] : [["Style", ns], ["Skill", keys.length - ns]])], heads, "simt");
     const sc = (v) => Math.max(0, Math.round(100 - v));
     A.forEach(([all, r, style, skill], i) => {
       const [id, yr, name, team] = r, tr = el("tr"), nm = el("td", "l"), b = el("button", "linkbtn", `${name} '${String(yr).slice(2)}`);
@@ -7767,9 +7775,13 @@
       ord.forEach((k) => { const j = keys.indexOf(k), a = mv[j], c = v[j], td = el("td");
         if (a < 0 || c < 0) td.textContent = "–"; else { const m = 100 - Math.abs(a - c); td.textContent = String(m); td.title = `${SIM_LAB[k] || k}: his ${a}th percentile, ${name} ${c}th`; heatTd(td, m); }
         tr.append(td); });
+      deep.forEach(([, , ks], n) => { const td = el("td"), g = style[n + 1];
+        if (g == null) td.textContent = "–"; else { const m = sc(g); td.textContent = String(m); heatTd(td, m);
+          td.title = ks.map((k) => { const j = keys.indexOf(k), a = mv[j], c = v[j]; return a < 0 || c < 0 ? null : `${SIM_LAB[k] || k}: his ${a}th, ${name} ${c}th`; }).filter(Boolean).join(" · "); }
+        tr.append(td); });
       B.tb.append(B.fin(tr));
     });
-    box.append(B.wrap, el("p", "note", `${HW ? "Hitters: Match is graded on xISO, xBABIP, xK% and xBB% alone, in equal parts: 100 less the average gap between the two percentiles (each ranked within its own season)." : "Match = 100 − the gap between the two percentiles (each ranked within its own season); Style and Skill average their stats, with the throwing hand, role and pitch mix on Style."} A player can appear for several seasons. Tap a stat for both percentiles.`));
+    box.append(B.wrap, el("p", "note", `${HW ? "Hitters: Match is 100 less the gap between the two percentiles (each ranked within its own season), in layers: xISO, xBABIP, xK% and xBB% count 55%, batted-ball mix (GB, LD, FB, popups, pulled flies) 20%, swing habits (O-Swing, Z-Swing, contact) 12%, exit velocity on flies, liners and grounders 8%, bat speed, EV90 and sprint speed 5%. Bat speed starts in 2023." : "Match = 100 − the gap between the two percentiles (each ranked within its own season); Style and Skill average their stats, with the throwing hand, role and pitch mix on Style."} A player can appear for several seasons. Tap a stat for both percentiles.`));
     return box;
   }
   function similarRow(p, st, ref) {
@@ -7780,7 +7792,7 @@
       const row = el("div", "simrow"); row.append(el("span", "simlbl", "Similar"));
       for (const [, r, style, skill] of across) {
         const [id, yr, name, team] = r, b = el("button", "simname", `${name} '${String(yr).slice(2)}`); b.type = "button";
-        b.title = Array.isArray(style) ? `${name} · ${yr} ${team} — ` + SIM.H.keys.map((k, i) => `${SIM_LAB[k === "xbbh" ? "xbb" : k]} ${style[i] == null ? "–" : Math.round(100 - style[i])}`).join(", ") : `${name} · ${yr} ${team} — style match ${Math.round(100 - style)}, skill match ${Math.round(100 - skill)}`;
+        b.title = Array.isArray(style) ? `${name} · ${yr} ${team} — ` + SIM.H.tiers.map(([n], i) => `${n} ${style[i] == null ? "–" : Math.round(100 - style[i])}`).join(", ") : `${name} · ${yr} ${team} — style match ${Math.round(100 - style)}, skill match ${Math.round(100 - skill)}`;
         b.addEventListener("click", (e) => {
           e.stopPropagation();
           state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" };
@@ -7799,7 +7811,7 @@
     const out = [];
     for (const [k, s] of pl.stats) {
       const q = by.get(k); if (k === me || !q) continue;
-      if (!P) { const g = gap(st.pct, s.pct, K.keys); if (g) out.push([g[0] / g[1], q, g[0] / g[1], g[0] / g[1]]); continue; }
+      if (!P) { const g = simTiers(K.tiers, (k) => st.pct[k], (k) => s.pct[k]); if (g) out.push([g[0], q, g[0], g[0]]); continue; }
       const sk = gap(st.pct, s.pct, K.skill), sy = gap(st.pct, s.pct, K.style); if (!sk || !sy) continue;
       let [sd, sn] = sy;
       if (P) { const mx = pitchMix(q); if (myMix && mx) { let d = 0; for (const t of new Set([...Object.keys(myMix), ...Object.keys(mx)])) d += Math.abs((myMix[t] || 0) - (mx[t] || 0)); sd += d; sn += 2; } }   // the mix counts as two stats

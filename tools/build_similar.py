@@ -18,8 +18,16 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "hist" / "similar.js"
 # the stats behind each half of the match (app.js SIM reads them in this order); a pitcher's uERA lives in the browser, so the
 # luck-neutral ERA stands in for it here
-# a hitter is matched on the four expected rates alone (Sean, 26 Dec 2026), worked out by build_career.py's copy of the card's arithmetic
-KEYS = {"H": {"style": ["xiso", "xbabip", "xk", "xbb"], "skill": []},
+# a hitter is matched in layers (Sean, 26 Dec 2026: "looks at those four metrics ... then goes further and looks at the makeup of their batted ball
+# distribution, then ... o swing and z swing, avg EVs by batted ball type and even if need be ... bat speed"): each layer's average percentile gap,
+# weighted. The four expected rates come from build_career.py's copy of the card's arithmetic. A layer with nothing to compare (bat speed before 2023)
+# drops out and the others share its weight
+TIERS = [["Expected", 55, ["xiso", "xbabip", "xk", "xbb"]],
+         ["Batted balls", 20, ["gb", "ld", "fb", "pu", "pullfb"]],
+         ["Swing", 12, ["osw", "zsw", "zcon", "ocon"]],
+         ["Exit velo", 8, ["evfb", "evld", "evgb"]],
+         ["Speed", 5, ["bs", "ev90", "spd"]]]
+KEYS = {"H": {"style": [k for t in TIERS for k in t[2]], "skill": []},
         "P": {"style": ["gb", "pu", "zone", "osw", "swing", "fbv", "ext"],
               "skill": ["stuff", "whf", "strk", "kbb", "nera"]}}
 LOWER = {"xk"}                                     # hitters: lower is better (only the direction of the rank; a gap is a gap)
@@ -48,7 +56,10 @@ def expected(ds):
         xiso = bc.xiso_of(i, L, park=True)
         if xiso is None:
             xiso = bc.xiso_of(i, L)
-        out[p["id"]] = {"xiso": xiso, "xbabip": bc.xbab_drivers(i, L), "xk": xk, "xbb": xbb}
+        mx = i["mx"]
+        tot = sum(x or 0 for x in mx) if mx else 0
+        out[p["id"]] = {**{k: m.get(k) for t in TIERS[1:] for k in t[2]}, "pullfb": 100 * (mx[5] or 0) / tot if tot else None,
+                        "xiso": xiso, "xbabip": bc.xbab_drivers(i, L), "xk": xk, "xbb": xbb}
     return out
 
 
@@ -75,7 +86,7 @@ def main():
     season = int(cur["meta"]["season"])
     files = [(y, f) for y, f in files if y != season]
     out = {"keys": {t: k["style"] + k["skill"] for t, k in KEYS.items()}, "nstyle": {t: len(k["style"]) for t, k in KEYS.items()},
-           "H": [], "P": []}
+           "tiers": TIERS, "H": [], "P": []}
     for year, src in files + [(season, None)]:
         ds = cur if src is None else dataset(src)
         short = year == 2020
