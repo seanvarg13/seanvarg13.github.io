@@ -1079,8 +1079,14 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **The batted-ball types are a table against the league (Sean, 26 Dec 2026: "Do the compact table but keep the percentile bars identical to what they are
   now")**: under the Mix xISO / Mix xBABIP bars, a hitter's GB%, LD%, FB%, Popup% and Pull FB% are banded rows with an MLB column (the plain average of the
-  pool his percentiles are ranked in) beside his number. The bars are the same size, place and look as every other bar. `"@MLB"` in `PCT_COLS_H` starts
-  the table; `r.tbl` / `r.avg` in `pctSvg`.
+  pool his percentiles are ranked in). The bars are the same size and look as every other bar. `"@MLB"` in `PCT_COLS_H` starts
+  the table; `r.tbl` / `r.avg` in `pctSvg`. **Columns: name, his number, MLB, percentile bar** (under his last name, "MLB" and "Percentile"), as in the
+  mockup he picked; it went live first with the numbers after the bar, which was not what he meant.
+
+* **The open drop-down: bold names, room round its box (Sean, 26 Dec 2026)**: the component rows are as bold as the other bars (they were 400), and the tray
+  has 8px between it and the bar over and under it (`pctSvg`).
+
+* **Results is two groups (Sean, 26 Dec 2026)**: "wOBA" (wOBA, xwOBA), then "Expected Stats" (xISO, xBABIP, xK%, xBB%) under it, in place of "Results".
 
 ## 9. Things only Sean can do
 
