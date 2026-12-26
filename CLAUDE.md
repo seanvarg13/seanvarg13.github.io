@@ -1027,6 +1027,12 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Where**: "WHITE BOXES ON THE BLUE", the last block of `styles.css`; a new box on the blue goes in its first two lists. `tools/check_site.cjs` fails on a box in the color of what it stands on (on the
     version before it found every one of these).
 
+* **A paused draft can be entered again (Sean, 26 Dec 2026: "I paused and left a draft before starting it and now I can't re enter the mock draft room")**: with a draft paused, the Mock draft page's card (its title,
+  Return to draft and the other buttons) was squeezed to nothing by the two tables put under it on the 22nd, all of it on his phone, where five past drafts make them longer. It keeps its height now (`.mkhomec`)
+  and the page scrolls. On a computer the room itself stayed on the screen after Pause or End, over the page: its two-column layout beat `[hidden]`.
+  - `tools/check_site.cjs` had pressed these buttons from inside the page (`el.click()`), which works on a button nobody can see. `press()` is a real click where the button stands: use it for one that leads
+    somewhere. The check also fails on anything with `hidden` that still shows.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

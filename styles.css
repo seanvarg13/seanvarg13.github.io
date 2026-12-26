@@ -4964,3 +4964,11 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   @media (hover: hover) { :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_#_) :is(#pagerbot, #xboard.xboard .pgbar, #mkroom .mktop.mine) :is(button, select):hover:not(:disabled) { --bh: var(--uhov); } }
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_#_#_) #pagerbot .pbtn[aria-current] { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .12em var(--be) !important; }
 }
+/* THE MOCK DRAFT, 26 Dec 2026 (Sean's asks of that morning) */
+@layer now {
+  /* "I paused and left a draft before starting it and now I can't re enter the mock draft room": with a draft paused, the page's own card (the title, Return to draft and the other buttons)
+     was squeezed to nothing by the two tables put under it on 22 December. It keeps its height now, and the page scrolls */
+  #pitchboard > .mkhomec { flex: none !important; height: auto !important; max-height: none !important; overflow: visible !important; }
+  /* and on a computer the room itself stayed on the screen after Pause or End, over the page: its two-column layout beat the rule that puts it away */
+  :is(body, #_#_#_#_) :is(#mkroom, .mkroombg)[hidden] { display: none !important; }
+}
