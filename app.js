@@ -7930,6 +7930,7 @@
     let w = 0; for (const g of groups) for (const r of g.rows) w = Math.max(w, lblCtx.measureText(r.label).width + (r.fold ? 16 : 0));   // a fold's chevron stands before its name
     return Math.min(120, Math.ceil(w));
   }
+  let svShadows = 0;   // each box's shadow filter needs a name of its own on the page
   function pctSvg(groups, W, scale = true) {
     const mk = (t, at, txt) => { const n = document.createElementNS(SVG_NS, t); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; return n; };
     const r6 = W - 40, VW = W < 420 ? 41 : 45, bar = r6 - 40 - 85 - VW;
@@ -7973,11 +7974,14 @@
         if (r.gap) { ry += 12; return; }   // a line break between rows (6 Oct 2026)
         // an open fold's components stand on a light blue tray, a blue rule down its left (Sean, 26 Dec 2026: "do A")
         // the tray stands clear of the bars over and under it (Sean, 26 Dec 2026)
-        if (!r.sub && (g.rows[at - 1] || {}).sub) ry += 8;
-        if (r.sub && !(g.rows[at - 1] || {}).sub) {
-          ry += 8;
+        if (!r.sub && (g.rows[at - 1] || {}).sub) ry += 15;
+        if (r.sub && !(g.rows[at - 1] || {}).sub) {   // an open fold's components stand in a square box with a shadow, white around them and more over and under it (Sean, 26 Dec 2026)
+          ry += 15;
           let n = 1; while ((g.rows[at + n] || {}).sub) n++;
-          R.append(mk("rect", { class: "svtray", x: -IND, y: ry - 1.5, width: r6, height: n * 23 }), mk("rect", { class: "svtrayedge", x: -IND, y: ry - 1.5, width: 3, height: n * 23 }));
+          // the shadow is the SVG's own filter: an iPhone ignores a CSS one on a shape inside a drawing
+          const id = "svsh" + (++svShadows), f = mk("filter", { id, x: "-5%", y: "-20%", width: "110%", height: "150%" });
+          f.append(mk("feDropShadow", { dx: 0, dy: 3, stdDeviation: 3, "flood-color": "#13294b", "flood-opacity": 0.3 }));
+          R.append(f, mk("rect", { class: "svtray", x: 2 - IND, y: ry - 8, width: r6 - 4, height: n * 23 + 13, filter: `url(#${id})` }));
         }
         const M = mk("g", { class: "svrow", transform: `translate(0,${ry})` }); ry += 23; const first_ = i === 0; i++;
         M.append(mk("title", {}, r.tip));
@@ -8012,7 +8016,7 @@
         }
         R.append(M);
       });
-      if ((g.rows[g.rows.length - 1] || {}).sub) ry += 8;
+      if ((g.rows[g.rows.length - 1] || {}).sub) ry += 15;
       G.append(R);
       root.append(G);
       y += ry + 34 + 10 + (first ? 20 : 0);

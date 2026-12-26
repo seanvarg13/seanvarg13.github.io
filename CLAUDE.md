@@ -1092,6 +1092,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   `.tbx` under the section's Mix bars (Type, his name, MLB, Percentile), the bars in its cells the chart's own drawing at the same length. The rows in the SVG
   and their banding are gone; this replaces the column layout described above.
 
+* **The open drop-down is a square box with a shadow (Sean, 26 Dec 2026: "like a box with an outline and a shadow", then "hard edges not rounded ... a bit more
+  white space")**: in place of the light blue tray. Filled with the rows' light blue (tried white first; he took the blue), in the tables' 1px line, 8px of white over and under its rows and about 10 between it and the bars around
+  it (`pctSvg`). The shadow is an SVG `feDropShadow` (WebKit ignores a CSS filter on a shape in a drawing) and is the one shadow on the site, at his ask: the
+  no-shadows rule of 23 December stands everywhere else.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

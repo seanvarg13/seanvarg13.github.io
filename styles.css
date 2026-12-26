@@ -4997,8 +4997,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* an empty list's words ("Tap Queue beside a player …") ran into the box's left line */
   :is(body, #_#_#_#_) #mkroom .mklist p.note { padding: 0 10px !important; }
   /* an open fold in the percentile bars (Sean, 26 Dec 2026, option A): its components on a light blue tray, their names and numbers upright and lighter; the bars are the others' size */
-  .svpct .svtray { fill: var(--rowband) !important; }
-  .svpct .svtrayedge { fill: var(--uj, var(--accent)) !important; }
+  .svpct .svtray { fill: var(--rowband) !important; stroke: var(--xl, var(--ink)) !important; stroke-width: 1px !important; }
   .svpct .svchev path { fill: none !important; stroke: var(--ink) !important; stroke-width: 2px !important; }
   .svpct .svchev { cursor: pointer !important; }
   .svpct .svlbl.svsub { fill: var(--ink) !important; font-style: normal !important; font-size: 12px !important; }
