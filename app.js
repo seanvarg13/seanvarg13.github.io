@@ -224,9 +224,12 @@
   /* nERA+ and xnERA+ (Sean, 26 Dec 2026): 100 is that season's league ERA, a point is 1% better than it, higher is better. The files and every bit of arithmetic stay on the ERA
      scale; V(), xnParts() and the stored season lines turn them into the plus numbers, and the columns keep their keys (nera, xnera). V().m.neraE is the ERA-scale figure */
   const plusE = (e, lg) => (e == null || !(lg > 0) ? null : Math.round(200 - 100 * e / lg));
-  const lgEraOf = (y) => (+y === +DATA.meta.season ? DATA.meta.consts.lgERA : (DATA.meta.lgEras || {})[y]);
+  // 1980-2014: MLB's team totals, earned runs over outs (26 Dec 2026)
+  const OLD_ERA = [3.839, 3.577, 3.859, 3.86, 3.809, 3.885, 3.958, 4.282, 3.723, 3.706, 3.859, 3.91, 3.745, 4.187, 4.505, 4.446, 4.602, 4.385, 4.426, 4.698, 4.763, 4.411, 4.271, 4.393, 4.456, 4.281, 4.519, 4.462, 4.315, 4.312, 4.072, 3.935, 4.007, 3.861, 3.737];
+  const lgEraOf = (y) => (+y === +DATA.meta.season ? DATA.meta.consts.lgERA : (DATA.meta.lgEras || {})[y] || OLD_ERA[+y - 1980] || null);
   const fp = (v) => (v == null || v === "" || isNaN(+v) ? "–" : String(Math.round(+v)));
-  { const fix = (m) => { if (m.key === "nera" || m.key === "xnera") Object.assign(m, { label: m.key === "nera" ? "nERA+" : "xnERA+", hib: true, dec: 0, int: true }); };
+  const PLUS = { nera: "nERA+", xnera: "xnERA+", era: "ERA+", fip: "FIP+", siera: "SIERA+" };   // ERA, FIP and SIERA too (Sean, 26 Dec 2026)
+  { const fix = (m) => { if (PLUS[m.key]) Object.assign(m, { label: PLUS[m.key], hib: true, dec: 0, int: true }); };
     DATA.meta.pitcherMetrics.forEach(fix); for (const g of DATA.meta.pitcherCard) g.metrics.forEach(fix); }
   const HEAD = DATA.meta.hitterHeadline;   // {key: "xwoba", label: "xwOBA"} — the hitter headline number
   const CARD = DATA.meta.hitterCard;        // grouped hitter card metrics
@@ -1462,9 +1465,10 @@
     // rate is pulled toward the pool's full-season average by how little he has played — w = n / (n + 120), n = his PA or batters
     // faced in the window — so a 30-PA week reads as mostly league average and the Recent / Last-N lists stop jumping
     if (state.tbl && state.tbl.shrink && needsDays() && v && v.m) v = Object.assign({}, v, { m: shrinkM(p, v) });
-    if (p.type === "P" && v && v.m) {   // nERA+: a span of seasons is his seasons' own plus numbers by batters faced, each against its own league
-      const e = v.m.nera ?? null, own = ofSeasons(p, "nera", (q) => V(q).m.nera);
-      v = Object.assign({}, v, { m: Object.assign({}, v.m, { neraE: e, nera: own === undefined ? plusE(e, (constsFor(p) || {}).lgERA) : own == null ? null : Math.round(own) }) });
+    if (p.type === "P" && v && v.m) {   // the plus numbers: a span of seasons is his seasons' own by batters faced, each against its own league. neraE, eraE … keep the ERA scale
+      const o = Object.assign({}, v.m), lg = (constsFor(p) || {}).lgERA;
+      for (const k of ["nera", "era", "fip", "siera"]) { const e = v.m[k] ?? null, own = ofSeasons(p, k, (q) => V(q).m[k]); o[k + "E"] = e; o[k] = own === undefined ? plusE(e, lg) : own == null ? null : Math.round(own); }
+      v = Object.assign({}, v, { m: o });
     }
     valCache.set(key, v);
     return lineFill(hrfbFill(fantFill(v, p), p), p);
@@ -4032,8 +4036,8 @@
         const pit = DATA.players.filter((p) => p.type === "P" && (p.ip || 0) >= LMP).map((p) => [p, V(p).m]).filter(([, v]) => v.nera != null).sort((a, b) => b[1].nera - a[1].nera).slice(0, NP);
         table(b, { cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["PA", NW], [wsLab("wOBA"), NW], [wsLab("xwOBA"), HW, "heat"]],
           rows: hit.map(([p, v], i) => [i + 1, nm(p), p.team || "", Math.round(p.pa || 0), fw(v.woba), { v: fw(v.xwd), pc: pcOf(refH, v.xwd) }]) });
-        table(b2, { cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["IP", NW], ["ERA", NW], ["nERA+", HW, "heat"]],
-          rows: pit.map(([p, v], i) => [i + 1, nm(p, "nera"), p.team || "", fmtIP(p.ip || 0), f2(v.era), { v: fp(v.nera), pc: pcOf(refP, v.nera) }]) });
+        table(b2, { cols: [["Rk", RK, "rk"], ["Player", null, "nm"], ["Tm", TM, "c"], ["IP", NW], ["ERA+", NW], ["nERA+", HW, "heat"]],
+          rows: pit.map(([p, v], i) => [i + 1, nm(p, "nera"), p.team || "", fmtIP(p.ip || 0), fp(v.era), { v: fp(v.nera), pc: pcOf(refP, v.nera) }]) });
       });
     }
     // all-time top xwOBA seasons (Sean, 18 Nov 2026: "a table that shows top seasons by xwoba all time"): hist/topxw.js (tools/build_topxw.cjs),
@@ -4140,9 +4144,9 @@
     csw: "Called strikes plus whiffs per pitch: the one number that folds putting it where they won't swing together with making them miss.",
     zone: "Pitches in the strike zone, per pitch.",
     kbb: "Strikeout rate minus walk rate — the cleanest single read on a pitcher.",
-    era: "Earned runs per nine innings, from official game logs.",
-    fip: "Fielding-independent pitching: strikeouts, walks, hit batters and home runs only, scaled to look like an ERA.",
-    siera: "Skill-interactive ERA: FIP's inputs plus how he uses the ground, shifted so the league averages its real ERA.",
+    era: "ERA+: his earned runs per nine against his season's league ERA. 100 is average, each point 1% better. Not park adjusted.",
+    fip: "FIP+ (100 is the league average, higher better). Fielding-independent pitching: strikeouts, walks, hit batters and home runs only, scaled to look like an ERA.",
+    siera: "SIERA+ (100 is the league average, higher better). Skill-interactive ERA: FIP's inputs plus how he uses the ground, shifted so the league averages its real ERA.",
     nera: "nERA+, luck-neutral ERA against the league: what his own pitching is worth, with luck, defense and the order of the hits left out; 100 is average, each point 1% better, higher is better. It is worked out as an ERA first. It starts at the league's ERA and moves with how far he sits from the league on strikeouts, walks and hit batters, on how many ground balls, fly balls, line drives and popups he allowed and how hard each kind was hit, and on strikes thrown and contact in the zone. A small sample is pulled toward the league's average starter or reliever, and a part of a season (a month, a split) toward his whole season.",
     uera: "Underlying ERA: what his whiff, strike and batted-ball rates say his ERA should be. Strikeouts come in at the rate his Whiff%, Strike%, Swing%, Z-Contact%, Chase% and Zone% have historically come with, walks at the rate his Strike%, Zone%, Chase%, Swing%, Z-Contact% and Whiff% have historically come with, his ground-ball and popup shares stand, and the air balls that are left are split into line drives and fly balls at the league's rate — then every ball in play is worth the league's average for its type.",
     uk: "uK%: the strikeout rate his process implies — what pitchers with his Whiff%, Strike%, Swing%, Z-Contact%, Chase% and Zone% (each against the league's) have historically struck out. Whiff% and Strike% carry it, about +0.9 K% a point each; more swings mean fewer strikeouts (−0.5 a point).",
@@ -4232,7 +4236,7 @@
     H: [["xwoba", "xwOBA"], ["woba", "wOBA"], ["ba", "AVG"], ["slg", "SLG"], ["iso", "ISO"], ["dxslg", "xSLG"], ["xiso", "xISO"], ["dxba", "xBA"], ["k", "K%"], ["xk", "xK%"], ["bb", "BB%"], ["babip", "BABIP"], ["xbabip", "xBABIP"], ["bluck", "BABIP luck"],
         ["xhrfb", "xHR/FB"], ["fbq", "FB Power"], ["ev", "Avg EV"], ["ev90", "EV90"], ["maxev", "Max EV"], ["evfb", "EV on FB"], ["evld", "EV on LD"], ["evgb", "EV on GB"], ["brl", "Barrel%"], ["brfb", "Barrel% on FB"], ["hh", "Hard-Hit%"], ["ss", "Sweet-Spot%"], ["bs", "Bat speed"],
         ["whf", "Whiff%"], ["osw", "O-Swing% (chase)"], ["zsw", "Z-Swing%"], ["zmo", "(Z\u2212O) Swing%"], ["zcon", "Z-Contact%"], ["ocon", "O-Contact%"], ["gb", "GB%"], ["ld", "LD%"], ["fb", "FB%"], ["pu", "Popup%"], ["pullfb", "Pull FB%"], ["mixiso", "Mix xISO"], ["spd", "Sprint speed"]],
-    P: [["nera", "nERA+"], ["xnera", "xnERA+"], ["siera", "SIERA"], ["fip", "FIP"], ["era", "ERA"], ["zco", "Z-O"], ["rawsk", "Raw Skill"], ["k", "K%"], ["xkf", "xK%"], ["bb", "BB%"], ["xbbf", "xBB%"], ["kbb", "K-BB%"], ["xkbb", "x(K-BB)%"], ["whf", "Whiff%"], ["nwhf", "xWhiff%"],
+    P: [["nera", "nERA+"], ["xnera", "xnERA+"], ["siera", "SIERA+"], ["fip", "FIP+"], ["era", "ERA+"], ["zco", "Z-O"], ["rawsk", "Raw Skill"], ["k", "K%"], ["xkf", "xK%"], ["bb", "BB%"], ["xbbf", "xBB%"], ["kbb", "K-BB%"], ["xkbb", "x(K-BB)%"], ["whf", "Whiff%"], ["nwhf", "xWhiff%"],
         ["strk", "Strike%"], ["fstrk", "1st-pitch Strike%"], ["b3strk", "3-ball Strike%"], ["cstr", "Called Strike%"], ["fpc", "Foul% of contact"], ["csw", "CSW%"], ["swstr", "SwStr%"], ["zone", "Zone%"], ["osw", "O-Swing% (chase)"], ["zcon", "Z-Contact%"],
         ["gb", "GB%"], ["pu", "Popup%"], ["mixiso", "Mix ISO"], ["ngb", "xGB%"], ["npu", "xPU%"], ["ipgs", "IP / start"], ["ppi", "Pitches / IP"], ["ppa", "Pitches / PA"], ["pitch", "Pitching+"], ["pwhf", "Whiff+"], ["pbb", "Batted-ball+"], ["sloc", "Command+"], ["stuff", "Stuff+"],
         ["fbv", "Fastball velo"], ["ext", "Extension"], ["ev", "Avg EV"], ["hh", "Hard-Hit%"], ["brl", "Barrel%"]] };
@@ -5481,11 +5485,11 @@
           return [x3(m.woba), xc, o ? o.G : "–", o ? N(o.PA) : N(pv && pv.ctx && pv.ctx.PA), o ? N(o.HR) : "–", o ? N(o.R) : "–", o ? N(o.RBI) : "–", PCT(m.bb), PCT(m.k), avg != null && slg != null ? x3(slg - avg) : "–", x3(m.babip),
                   x3(avg), x3(obp), x3(slg), obp != null && slg != null ? x3(obp + slg) : "–"]; };
       } else {
-        heads = ["SIERA", "nERA+", "xnERA+", "Z-O", "IP/GS", "P/IP", "P/PA", "G", "GS", "IP", "K%", "BB%", "K-BB%", "PU%", "GB%", "Whiff%", "xBB%"];
+        heads = ["SIERA+", "nERA+", "xnERA+", "Z-O", "IP/GS", "P/IP", "P/PA", "G", "GS", "IP", "K%", "BB%", "K-BB%", "PU%", "GB%", "Whiff%", "xBB%"];
         groups = [["", 4], ["", 3], ["", 3], ["", 5], ["", 2]];
         cellsOf = (r) => { const { pv, st } = viewOf(r), m = (pv && pv.m) || {}, gs = gamesOf(r), o = gs && gs.length ? fSum(gs, "P") : null, xn = st ? st.xnera : null, sg = gs && r.sp.hand === "all" ? gs.filter((x) => x.GS) : [], ips = sg.length ? sg.reduce((a, x) => a + (x.OUTS || 0), 0) / 3 / sg.length : null;
           const zo = m.zcon != null && m.osw != null ? m.zcon - m.osw : null;
-          return [heat(el("td", null, d2(m.siera)), FS.siera, m.siera, true), heat(el("td", null, fp(m.nera)), FS.nera, m.nera), heat(el("td", null, fp(xn)), FS.xnera, xn), zo == null ? "–" : zo.toFixed(1), heat(el("td", null, ips != null ? ips.toFixed(1) : "–"), FS.ipgs, ips), heat(el("td", null, m.ppi == null ? "–" : m.ppi.toFixed(1)), FS.ppi, m.ppi, true), heat(el("td", null, m.ppa == null ? "–" : m.ppa.toFixed(2)), FS.ppa, m.ppa, true),
+          return [heat(el("td", null, fp(m.siera)), FS.siera, m.siera), heat(el("td", null, fp(m.nera)), FS.nera, m.nera), heat(el("td", null, fp(xn)), FS.xnera, xn), zo == null ? "–" : zo.toFixed(1), heat(el("td", null, ips != null ? ips.toFixed(1) : "–"), FS.ipgs, ips), heat(el("td", null, m.ppi == null ? "–" : m.ppi.toFixed(1)), FS.ppi, m.ppi, true), heat(el("td", null, m.ppa == null ? "–" : m.ppa.toFixed(2)), FS.ppa, m.ppa, true),
                   o ? o.G : "–", o ? N(o.GS) : "–", o ? outsIP(o.OUTS) : "–", PCT(m.k), PCT(m.bb), heat(el("td", null, PCT(m.kbb)), FS.kbb, m.kbb), PCT(m.pu), PCT(m.gb), PCT(m.whf), PCT(m.xbbf)]; };
       }
     } else {
@@ -7096,7 +7100,7 @@
     one("Z-Contact%", "zcon", "contact on swings at pitches in the zone");
     step("Sample-size pull", null, null, null, du - dr, `each piece pulled toward ${part ? "his whole season's, by how little of it this part of the season has" : "the league's average starter or reliever, by how little of it he has shown"}: 120 batters of ${part ? "his season" : "average"} added to his strikeouts, 45 to 100 balls in play to his batted balls, 40 to 70 balls to his exit velocities`);
     b.mark("nERA+");
-    const era = m.era != null ? m.era : !winIdx() && !splitActive() && p.m ? p.m.era : null;
+    const era = m.eraE != null ? m.eraE : !winIdx() && !splitActive() && p.m ? p.m.era : null;
     if (era != null) b.band("Luck", ERA2(era - run), era, "his ERA over his nERA: balls in play finding holes or gloves, the order the hits came in, the official scorer. Over a few outings it is mostly the small sample");
     return b.done();
   }
@@ -7571,7 +7575,7 @@
     const n = Object.values(bbl).reduce((s, x) => s + (x[0] || 0), 0);
     const box = el("div", "rollbox uerabox luckbox brbox tbx");
     const hd = el("div", "rollhd");
-    const era = pv.m.era, nera = pv.m.neraE;
+    const era = pv.m.eraE, nera = pv.m.neraE;
     hd.append(el("span", "rollname", nera == null ? "Batted-ball luck" : `nERA+ ${fp(pv.m.nera)}`));
     if (era != null && nera != null) {
       const diff = Math.round(100 * (era - nera)) / 100, sub = el("span", "rollsub");
@@ -7665,12 +7669,12 @@
   // Control, Swing & Miss = K% · Whiff% (fold-out: 2-strike Whiff%, Foul%, Called Strike%); the Stuff side the Pitching+ expected ones
   // Walk Avoidance under Swing & Miss, ahead of Batted Ball (Sean, 5 Oct 2026); left 7 rows, right 6
   // Skills = K-BB% · Mix wOBA, K% back atop Swing & Miss and BB% atop Command (Walk Avoidance renamed) with a line break ("|") after each, no Results (Sean, 6 Oct 2026)
-  const PCT_COLS_P = [[["Process", ["nera", "xnera", "siera", { k: "zco", sub: ["zcon", "osw"] }]], ["Swing & Miss", ["k", "whf", "cstr", "fpc"]]],
+  const PCT_COLS_P = [[["Process", ["nera", "xnera", "era", "siera", { k: "zco", sub: ["zcon", "osw"] }]], ["Swing & Miss", ["k", "whf", "cstr", "fpc"]]],
                       [["Command", ["bb", "strk", "fstrk", "b3strk"]], ["Batted Ball", ["gb", "pu", "mixiso"]], ["Pitch Efficiency", ["ipgs", "ppi", "ppa"]]]];   // the EV-allowed-by-type rows lasted an evening (Sean, 8 Oct 2026); they stay columns   // the Rating's inputs are Skills (Strikeout, Control) and Mix wOBA (5 Oct 2026)
   // the Stuff side (Sean, 6 Oct 2026: "for the swing and miss stuff you use all the expected whiff expected two strike whiff expected called
   // strikes and expected fouls from the pitching+ model, and also use expected batted ball stuff from it too ... an xK% too"): every bar off
   // the Pitching+ models — xK% (Pitching+ xK%), xWhiff%, x2-strike Whiff%, xCalled Strike%, xFoul% of contact, xBB%, xGB% / xPU% / Mix xwOBA
-  const PCT_COLS_PS = [[["Process", ["nera", "xnera", "siera", { k: "zco", sub: ["zcon", "osw"] }]], ["Swing & Miss", ["xks", "nwhf", "ncstr", "nfpc"]]],
+  const PCT_COLS_PS = [[["Process", ["nera", "xnera", "era", "siera", { k: "zco", sub: ["zcon", "osw"] }]], ["Swing & Miss", ["xks", "nwhf", "ncstr", "nfpc"]]],
                        [["Command", ["xbbf", "strk", "fstrk", "b3strk"]], ["Batted Ball", ["ngb", "npu", "nmiso"]], ["Pitch Efficiency", ["ipgs", "ppi", "ppa"]]]];
   const STUFF_LABELS = { nfpc: "xFoul% of contact", xnera: "xnERA+", xbbf: "xBB%", xks: "xK%", xkbbs: "x(K-BB)%", ngb: "xGB%", npu: "xPU%", nmiso: "Mix xISO", xrat: "xRating", nwhf: "xWhiff%", nfoul: "xFoul%", xkws: "xWhiff% − xK%", ns2whf: "x2-strike Whiff%", ncstr: "xCalled Strike%" };
   const stuffSide = () => state.cardSide === "stuff";   // the Raw / Stuff switch is back (Sean, 6 Oct 2026: "add back the raw vs stuff button")
@@ -8365,7 +8369,7 @@
     const full = wholeSeason;   // the band says the season whatever the card's filters
     const m = full(() => V(p).m), X = H ? null : full(() => xnParts(p)), xn = X ? X.xnp : null;
     const groups = H ? [["wOBA", "xwOBA"], ["PA", "AB", "H", "HR"], ["R", "RBI", "SB"], ["BA", "OBP", "SLG", "OPS"]]
-                     : [[stuffSide() ? "xnERA+" : "nERA+", "ERA"], ["W", "L", "G", "GS", "IP"], ["H", "HR", "BB", "K"], ["WHIP", "K%", "BB%", "K-BB%"]];
+                     : [[stuffSide() ? "xnERA+" : "nERA+", "ERA+"], ["W", "L", "G", "GS", "IP"], ["H", "HR", "BB", "K"], ["WHIP", "K%", "BB%", "K-BB%"]];
     const narrow = H ? new Set(["AB", "H", "R", "RBI", "SB"]) : new Set(["W", "L", "G", "GS", "H", "HR", "BB", "K", "WHIP"]);   // off a phone's line
     const keys = groups.flat();
     box.style.setProperty("--n", keys.length);
@@ -8379,7 +8383,7 @@
     const season = H
       ? { wOBA: fw(m.woba), xwOBA: fw(m.xwd != null ? m.xwd : untracked() ? null : m.xwoba_dir), _xw: m.xwd != null ? m.xwd : untracked() ? null : m.xwoba_dir, PA: r ? r[3] : V(p).pa, AB: r ? r[4] : "–", H: r ? r[6] : "–", HR: r ? r[9] : "–", R: r ? r[5] : "–", RBI: r ? r[10] : "–", SB: r ? r[11] : "–",
           BA: r ? f3(r[14]) : f3(m.ba), OBP: r ? f3(r[15]) : "–", SLG: r ? f3(r[16]) : f3(m.slg), OPS: r ? f3(r[17]) : "–" }
-      : { "nERA+": fp(m.nera), "xnERA+": fp(xn), ERA: r ? f2(r[4]) : f2(m.era), W: r ? r[2] : "–", L: r ? r[3] : "–", G: r ? r[5] : (p.ctx || {}).G, GS: r ? r[6] : (p.ctx || {}).GS,
+      : { "nERA+": fp(m.nera), "xnERA+": fp(xn), "ERA+": r ? fp(plusE(r[4] === "" || r[4] == null ? null : +r[4], lgEraOf(DS.season))) : fp(m.era), W: r ? r[2] : "–", L: r ? r[3] : "–", G: r ? r[5] : (p.ctx || {}).G, GS: r ? r[6] : (p.ctx || {}).GS,
           IP: r ? r[8] : fmtIP(V(p).ip), H: r ? r[9] : "–", HR: r ? r[10] : "–", BB: r ? r[11] : "–", K: r ? r[12] : "–", WHIP: r ? f2(r[13]) : "–",
           "K%": r && r[16] ? pctOf(r[12], r[16]) : f1(m.k), "BB%": r && r[16] ? pctOf(r[11], r[16]) : f1(m.bb), "K-BB%": r && r[16] ? pctOf(r[12] - r[11], r[16]) : f1(m.k != null && m.bb != null ? m.k - m.bb : null) };
     // the career: the record's own line, its wOBA / xwOBA (or K% / BB%) weighted over the seasons
@@ -8393,7 +8397,8 @@
         let k = 0, bb = 0, bf = 0; const w = { nera: [0, 0], xnera: [0, 0] };   /* nERA / xnERA by batters faced over the seasons that have one, the season table's totals row (22 Dec 2026: a dash until then) */
         for (const x of careerRows(p)) { if (x[16]) { k += +x[12] || 0; bb += +x[11] || 0; bf += +x[16] || 0; const q = sbxReadyFor(p.id) ? sbpOf(p.id, +x[0]) : null; if (q) for (const c in w) if (q[c] != null) { w[c][0] += q[c] * +x[16]; w[c][1] += +x[16]; } } }
         const cn = (c) => (w[c][1] ? fp(w[c][0] / w[c][1]) : "–");
-        career = { "nERA+": cn("nera"), "xnERA+": cn("xnera"), ERA: f2(car[2]), W: car[0], L: car[1], G: car[3], GS: car[4], IP: car[6], H: car[7], HR: car[8], BB: car[9], K: car[10], WHIP: f2(car[11]), "K%": pctOf(k, bf), "BB%": pctOf(bb, bf), "K-BB%": pctOf(k - bb, bf) };
+        const eraCar = () => { let n = 0, d = 0; for (const x of careerRows(p)) { const v = x[4] === "" || x[4] == null ? null : plusE(+x[4], lgEraOf(x[0])), ww = +x[16] || 0; if (v != null && ww) { n += v * ww; d += ww; } } return d ? fp(n / d) : "–"; };
+        career = { "nERA+": cn("nera"), "xnERA+": cn("xnera"), "ERA+": eraCar(), W: car[0], L: car[1], G: car[3], GS: car[4], IP: car[6], H: car[7], HR: car[8], BB: car[9], K: car[10], WHIP: f2(car[11]), "K%": pctOf(k, bf), "BB%": pctOf(bb, bf), "K-BB%": pctOf(k - bb, bf) };
       }
     }
     // the first pair heat-mapped as the Mix tab's Lg wOBA chips (Sean, 8 Oct 2026: "heat map these two like this"): wOBA / xwOBA (a pitcher's
@@ -8760,7 +8765,7 @@
   // a pitcher's season numbers from the file's pp as {nera, siera, pu, strk, fstrk, b3strk}, or null
   function sbpOf(id, y) {
     const B = sbxSrc(id), a = B && B.pp && B.pp[String(id)] && B.pp[String(id)][String(y)];
-    if (!a) return null; const o = {}; B.pkeys.forEach((k, i) => { o[k] = a[i]; }); const g = window.DRAFT_XNGAP && window.DRAFT_XNGAP[id] && window.DRAFT_XNGAP[id][y]; o.xnera = g && o.nera != null && g[0] != null ? o.nera - g[0] : null; const lg = lgEraOf(y); o.xnera = plusE(o.xnera, lg); o.nera = plusE(o.nera, lg); o.xbb = g && g[2] != null ? g[2] : null; return o;
+    if (!a) return null; const o = {}; B.pkeys.forEach((k, i) => { o[k] = a[i]; }); const g = window.DRAFT_XNGAP && window.DRAFT_XNGAP[id] && window.DRAFT_XNGAP[id][y]; o.xnera = g && o.nera != null && g[0] != null ? o.nera - g[0] : null; const lg = lgEraOf(y); o.xnera = plusE(o.xnera, lg); o.siera = plusE(o.siera, lg); o.nera = plusE(o.nera, lg); o.xbb = g && g[2] != null ? g[2] : null; return o;
   }
   // a sum of lines' numbers: rates weighted by BBE (or PA), Max EV the max; blank when a piece with plate appearances has none (a traded
   // season's clubs have no Statcast lines of their own)
@@ -8885,11 +8890,12 @@
     bWAR: "Baseball-Reference's wins above replacement — batting, fielding and, for a two-way player, pitching", Sprint: "Statcast sprint speed, feet per second (2015 on)",
     CS: "Caught stealing: his steal attempts in the season's Statcast file less his official steals (2015 on)", "SB%": "Stolen bases per attempt",
     BsR: "FanGraphs' baserunning runs above average: steals, caught stealing and taking extra bases",
+    "ERA+": "His ERA against his season's league (100 average, higher better). Not park adjusted", "SIERA+": "SIERA against his season's league (100 average, higher better): strikeouts, walks and ground balls",
     "nERA+": "Against the league (100 average, higher better). Luck-neutral ERA: what his strikeouts, walks, strikes and batted balls (how many of each kind, how hard they were hit) are worth", SIERA: "Skill-interactive ERA", "PU%": "Popups per batted ball",
     "xBB%": "The walk rate his Strike%, first-pitch and three-ball strike rates imply", "K-BB%": "Strikeouts less walks, per batter faced" };
   // a pitcher's table (Sean, 9 Oct 2026: "ERA, FIP, nERA, and SIERA then a line break / Then G, GS, IP, line break / Then k%, bb%, popup%, gb% then a
   // line break / Then whiff% and xBB% and then a line break and the position one at the end"); nERA / SIERA / PU% / xBB% come from career-bb.js's pp
-  const SB_P = ["SIERA", "nERA+", "xnERA+", "Z-O", "IP/GS", "P/IP", "P/PA", "G", "GS", "IP", "K%", "BB%", "K-BB%", "PU%", "GB%", "Whiff%", "xBB%", "fWAR", "bWAR"];   // + his pitching WAR before Pos (Sean, 14 Oct 2026)   // K-BB% after BB%, heat-mapped; FIP gone, nERA and SIERA kept (Sean, 9 Oct 2026)
+  const SB_P = ["ERA+", "SIERA+", "nERA+", "xnERA+", "Z-O", "IP/GS", "P/IP", "P/PA", "G", "GS", "IP", "K%", "BB%", "K-BB%", "PU%", "GB%", "Whiff%", "xBB%", "fWAR", "bWAR"];   // + his pitching WAR before Pos (Sean, 14 Oct 2026)   // K-BB% after BB%, heat-mapped; FIP gone, nERA and SIERA kept (Sean, 9 Oct 2026)
   const SB_BEST_LO = { H: new Set(["K%"]), P: new Set(["ERA", "FIP", "WHIP", "BB%"]) };
   // a line's value for a column: the record's counts, the rates recomputed for a sum, our numbers from its adv
   // a hitter's wOBA: ours where the season is built (2015 on), FanGraphs' before it
@@ -8923,7 +8929,7 @@
     }
     if (k === "FIP") return a.fip; if (k === "Whiff%") return a.whf; if (k === "Strike%") return a.strk; if (k === "GB%") return a.gb;
     const bp = l.bp || {};
-    if (k === "nERA+") return bp.nera ?? null; if (k === "SIERA") return bp.siera ?? null; if (k === "xnERA+") return bp.xnera ?? null; if (k === "Stuff SIERA") return stuffSiera(bp); if (k === "Z-O") return bp.zcon != null && bp.osw != null ? bp.zcon - bp.osw : null; if (k === "PU%") return bp.pu ?? null; if (k === "IP/GS") return bp.ipgs ?? null; if (k === "P/IP") return bp.ppi ?? null; if (k === "P/PA") return bp.ppa ?? null;
+    if (k === "ERA+") { if (l.mlb === false || (l.level && !l.mlb)) return null; const lg = lgEraOf(l.season); return lg ? (c.ERA == null || c.ERA === "" ? null : plusE(+c.ERA, lg)) : bp.era ?? null; }   /* a totals row: its seasons' ERA+ by batters faced */ if (k === "nERA+") return bp.nera ?? null; if (k === "SIERA+") return bp.siera ?? null; if (k === "xnERA+") return bp.xnera ?? null; if (k === "Stuff SIERA") return stuffSiera(bp); if (k === "Z-O") return bp.zcon != null && bp.osw != null ? bp.zcon - bp.osw : null; if (k === "PU%") return bp.pu ?? null; if (k === "IP/GS") return bp.ipgs ?? null; if (k === "P/IP") return bp.ppi ?? null; if (k === "P/PA") return bp.ppa ?? null;
     if (k === "xBB%") return bp.xbb ?? null;
     const r = l.rc || c;   // rates from the unscaled line — the 162-game average scales K and BB but not BF (it had read Skenes's K% as 10.0%)
     if (k === "K%") return r.BF ? 100 * r.K / r.BF : null; if (k === "BB%") return r.BF ? 100 * r.BB / r.BF : null; if (k === "K-BB%") return r.BF ? 100 * (r.K - r.BB) / r.BF : null;
@@ -8934,7 +8940,7 @@
   // rates carry their % sign in this table (Sean, 8 Oct 2026: "for walk and k percentages can you add in the % in the tables")
   const sbFmt = (k, v) => (v == null || v === "" || (typeof v === "number" && isNaN(v)) ? "–" : k === "Mix xISO" ? fmtX(+v) : k === "BBE" ? String(Math.round(+v))
     : ["Avg EV", "EV90", "Max EV", "FB EV", "LD EV", "GB EV", "Bat Speed", "Z-O", "P/IP", "IP/GS"].includes(k) ? (+v).toFixed(1) : k === "P/PA" ? (+v).toFixed(2) : ["AVG", "OBP", "SLG", "OPS", "wOBA", "xwOBA", "ISO", "BABIP"].includes(k) ? fmtX(+v)
-    : ["nERA+", "xnERA+"].includes(k) ? fp(v) : ["ERA", "FIP", "WHIP", "SIERA", "Stuff SIERA"].includes(k) ? (+v).toFixed(2) : k === "wRC+" ? String(Math.round(+v)) : ["fWAR", "bWAR", "BsR"].includes(k) ? sbRuns(+v) : k === "Sprint" ? (+v).toFixed(1)
+    : ["ERA+", "nERA+", "xnERA+", "SIERA+"].includes(k) ? fp(v) : ["ERA", "FIP", "WHIP", "Stuff SIERA"].includes(k) ? (+v).toFixed(2) : k === "wRC+" ? String(Math.round(+v)) : ["fWAR", "bWAR", "BsR"].includes(k) ? sbRuns(+v) : k === "Sprint" ? (+v).toFixed(1)
     : /%$|\/FB$/.test(k) ? (+v).toFixed(1) + "%" : k === "IP" ? String(v) : String(v));
   // a sum of lines: counts added, the rates recomputed, our numbers weighted by PA / BF (GB% too, which combineLines leaves out)
   function sbCombine(H, lines) {
@@ -8999,12 +9005,13 @@
     { const G = lgOf(y); if (G && G.sbp) return G.sbp; }
     const ck = y + ":" + sbxReady();
     if (SB_POOLS_P.has(ck)) return SB_POOLS_P.get(ck);
-    const out = { "K-BB%": [], "nERA+": [], "xnERA+": [], SIERA: [], "Z-O": [], "IP/GS": [], "P/IP": [], "P/PA": [], "Stuff SIERA": [] }, C = window.DRAFT_CAREER || {}, b = 2 + RAW_P.length, iK = 2 + RAW_P.indexOf("K"), iB = 2 + RAW_P.indexOf("BB"), iIP = 2 + RAW_P.indexOf("IP");
+    const out = { "K-BB%": [], "nERA+": [], "xnERA+": [], "ERA+": [], "SIERA+": [], "Z-O": [], "IP/GS": [], "P/IP": [], "P/PA": [], "Stuff SIERA": [] }, C = window.DRAFT_CAREER || {}, b = 2 + RAW_P.length, iK = 2 + RAW_P.indexOf("K"), iB = 2 + RAW_P.indexOf("BB"), iIP = 2 + RAW_P.indexOf("IP");
     for (const id in C) for (const r of C[id].P || []) {
       if (y ? r[0] !== y : r[0] < 2015) continue;
       if (ipNum(r[iIP]) < teamGames(r[0])) continue;
+      { const e = r[4] === "" || r[4] == null ? null : plusE(+r[4], lgEraOf(r[0])); if (e != null) out["ERA+"].push(e); }
       const bf = +r[b + 1] || 0; if (bf) out["K-BB%"].push(100 * ((+r[iK] || 0) - (+r[iB] || 0)) / bf);
-      const q = sbpOf(id, r[0]); if (q && q.nera != null) out["nERA+"].push(q.nera); if (q && q.xnera != null) out["xnERA+"].push(q.xnera); if (q && q.siera != null) out.SIERA.push(-q.siera);
+      const q = sbpOf(id, r[0]); if (q && q.nera != null) out["nERA+"].push(q.nera); if (q && q.xnera != null) out["xnERA+"].push(q.xnera); if (q && q.siera != null) out["SIERA+"].push(q.siera);
       if (q && q.zcon != null && q.osw != null) out["Z-O"].push(-(q.zcon - q.osw));
       if (q && q.ipgs != null) out["IP/GS"].push(q.ipgs);
       if (q && q.ppi != null) out["P/IP"].push(-q.ppi); if (q && q.ppa != null) out["P/PA"].push(-q.ppa);
@@ -9013,7 +9020,7 @@
     for (const k in out) out[k].sort((a, b) => a - b);
     if (careerReady()) SB_POOLS_P.set(ck, out); return out;
   }
-  const SB_HEAT_P = new Set(["K-BB%", "nERA+", "xnERA+", "SIERA", "Z-O", "IP/GS", "P/IP", "P/PA", "Stuff SIERA"]), SB_LO_P = new Set(["SIERA", "Z-O", "P/IP", "P/PA", "Stuff SIERA"]);
+  const SB_HEAT_P = new Set(["K-BB%", "ERA+", "nERA+", "xnERA+", "SIERA+", "Z-O", "IP/GS", "P/IP", "P/PA", "Stuff SIERA"]), SB_LO_P = new Set(["Z-O", "P/IP", "P/PA", "Stuff SIERA"]);
   // League leaders, Baseball-Reference's way (Sean, 8 Oct 2026: "the bold indicates the player led the league and italics indicates they led the
   // MLB"): for a season, every column's best value in the AL, the NL and MLB from every player's line in hist/career.js — the file holds every
   // MLB player since 2015 with his whole career, so a season before 2015 is missing whoever had retired and isn't marked. Counts lead by the
@@ -9246,8 +9253,9 @@
     const bxOn = H && !post && !sx;
     if (sx || (bxOn && sbxReadyFor(p.id))) for (const l of mlb) l.bx = sbxOf(p.id, l.season);
     if (!H && !post && sbxReadyFor(p.id)) for (const l of mlb) l.bp = sbpOf(p.id, l.season);   // a pitcher's nERA / SIERA / PU% / xBB%
+    if (!H) for (const l of mlb) { const e = l.c.ERA === "" || l.c.ERA == null ? null : plusE(+l.c.ERA, lgEraOf(l.season)); if (e != null) l.bp = Object.assign({}, l.bp, { era: e }); }
     if (!post) for (const l of mlb) ensureLg(l.season);   // each season's heat pools and league leaders (hist/lg/<season>.js), filled in as they land
-    const cols = sx ? SBX_COLS[view] : post ? (H ? SB_H.filter((k) => !["wOBA", "xwOBA", ...SB_FG].includes(k)) : SB_P.filter((k) => !["FIP", "nERA+", "xnERA+", "SIERA", "Stuff SIERA", "PU%", "GB%", "Whiff%", "xBB%", "fWAR", "bWAR"].includes(k))) : (H ? SB_H : SB_P), b = bio(p.id);
+    const cols = sx ? SBX_COLS[view] : post ? (H ? SB_H.filter((k) => !["wOBA", "xwOBA", ...SB_FG].includes(k)) : SB_P.filter((k) => !["FIP", "nERA+", "xnERA+", "SIERA+", "Stuff SIERA", "PU%", "GB%", "Whiff%", "xBB%", "fWAR", "bWAR"].includes(k))) : (H ? SB_H : SB_P), b = bio(p.id);
     // the group rules: a column whose next column starts a group ends one (FanGraphs' heavier lines)
     const allCols = [...cols, "Pos"], brk = new Set(sx ? SBX_BRK[view] : SB_BRK[p.type] || []); if (post && H) brk.add("ISO");   /* no HR/FB in October: ISO starts their group */
     const gEnd = new Set(allCols.filter((k, i) => i + 1 < allCols.length && brk.has(allCols[i + 1])));
@@ -9267,7 +9275,7 @@
     if (!post) ensureScript("hist/awards.js", () => !!window.DRAFT_VOTES);   // vote finishes; the column shows MLB's winners until it lands
     for (const h of ["Season", "Age", ...(lev ? ["Lev", "Team"] : ["Team"]), ...cols, "Pos", ...(post ? [] : ["Awards"])]) {
       const th = el("th", ["Season", "Team", "Lev", "Pos", "Awards"].includes(h) ? "l" : null, H && (h === "wOBA" || h === "xwOBA") ? wsLab(h) : h); if (h === "Awards") { th.classList.add("awd"); th.title = "Season awards from MLB's record, with MVP / Cy Young / Rookie of the Year vote finishes (MVP-8 = 8th in the voting; bold = won): MVP, Cy Young (CYA), Rookie of the Year, All-Star (AS), Gold / Platinum Glove (GG / PG), Silver Slugger (SS), Hank Aaron (HA), Reliever of the Year (REL), Comeback Player (CPOY), All-MLB first / second team (MLB1 / MLB2), World Series / LCS MVP, Roberto Clemente (RC)"; } if (h === "Season") th.classList.add("f1"); if (h === "Age") th.classList.add("f2"); if (h === (lev ? "Lev" : "Team")) th.classList.add("f3");
-      if (gEnd.has(h)) th.classList.add("ge"); if ((H || ["nERA+", "xnERA+", "SIERA", "PU%", "xBB%"].includes(h)) && (SB_TIP[h] || SBX_TIP[h])) th.title = SB_TIP[h] || SBX_TIP[h];
+      if (gEnd.has(h)) th.classList.add("ge"); if ((H || ["ERA+", "nERA+", "xnERA+", "SIERA+", "PU%", "xBB%"].includes(h)) && (SB_TIP[h] || SBX_TIP[h])) th.title = SB_TIP[h] || SBX_TIP[h];
       tr.append(th);
     }
     thead.append(tr); table.append(thead);
@@ -9357,7 +9365,7 @@
         if (own) { l.c = { G: gOk ? oc.G : null, GS: gOk ? oc.GS : null, IP: fmtIP(ip), adv: { fip: m.fip, whf: m.whf, strk: m.strk, gb: m.gb } }; l.own = { "K%": m.k, "BB%": m.bb, "K-BB%": m.kbb }; }
         else l.c = { W: o2.W, L: o2.L, ERA: o2.OUTS ? 27 * o2.ER / o2.OUTS : null, G: o2.G, GS: o2.GS, IP: fmtIP(ip), H: o2.H, HR: o2.HR, BB: o2.BB, K: o2.K, BF: o2.BF, WHIP: ip ? (o2.H + o2.BB) / ip : null,
           adv: { fip: m.fip, whf: m.whf, strk: m.strk, gb: m.gb } };
-        const X = xnParts(p); l.bp = { nera: m.nera, xnera: X ? X.xnp : null, siera: m.siera, pu: m.pu, xbb: m.xbbf, zcon: m.zcon, osw: m.osw, ipgs: own ? m.ipgs ?? null : ipStart(o2), ppi: m.ppi, ppa: m.ppa };
+        const X = xnParts(p); l.bp = { era: m.era, nera: m.nera, xnera: X ? X.xnp : null, siera: m.siera, pu: m.pu, xbb: m.xbbf, zcon: m.zcon, osw: m.osw, ipgs: own ? m.ipgs ?? null : ipStart(o2), ppi: m.ppi, ppa: m.ppa };
       }
       const trr = row([lead, null, ""], l, "insplit");
       // the In Split xwOBA / nERA filled by its percentile in that window (Sean, 13 Oct 2026: "heat mapped by the split time frame"): the card's

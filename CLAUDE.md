@@ -1146,6 +1146,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   averages his seasons' plus numbers by batters faced. The two build-ups still count in runs and say where they end. `hist/topxw.js`, `home.js` and `lg/` rebuilt.
   Earlier entries' "nERA" / "xnERA" are these.
 
+* **ERA+, FIP+ and SIERA+ too (Sean, 26 Dec 2026: "lets make all pitching stats be era adjusted too")**: the same formula and the same arrangement as nERA+ (`V()` keeps
+  `eraE` / `fipE` / `sieraE`); ERA+ sits ahead of SIERA+ in the pitcher's bars and season table. Older seasons' league ERA is `OLD_ERA` in `app.js` (MLB's totals,
+  1980-2014). No park adjustment, so it isn't Baseball-Reference's ERA+. Left in runs: projections (no league yet), outing logs, the build-ups; rates (K%, BB% …) are as
+  they were. Minor-league season rows show no ERA+.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
