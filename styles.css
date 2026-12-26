@@ -5002,7 +5002,12 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .svpct .svchev path { fill: none !important; stroke: var(--ink) !important; stroke-width: 2px !important; }
   .svpct .svchev { cursor: pointer !important; }
   .svpct .svlbl.svsub { fill: var(--ink) !important; font-style: normal !important; font-size: 12px !important; }
-  /* the batted-ball table under the Mix bars (26 Dec 2026) */
-  .svband { fill: var(--rowband) !important; }
-  .svpct .svlbl.svavg { font-size: 11px !important; font-weight: 400 !important; fill: var(--muted) !important; }
+  /* the batted-ball table under the Mix bars (26 Dec 2026): a table like the page's others, as wide as the section's rule */
+  #xboard#xboard .tbx.pcttbx, #modal#modal .tbx.pcttbx { margin: 2px 20px 8px !important; }
+  .pcttbx table.sbt.brt { width: 100% !important; min-width: 0 !important; }
+  .pcttbx table.sbt.brt :is(th, td) { padding-left: 4px !important; padding-right: 4px !important; }
+  .pcttbx table.sbt.brt td.his { font-weight: 700 !important; }
+  .pcttbx table.sbt.brt td.lgv { color: var(--muted) !important; }
+  .pcttbx table.sbt.brt td.pb { padding: 1px 0 !important; text-align: center !important; }
+  .pcttbx td.pb svg { display: block !important; margin: 0 auto !important; }
 }
