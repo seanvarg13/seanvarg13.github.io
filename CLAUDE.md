@@ -1103,6 +1103,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   its percentile from the other end: under Mix xBABIP more grounders are good. Among the 267 hitters with 300+ PA in 2026, GB% goes with BABIP at
   r +.31 and FB% at −.26. The MLB column went with the table. `pctTables` is gone.
 
+* **His header takes turns (Sean, 26 Dec 2026)**: UNC Main: light blue one day, navy the next (white letters edged in light blue), by the date on his device;
+  26 Dec is a blue day. `data-navyday` on `<html>`, set in `render()`; the last block of `styles.css`.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
