@@ -60,13 +60,13 @@ def dates(year, sport=1):
     return {"spring": a, "start": b, "end": c, "last": d}
 
 
-def games(start, end, sport=1, types="R"):
-    """{gamePk: (its day, the day it was finished)} for the games of these types final from start to end (inclusive), from MLB's schedule. A suspended
+def games(start, end, sport=1, types="R", league=None):
+    """{gamePk: (its day, the day it was finished)} for the games of these types final from start to end (inclusive), from MLB's schedule (one league of it, by MLB's number). A suspended
     game is on the schedule twice, the day it began and the day it was finished. It's one game, and its day is the first: MLB's logs and Savant file
     every pitch of it there. Until 25 Dec 2026 each reader of the schedule counted such a game as two"""
     if start > end:
         return {}
-    js = get(f"/schedule?sportId={sport}&gameType={types}&startDate={start}&endDate={end}")
+    js = get(f"/schedule?sportId={sport}{f'&leagueId={league}' if league else ''}&gameType={types}&startDate={start}&endDate={end}")
     kinds, out = set(types.split(",")), {}
     for d in js.get("dates", []):
         for g in d.get("games", []):

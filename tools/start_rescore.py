@@ -7,7 +7,7 @@ For the two retrain workflows: the minor-league seasons the pitch models grade a
 limit. A run a workflow starts belongs to GitHub's own bot, and nobody is written to when one of those fails. The job that waits here belongs to Sean, so he is.
 
 Daily update runs stand in one line, one going and one waiting, and a newer one throws the waiting one out (the outside timer's, in season). So this starts one when nothing is
-going, and again if it was thrown out all the same, three times in all. Standard library only; repo only."""
+going, and again if it was thrown out all the same, three times in all. One stopped by hand stays stopped. Standard library only; repo only."""
 import json
 import os
 import subprocess
@@ -54,10 +54,20 @@ def start(seasons):
         return None
     for _ in range(20):
         time.sleep(min(EVERY, 15))
-        new = [r["id"] for r in runs() or [] if r["id"] not in had and r["display_title"] == title]
+        new = [r["id"] for r in runs() or [] if r["id"] not in had and r["display_title"][:60] == title[:60]]
         if new:
             return new[0]
     return None
+
+
+def begun(run):
+    """whether a cancelled run had got going: then someone stopped it. One thrown out of the line never had a job"""
+    for _ in range(5):
+        jobs = api(f"repos/{REPO}/actions/runs/{run}/jobs")
+        if jobs is not None:
+            return jobs["total_count"] > 0
+        time.sleep(EVERY)
+    return True
 
 
 def main():
@@ -72,7 +82,7 @@ def main():
         while (now := api(f"repos/{REPO}/actions/runs/{run}")) is None or now["status"] != "completed":
             time.sleep(EVERY)
         say(f"{link}: {now['conclusion']}")
-        if now["conclusion"] != "cancelled":
+        if now["conclusion"] != "cancelled" or begun(run):
             break
     if now["conclusion"] != "success":
         print(f"::error::the minors' rebuild with the new models ended \"{now['conclusion']}\": {link}"); sys.exit(1)

@@ -785,7 +785,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **A file that loads without what was asked for isn't asked for again** (`ensureScript`): a page wanting 2026's `fantasy.js` while the file held 2025 had fetched it 29 times in seven seconds.
   - **`tools/build_xngap.cjs`** makes the season table's xnERA for the season being built, every morning; it had been made by hand.
   - **To rehearse a morning**: a scratch clone whose origin is another scratch clone, `REHEARSE_DAY=2026-03-28 python tools/cloud_daily.py --end 2026-03-28 --steps auto` (Python 3.14 with `versions.json`'s packages, the models in `../model-workspace`). MLB's season lines come back as of today, so the league ERA is wild unless `mlb_people` reads `byDateRange`.
-  - **A player's club in data.js** is his current MLB club in season (his last one when MLB lists a minor-league club or none for him), and after the season's last day the club he finished it with; `hist/moves.js` puts the winter's moves on top. Rebuilt in November, 319 players had read FA, and their saves were missing from Bullpens; 104 more were already on their new clubs.
+  - **A player's club in data.js** is his current MLB club in season (his last one when MLB lists a minor-league club or none for him), and after the season's last day the club whose 40-man roster he was on that day, else the one he last played for; `hist/moves.js` puts the winter's moves on top. Rebuilt in November, 319 players had read FA, and their saves were missing from Bullpens; 104 more were already on their new clubs.
   - Two small ones on the player's page: a pitcher's header has his career nERA (a dash until now; by batters faced, the season table's own), and Bio and the box beside it stay side by side on a 1280-wide window (they had wrapped for want of 18px).
   - And two in the draft room: before a snake draft starts a phone shows the whole countdown ("You pick 5th of 10 · starts in" over the clock; the longer line had pushed it out of its box), with one Start now on a computer. The board says FA for an unsigned free agent.
 
@@ -972,6 +972,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     plate appearances in the lineups files, 2015 on. The 18 stored level-seasons were rebuilt the same day (`rescore`), and `--lines all` is the check on them.
   - **A standing check**: `check_numbers.py` sets everybody's plate appearances and batters faced against MLB's own line, the minors too: one in twenty with four or more too many is a fault, as one day of games
     counted twice makes it. Only too many counts, and only on the days those lines are sure to cover, so lines a week behind can't stop a morning. A finished season has to be within .2% of MLB's total.
+  - **Minor leaguers' own lines come new every run** (`build_career.py`, everyone in this season's files; three minutes more). Until then only the majors' players were asked for again and the rest kept their
+    first morning's line all season, on their cards and in that check: a critic's replay of 2026 had Double-A, High-A and Single-A stop updating in the second week of April, 382 of 404 mornings turned down. Now
+    none of 555 is, at all four levels, nor with one line in twenty missing or MLB down for a morning. When MLB doesn't answer, the line at hand stands (an empty one used to be kept for good), or the site's own
+    where GitHub has dropped the kept ones, and after fifty players in a row without an answer it stops asking: all 5,700 would have held a morning up for two hours.
   - **A bad season costs its own file, nothing else** (found rebuilding those 18: seven weren't built, and the run said "success"). `build_milb.py` and `build_history.py` end in an error when a season fails, and
     `vet()` in `cloud_daily.py` checks each season file as soon as it's built, before the index and the career files read it: with fewer games than the site's copy, a column lost (a grading step that fails
     costs the grades, never the build) or players counted twice, it goes back to the site's copy. The others go out, the run ends failed and GitHub writes to him. In a publish only the files going out can
@@ -986,10 +990,28 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     for `false`, so `inputs.publish != false` is false. The run of 13 November had the same seasons in it, so nothing was lost; next year's would have been. On a schedule, ask `github.event_name` too.
   - **The minors kept the old pitch models**: both retrain workflows rescored the majors alone, so Triple-A and Single-A had October's grades beside the majors' November ones (a Triple-A pitcher's xnERA was .16
     off on average). They're rebuilt with the current models, and a retrain's last job sees to it from now on. It waits for that rebuild and fails with it: a run GitHub's
-    bot starts writes to nobody when it fails.
+    bot starts writes to nobody when it fails. A rebuild pushed out of the queue is started again, one stopped by hand isn't (`tools/start_rescore.py`).
   - **A day that never came**: Savant not answering for a day, or a game that won't download, would leave a hole in a finished season for good. A minors file counts MLB's finished games against its own now
-    (`finals`, as data.js does): a finished season with one missing isn't built, and in season a short day is asked for again the next morning, new games or not. A past majors season with fewer games than the
-    site's copy is turned down by `vet()`. All 35 stored seasons have every game. "Finished" goes by MLB's calendar (`over`), not by a file's age.
+    (`finals`, as data.js does): a finished season with one missing isn't built, and in season a short day is asked for again on the next three mornings, once each, new games or not, and after a level's last
+    day too: only then is the season finished (`over`, five days on, by MLB's calendar and not a file's age). A past majors season with fewer games than the site's copy is turned down by `vet()`. All 35 stored
+    seasons have every game. **Left alone**: a June build that is without an older day of its level goes out all the same. The next morning asks for that day again, and turning the file down could stop the
+    level for good if Savant never had it.
+  - **A kept copy isn't trusted for being old**: a day file from Savant without one of MLB's finished games is asked for again at every build (`NEED` in `build_milb.py`). A blank answer had been kept as "no games",
+    after which a season could never be built again. A blank answer on a day with games is an error now, and a thinner one never replaces a fuller copy. A game counts as there with 95% of its plate appearances:
+    Savant's rows go by pitch speed, so an answer cut short still has some of every game. A copy that can't be read (a run stopped while writing it) is asked for again; it would have stopped its level every
+    morning. Single-A counts Florida's games, all of which Savant has (Daytona's come without tracking), and Triple-A's days have to hold them too, since the two share the files.
+  - **A run that waited in line built from the commit it was started on**, so the second of two queued mornings made the first one's files again, and Winter moves' push was turned down. Both workflows check out
+    main as it is when their turn comes (`ref`).
+
+* **A traded player's club is his last one (25 Dec 2026, found comparing two builds of a season)**: MLB lists the clubs of a man's season by their number, not in the order he played for them, and the builds
+  took the last. Half of those traded during a season carried the club they had left: 73 to 105 a season in the majors since 2015 (31 in 2020), 84 to 130 in Triple-A. The live file had them right until the
+  rebuild of 22 December, which took the season's club for everyone (Nootbaar STL, Seranthony Domínguez CWS): 72 players on the Mock draft, the Leaderboard and Bullpens for three days.
+  - **Now**: `last_clubs()` in `build_data.py` reads the game logs of whoever had several clubs, at every level. In the winter data.js takes the clubs' 40-man rosters of the season's last day first
+    (`end_clubs`: 19 were claimed or traded after their last game), and `hist/moves.js` goes on top.
+  - **Checked** against the pitches of four majors seasons and Triple-A's 2026 (all right; 130 of its 1,875 lines had been wrong) and FanGraphs' 2027 clubs (228 of 228 relievers; 13 had been off). The stored
+    files were corrected the same day, 1,004 lines in the majors, 777 in the minors.
+  - `hist/index.js`, `similar.js`, `topxw.js` and `moves.js` copy the club: rebuild them when a stored one changes, and after a run that began before the change was merged (the minors' rebuild that night put
+    the old clubs back into the first two).
 
 * **2027 draft positions refreshed (25 Dec 2026, the twice-monthly check)**: NFBC (83 drafts), Fantrax, RT Sports and FanGraphs' projections as of that day. Nobody in the top 60 moved more than two spots. **Teruaki Sato is
   171st**, on real drafts at last (NFBC 171, Fantrax 197, RT Sports 133); he'd been 269th on his projection alone. Matt Wallner and Heston Kjerstad left the board: Steamer has them under 30 PA now. Twelve mock auctions

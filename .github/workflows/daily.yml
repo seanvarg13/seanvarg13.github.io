@@ -55,6 +55,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.ref }}          # main as it is now, not as it was when this run was queued: one that waited behind another would build the same morning again
           fetch-depth: 1
 
       - name: Is it 4:45 in New York, and is the cloud switched on?

@@ -218,10 +218,10 @@ def official(key, minors, years):
 
 
 def over(key):
-    """this season ended three days ago or more, so no morning's build will fill a hole in its file. By MLB's calendar, not by the file's age: a level that couldn't be built for
-    a week in June isn't a finished season, and mustn't hold up everybody else's numbers"""
+    """this season ended five days ago or more, so no morning's build will fill a hole in its file (tools/whats_new.py asks for one on four). By MLB's calendar, not by the file's
+    age: a level that couldn't be built for a week in June isn't a finished season, and mustn't hold up everybody else's numbers"""
     lv, y = key.split("-"); today = date.fromisoformat(seasons.yesterday()) + timedelta(days=1)
-    return int(y) < today.year or seasons.dates(int(y), SPORT[lv])["end"] <= str(today - timedelta(days=3))
+    return int(y) < today.year or seasons.dates(int(y), SPORT[lv])["end"] <= str(today - timedelta(days=5))
 
 
 def live(D):
