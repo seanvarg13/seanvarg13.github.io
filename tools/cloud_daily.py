@@ -41,7 +41,7 @@ def say(msg):
 # the old copy and published files the new code had changed (4 Oct: data.js with the old card layout; 7-8 Oct: career.js without the
 # positions or FanGraphs' numbers). Now every step first adopts tools/ as main carries it, and a publish re-runs any step of this run
 # whose script (or a script it imports) changed on main after the step ran, before it pushes.
-DEPS = {"build_data.py": ["season.py"], "build_history.py": ["build_data.py", "season.py"], "build_milb.py": ["build_data.py", "build_history.py", "season.py"]}
+DEPS = {"build_data.py": ["season.py"], "build_history.py": ["build_data.py", "season.py"], "build_milb.py": ["build_data.py", "build_history.py", "season.py"], "build_similar.py": ["build_career.py", "season.py"]}
 RAN = []                                                 # [[script, args, {script: sha1 of the copy it ran with}, did all of it hold up]] since the last publish
 
 

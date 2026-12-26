@@ -338,6 +338,11 @@ function minorsId() {
         await pg.evaluate(() => { localStorage.removeItem("draft2027.mockdraft"); localStorage.removeItem("draft2027.mocklast"); }); await pg.reload(); });
       await step("settings", async () => { for (const t of ["glossary", "appearance", "key", "how"]) { await hash("#settings/" + t); await count(".stabs .btab", 3); await foot(t); } });
     }
+    // a bar with components opens them in a window from the + before its name (26 Dec 2026): it stays up through a redraw and closes on its ×
+    await step("a bar's components", async () => { await hash("#player/592450"); await count("#xboard svg.svpct text.svfold", 2, 60000);
+      await pg.locator("#xboard svg.svpct text.svfold").first().click(); await count("#barpop svg.svpct g.svrow", 3, 20000);
+      await pg.evaluate(() => window.dispatchEvent(new Event("resize"))); await pg.waitForTimeout(600);
+      await pg.locator("#barpop .barpopx").click(); await until(() => !document.querySelector("#barpop"), null, 5000); });
     await step("hitter page", async () => { await hash("#player/592450"); await count("table.sbt tbody tr", 5, 60000);
       // the year list opened while his files are still landing stays open (22 Dec 2026: every late file's redraw took it down)
       await pg.evaluate(() => [...document.querySelectorAll("#xboard .pgctl *")].filter((x) => /^20\d\d/.test(x.textContent.trim())).pop().click()); await count(".ddmenu", 1); await pg.waitForTimeout(1500);

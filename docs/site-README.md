@@ -122,6 +122,9 @@ Popup% / GB% under Air%) — all recomputed for the active date window (`evs` pe
 (`PITCHER_CARD` / `PITCHER_SUB` for pitchers); everything in either list stays available as a
 table column.
 
+**The player page's bars since 26 Dec 2026**: Results are wOBA, xwOBA, xISO, xBABIP, xK% and xBB% (xISO's and xBABIP's components open in a window from the + before the name), and
+Barrel% is off Batted-Ball Quality. Similar hitters are matched on xISO, xBABIP, xK% and xBB%, equal parts.
+
 **Pitcher cards** are grouped the same way — Whiffs and strikes, Swing & miss (K%, Whiff%, CSW%), Zone & chase
 (BB%, Strike% with Zone% / O-Swing% under it), Results (K-BB%, ERA), **Batted ball** (GB%, Popup%), **Process score**
 (WSGP) and Stuff (fastball velo, extension), with **Expected & contact** folded away below the card: u(K-BB%), uERA, luck-neutral
