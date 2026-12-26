@@ -1132,8 +1132,8 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   (`syncDraftUp`). Settings ▸ Appearance ▸ Sync has **Copy key**. A new saved setting goes in `SYNC_KEYS` unless it belongs to one screen.
 
 * **Home's table boxes: a title row like any row (Sean, 26 Dec 2026, after mockups)**: each title row is 30px over the stripe, its name 13px and centered both ways, "All →" at the
-  right; **no note of the year or minimum** ("just keep the title and all"). UNC: the title row the jersey's blue with white letters edged in navy, the column names navy with
-  white letters edged in light blue (the sorted one stays white). A computer's boxes are a phone's: 365px wide, 30px rows, the phone's columns and four game rows, two
+  right; **no note of the year or minimum** ("just keep the title and all"). UNC: the title row white with navy letters, the column names the jersey's blue with white letters
+  edged in navy (the sorted one stays white). It went live the other way round first (a light blue title row over navy column names) and he had it swapped back. A computer's boxes are a phone's: 365px wide, 30px rows, the phone's columns and four game rows, two
   abreast in the middle; the draft prep box is as wide as the two. The block is at the end of `styles.css` (`.hc.htb`).
 
 ## 9. Things only Sean can do
