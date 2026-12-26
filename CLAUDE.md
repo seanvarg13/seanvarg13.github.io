@@ -1118,6 +1118,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **Mix xwOBA is back as a third Batted-Ball Distribution bar (Sean, 26 Dec 2026)**: under Mix xISO and Mix xBABIP, opening GB%, LD%, FB%, Popup% and Pull FB%. Hitters only, on the card
   (no Leaderboard column); it reads the build's `mixw` / `mixsum`, which had never been removed. The 26 Dec "replace all cases of Mix xwOBA" stands everywhere else.
 
+* **xK% and xBB% open too (Sean, 26 Dec 2026)**: in Expected Stats only (their copies under Contact and Swing Decisions stay plain), each on the inputs of its own fit: xK% = Whiff%,
+  Z-Swing%, O-Swing%, Strike% seen (`XKH`); xBB% = O-/Z-Swing, Z-/O-Contact, Zone% seen, EV90, IBB%, Foul/Contact (`TW_XBB`). A bar reads from the good end for that stat (`flip`).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
