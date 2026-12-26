@@ -1124,6 +1124,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **A computer has no Bio tab (Sean, 26 Dec 2026)**: Bio stands left of Playing time (a pitcher's Workload) on Stats, one row, centered, neither stretched; the tabs lead with
   Stats, Fantasy, Projections. A phone keeps its order (Bio, Projections, Stats … Fantasy).
 
+* **Sync carries everything, the paused draft too (Sean, 26 Dec 2026: "do everything (obviously with the caveat that i want to keep the intentional phone and desktop
+  differences too)")**: added to `SYNC_KEYS`: the preferences (columns, sorts, filters, Table format), the mock draft in progress, colors, fonts, header art,
+  table style, park and wRC+ switches, recent players, Bullpens and Depth charts. **Never synced**: the phone / computer layout (`draft2027.view`) and `DEV_PREFS`
+  (rows per page, the player and tab open, folded rows). A new key a device hasn't synced takes the shared copy; preferences merge setting by setting; a draft moved on
+  both takes the later (`mk.at`); a key missing from the note (an older cached copy wrote it) is never a deletion. A draft paused inside the room is sent from there
+  (`syncDraftUp`). Settings ▸ Appearance ▸ Sync has **Copy key**. A new saved setting goes in `SYNC_KEYS` unless it belongs to one screen.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
