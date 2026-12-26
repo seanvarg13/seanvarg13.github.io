@@ -32,6 +32,8 @@ const END = (strip) => {
     if (low > foot + 4) bad.push(`scrolled to the end, "${who}" sits ${Math.round(low - foot)} px under the ${bars.length ? "bottom bar" : "screen's foot"}`);
     if (x !== first && x.matches(".sbscroll, .brscroll, .pbscroll, .board-scroll, .mklist") && x.clientHeight < 130 && x.scrollHeight > 4 * x.clientHeight) bad.push(`a table's window is ${x.clientHeight} px tall for ${x.scrollHeight} px of rows`); }
   const X = one(".mkhubx, #xboard.xpop .xpopx"); if (X && (R(X).bottom < 4 || R(X).top > innerHeight)) bad.push("the × scrolled away");
+  // what's put away is off the screen (26 Dec 2026: on a computer the draft room had stayed over the page after Pause draft)
+  for (const e of document.querySelectorAll("[hidden]")) if (cs(e).display !== "none") bad.push(`${e.id || e.className || e.tagName} is put away but still on the screen`);
   // a player's page from the top down (22 Dec 2026: in the draft room his 2027 boxes had slid over his tabs, and a gray strip showed under the top bar)
   const xb = one("#xboard"), card = xb && xb.querySelector(":scope > .cardtop"), tabs = xb && xb.querySelector(":scope > .ptabs"), hd = one("header.top");
   if (card && tabs && R(tabs).top < R(card).bottom - 2) bad.push(`his tabs start ${Math.round(R(card).bottom - R(tabs).top)} px up inside his banner`);
@@ -144,6 +146,7 @@ function minorsId() {
       for (;;) { if (await pg.evaluate(fn, arg).catch(() => false)) return;
         if (errs.slice(stepAt).some((e) => e.startsWith("script error"))) throw new Error("gave up waiting after the error");
         if (Date.now() - t0 > ms) throw new Error(`timed out after ${ms / 1000} s: ${String(fn).slice(0, 140)}`); await pg.waitForTimeout(250); } };
+    const press = (sel) => pg.locator(sel).first().click({ timeout: 6000 }).catch(() => { throw new Error(`"${sel}" can't be pressed: it's out of sight or something lies over it`); });   /* a real click where the button stands */
     const count = (sel, n, ms) => until(([s, k]) => document.querySelectorAll(s).length >= k, [sel, n], ms);
     const clickAll = async (sel, end) => { const n = await pg.$$eval(sel, (a) => a.length); for (let i = 0; i < n; i++) { await pg.evaluate(([s, k]) => { const b = document.querySelectorAll(s)[k]; if (b) b.click(); }, [sel, i]); await pg.waitForTimeout(500); if (end) await foot(end + " " + (i + 1)); } return n; };
     // a Similar name in the Leaderboard's popup opens him in the popup, the × still there (Sean, 21 Oct 2026: under a last-N-PA window it drew his
@@ -280,13 +283,16 @@ function minorsId() {
         // the room comes back paused with a Resume, Escape opens the window again and End draft ends it
         await pg.keyboard.press("Escape"); await until(() => !!document.querySelector("#mkroom .mkleave") && /Paused/.test(document.querySelector("#mkclock").textContent));
         await pg.evaluate(() => document.querySelector("#mkroom .mkleave .mkstay").click()); await until(() => !document.querySelector("#mkroom .mkleave") && !/Paused/.test(document.querySelector("#mkclock").textContent));
+        // (26 Dec 2026: pressed as a finger would, not from inside the page. The card with Return to draft had been squeezed to nothing for four days, and .click() went on working)
         await pg.keyboard.press("Escape"); await until(() => !!document.querySelector("#mkroom .mkleave .mkpause"));
-        await pg.evaluate(() => document.querySelector("#mkroom .mkleave .mkpause").click());
-        await until(() => document.querySelector("#mkroom").hidden && /Return to draft/.test(document.querySelector("#pitchboard .mkpagebtns .mkgo")?.textContent || "") && /paused/.test(document.querySelector("#pitchboard .mkcard")?.textContent || ""));
+        await press("#mkroom .mkleave .mkpause");
+        await until(() => document.querySelector("#mkroom").hidden && /Return to draft/.test(document.querySelector("#pitchboard .mkpagebtns .mkgo")?.textContent || "") && /paused/.test(document.querySelector("#pitchboard .mkcard")?.textContent || "")); await foot("a paused draft's page");
+        const seen = await pg.evaluate(() => { document.querySelector("#pitchboard").scrollTop = 0; const box = document.querySelector("#pitchboard .mkcard"), b = box.getBoundingClientRect(), t = document.querySelector("#pitchboard .mkhomeg").getBoundingClientRect(); return [...box.querySelectorAll("h2, p, .btn")].filter((e) => { const r = e.getBoundingClientRect(); return r.height < 5 || r.bottom > b.bottom + 1 || r.bottom > t.top + 1; }).map((e) => e.textContent.slice(0, 24)); });
+        if (seen.length) throw new Error("a paused draft's page hides " + seen.join(", "));
         if (name.startsWith("phone") && await pg.evaluate(() => getComputedStyle(document.querySelector("nav.pbar")).visibility === "hidden")) throw new Error("the site's bottom bar stayed hidden after leaving the room");
         // Return to draft picks the draft back up with the clock running (since 4 Dec 2026, #1049 — it used to come back paused); the top box's own
         // Pause / Resume (6 Dec 2026) stops the clock and starts it again
-        await pg.evaluate(() => document.querySelector("#pitchboard .mkpagebtns .mkgo").click()); await until(() => { const b = document.querySelector("#mkroom .mkpzb"); if (b && /Start now/.test(b.textContent)) b.click(); return !!b; });   /* the minute before the draft: Pause's button is Start now (11 Dec 2026) */
+        await press("#pitchboard .mkpagebtns .mkgo"); await until(() => { const b = document.querySelector("#mkroom .mkpzb"); if (b && /Start now/.test(b.textContent)) b.click(); return !!b; });   /* the minute before the draft: Pause's button is Start now (11 Dec 2026) */
         await until(() => !document.querySelector("#mkroom").hidden && /^Pause$/.test(document.querySelector("#mkroom .mkpzb")?.textContent || "") && !/Paused/.test(document.querySelector("#mkclock").textContent));
         await pg.evaluate(() => document.querySelector("#mkroom .mkpzb").click()); await until(() => /Paused/.test(document.querySelector("#mkclock").textContent) && /Resume/.test(document.querySelector("#mkroom .mkpzb").textContent));
         await pg.evaluate(() => document.querySelector("#mkroom .mkpzb").click()); await until(() => !/Paused/.test(document.querySelector("#mkclock").textContent));
@@ -320,9 +326,7 @@ function minorsId() {
         await pg.evaluate(() => localStorage.removeItem("draft2027.mockhist"));
         await pg.evaluate(() => { localStorage.removeItem("draft2027.mocklast"); const d = JSON.parse(localStorage.getItem("draft2027.mockdraft") || "null"); });
         await pg.evaluate(() => { const x = document.querySelector("#mkroom .mkx"); if (x) x.click(); }); await pg.waitForTimeout(300);
-        await pg.evaluate(() => { localStorage.removeItem("draft2027.mockdraft"); localStorage.removeItem("draft2027.mocklast"); }); await pg.reload(); return;
-        await pg.evaluate(() => document.querySelector("#mkroom .mkleave .btn-quiet").click()); await until(() => document.querySelector("#mkroom").hidden && !!document.querySelector("#pitchboard .mkset .mkgo") && !document.querySelector("#pitchboard .mkcard"), 20000);
-        await pg.evaluate(() => localStorage.removeItem("draft2027.mockdraft")); });
+        await pg.evaluate(() => { localStorage.removeItem("draft2027.mockdraft"); localStorage.removeItem("draft2027.mocklast"); }); await pg.reload(); });
       await step("settings", async () => { for (const t of ["glossary", "appearance", "key", "how"]) { await hash("#settings/" + t); await count(".stabs .btab", 3); await foot(t); } });
     }
     await step("hitter page", async () => { await hash("#player/592450"); await count("table.sbt tbody tr", 5, 60000);

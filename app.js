@@ -10727,7 +10727,7 @@
   function mkDrawHome(box) {
     mkScreen = "home"; mkHview = null;
     box.replaceChildren();
-    const w = el("div", "mkset mkcard"); w.append(el("h2", "mkh", "Mock draft"));
+    const w = el("div", "mkset mkcard mkhomec"); w.append(el("h2", "mkh", "Mock draft"));
     const row = el("div", "mkpagebtns");
     if (mk) {
       const T = mk.set.teams, where = mk.status === "pre" ? "the room opens with a minute on the clock" : mk.set.type === "snake" ? `round ${Math.floor(mk.pick / T) + 1}, pick ${(mk.pick % T) + 1} · ${mk.pick} of ${mkTotal()} picks made` : `${mk.log.length} of ${mkTotal()} sold`;
