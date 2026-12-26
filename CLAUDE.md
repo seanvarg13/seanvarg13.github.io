@@ -1165,6 +1165,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   "xnERA+ Leaders", "xwRC+ Last 100 PA", "nERA+ Last 50 IP" and "Best Single Seasons, by …" for all three; every list shows five. xnERA+ on home is `xnParts(p).xnp`
   (V() doesn't carry it); the best seasons' is `xne` in `hist/topxw.js`, from `hist/xngap.js`. The third pitcher box sits under the second on a computer.
 
+* **Every stat on a player's page is a Leaderboard column (Sean, 26 Dec 2026: "make sure all of the stats on a player card are available to put in the leaders table", Whf+Str first)**:
+  Stats has two new groups. **Season table** (`SEA_H` / `SEA_P`, filled by `seasonFill`): hitters G, PA, HR, R, RBI, HR/FB, ISO, OBP, OPS, FG wRC+, fWAR, bWAR, BBE, Contact%, CS, BsR;
+  pitchers Whf+Str, G, GS, IP, Pitches / start, fWAR, bWAR. Read off the career line by the season table's own `sbVal`, so they agree with the page (checked on seven players).
+  **More from the card**: the bars that had no column (LD / GB EV, xISO, xBB%, Strike% seen, Zone% seen, IBB%, Foul/Contact, Mix xwOBA, Swing%, Pull / Cent / Oppo%; pitchers' xCalled Strike%).
+  `hist/career.js` + `career-bb.js` (about 2 MB on the wire) load only while one of the Season table columns is showing. Under dates or a split the official counting stats and WAR read "–"
+  (PA, ISO, Contact%, a pitcher's G / GS / IP and Whf+Str, against that season's qualified pitchers, still fill). A new card stat needs a column here too.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
