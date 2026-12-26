@@ -1106,6 +1106,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **His header takes turns (Sean, 26 Dec 2026)**: UNC Main: light blue one day, navy the next (white letters edged in light blue), by the date on his device;
   26 Dec is a blue day. `data-navyday` on `<html>`, set in `render()`; the last block of `styles.css`.
 
+* **UNC Alternate is gone, and UNC Main is called UNC (Sean, 26 Dec 2026)**: Settings ▸ Appearance offers UNC and Cowboys. The scheme's key stays `unc-main` (`unc` is the
+  older Carolina blue), and a device that had picked Alternate falls back to the default. Earlier entries' "UNC Main" means UNC; don't bring Alternate back.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

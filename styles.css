@@ -4365,15 +4365,12 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni] { --hpap: #ffffff; --hink: var(--uid); --houl: var(--uo); --hmut: var(--uidm); --hh: var(--uh); --hh2: var(--uh2); --upale: var(--uband); --ui: var(--uid); --nvf: var(--uj); --pp: #ffffff; --hl: #ffffff; --paper: #ffffff !important; }
   :is(:root[data-scheme="cowboys"], .uniopt[data-k="cowboys"]) { --uj: #1f2a44; --jt: #ffffff; --je: #1f2a44; --uid: #1f2a44; --uid2: #414b62; --uidm: #5d6679; --uo: #1f2a44; --uo2: var(--nwi); --ust: #1f2a44; --ustd: var(--nwi); --usm: transparent; --usmw: #ffffff; --uh: #cfd4dd; --uh2: #b4bbc6; --uhov: #f3f4f7; --uband: #e8eff9; --uxl: #1f2a44; --ume: #e9ebf0; --ufew: #5d6679; --nwp: #ffffff; --nwi: #1f2a44; --nwf: var(--nwi); --nwft: var(--nwp); --nv: #1f2a44; --xl: #1f2a44 !important; --outline: #1f2a44 !important; --rowband: #e8eff9 !important; }
   :is(:root[data-scheme="unc-main"], .uniopt[data-k="unc-main"]) { --uj: #6ab6dc; --jt: #ffffff; --je: #17191c; --bt: #ffffff; --be: #13294b; --ba: #13294b; --lf: #13294b; --pn: #4b9cd3; --pe: #13294b; --uid: #13294b; --uid2: #3a4a66; --uidm: #56647d; --uo: #13294b; --uo2: #13294b; --ust: #17191c; --ustd: #17191c; --usm: #6ab6dc; --usmw: #6ab6dc; --uh: #cfdce5; --uh2: #b3c6d2; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #13294b; --ume: #dcf0fa; --ufew: #56647d; --nwp: #ffffff; --nwi: #13294b; --nwf: #6ab6dc; --nwft: #ffffff; --nv: #13294b; --tk: #13294b; --hk: #13294b; --nvl: #13294b; --xl: #13294b !important; --outline: #13294b !important; --rowband: #e9f5fb !important; }
-  :is(:root[data-scheme="unc-alt"], .uniopt[data-k="unc-alt"]) { --uj: #13294b; --jt: #4b9cd3; --je: #ffffff; --bt: #4b9cd3; --be: #ffffff; --ba: #6ab6dc; --lf: #4b9cd3; --pn: #13294b; --pe: #6ab6dc; --po: #4b9cd3; --uid: #2580b4; --uid2: #356f8f; --uidm: #4f7d96; --uo: #6ab6dc; --uo2: #6ab6dc; --ust: #17191c; --ustd: #17191c; --usm: #6ab6dc; --usmw: #6ab6dc; --uh: #cfdce5; --uh2: #b3c6d2; --uhov: #eef7fc; --uband: #e9f5fb; --uxl: #6ab6dc; --ume: #dcf0fa; --ufew: #417fa3; --nwp: #ffffff; --nwi: #2580b4; --nwf: #13294b; --nwft: #4b9cd3; --nv: #2580b4; --tk: #2580b4; --hk: #13294b; --nvl: #6ab6dc; --xl: #6ab6dc !important; --outline: #6ab6dc !important; --rowband: #e9f5fb !important; }
   @media (prefers-color-scheme: dark) {
     :root[data-scheme="cowboys"]:not([data-theme="light"]) { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #2c3853 !important; --paper: #1f2a44 !important; }
     :root[data-scheme="unc-main"]:not([data-theme="light"]) { --nwp: #0f1418; --nwi: #ffffff; --hpap: #182026; --hink: #ffffff; --houl: #4a5e6b; --hmut: #a5b4be; --hh: #33434e; --hh2: #4a5e6b; --ustd: #ffffff; --xl: #3f5260 !important; --outline: #3f5260 !important; --rowband: #212c34 !important; --paper: #182026 !important; }
-    :root[data-scheme="unc-alt"]:not([data-theme="light"]) { --nwp: #0f1418; --nwi: #ffffff; --hpap: #182026; --hink: #ffffff; --houl: #4a5e6b; --hmut: #a5b4be; --hh: #33434e; --hh2: #4a5e6b; --ustd: #ffffff; --xl: #3f5260 !important; --outline: #3f5260 !important; --rowband: #212c34 !important; --paper: #182026 !important; }
   }
   :root[data-scheme="cowboys"][data-theme="dark"] { --nwp: #121a2c; --nwi: #ffffff; --xl: #4a5774 !important; --outline: #4a5774 !important; --rowband: #2c3853 !important; --paper: #1f2a44 !important; }
   :root[data-scheme="unc-main"][data-theme="dark"] { --nwp: #0f1418; --nwi: #ffffff; --hpap: #182026; --hink: #ffffff; --houl: #4a5e6b; --hmut: #a5b4be; --hh: #33434e; --hh2: #4a5e6b; --ustd: #ffffff; --xl: #3f5260 !important; --outline: #3f5260 !important; --rowband: #212c34 !important; --paper: #182026 !important; }
-  :root[data-scheme="unc-alt"][data-theme="dark"] { --nwp: #0f1418; --nwi: #ffffff; --hpap: #182026; --hink: #ffffff; --houl: #4a5e6b; --hmut: #a5b4be; --hh: #33434e; --hh2: #4a5e6b; --ustd: #ffffff; --xl: #3f5260 !important; --outline: #3f5260 !important; --rowband: #212c34 !important; --paper: #182026 !important; }
   :root[data-uni] body, :root[data-uni] main.wrap, :root[data-uni] #hub, :root[data-uni] #xboard, :root[data-uni] #pboard, :root[data-uni] #pitchboard { background: var(--nwp) !important; }
   /* what's picked on navy: white with navy type, the jersey's numbers */
   :root[data-uni] body #colhead button.h[aria-sort], :root[data-uni] body :is(#xboard, #modal) .btabs :is(.btab.on, .btab[aria-selected="true"]) { background: #ffffff !important; color: var(--ui) !important; -webkit-text-fill-color: var(--ui) !important; box-shadow: inset 0 0 0 1px var(--uo) !important; }
@@ -4492,7 +4489,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #pagerbot .pbtn { box-shadow: inset 0 0 0 1px var(--houl) !important; }
   :is(:root[data-uni]:not([data-dk]), :root[data-uni="unc"]) body #pagerbot select { border: 1px solid var(--houl) !important; box-shadow: none !important; }
 }
-/* UNC MAIN AND UNC ALTERNATE (Sean, 22 Dec 2026, a photo of the Carolina blue jersey, white helmet and white pants: "unc main being this exact uniform and unc
+/* UNC (Sean took UNC Alternate off on 26 Dec 2026; its mentions below are history) (Sean, 22 Dec 2026, a photo of the Carolina blue jersey, white helmet and white pants: "unc main being this exact uniform and unc
    alternate being that exact uniform"). On top of the uniforms' shared rules above: the helmet's argyle, and the jersey's numbers on every fill in its color. The two share every rule
    here, and each one's colors are its row of variables above, so a change to Main reaches Alternate by itself. Alternate is Main with navy and light blue trading places (24 Dec 2026, a
    photo of the navy jersey: "make it identical to the main unc color scheme but essentially just swap the role of the navy and light blue", "keep the checker board line stuff
@@ -4531,15 +4528,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* the outline's color between its buttons, not white: the year, the level, a pitcher's Raw / Stuff and Filters (Sean, 23 Dec 2026) */
   :root[data-uni="unc"][data-uni][data-scheme][data-view] body #xboard.xboard .pgbar .pgctl > .pgcell + .pgcell { border-left: 1px solid var(--uo) !important; }
   :root[data-uni="unc"][data-uni][data-scheme][data-view] body :is(.ddlist, .ddmenu, .pop), :root[data-uni="unc"][data-uni][data-scheme][data-view] body .ddlist * { -webkit-text-stroke: 0 !important; }
-  /* ALTERNATE's own few, where trading the two blues isn't enough. The open tab's icon at the bottom is one color with its name */
-  /* on a dark page a thin line in the navy can't be seen: light blue there */
-  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view][data-dk] body :is(.sblink, .simname, #hub .hcl) { text-decoration-color: var(--uo) !important; }
-  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view][data-dk] body :is(:focus-visible, .hdropt.on) { outline-color: var(--uo) !important; }
-  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] body .bpchip.comm { background: var(--uj) !important; }   /* Bullpens' "Open": the fill its letters are drawn for */
-  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) .pbar > a[aria-current], :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view] #mkroom > .mknav > .mknavb[aria-current="page"] { --pe: var(--po); }
-  /* Lineups' and Rotations' tinted cells: navy names and numbers, blue on a pink cell can't be read */
-  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body td.dtd :is(.pbname, .dsub) { color: var(--hk) !important; -webkit-text-fill-color: var(--hk) !important; }
-  :root[data-scheme="unc-alt"][data-uni][data-scheme][data-view]:not([data-dk]) body td.softheat { color: var(--hk) !important; }
   /* Settings ▸ Appearance ▸ Color scheme: each uniform's card is a piece of the site in its own colors, the header's foot, a table head and two rows */
   .unipick { display: grid !important; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)) !important; gap: 12px !important; max-width: 560px !important; }
   .uniopt { display: block !important; padding: 0 0 9px !important; text-align: left !important; background: #ffffff !important; border: 1px solid var(--rail) !important; border-radius: 0 !important; box-shadow: none !important; overflow: hidden !important; font: 700 14px/1.2 var(--display) !important; color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; cursor: pointer !important; }
@@ -4719,7 +4707,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 @layer now {
   :root[data-uni="unc"] { --ls: 0em; --lett: "Barlow Semi Condensed", "Barlow Condensed", "Avenir Next Condensed", "Arial Narrow", sans-serif; }
   :root[data-uni="unc"][data-dk] { --lf: #6ab6dc; }
-  :root[data-scheme="unc-main"] :is(#mkroom, .fanttiles) { --lf: #13294b; }  :root[data-scheme="unc-alt"] :is(#mkroom, .fanttiles) { --lf: #4b9cd3; }   /* both are white on a dark page too */
+  :root[data-scheme="unc-main"] :is(#mkroom, .fanttiles) { --lf: #13294b; }   /* white on a dark page too */
   :root[data-uni="unc"] :is(body, #_#_#_) :is(h2, h3, .rollname, .pbinfohd, .pbfull, .tabfold > summary, .mkbamt > span) { color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; -webkit-text-stroke: 0 !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; }
   :root[data-uni="unc"] :is(body, #_#_#_) .svpct .svsecname { fill: var(--lf) !important; stroke: none !important; font-family: var(--lett) !important; letter-spacing: var(--ls) !important; font-size: 20px !important; }
   /* sizes, a phone's then a computer's */

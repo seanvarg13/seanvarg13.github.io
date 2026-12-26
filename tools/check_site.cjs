@@ -128,7 +128,7 @@ function minorsId() {
   for (const [name, vp] of [["phone", IPHONE], ["desktop", DESK]]) {
     if (process.env.VIEW && process.env.VIEW !== name) continue;   // VIEW=phone or desktop: one size, so the two can run side by side
     const ctx = await browser.newContext(vp);
-    if (process.env.SCHEME) {   // SCHEME=unc-alt or cowboys: the check in that color scheme, UNC Main otherwise
+    if (process.env.SCHEME) {   // SCHEME=cowboys: the check in that color scheme, UNC Main otherwise
       const LS = { "draft2027.scheme": JSON.stringify(process.env.SCHEME) };
       for (const m of fs.readFileSync(path.join(ROOT, "themes.js"), "utf8").matchAll(/getItem\("(draft2027\.\w+1)"\)/g)) LS[m[1]] = "1";   // the one-time moves, or the page goes back to the default
       await ctx.addInitScript((o) => { for (const k in o) if (localStorage.getItem(k) == null) localStorage.setItem(k, o[k]); }, LS);

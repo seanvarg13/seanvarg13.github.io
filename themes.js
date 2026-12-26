@@ -65,7 +65,7 @@ window.DRAFT_THEMES = (function () {
     /* the uniforms: `uni` sets data-uni on <html>, and styles.css's data-uni rules read each one's own colors. White headers (the helmet), the jersey's color on
        table heads and whatever's picked, a white page (the pants) */
     "unc-main": {
-      name: "UNC Main", uni: "unc", blurb: "Carolina blue and white, navy type and thin navy outlines, the helmet's argyle for every double line.",
+      name: "UNC", uni: "unc", blurb: "Carolina blue and white, navy type and thin navy outlines, the helmet's argyle for every double line.",
       light: { "flat-ink": "#13294b", phsep: "#ffffff", accent: "#13294b", "accent-2": "#6ab6dc", ...onDark(), "accent-2-text": "#13294b", pop: "#ffffff", rule: "#13294b", "stripe-line": "transparent", "accent-wash": "rgba(106, 182, 220, 0.14)",
                ink: "#13294b", "ink-2": "#3a4a66", hover: "#eef7fc", page: "#ffffff", surface: "#ffffff", "surface-2": "#ffffff", hair: "#cfdce5", rail: "#a9bcc8", stripe: "#ffffff", band: "#6ab6dc", plate: "#cfdce5", muted: "#56647d",
                btn: "#ffffff", "btn-ink": "#13294b", "btn-line": "#13294b", "tab-fill": "#ffffff", "tab-ink": "#13294b",
@@ -73,17 +73,6 @@ window.DRAFT_THEMES = (function () {
       dark: { phsep: "#182026", accent: "#ffffff", "accent-2": "#6ab6dc", "accent-2-text": "#9fd4ee", pop: "#1b242b", rule: "#ffffff", ink: "#ffffff", "ink-2": "#d2dbe1", hover: "#23303a", "accent-wash": "rgba(106, 182, 220, 0.18)",
               page: "#0f1418", surface: "#182026", "surface-2": "#1f2a32", hair: "#33434e", rail: "#4a5e6b", stripe: "#141b20", band: "#182026", plate: "#33434e", muted: "#a5b4be",
               btn: "#ffffff", "btn-ink": "#13294b", "btn-line": "#ffffff", "tab-fill": "#ffffff", "tab-ink": "#13294b", ground: "#0f1418", "line-soft": "#33434e", frame: "#4a5e6b", secrule: "#ffffff", pctrack: "#33434e", svrule: "#33434e",
-              svtext: "#ffffff", "accent-ink": "#ffffff", "flat-ink": "#ffffff" },
-    },
-    "unc-alt": {
-      name: "UNC Alternate", uni: "unc", blurb: "UNC Main with navy and Carolina blue trading places: the navy jersey, its light blue numbers edged in white.",
-      light: { "flat-ink": "#2580b4", phsep: "#ffffff", accent: "#2580b4", "accent-2": "#13294b", ...onDark(), "accent-2-ink": "#4b9cd3", "accent-2-dim": "rgba(75, 156, 211, 0.85)", "accent-2-text": "#2580b4", pop: "#ffffff", rule: "#6ab6dc", "stripe-line": "transparent", "accent-wash": "rgba(106, 182, 220, 0.14)",
-               ink: "#2580b4", "ink-2": "#356f8f", hover: "#eef7fc", page: "#ffffff", surface: "#ffffff", "surface-2": "#ffffff", hair: "#cfdce5", rail: "#a9bcc8", stripe: "#ffffff", band: "#13294b", plate: "#cfdce5", muted: "#4f7d96",
-               btn: "#ffffff", "btn-ink": "#2580b4", "btn-line": "#6ab6dc", "tab-fill": "#ffffff", "tab-ink": "#2580b4",
-               ground: "#ffffff", "line-soft": "#cfdce5", frame: "#6ab6dc", secrule: "#6ab6dc", "accent-ink": "#2580b4", "band-ink": "#4b9cd3", svtext: "#2580b4", svrule: "#cfdce5", pctrack: "#e4edf3", outline: "#6ab6dc" },
-      dark: { phsep: "#182026", accent: "#ffffff", "accent-2": "#13294b", "accent-2-ink": "#4b9cd3", "accent-2-dim": "rgba(75, 156, 211, 0.85)", "accent-2-text": "#9fd4ee", pop: "#1b242b", rule: "#ffffff", ink: "#ffffff", "ink-2": "#d2dbe1", hover: "#23303a", "accent-wash": "rgba(106, 182, 220, 0.18)",
-              page: "#0f1418", surface: "#182026", "surface-2": "#1f2a32", hair: "#33434e", rail: "#4a5e6b", stripe: "#141b20", band: "#182026", plate: "#33434e", muted: "#a5b4be",
-              btn: "#ffffff", "btn-ink": "#2580b4", "btn-line": "#ffffff", "tab-fill": "#ffffff", "tab-ink": "#2580b4", ground: "#0f1418", "line-soft": "#33434e", frame: "#4a5e6b", secrule: "#ffffff", pctrack: "#33434e", svrule: "#33434e",
               svtext: "#ffffff", "accent-ink": "#ffffff", "flat-ink": "#ffffff" },
     },
     cowboys: {
@@ -404,7 +393,7 @@ window.DRAFT_THEMES = (function () {
       else if (k in tokens) root.style.setProperty("--" + k, tokens[k]); else root.style.removeProperty("--" + k);
     }
     root.dataset.scheme = cur.scheme;
-    if (sc.uni) root.dataset.uni = sc.uni; else delete root.dataset.uni;   // a uniform (Cowboys, UNC Main, UNC Alternate): styles.css's data-uni rules, each with its own colors
+    if (sc.uni) root.dataset.uni = sc.uni; else delete root.dataset.uni;   // a uniform (Cowboys, UNC): styles.css's data-uni rules, each with its own colors
     root.toggleAttribute("data-dk", isDark());   // the page is drawn dark, whoever asked for it: navy and white's headers are white in the light and navy in the dark
     root.toggleAttribute("data-flat", !!sc.flat && !sc.uni);   // the Jets look: styles.css takes every outline off under it
     const f = F[cur.font];
