@@ -219,6 +219,9 @@
   };
   let DS = CUR;
   function withDataset(ds, fn) { const prev = DS; DS = ds; try { return fn(); } finally { DS = prev; } }
+  /* what a page draws later, when something on it is opened or held, is drawn in the season, dates and split the page itself was drawn in. By then those three are back to this season's
+     whole numbers: until 26 Dec 2026 a folded section on a 2024 page was measured on 2026's league, ignored the page's filter, and left the 2024 numbers stored as the player's 2026 ones */
+  function inThisView(fn) { const ds = DS, w = WIN, sp = SPLIT; return (...a) => withDataset(ds, () => withWindow(w, () => withSplit(sp, () => fn(...a)))); }
   function histDataset(key) {
     if (key === CUR.key) return CUR;
     if (isMulti(key)) return multiDataset(key);
@@ -2708,8 +2711,8 @@
   let holdPop = null;
   function closeHoldPop() { if (holdPop) { holdPop.remove(); holdPop = null; } }
   document.addEventListener("scroll", closeHoldPop, true);
-  function holdNote(btn, make) {
-    let t = null, fired = false;
+  function holdNote(btn, text) {
+    const make = inThisView(text); let t = null, fired = false;
     const start = () => { fired = false; clearTimeout(t); t = setTimeout(() => { fired = true; showHoldPop(btn, make()); }, 450); };
     const stop = () => clearTimeout(t);
     btn.addEventListener("pointerdown", start); btn.addEventListener("pointerup", stop); btn.addEventListener("pointerleave", stop); btn.addEventListener("pointercancel", stop);
@@ -3892,9 +3895,7 @@
     // the off-season (Sean, 1 Oct 2026): from November to mid-March home leads with next year's draft prep
     if (OFF) {
       const ds = el("section", "hc"), dh = el("div", "hcb"), row = el("nav", "hpz"); dh.append(el("h2", null, `${m.season + 1} draft prep`), el("span", null, "off-season"));
-      for (const [h, l, sub] of [["#mock", "Mock draft", "auction or snake, against the room"], ["#depth/lin", "Depth charts", "projected lineups and rotations"], ["#bullpens", "Bullpens", "projected closers and who is next"]]) {
-        const a = el("a"); a.href = h; a.append(el("b", null, l), el("span", null, sub)); row.append(a);
-      }
+      for (const [h, l] of [["#mock", "Mock draft"], ["#depth/lin", "Depth charts"], ["#bullpens", "Bullpens"]]) { const a = el("a"); a.href = h; a.append(el("b", null, l)); row.append(a); }   /* names only (Sean, 26 Dec 2026) */
       ds.append(dh, row); box.insertBefore(ds, grid);
     }
     // every table is a box like Bio and Playing time (Sean, 23 Dec 2026: "separated both the hitters and pitchers sections and like same thing for all of the
@@ -6533,7 +6534,7 @@
     const tabs = p.type === "P" ? BTABS_P : BTABS_H;
     { const FOLD = { xbabip: "talent", xhrfb: "talent", xkbb: "talent", xiso: "talent", xslg: "talent", mix: "bbq", vspt: "splits", nera: "pitching", work: "games" }; if (FOLD[state.pbtab]) state.pbtab = FOLD[state.pbtab]; }   // a tab saved before it folded into another
     /* a folded section: drawn the first time it is opened */
-    const fold = (title, make) => { const d = el("details", "tabfold"), sm = el("summary", null, title), key = p.type + p.id + title; d.append(sm); let done = false; if (FOLDS.has(key)) d.open = true;   /* still open after a late file redraws the page */
+    const fold = (title, draw) => { const make = inThisView(draw), d = el("details", "tabfold"), sm = el("summary", null, title), key = p.type + p.id + title; d.append(sm); let done = false; if (FOLDS.has(key)) d.open = true;   /* still open after a late file redraws the page */
       d.addEventListener("toggle", () => { FOLDS[d.open ? "add" : "delete"](key); if (d.open && !done) { done = true; let n = null; try { n = make(); } catch (e) { console.error(e); } d.append(n || el("p", "note", "Nothing to show here.")); } }); return d; };
     const pick = tabs.some(([k]) => k === state.pbtab) ? state.pbtab : "none";
     const g = o.g || (p.type === "H" ? "H" : p.primary), ref = o.ref || g;

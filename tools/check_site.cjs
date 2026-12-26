@@ -368,6 +368,19 @@ function minorsId() {
         await pg.evaluate((k) => { const o = [...document.querySelectorAll(".ddmenu [role=option], .ddmenu button, .ddmenu li")].find((x) => x.textContent.trim() === k); if (o) o.click(); }, k);
         await until((k) => (document.querySelector("#xboard .pgctl .pgside") || {}).textContent.startsWith(k), k, 20000); }
       await tabTo("Stats"); });   // the next steps scroll this page: at desktop size the nERA tab has nothing to scroll, which failed the morning's --quick run and no other (25 Dec 2026)
+    // a folded section is drawn when it's opened, with the page long back on this season: it still has to be the page's season, and must leave this season's numbers alone. Until 26 Dec 2026 a
+    // 2024 page's build-ups were measured on 2026's league, and opening one put the 2024 numbers in the player's 2026 row
+    if (!QUICK) await step("a past season's sections", async () => {
+      const line = () => pg.evaluate(() => { const t = document.querySelector("#xboard .cardtop") || document.querySelector("#xboard .pgbar"); return t.innerText.replace(/\s+/g, " ").trim(); });
+      const year = async (y) => { await until(() => [...document.querySelectorAll("#xboard .pgctl *")].some((x) => /^20\d\d/.test(x.textContent.trim())), null, 60000);
+        await pg.evaluate(() => [...document.querySelectorAll("#xboard .pgctl *")].filter((x) => /^20\d\d/.test(x.textContent.trim())).pop().click()); await count(".ddmenu", 1);
+        await pg.evaluate((y) => { const o = [...document.querySelectorAll(".ddmenu *")].filter((x) => x.textContent.trim() === y).pop(); if (!o) throw new Error("no " + y + " in the year list"); o.click(); }, y);
+        await until((y) => { const c = [...document.querySelectorAll("#xboard .pgctl *")].filter((x) => /^20\d\d/.test(x.textContent.trim())).pop(); return !!(c && c.textContent.trim().startsWith(y) && document.querySelector("table.sbt tbody tr")); }, y, 90000); await pg.waitForTimeout(900); };
+      const unfold = async (n) => { await count("#xboard details.tabfold", n, 60000); await pg.evaluate(() => { for (const d of document.querySelectorAll("#xboard details.tabfold")) if (!d.open) d.querySelector("summary").click(); }); await until((n) => [...document.querySelectorAll("#xboard details.tabfold")].filter((d) => d.children.length > 1).length >= n, n); };
+      for (const [id, tab, n] of [[592450, "xwOBA", 4], [694973, "Game Logs", 1]]) { await hash("#player/" + id); await count("table.sbt tbody tr", 2, 60000); await tabTo("Stats"); await pg.waitForTimeout(700); const was = await line(), now = String(await pg.evaluate(() => window.DRAFT_DATA.meta.season)); await year("2024"); await tabTo(tab); await unfold(n);
+        const [lg, words] = await pg.evaluate(() => [[...document.querySelectorAll("#xboard tr")].filter((r) => r.children[0] && r.children[0].textContent.trim() === "K%" && r.children.length > 5).map((r) => r.children[3].textContent.trim()).filter(Boolean), [...document.querySelectorAll("#xboard details.tabfold")].map((d) => d.innerText).join(" ")]);
+        if (n > 1 && (lg.length < 3 || new Set(lg).size > 1)) throw new Error("2024's build-ups have different leagues' K%: " + lg.join(", ")); if (/undefined|NaN/.test(words)) throw new Error("a folded section of 2024 has a hole in it");
+        await tabTo("Stats"); await year(now); await tabTo("Stats"); await pg.waitForTimeout(700); const is = await line(); if (is !== was) throw new Error(`after a look at 2024 his ${now} reads "${is.slice(0, 120)}", before it "${was.slice(0, 120)}"`); } });
     // the season table is whole when the career fits one screen, else a window that fits it and scrolls inside itself, the column names and the totals staying put (Sean, 24 Dec 2026).
     // It opens on the latest seasons, a redraw leaves it where he has it, and only at rest at an end does it hand a swipe on to the page
     if (!QUICK) await step("a long career's table", async () => {

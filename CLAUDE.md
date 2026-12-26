@@ -925,7 +925,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **Every button and filter bar is light blue (Sean, 24 Dec 2026; where there's something to pick, the picked one alone is light blue and the others white since the 26th, below: "make all the buttons and filter selector bars by default be light blue white text navy outline by default and then the selected one be white with just navy text", "keep the bottom tab selector and bottom tab in general untouched on mobile")**: UNC Main, phone and computer. A button, tab, drop-down, × or bar is the jersey's blue in a thin navy line, its letters white with a navy edge. For two days what was picked or open was the white one.
   - **Everything you press** started out light blue, the draft room's Draft and Nominate too (they were green: my pick, never his). Which of them are white now is in the 26th's entry.
   - **Not**: the bottom bars, links in the text, check boxes, boxes you type in, an open list's choices, Appearance's cards and swatches. Table heads keep their look.
-  - **Home's three draft-prep buttons and the date pill** too, later that day ("Make these buttons light blue too with white text with navy outline", "make the final thru sept 27 text be white with navy outline"): names and small print alike, in the buttons' lettering; the pill's calendar is navy like the drawn arrows. No navy type is left on the blue anywhere.
+  - **Home's three draft-prep buttons and the date pill** too, later that day ("Make these buttons light blue too with white text with navy outline", "make the final thru sept 27 text be white with navy outline"): in the buttons' lettering (names only, 44px tall, since 26 Dec: "no need for the explanations in those buttons"); the pill's calendar is navy like the drawn arrows. No navy type is left on the blue anywhere.
   - **Where**: "BUTTONS, TABS AND BARS" near the end of `styles.css`: one list of everything you press, one of the choices (white), one of what's picked. **A new kind of button goes in the first; one that is a choice goes in all three.** `--bt` the letters, `--be` their edge and the drawn arrows, `--bh` the shade under a pointer. A × is 27px in its box, or the edge fills it in.
   - What's picked colors the letters inside a button too: the picked nERA tab had shown its "n" white in a little blue box for a day. `tools/check_site.cjs` fails on a button in two colors.
 
@@ -1044,6 +1044,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     boxes. On a phone it has the whole screen, no top bar ("make it so on mobile ... the top header bar doesn't show up"; `body.xpoproom`), the checkered stripe on its own top edge.
   - **The Mock draft page's buttons** are 36px tall in 16px type, the size of the site's others.
   - `tools/check_site.cjs` fails on a picked button that isn't light blue or another choice that is, on 2027 boxes or a top bar over a phone's page in the room, and on page buttons over 40px.
+
+* **A folded section belongs to the page it's on (Sean, 26 Dec 2026, on James Wood's 2024 xISO: "fix that issue of comp'ing 2024 to 2026 averages")**: the sections drawn when they're tapped (xHR/FB, xBABIP,
+  xK% / xBB% and xISO on a hitter's xwOBA tab, a pitcher's Workload in Game Logs) were drawn after the page had gone back to this season. A 2024 page's build-ups were measured on 2026's league, Skenes's 2024
+  Workload listed his 2026 starts, a dates or split filter was ignored, and opening one stored the 2024 numbers as the player's 2026 ones until the next reload (Wood's 2026 row: 336 PA).
+  - **`inThisView(fn)`** keeps the season, dates and split in effect when it's called. **Anything drawn later than its page, on a tap, a hold or a timer, goes through it**: `V()`, `pool()` and `K()` read the
+    season in effect, not the player's own. A handler that only changes `state` and calls `render()` needs nothing.
+  - `tools/check_site.cjs` ("a past season's sections") opens them all on 2024 pages, compares the leagues, and checks that the player's current season reads the same afterwards.
 
 ## 9. Things only Sean can do
 
