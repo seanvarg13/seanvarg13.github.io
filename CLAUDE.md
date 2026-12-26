@@ -1088,6 +1088,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **Results is two groups (Sean, 26 Dec 2026)**: "wOBA" (wOBA, xwOBA), then "Expected Stats" (xISO, xBABIP, xK%, xBB%) under it, in place of "Results".
 
+* **The batted-ball table is a real table (Sean, 26 Dec 2026: "like an actual table like the other tables on the page")**: `pctTables` builds it with `brTable` in a
+  `.tbx` under the section's Mix bars (Type, his name, MLB, Percentile), the bars in its cells the chart's own drawing at the same length. The rows in the SVG
+  and their banding are gone; this replaces the column layout described above.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

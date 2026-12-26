@@ -7672,20 +7672,21 @@
         // a fold-out under a bar (Sean, 5 Oct 2026: "below Whiff rate have a drop down with ... 2 strike whiff rate, foul%, and called strike
         // percentage"): a spec entry { k, sub: [...] } draws the parent with a chevron before its name; tapping the name opens the subs under it
         const rowsOf = (keys) => keys.flatMap((spec) => {
-          if (spec === "@MLB") { tbl = true; return [{ gap: true, head: p.name.split(" ").slice(1).filter((w) => !/^(Jr\.?|Sr\.?|I{2,3}|IV)$/.test(w)).join(" ") || p.name }]; }   // the rest of the section is a table against the league (Sean, 26 Dec 2026)
+          if (spec === "@MLB") { tbl = { who: p.name.split(" ").slice(1).filter((w) => !/^(Jr\.?|Sr\.?|I{2,3}|IV)$/.test(w)).join(" ") || p.name, rows: [] }; return []; }   // the rest of the section is a table against the league (Sean, 26 Dec 2026)
           if (spec === "|") return [{ gap: true }];   // a line break between rows (Sean, 6 Oct 2026: "after k% and bb% ... have a line break")
           if (typeof spec === "string") {
             const r = row(spec, LAB); if (!r) return [];
-            if (tbl) { const a = pool(ref).sorted[r.k]; r.tbl = true; r.avg = a && a.length ? fmt(Math.abs(a.reduce((x, y) => x + y, 0) / a.length), { ...r.m, unit: "" }) : "–"; r.tip += ` · MLB average ${r.avg}`; }
-            return [r];
+            if (!tbl) return [r];
+            const a = pool(ref).sorted[r.k]; r.avg = a && a.length ? fmt(Math.abs(a.reduce((x, y) => x + y, 0) / a.length), { ...r.m, unit: "" }) : "–"; r.tip += ` · MLB average ${r.avg}`;
+            tbl.rows.push(r); return [];
           }
           const r = row(spec.k, LAB); if (!r) return [];
           const ok = "card:" + spec.k, open = !!state.open[ok]; r.fold = { key: ok, open };
           const subs = open ? spec.sub.map((k) => row(k, LAB)).filter(Boolean).map((s) => Object.assign(s, { sub: true })) : [];
           return [r, ...subs];
         });
-        let tbl = false;
-        const groups = sections.map(([title, keys]) => { tbl = false; return { title, rows: rowsOf(keys) }; }).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return g; }).filter((x) => x.rows.some((r) => !r.gap));
+        let tbl = null;
+        const groups = sections.map(([title, keys]) => { tbl = null; const rows = rowsOf(keys); return { title, rows, table: tbl }; }).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return g; }).filter((x) => x.rows.some((r) => !r.gap));
         if (groups.length) sets.push(groups);
       }
       sets.forEach((gs, i) => cols.append(pctChart(gs, i, false)));   // no Poor / Average / Great row (Sean, 6 Oct 2026); Savant's charts again (Sean, 6 Oct 2026, from a screenshot: "go back to these percentile bars"); pctRows below is the plain-rows alternative
@@ -7865,13 +7866,39 @@
       const W = Math.max(300, Math.round(bw) || 400);   // drawn at its real size, like every other bar (Savant shrinks under 400)
       if (host.dataset.w === String(W) && host.firstChild) return;
       host.dataset.w = String(W); pctLast[slot] = W;
-      host.replaceChildren(pctSvg(groups, W, scale));
+      host.replaceChildren(pctSvg(groups, W, scale), ...pctTables(groups, W));
     };
     const W0 = pctLast[slot] || 400;
     host.dataset.w = String(W0);
-    host.append(pctSvg(groups, W0, scale));
+    host.append(pctSvg(groups, W0, scale), ...pctTables(groups, W0));
     if (window.ResizeObserver) { const ro = new ResizeObserver(draw); ro.observe(host); pctROs.push(ro); }
     return host;
+  }
+  // a section's table (Sean, 26 Dec 2026: "like an actual table like the other tables on the page"): name, his number, the league's, and his
+  // percentile bar, the same one and the same length as the chart's above it (W: that chart's width)
+  function pctTables(groups, W) {
+    const bar = W - 40 - 40 - 85 - (W < 420 ? 41 : 45), x = (p) => 10 + (bar - 10) * Math.max(0, Math.min(100, p)) / 100;
+    const mk = (t, at, txt) => { const n = document.createElementNS(SVG_NS, t); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; return n; };
+    return groups.filter((g) => g.table && g.table.rows.length).map((g) => {
+      const T = brTable(null, [["Type", "l"], [g.table.who, ""], ["MLB", ""], ["Percentile", "c"]], "pctt");
+      for (const r of g.table.rows) {
+        const tr = el("tr"), on = r.pct != null, s = on ? savantStyle(r.pct) : null, td = el("td", "pb");
+        const svg = mk("svg", { class: "svpct", width: bar + 20, height: 22, viewBox: `-10 -1 ${bar + 20} 22`, role: "img", "aria-label": r.tip }), B = mk("g", { opacity: on ? 1 : 0.35 });
+        B.append(mk("rect", { class: "svline", width: bar, height: 5, y: 7.5 }));
+        if (on) B.append(mk("rect", { width: x(r.pct), height: 20, y: 0, fill: s.bg }));
+        for (const tx of [x(50) - 1, 11, bar - 13]) B.append(mk("rect", { class: "svtick", width: 2, height: 20, x: tx }));
+        for (const [k, v] of [["width", bar + 20], ["max-width", bar + 20], ["height", 22]]) svg.style.setProperty(k, v + "px", "important");   // drawn at its size, or its bars come out longer than the chart's
+        svg.append(B);
+        if (on) { const C = mk("g", { transform: `translate(${x(r.pct)},10)` }); C.append(mk("circle", { class: "svbulb", r: 10, fill: s.bub }), mk("text", { class: "svnum" + (r.pct >= 100 ? " c3" : ""), y: 1 }, r.pct)); svg.append(C); }
+        td.append(svg);
+        tr.append(el("td", "l nm", r.label), el("td", "his", r.value), el("td", "lgv", r.avg), td);
+        tr.title = r.tip; tr.dataset.k = r.who + ":" + g.title + ":" + r.k;
+        tr.addEventListener("click", (e) => { e.stopPropagation(); statPop(tr, r); });
+        if (state.statPopKey === tr.dataset.k) setTimeout(() => { if (tr.isConnected && state.statPopKey === tr.dataset.k) statPop(tr, r); }, 0);
+        T.tb.append(T.fin(tr));
+      }
+      const box = el("div", "tbx pcttbx"); box.append(T.wrap); return box;
+    });
   }
   // the Poor / Average / Great scale heads the first chart only (Sean, 29 Sep 2026, the minimal pass: once a card is enough)
   // tap a percentile row: what the stat is, the league's middle value, his season before (minimal pass 6, Sean, 30 Sep 2026)
@@ -7943,15 +7970,7 @@
       const R = mk("g", { transform: `translate(${IND},${44 + (first ? 20 : 0)})` });
       let ry = 0, i = 0;
       g.rows.forEach((r, at) => {
-        // the table's columns: name, his number, the league's, then his bar, as long as every other one, ending near the rule's end
-        const bx = r6 - IND - 14 - bar, his = bx - 46, lgx = bx - 8;
-        if (r.head) {
-          for (const [t, x_, a] of [[r.head, his, "end"], ["MLB", lgx, "end"], ["Percentile", bx + bar / 2, "middle"]]) R.append(mk("text", { class: "svlbl svavg", x: x_, y: ry + 10, "text-anchor": a }, t));
-          ry += 16; return;
-        }
         if (r.gap) { ry += 12; return; }   // a line break between rows (6 Oct 2026)
-        // a table row (26 Dec 2026): banded, the MLB average beside his number; the bar is every other row's, same size and place
-        if (r.tbl && i % 2 === 0) R.append(mk("rect", { class: "svband", x: -IND, y: ry - 1.5, width: r6, height: 23 }));
         // an open fold's components stand on a light blue tray, a blue rule down its left (Sean, 26 Dec 2026: "do A")
         // the tray stands clear of the bars over and under it (Sean, 26 Dec 2026)
         if (!r.sub && (g.rows[at - 1] || {}).sub) ry += 8;
@@ -7964,12 +7983,12 @@
         M.append(mk("title", {}, r.tip));
         const on = r.pct != null, s = on ? savantStyle(r.pct) : null;
         // a component's bar is the size of the one it belongs to and starts where it does: no indent (Sean, 26 Dec 2026: "no indented margin and the boxes are the same height and width too")
-        const B = mk("g", { transform: `translate(${r.tbl ? bx : 85},0)`, opacity: on ? 1 : 0.35 });
+        const B = mk("g", { transform: "translate(85,0)", opacity: on ? 1 : 0.35 });
         B.append(mk("rect", { class: "svline", width: bar, height: 5, y: 7.5 }));
         if (on) B.append(mk("rect", { width: x(r.pct), height: 20, y: 0, fill: s.bg }));
         for (const tx of [x(50) - 1, 11, bar - 13]) B.append(mk("rect", { class: "svtick", width: 2, height: 20, x: tx }));
         M.append(B);
-        const L = mk("text", { class: "svlbl" + (r.sub ? " svsub" : "") + (r.fold ? " svfold" : ""), x: r.tbl ? 8 - IND : 80, y: 10, "text-anchor": r.tbl ? "start" : "end" }, r.label);
+        const L = mk("text", { class: "svlbl" + (r.sub ? " svsub" : "") + (r.fold ? " svfold" : ""), x: 80, y: 10, "text-anchor": "end" }, r.label);
         M.append(L);
         let chev = null;
         if (r.fold) {   // the chevron before a fold's name: down when open, right when shut
@@ -7980,14 +7999,13 @@
             mk("path", { d: r.fold.open ? `M${cx - 4},8l4,4l4,-4` : `M${cx - 2},6l4,4l-4,4` }));
           M.append(chev);
         }
-        M.append(mk("text", { class: "svlbl svvl" + (r.sub ? " svsub" : ""), x: r.tbl ? his : 85 + bar + VW, y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
-        if (r.tbl) M.append(mk("text", { class: "svlbl svavg", x: lgx, y: 10, "text-anchor": "end" }, r.avg));
+        M.append(mk("text", { class: "svlbl svvl" + (r.sub ? " svsub" : ""), x: 85 + bar + VW, y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
         // a fold-out parent: tapping the name opens / closes its rows; the bar still opens the note
         M.addEventListener("click", (e) => { e.stopPropagation(); if (r.fold && (e.target === L || chev.contains(e.target))) { state.open[r.fold.key] = !r.fold.open; savePrefs(); render(); return; } statPop(M, r); });
         M.dataset.k = r.who + ":" + g.title + ":" + r.k; if (state.statPopKey === M.dataset.k) setTimeout(() => { if (M.isConnected && state.statPopKey === M.dataset.k) statPop(M, r); }, 0);   // his note was open: open again
-        if (!first_ && !r.sub && !r.tbl) M.append(mk("path", { class: "svdash", d: "M80,-1.5L0,-1.5" }), mk("path", { class: "svdash", d: `M${85 + bar + 5},-1.5L${85 + bar + VW},-1.5` }));
+        if (!first_ && !r.sub) M.append(mk("path", { class: "svdash", d: "M80,-1.5L0,-1.5" }), mk("path", { class: "svdash", d: `M${85 + bar + 5},-1.5L${85 + bar + VW},-1.5` }));
         if (on) {
-          const C = mk("g", { transform: `translate(${(r.tbl ? bx : 85) + x(r.pct)},10)` });
+          const C = mk("g", { transform: `translate(${85 + x(r.pct)},10)` });
           C.append(mk("circle", { class: "svbulb", r: 10, fill: s.bub }));
           C.append(mk("text", { class: "svnum" + (r.pct >= 100 ? " c3" : ""), y: 1 }, r.pct));   // Savant's bubble
           M.append(C);
