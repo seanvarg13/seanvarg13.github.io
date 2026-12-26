@@ -1097,6 +1097,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   it (`pctSvg`). The shadow is an SVG `feDropShadow` (WebKit ignores a CSS filter on a shape in a drawing) and is the one shadow on the site, at his ask: the
   no-shadows rule of 23 December stands everywhere else.
 
+* **The batted-ball table is gone; Mix xISO and Mix xBABIP open (Sean, 26 Dec 2026: "can we do that too instead of the table we have ... make them go in the
+  direction that benefits each")**: under Mix xISO GB%, FB%, Pull FB%, Popup%; under Mix xBABIP GB%, LD%, FB%, Popup% (`PCT_COLS_H`). A component's `flip` reads
+  its percentile from the other end: under Mix xBABIP more grounders and fewer flies are good. Among the 267 hitters with 300+ PA in 2026, GB% goes with BABIP at
+  r +.31 and FB% at −.26. The MLB column went with the table. `pctTables` is gone.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

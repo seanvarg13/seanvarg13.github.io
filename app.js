@@ -7548,7 +7548,7 @@
   const PCT_COLS_H = [[["wOBA", ["woba", "EXPW"]], ["Expected Stats", [{ k: "xiso", sub: ["mixiso", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }, "xk", "xbbh"]],
                      ["Batted-Ball Quality", ["bs", "evfb", "evld", "evgb"]],
                     ["Contact", ["zcon", "ocon", "whf", "k", "xk"]]],
-                    [["Swing Decisions", ["zsw", "osw", "bb", "xbbh"]], ["Batted-Ball Distribution", ["mixiso", "mixbab", "@MLB", "gb", "ld", "fb", "pu", "pullfb"]]]];
+                    [["Swing Decisions", ["zsw", "osw", "bb", "xbbh"]], ["Batted-Ball Distribution", [{ k: "mixiso", sub: ["gb", "fb", "pullfb", "pu"] }, { k: "mixbab", sub: ["gb", "ld", "fb", "pu"], flip: ["gb", "fb"] }]]]];
   // a pitcher's two columns: what he owns before contact on the left, what comes of it on the right
   // Skills first (Sean, 4 Oct 2026: "make the first section called Skills and then add in gb% and popup% and mix woba"): the four rates the
   // Rating weighs plus Mix wOBA; Stuff is the one Pitching+ grade and its parts (Stuff+ no longer shown apart from it)
@@ -7672,21 +7672,18 @@
         // a fold-out under a bar (Sean, 5 Oct 2026: "below Whiff rate have a drop down with ... 2 strike whiff rate, foul%, and called strike
         // percentage"): a spec entry { k, sub: [...] } draws the parent with a chevron before its name; tapping the name opens the subs under it
         const rowsOf = (keys) => keys.flatMap((spec) => {
-          if (spec === "@MLB") { tbl = { who: p.name.split(" ").slice(1).filter((w) => !/^(Jr\.?|Sr\.?|I{2,3}|IV)$/.test(w)).join(" ") || p.name, rows: [] }; return []; }   // the rest of the section is a table against the league (Sean, 26 Dec 2026)
           if (spec === "|") return [{ gap: true }];   // a line break between rows (Sean, 6 Oct 2026: "after k% and bb% ... have a line break")
-          if (typeof spec === "string") {
-            const r = row(spec, LAB); if (!r) return [];
-            if (!tbl) return [r];
-            const a = pool(ref).sorted[r.k]; r.avg = a && a.length ? fmt(Math.abs(a.reduce((x, y) => x + y, 0) / a.length), { ...r.m, unit: "" }) : "–"; r.tip += ` · MLB average ${r.avg}`;
-            tbl.rows.push(r); return [];
-          }
+          if (typeof spec === "string") { const r = row(spec, LAB); return r ? [r] : []; }
           const r = row(spec.k, LAB); if (!r) return [];
           const ok = "card:" + spec.k, open = !!state.open[ok]; r.fold = { key: ok, open };
-          const subs = open ? spec.sub.map((k) => row(k, LAB)).filter(Boolean).map((s) => Object.assign(s, { sub: true })) : [];
+          // flip: a component that points the other way for this parent (Sean, 26 Dec 2026: "make them go in the direction that benefits each"): more ground
+          // balls is good for his BABIP and bad for his power, so under Mix xBABIP the bar is read from the other end
+          const subs = !open ? [] : spec.sub.map((k) => { const s = row(k, LAB); if (!s) return null; s.sub = true;
+            if ((spec.flip || []).includes(k)) { s.hib = s.hib === false; s.pct = s.pct == null ? null : 100 - s.pct; }
+            s.tip = `${s.label}: ${s.value} · ${s.pct == null ? "n/a" : ordinal(s.pct) + " pctl"}${s.hib === false ? " (lower is better)" : " (higher is better)"}`; return s; }).filter(Boolean);
           return [r, ...subs];
         });
-        let tbl = null;
-        const groups = sections.map(([title, keys]) => { tbl = null; const rows = rowsOf(keys); return { title, rows, table: tbl }; }).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return g; }).filter((x) => x.rows.some((r) => !r.gap));
+        const groups = sections.map(([title, keys]) => ({ title, rows: rowsOf(keys) })).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return g; }).filter((x) => x.rows.some((r) => !r.gap));
         if (groups.length) sets.push(groups);
       }
       sets.forEach((gs, i) => cols.append(pctChart(gs, i, false)));   // no Poor / Average / Great row (Sean, 6 Oct 2026); Savant's charts again (Sean, 6 Oct 2026, from a screenshot: "go back to these percentile bars"); pctRows below is the plain-rows alternative
@@ -7866,39 +7863,13 @@
       const W = Math.max(300, Math.round(bw) || 400);   // drawn at its real size, like every other bar (Savant shrinks under 400)
       if (host.dataset.w === String(W) && host.firstChild) return;
       host.dataset.w = String(W); pctLast[slot] = W;
-      host.replaceChildren(pctSvg(groups, W, scale), ...pctTables(groups, W));
+      host.replaceChildren(pctSvg(groups, W, scale));
     };
     const W0 = pctLast[slot] || 400;
     host.dataset.w = String(W0);
-    host.append(pctSvg(groups, W0, scale), ...pctTables(groups, W0));
+    host.append(pctSvg(groups, W0, scale));
     if (window.ResizeObserver) { const ro = new ResizeObserver(draw); ro.observe(host); pctROs.push(ro); }
     return host;
-  }
-  // a section's table (Sean, 26 Dec 2026: "like an actual table like the other tables on the page"): name, his number, the league's, and his
-  // percentile bar, the same one and the same length as the chart's above it (W: that chart's width)
-  function pctTables(groups, W) {
-    const bar = W - 40 - 40 - 85 - (W < 420 ? 41 : 45), x = (p) => 10 + (bar - 10) * Math.max(0, Math.min(100, p)) / 100;
-    const mk = (t, at, txt) => { const n = document.createElementNS(SVG_NS, t); for (const k in at) n.setAttribute(k, at[k]); if (txt != null) n.textContent = txt; return n; };
-    return groups.filter((g) => g.table && g.table.rows.length).map((g) => {
-      const T = brTable(null, [["Type", "l"], [g.table.who, ""], ["MLB", ""], ["Percentile", "c"]], "pctt");
-      for (const r of g.table.rows) {
-        const tr = el("tr"), on = r.pct != null, s = on ? savantStyle(r.pct) : null, td = el("td", "pb");
-        const svg = mk("svg", { class: "svpct", width: bar + 20, height: 22, viewBox: `-10 -1 ${bar + 20} 22`, role: "img", "aria-label": r.tip }), B = mk("g", { opacity: on ? 1 : 0.35 });
-        B.append(mk("rect", { class: "svline", width: bar, height: 5, y: 7.5 }));
-        if (on) B.append(mk("rect", { width: x(r.pct), height: 20, y: 0, fill: s.bg }));
-        for (const tx of [x(50) - 1, 11, bar - 13]) B.append(mk("rect", { class: "svtick", width: 2, height: 20, x: tx }));
-        for (const [k, v] of [["width", bar + 20], ["max-width", bar + 20], ["height", 22]]) svg.style.setProperty(k, v + "px", "important");   // drawn at its size, or its bars come out longer than the chart's
-        svg.append(B);
-        if (on) { const C = mk("g", { transform: `translate(${x(r.pct)},10)` }); C.append(mk("circle", { class: "svbulb", r: 10, fill: s.bub }), mk("text", { class: "svnum" + (r.pct >= 100 ? " c3" : ""), y: 1 }, r.pct)); svg.append(C); }
-        td.append(svg);
-        tr.append(el("td", "l nm", r.label), el("td", "his", r.value), el("td", "lgv", r.avg), td);
-        tr.title = r.tip; tr.dataset.k = r.who + ":" + g.title + ":" + r.k;
-        tr.addEventListener("click", (e) => { e.stopPropagation(); statPop(tr, r); });
-        if (state.statPopKey === tr.dataset.k) setTimeout(() => { if (tr.isConnected && state.statPopKey === tr.dataset.k) statPop(tr, r); }, 0);
-        T.tb.append(T.fin(tr));
-      }
-      const box = el("div", "tbx pcttbx"); box.append(T.wrap); return box;
-    });
   }
   // the Poor / Average / Great scale heads the first chart only (Sean, 29 Sep 2026, the minimal pass: once a card is enough)
   // tap a percentile row: what the stat is, the league's middle value, his season before (minimal pass 6, Sean, 30 Sep 2026)
