@@ -1160,6 +1160,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   IP/GS P/IP P/PA, then the WARs; xBB% left this table and FIP+ joined it. Whiff% and Strike% are heat mapped (higher is better for a pitcher: the hitters' `SBX`
   direction no longer colors a pitcher's column).
 
+* **Whf+Str, and home's lists renamed, five long, with xnERA+ (Sean, 26 Dec 2026)**: the pitcher's season table has a third column, Whf+Str: the average of his Whiff% and
+  Strike% percentiles among that season's qualified pitchers, heat-mapped (totals rows: his seasons' by innings). Home's boxes are "xwRC+ Leaders", "nERA+ Leaders",
+  "xnERA+ Leaders", "xwRC+ Last 100 PA", "nERA+ Last 50 IP" and "Best Single Seasons, by …" for all three; every list shows five. xnERA+ on home is `xnParts(p).xnp`
+  (V() doesn't carry it); the best seasons' is `xne` in `hist/topxw.js`, from `hist/xngap.js`. The third pitcher box sits under the second on a computer.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
