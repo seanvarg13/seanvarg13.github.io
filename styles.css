@@ -4844,12 +4844,10 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #mkroom, #mkroom :is(.mklist, .mkside, .mkpane, .mkscroll, .mkboardw, .mkleave), .mktrends .sbscroll, .depthpage > .sbscroll { overscroll-behavior-y: none !important; }
 }
 /* THE PAGE NUMBERS under the Leaderboard are the table's own blue, like its head (Sean, 23 Dec 2026: "make the bottom page selector part of the table be a lightl blue fill"): the UNC
-   pair, on a phone and a computer. The numbers are buttons like the rest since the next day, the open page's white; here, the strip and its words */
+   pair, on a phone and a computer. Here, the strip and its words; its boxes are white, in WHITE BOXES ON THE BLUE at the end */
 @layer now {
   :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot { background: var(--uj) !important; color: var(--jt) !important; }
   :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; font-weight: 700 !important; }
-  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot :is(.pbtn, select) { background-color: #ffffff !important; color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; -webkit-text-stroke: 0 !important; font-weight: 400 !important; }
-  :root[data-uni="unc"][data-scheme][data-uni][data-view] :is(body, #_) #pagerbot .pbtn[aria-current] { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; box-shadow: inset 0 0 0 1px #ffffff !important; }
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_) #pagerbot :is(.phsize > span, .pgap, .pdots, label) { -webkit-text-stroke: .12em var(--be) !important; paint-order: stroke fill !important; }
 }
 /* ONE THIN LINE, NO SHADOWS (Sean, 23 Dec 2026: "let's do away with the shadows everywhere", "just one outline width everywhere"): everything outlined is outlined 1px wide, and
@@ -4902,11 +4900,11 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
    the light blue fill and the other colors matching the jersey for the other aspects?", "like this area specifically", and of the first drawings "make all of the text like that not just a
    select portion of it"): under the white top bar, between its two checkered stripes, everything stands on the jersey's blue. Every letter and number is the jersey's: white in a black
    outline (--jt, --je; light blue in a white one on Alternate's navy), and so are the lines, the boxes' and the pills' edges (--je). In the lettering, a step bigger than the plain type
-   it was, in rows of the same height. A pill keeps its percentile's color, and the year / MLB / Raw / Filters bar is white */
+   it was, in rows of the same height. A pill keeps its percentile's color, and the boxes on it are white: the year / MLB / Raw / Filters bar, and since the 26th the rest (the next block) */
 @layer now {
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbar, .cardtop) { --be: var(--je); --uo: var(--je); --houl: var(--je); --hh: var(--je); --hh2: var(--je); --uh2: var(--je); }
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbar, .cardtop, .pagehead, .pagehead .mplate, .pagehead .pbsum, .pbfantband) { background-color: var(--uj) !important; }
-  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbname, .pbline, .pbline *, .pbsl, .pbsh, .pbsv, .pagehead .phsum, .pagehead .phsum *, .pbfanthd, .pbfantband .outline27, .pbfantband .fanttile > *) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .12em var(--je) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; opacity: 1 !important; text-shadow: none !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pgbname, .pbline, .pbline *, .pbsl, .pbsh, .pbsv, .pagehead .phsum, .pagehead .phsum *, .pbfanthd, .pbfantband .outline27) { color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .12em var(--je) !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; opacity: 1 !important; text-shadow: none !important; }
   /* room for the letters' edges, as in the block above on it: under the position line's g, and left of the draft room's title */
   :root[data-uni="unc"][data-view] :is(body, #_#_#_) #xboard.xboard .pgbar .pgbtxt { margin-bottom: -4px !important; padding-bottom: 4px !important; }
   :root[data-uni="unc"][data-view] :is(body, #_#_#_) #xboard.xboard .pbfantband > .pbfant { width: calc(100% + 6px) !important; max-width: none !important; margin: 0 -3px !important; padding: 0 3px !important; }
@@ -4914,9 +4912,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.pagehead .uchip, .pgbil) { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; -webkit-text-stroke: .12em #17191c !important; paint-order: stroke fill !important; font-family: var(--lett) !important; font-weight: 700 !important; letter-spacing: var(--ls) !important; text-shadow: none !important; box-shadow: 0 0 0 1px var(--je) !important; }
   /* where the banner and the Summary meet between two pixels of the screen, a row of the white page came through: the Summary's blue starts a pixel higher, under the banner */
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .cardtop { box-shadow: 0 0 0 1px var(--uj) !important; }
-  /* nothing white or navy is left between the bands (the draft room's first had a white foot over the stripe), and its 2027 boxes, white with navy type until then, are the jersey's too */
+  /* nothing white or navy is left between the bands (the draft room's first had a white foot over the stripe) */
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard :is(.cardtop, .pagehead .mplate:not(.pbfantband)) { border-bottom-color: var(--uj) !important; }
-  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .pbfantband .fanttile { background: var(--uj) !important; border-color: var(--je) !important; }
   /* his photo, the round patch on the chest */
   :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_) #xboard.xboard .pgbar .pgbmug { background: #ffffff !important; box-shadow: 0 0 0 1px var(--je) !important; }
   /* the year / MLB / Raw / Filters bar (Sean, the same day, a picture of it: "can these be white fill with navy outline and then the proper text fill/outline too"): white boxes in navy
@@ -4954,4 +4951,16 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
      two links was 3px too long for one line */
   :root[data-view="mobile"][data-view] body table.sbt thead tr.over th.ovl { text-align: left !important; padding-left: 8px !important; }
   :root[data-view="mobile"][data-view] body .sblock > .sbhead { column-gap: 10px !important; }
+}
+/* WHITE BOXES ON THE BLUE (Sean, 26 Dec 2026: "make some of the boxes on the light blue that are also light blue fill right now be a white fill and then properly format their inside color
+   themes as well"): a box that stands on the jersey's blue is white in a thin navy line with plain navy letters, as the year / MLB / Raw / Filters bar was already; a light blue one had only
+   its line to show it was a box. The page numbers under the Leaderboard, the open one the other way round (the blue, outlined letters); in a player's header the ×, a filter's tag and the
+   draft room's 2027 boxes; Pause in a phone's draft clock when he's up. In Alternate: white on the navy, its light blue line and blue type. A new box on the blue goes in the first two lists;
+   the page check fails on one that's the color of what it stands on */
+@layer now {
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_#_) :is(#pagerbot :is(.pbtn, select), #xboard.xboard .pgbar :is(.pgx, .xpopx, .fchip), #xboard.xboard .pbfantband .fanttile, #mkroom .mktop.mine.mkesp:not(.mkc) .mkpzb) { background-color: var(--bh, #ffffff) !important; border-color: var(--nvl) !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_#_) :is(#pagerbot :is(.pbtn, select), #xboard.xboard .pgbar :is(.pgx, .xpopx, .fchip, .fchip *), #mkroom .mktop.mine.mkesp:not(.mkc) .mkpzb) { color: var(--uid) !important; -webkit-text-fill-color: var(--uid) !important; -webkit-text-stroke: 0 !important; }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_#_) #pagerbot .pbtn { box-shadow: inset 0 0 0 1px var(--nvl) !important; }   /* its line is a ring */
+  @media (hover: hover) { :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_#_) :is(#pagerbot, #xboard.xboard .pgbar, #mkroom .mktop.mine) :is(button, select):hover:not(:disabled) { --bh: var(--uhov); } }
+  :root[data-uni="unc"][data-uni][data-scheme][data-view] :is(body, #_#_#_#_#_) #pagerbot .pbtn[aria-current] { background: var(--uj) !important; color: var(--jt) !important; -webkit-text-fill-color: var(--jt) !important; -webkit-text-stroke: .12em var(--be) !important; }
 }
