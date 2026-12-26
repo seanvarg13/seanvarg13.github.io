@@ -197,7 +197,7 @@ function minorsId() {
     await step("leaderboard, pitchers", async () => { await prefs({ pos: "SP" }); await pg.reload({ waitUntil: "load" }); await count("#rows > li.row", 20); });
     if (!QUICK) {
       await step("leaderboard, last 100 PA", async () => { await prefs({ pos: "ALL" }); await pg.reload({ waitUntil: "load" }); await hash("#home"); await count("#hub .hc a.hcl", 2);
-        await pg.evaluate(() => { const a = [...document.querySelectorAll("#hub .hc")].find((s) => /^Trending/.test(s.innerText.trim())); a.querySelector(".hcl").click(); });
+        await pg.evaluate(() => { const a = [...document.querySelectorAll("#hub .hc")].find((s) => / Last /.test(s.querySelector("h2").textContent)); a.querySelector(".hcl").click(); });
         await until(() => location.hash === "#leaderboard"); await count("#rows > li.row", 10, 120000);
         await until(() => Object.keys(window.DRAFT_DAYS || {}).some((k) => k[0] === "H"), null, 120000); await pg.waitForTimeout(900); await marks();
         await pg.evaluate(() => document.querySelector("#rows > li.row .name, #rows > li.row .who").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);

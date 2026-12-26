@@ -19,7 +19,7 @@ for (const [id, ys] of Object.entries(c.pp || {})) for (const [y, r] of Object.e
   sp.push([+id, w.n, +y, w.t[y] || "", ip, +(r[iS] - 0.056 * (r[iU] - 100)).toFixed(2)]);
 }
 const ss = sp.sort((a, b) => a[5] - b[5]).slice(0, 25);
-require(R + "/data.js");
+require(R + "/data.js"); require(R + "/hist/xngap.js");
 const D = window.DRAFT_DATA.meta, LG = Object.assign({ [D.season]: D.consts.lgERA }, D.lgEras);
 // best nERA+ seasons (Sean, 9 Dec 2026: "for best seasons can we add the same table but for pitchers too")
 const iNE = PK.indexOf("nera"), ne = [];
@@ -28,4 +28,11 @@ for (const [id, ys] of Object.entries(c.pp || {})) for (const [y, r] of Object.e
   const lg = LG[y]; if (lg) ne.push([+id, w.n, +y, w.t[y] || "", ip, Math.round(200 - 100 * r[iNE] / lg)]);   // nERA+: against that season's league
 }
 ne.sort((a, b) => b[5] - a[5]); ne.length = Math.min(ne.length, 25);
-fs.writeFileSync(R + "/hist/topxw.js", "window.DRAFT_TOPXW = " + JSON.stringify({ pk: top("pk"), n: top("n"), ss, ne }) + ";\n");
+// best xnERA+ seasons (Sean, 26 Dec 2026): xnERA = nERA less the gap hist/xngap.js keeps for the season table (its column's own numbers)
+const X = window.DRAFT_XNGAP, xne = [];
+for (const [id, ys] of Object.entries(c.pp || {})) for (const [y, r] of Object.entries(ys)) {
+  const w = pw[id], ip = w && w.ip[y], g = X[id] && X[id][y]; if (!(ip >= (+y === 2020 ? 60 : 162)) || r[iNE] == null || !g || g[0] == null) continue;
+  const lg = LG[y]; if (lg) xne.push([+id, w.n, +y, w.t[y] || "", ip, Math.round(200 - 100 * (r[iNE] - g[0]) / lg)]);
+}
+xne.sort((a, b) => b[5] - a[5]); xne.length = Math.min(xne.length, 25);
+fs.writeFileSync(R + "/hist/topxw.js", "window.DRAFT_TOPXW = " + JSON.stringify({ pk: top("pk"), n: top("n"), ss, ne, xne }) + ";\n");

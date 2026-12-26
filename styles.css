@@ -5023,4 +5023,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"] #hub#hub#hub#hub#hub#hub .hc.htb > .hcb :is(h2, .hcl) { color: var(--lf) !important; -webkit-text-fill-color: var(--lf) !important; -webkit-text-stroke: 0 !important; text-decoration-color: var(--uj) !important; }
   :root[data-uni="unc"] #hub#hub#hub#hub .htab thead tr { background: var(--uj) !important; }
   :root[data-uni="unc"] #hub#hub#hub#hub .htab thead tr > th:not(.heat) { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; -webkit-text-stroke: 2.4px #13294b !important; paint-order: stroke fill !important; }
+  /* home's third pitcher list sits under the other two (Sean, 26 Dec 2026) */
+  @media (min-width: 800px) { :root:not([data-view="mobile"]) #hub#hub .hpair > .hc:nth-child(3) { grid-column: 2 !important; } }
 }
