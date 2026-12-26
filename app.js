@@ -7545,7 +7545,7 @@
   // EXPW / EXPB / EXPS are the directional model's xwOBA, xBA and xSLG, as everywhere.
   // Sean, 26 Dec 2026: Results holds the four expected rates with xwOBA (xBA and xSLG off the bars), xK% / xBB% also sit where the actual rates do,
   // the Expected group is gone, the two Mix numbers lead the distribution, and Barrel% is off Batted-Ball Quality
-  const PCT_COLS_H = [[["Results", ["woba", "EXPW", { k: "xiso", sub: ["mixiso", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }, "xk", "xbbh"]],
+  const PCT_COLS_H = [[["wOBA", ["woba", "EXPW"]], ["Expected Stats", [{ k: "xiso", sub: ["mixiso", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }, "xk", "xbbh"]],
                      ["Batted-Ball Quality", ["bs", "evfb", "evld", "evgb"]],
                     ["Contact", ["zcon", "ocon", "whf", "k", "xk"]]],
                     [["Swing Decisions", ["zsw", "osw", "bb", "xbbh"]], ["Batted-Ball Distribution", ["mixiso", "mixbab", "@MLB", "gb", "ld", "fb", "pu", "pullfb"]]]];
@@ -7672,7 +7672,7 @@
         // a fold-out under a bar (Sean, 5 Oct 2026: "below Whiff rate have a drop down with ... 2 strike whiff rate, foul%, and called strike
         // percentage"): a spec entry { k, sub: [...] } draws the parent with a chevron before its name; tapping the name opens the subs under it
         const rowsOf = (keys) => keys.flatMap((spec) => {
-          if (spec === "@MLB") { tbl = true; return [{ gap: true, head: "MLB" }]; }   // the rest of the section is a table against the league (Sean, 26 Dec 2026)
+          if (spec === "@MLB") { tbl = true; return [{ gap: true, head: p.name.split(" ").slice(1).filter((w) => !/^(Jr\.?|Sr\.?|I{2,3}|IV)$/.test(w)).join(" ") || p.name }]; }   // the rest of the section is a table against the league (Sean, 26 Dec 2026)
           if (spec === "|") return [{ gap: true }];   // a line break between rows (Sean, 6 Oct 2026: "after k% and bb% ... have a line break")
           if (typeof spec === "string") {
             const r = row(spec, LAB); if (!r) return [];
@@ -7943,12 +7943,20 @@
       const R = mk("g", { transform: `translate(${IND},${44 + (first ? 20 : 0)})` });
       let ry = 0, i = 0;
       g.rows.forEach((r, at) => {
-        if (r.head) { R.append(mk("text", { class: "svlbl svavg", x: 85 + bar + VW + 22, y: ry + 10, "text-anchor": "end" }, r.head)); ry += 16; return; }
+        // the table's columns: name, his number, the league's, then his bar, as long as every other one, ending near the rule's end
+        const bx = r6 - IND - 14 - bar, his = bx - 46, lgx = bx - 8;
+        if (r.head) {
+          for (const [t, x_, a] of [[r.head, his, "end"], ["MLB", lgx, "end"], ["Percentile", bx + bar / 2, "middle"]]) R.append(mk("text", { class: "svlbl svavg", x: x_, y: ry + 10, "text-anchor": a }, t));
+          ry += 16; return;
+        }
         if (r.gap) { ry += 12; return; }   // a line break between rows (6 Oct 2026)
         // a table row (26 Dec 2026): banded, the MLB average beside his number; the bar is every other row's, same size and place
-        if (r.tbl && i % 2 === 0) R.append(mk("rect", { class: "svband", x: -IND, y: ry - 1.5, width: r6 + 8, height: 23 }));
+        if (r.tbl && i % 2 === 0) R.append(mk("rect", { class: "svband", x: -IND, y: ry - 1.5, width: r6, height: 23 }));
         // an open fold's components stand on a light blue tray, a blue rule down its left (Sean, 26 Dec 2026: "do A")
+        // the tray stands clear of the bars over and under it (Sean, 26 Dec 2026)
+        if (!r.sub && (g.rows[at - 1] || {}).sub) ry += 8;
         if (r.sub && !(g.rows[at - 1] || {}).sub) {
+          ry += 8;
           let n = 1; while ((g.rows[at + n] || {}).sub) n++;
           R.append(mk("rect", { class: "svtray", x: -IND, y: ry - 1.5, width: r6, height: n * 23 }), mk("rect", { class: "svtrayedge", x: -IND, y: ry - 1.5, width: 3, height: n * 23 }));
         }
@@ -7956,12 +7964,12 @@
         M.append(mk("title", {}, r.tip));
         const on = r.pct != null, s = on ? savantStyle(r.pct) : null;
         // a component's bar is the size of the one it belongs to and starts where it does: no indent (Sean, 26 Dec 2026: "no indented margin and the boxes are the same height and width too")
-        const B = mk("g", { transform: "translate(85,0)", opacity: on ? 1 : 0.35 });
+        const B = mk("g", { transform: `translate(${r.tbl ? bx : 85},0)`, opacity: on ? 1 : 0.35 });
         B.append(mk("rect", { class: "svline", width: bar, height: 5, y: 7.5 }));
         if (on) B.append(mk("rect", { width: x(r.pct), height: 20, y: 0, fill: s.bg }));
         for (const tx of [x(50) - 1, 11, bar - 13]) B.append(mk("rect", { class: "svtick", width: 2, height: 20, x: tx }));
         M.append(B);
-        const L = mk("text", { class: "svlbl" + (r.sub ? " svsub" : "") + (r.fold ? " svfold" : ""), x: 80, y: 10, "text-anchor": "end" }, r.label);
+        const L = mk("text", { class: "svlbl" + (r.sub ? " svsub" : "") + (r.fold ? " svfold" : ""), x: r.tbl ? 8 - IND : 80, y: 10, "text-anchor": r.tbl ? "start" : "end" }, r.label);
         M.append(L);
         let chev = null;
         if (r.fold) {   // the chevron before a fold's name: down when open, right when shut
@@ -7972,23 +7980,24 @@
             mk("path", { d: r.fold.open ? `M${cx - 4},8l4,4l4,-4` : `M${cx - 2},6l4,4l-4,4` }));
           M.append(chev);
         }
-        M.append(mk("text", { class: "svlbl svvl" + (r.sub ? " svsub" : ""), x: 85 + bar + VW - (r.tbl ? 4 : 0), y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
-        if (r.tbl) M.append(mk("text", { class: "svlbl svavg", x: 85 + bar + VW + 22, y: 10, "text-anchor": "end" }, r.avg));
+        M.append(mk("text", { class: "svlbl svvl" + (r.sub ? " svsub" : ""), x: r.tbl ? his : 85 + bar + VW, y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
+        if (r.tbl) M.append(mk("text", { class: "svlbl svavg", x: lgx, y: 10, "text-anchor": "end" }, r.avg));
         // a fold-out parent: tapping the name opens / closes its rows; the bar still opens the note
         M.addEventListener("click", (e) => { e.stopPropagation(); if (r.fold && (e.target === L || chev.contains(e.target))) { state.open[r.fold.key] = !r.fold.open; savePrefs(); render(); return; } statPop(M, r); });
         M.dataset.k = r.who + ":" + g.title + ":" + r.k; if (state.statPopKey === M.dataset.k) setTimeout(() => { if (M.isConnected && state.statPopKey === M.dataset.k) statPop(M, r); }, 0);   // his note was open: open again
         if (!first_ && !r.sub && !r.tbl) M.append(mk("path", { class: "svdash", d: "M80,-1.5L0,-1.5" }), mk("path", { class: "svdash", d: `M${85 + bar + 5},-1.5L${85 + bar + VW},-1.5` }));
         if (on) {
-          const C = mk("g", { transform: `translate(${85 + x(r.pct)},10)` });
+          const C = mk("g", { transform: `translate(${(r.tbl ? bx : 85) + x(r.pct)},10)` });
           C.append(mk("circle", { class: "svbulb", r: 10, fill: s.bub }));
           C.append(mk("text", { class: "svnum" + (r.pct >= 100 ? " c3" : ""), y: 1 }, r.pct));   // Savant's bubble
           M.append(C);
         }
         R.append(M);
       });
+      if ((g.rows[g.rows.length - 1] || {}).sub) ry += 8;
       G.append(R);
       root.append(G);
-      y += g.rows.reduce((a, r) => a + (r.head ? 16 : r.gap ? 12 : 23), 0) + 34 + 10 + (first ? 20 : 0);
+      y += ry + 34 + 10 + (first ? 20 : 0);
     });
     const H = y + 20 + top - 10;
     const svg = mk("svg", { class: "svpct", viewBox: `0 0 ${W} ${H}`, width: "100%", role: "img", "aria-label": "Percentile rankings" });
