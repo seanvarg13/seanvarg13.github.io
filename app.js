@@ -3954,9 +3954,9 @@
     };
     // two boxes that belong together, side by side where there's room ("wide": two broad tables, which need more of it)
     const pair = (parent, k) => { const d = el("div", "hpair" + (k ? " " + k : "")); parent.append(d); return d; };
-    // a box: its head (the name, a note, the way to the whole list) and the room for its table
-    const section = (parent, title, sub, go, href) => {
-      const s = el("section", "hc"), hd = el("div", "hcb"), body = el("div", "hcx"); hd.append(el("h2", null, title)); if (sub) hd.append(el("span", null, sub));
+    // a box: its head (the name and the way to the whole list, no note of the year or minimum: Sean, 26 Dec 2026) and the room for its table
+    const section = (parent, title, go, href) => {
+      const s = el("section", "hc htb"), hd = el("div", "hcb"), body = el("div", "hcx"); hd.append(el("h2", null, title));
       if (go) { const a = el("a", "hcl", "All →"); a.href = href || "#leaderboard"; a.setAttribute("aria-label", `${title}: the whole list`); a.addEventListener("click", go); hd.append(a); }
       s.append(hd, body); parent.append(s); return body;
     };
@@ -3979,7 +3979,7 @@
       th.append(hr); t.append(cg, th, tb); wrap.append(t); box.append(wrap); return wrap;
     };
     const loading = (b) => { const n = el("p", "hnote"); if (state.daysFailed) n.textContent = "Couldn't load the game-by-game data."; else n.append(daysNote()); b.append(n); };
-    const NB = PH ? 4 : 5, NH = 4, NP = 4;   // four a list (Sean, 7 Oct 2026: "the top 4 for each")
+    const NB = 4, NH = 4, NP = 4;   // four a list (Sean, 7 Oct 2026: "the top 4 for each")
     const nm = (p, tab, win) => ({ p, tab, win });
     // the lists: hist/home.js until the day rows are in (homeLists); a file that's missing, stale or off the defaults asks for the day rows instead,
     // once Home has painted and the phone is idle (5 Oct 2026)
@@ -3997,29 +3997,23 @@
       // its Leaderboard (Sean, 23 Oct 2026: "allow me the ability to go to a leaderboard for that game day so I can see everyone leaderboard wise for
       // that game day"): the day as a date range of one game day — everyone who played, hitters by that game's xwOBA, pitchers by its nERA (oneDay)
       const W1 = days[lastDay] ? { from: days[lastDay], to: days[lastDay], last: "" } : null;
-      const pr = pair(box, "wide"), lb = section(pr, "Top games", `${when} · 3+ PA`, W1 && goLB("ALL", W1)), lb2 = section(pr, "Top starts", `${when} · 3+ IP`, W1 && goLB("ALLP", W1)); box.insertBefore(pr, grid);
+      const pr = pair(box, "wide"), lb = section(pr, "Top games", W1 && goLB("ALL", W1)), lb2 = section(pr, "Top starts", W1 && goLB("ALLP", W1)); box.insertBefore(pr, grid);
       if (!HL) { loading(lb); loading(lb2); }
       else {
         const hit = HL.last.hit.map((r) => who("H", r)).filter((r) => r.p), pit = HL.last.pit.map((r) => who("P", r)).filter((r) => r.p);
         const H5 = hit.slice(0, NB), P5 = pit.slice(0, NB), xw = (r) => ({ v: fw(r.v), pc: pcOf(refH, r.v) }),
               ne = (r) => ({ v: (r.v < 0 ? "−" : "") + Math.abs(r.v).toFixed(2), pc: r.pc });
-        if (PH) {   // a phone's lead tables keep the columns that fit at 390px (the canvas's phone board)
-          table(lb, { cols: [["Player", null, "nm"], ["Tm", 40, "c"], ["H-AB", 46, "c"], ["HR", 32], ["Brl", 34], [wsLab("xwOBA"), 62, "heat"]],
-            rows: H5.map((r) => [nm(r.p, "games"), r.p.team || "", r.hab, r.hr, r.brl, xw(r)]) });
-          table(lb2, { cols: [["Player", null, "nm"], ["Tm", 40, "c"], ["IP", 46, "c"], ["ER", 32], ["K", 34], ["nERA", 62, "heat"]],
-            rows: P5.map((r) => [nm(r.p, "games"), r.p.team || "", r.ip, r.er, r.k, ne(r)]) });
-        } else {
-          table(lb, { cols: [["Rk", 28, "rk"], ["Player", null, "nm"], ["Tm", 44, "c"], ["H-AB", 52, "c"], ["HR", 38], ["BB", 38], ["K", 36], ["Brl", 40], ["Max EV", 62], [wsLab("xwOBA"), 62, "heat"]],
-            rows: H5.map((r, i) => [i + 1, nm(r.p, "games"), r.p.team || "", r.hab, r.hr, r.bb, r.k, r.brl, r.max == null ? "–" : r.max.toFixed(1), xw(r)]) });
-          table(lb2, { cols: [["Rk", 28, "rk"], ["Player", null, "nm"], ["Tm", 44, "c"], ["IP", 52, "c"], ["ER", 38], ["K", 38], ["BB", 36], ["Whiff%", 62], ["nERA", 62, "heat"]],
-            rows: P5.map((r, i) => [i + 1, nm(r.p, "games"), r.p.team || "", r.ip, r.er, r.k, r.bb, r.whf == null ? "–" : r.whf.toFixed(1) + "%", ne(r)]) });
-        }
+        /* a phone's columns everywhere: a computer's boxes are a phone's width (Sean, 26 Dec 2026) */
+        table(lb, { cols: [["Player", null, "nm"], ["Tm", 40, "c"], ["H-AB", 46, "c"], ["HR", 32], ["Brl", 34], [wsLab("xwOBA"), 62, "heat"]],
+          rows: H5.map((r) => [nm(r.p, "games"), r.p.team || "", r.hab, r.hr, r.brl, xw(r)]) });
+        table(lb2, { cols: [["Player", null, "nm"], ["Tm", 40, "c"], ["IP", 46, "c"], ["ER", 32], ["K", 34], ["nERA", 62, "heat"]],
+          rows: P5.map((r) => [nm(r.p, "games"), r.p.team || "", r.ip, r.er, r.k, ne(r)]) });
         for (const [b, L] of [[lb, hit], [lb2, pit]]) if (!L.length) { b.textContent = ""; b.append(el("p", "hnote", "Nobody qualifies that day.")); }
       }
     }
     // the season's leaders: xwOBA (300+ PA) over nERA (100+ IP)
     const RK = 28, TM = 44, NW = 54, HW = 62;   /* the rank, the club, a number and the colored one */
-    { const pr = pair(grid), b = section(pr, "Hitting leaders", `${m.season} · ${LMH}+ PA`, goLB("ALL", null, 300)), b2 = section(pr, "Pitching leaders", `${m.season} · ${LMP}+ IP`, goLB("ALLP", null, 100));
+    { const pr = pair(grid), b = section(pr, "Hitting leaders", goLB("ALL", null, 300)), b2 = section(pr, "Pitching leaders", goLB("ALLP", null, 100));
       inWin(NOWIN, () => {
         const hit = DATA.players.filter((p) => p.type === "H" && (p.pa || 0) >= LMH).map((p) => [p, V(p).m]).filter(([, v]) => v.xwd != null).sort((a, b) => b[1].xwd - a[1].xwd).slice(0, NH);
         const pit = DATA.players.filter((p) => p.type === "P" && (p.ip || 0) >= LMP).map((p) => [p, V(p).m]).filter(([, v]) => v.nera != null).sort((a, b) => a[1].nera - b[1].nera).slice(0, NP);
@@ -4035,7 +4029,7 @@
     // in the window is a column like the leaders' (Sean, 9 Oct 2026: "just add the actual PA ... and add IP too")
     /* until hitters have 100 PA to look back on, the last seven days (22 Dec 2026) */
     { const YG = youngSeason() && CUR.refPA < 75, W7 = { from: YG ? addDays(m.through, -6) : "", to: "", last: "" }, W100 = YG ? W7 : { from: "", to: "", last: "100" }, W50 = YG ? W7 : { from: "", to: "", last: "50" };
-      const pr = pair(grid), b = section(pr, "Trending hitters", YG ? "last 7 days" : "last 100 PA", goLB("ALL", W100)), b2 = section(pr, "Trending pitchers", YG ? "last 7 days" : "last 50 IP", goLB("ALLP", W50));   /* a window's xwOBA is regressed for its size (TW_WIN, 12 Nov 2026) */
+      const pr = pair(grid), b = section(pr, "Trending hitters", goLB("ALL", W100)), b2 = section(pr, "Trending pitchers", goLB("ALLP", W50));   /* a window's xwOBA is regressed for its size (TW_WIN, 12 Nov 2026) */
       if (!HL) { loading(b); loading(b2); }
       else {
         const hit = HL.trend.hit.map((r) => who("H", r)).filter((r) => r.p).slice(0, NH), pit = HL.trend.pit.map((r) => who("P", r)).filter((r) => r.p).slice(0, NP);
@@ -4046,7 +4040,7 @@
       }
     }
     { const goBest = (pos, min) => (e) => { goLB(pos, null, min)(e); state.lbDs = "mlb-2015"; state.lbTo = +DATA.meta.season; state.lbEach = true; savePrefs(); };
-      const pr = pair(box), b = section(pr, "Best hitting seasons", "since 2015", goBest("ALL", 300)), b2 = section(pr, "Best pitching seasons", "since 2015", goBest("ALLP", 162));
+      const pr = pair(box), b = section(pr, "Best hitting seasons", goBest("ALL", 300)), b2 = section(pr, "Best pitching seasons", goBest("ALLP", 162));
       if (!window.DRAFT_TOPXW) { if (!window.DRAFT_BUILD || window.DRAFT_BUILD["hist/topxw.js"]) ensureScript("hist/topxw.js", () => !!window.DRAFT_TOPXW); for (const x of [b, b2]) x.append(el("p", "hnote", "Loading…")); }
       else {
         /* the pitchers' beside the hitters' (Sean, 9 Dec 2026: "put the all time pitcher seasons next to the all time hitter seasons"), under the grid */

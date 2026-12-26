@@ -1131,6 +1131,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   both takes the later (`mk.at`); a key missing from the note (an older cached copy wrote it) is never a deletion. A draft paused inside the room is sent from there
   (`syncDraftUp`). Settings ▸ Appearance ▸ Sync has **Copy key**. A new saved setting goes in `SYNC_KEYS` unless it belongs to one screen.
 
+* **Home's table boxes: a title row like any row (Sean, 26 Dec 2026, after mockups)**: each title row is 30px over the stripe, its name 13px and centered both ways, "All →" at the
+  right; **no note of the year or minimum** ("just keep the title and all"). UNC: the title row the jersey's blue with white letters edged in navy, the column names navy with
+  white letters edged in light blue (the sorted one stays white). A computer's boxes are a phone's: 365px wide, 30px rows, the phone's columns and four game rows, two
+  abreast in the middle; the draft prep box is as wide as the two. The block is at the end of `styles.css` (`.hc.htb`).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
