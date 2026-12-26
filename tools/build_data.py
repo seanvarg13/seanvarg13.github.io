@@ -1240,6 +1240,21 @@ def pitch_flags(d: pd.DataFrame, parks: bool = True) -> pd.DataFrame:
             n_ = int(typ.sum()); nh = int(hr_[typ].sum()); bab[f"{t}_x"] = round(float(hit_[typ].sum()) / max(n_ - nh, 1), 4); hsh[f"{t}_x"] = round(nh / n_, 4)
     MIX["bab"] = bab; MIX["h"] = hsh
     MIX["lgbab"] = round(float(hit_[fin].sum()) / max(int(fin.sum()) - int(hr_[fin].sum()), 1), 4) if fin.any() else None
+    # Mix xISO (Sean, 26 Dec 2026: "maybe we don't do mix xwoba anymore, let's do a mix xISO instead"): xb, the extra bases a ball of each kind brings (total bases
+    # less the hit), and isoK, which puts a hitter's average ball on ISO's own scale: the league's ISO over what its average ball is priced at (about .75, its balls in
+    # play an at-bat), so the league's hitters together have the league's ISO. An air ball with no direction is its type's average here too: the 54 of 2026 were nearly
+    # all home runs. air = every liner and fly, for a pitcher, whose mix has no direction. mixv / mixsum and the hitters' mixw stay in the files for the October copy at
+    # /xyz/, which still shows Mix wOBA
+    xb_ = ev_.map({"double": 1.0, "triple": 2.0, "home_run": 3.0}).fillna(0.0); nab = int((ev_.ne("") & ~ev_.isin(NON_AB)).sum())
+    ext = {b: float(v) for b, v in xb_[fin].groupby(d["mixb"][fin]).mean().items()}
+    for t, ks in (("ld_x", ["ld"]), ("fb_x", ["fb"]), ("air", ["ld", "fb"])):
+        typ = fin & pd.Series(np.isin(kind, ks), index=d.index)
+        if typ.any():
+            ext[t] = float(xb_[typ].mean())
+    ball = float(d["mixb"][fin].map(ext).mean()) if fin.any() else 0.0
+    MIX["xb"] = {b: round(v, 4) for b, v in ext.items()}
+    MIX["iso"] = round(float(xb_.sum()) / nab, 4) if nab else None
+    MIX["isoK"] = round(float(xb_.sum()) / nab / ball, 4) if nab and ball else None
     d["mixn"] = fin.astype(int)
     gbk = fin & pd.Series(kind == "gb", index=d.index)              # the mix's grounders by direction (pulled / straightaway / the other way), for the
     for t, c in (("gbp", "p"), ("gbc", "c"), ("gbo", "o")):           # Batted Ball Quality tab's grounder Oppo% (10 Oct 2026); no direction → none of the three
@@ -1253,6 +1268,7 @@ def pitch_flags(d: pd.DataFrame, parks: bool = True) -> pd.DataFrame:
         MIX["v"]["x"] = round(float(d["mixv"][fin & xs].mean()), 4)
         nx = int((fin & xs).sum()); nhx = int(hr_[fin & xs].sum())
         MIX["bab"]["x"] = round(float(hit_[fin & xs].sum()) / max(nx - nhx, 1), 4); MIX["h"]["x"] = round(nhx / nx, 4)
+        MIX["xb"]["x"] = round(float(d["mixb"][fin & xs].map(ext).mean()), 4)
     bunt = d["des"].astype(str).str.contains("bunt", case=False) | d["events"].astype(str).str.contains("bunt")
     d["bunt"] = bunt
     d["evb"] = bbe & ~bunt                                  # EV-eligible: tracked and not a bunt (Savant's Avg EV skips bunts)
@@ -1317,14 +1333,16 @@ def pa_outcomes(d: pd.DataFrame, key: str) -> pd.DataFrame:
     p["tb"] = ev.map(HITS).fillna(0.0)
     p["is_hit"] = ev.isin(HITS)
     p["pa"] = ~ev.isin(["truncated_pa", "catcher_interf"]) | ev.eq("catcher_interf")
+    p["is_ab"] = ~ev.isin(NON_AB)
     g = p.groupby(key)
     o = g.agg(PA=("pa", "sum"), wnum=("wnum", "sum"), wden=("wden", "sum"),
               BB=("is_bb", "sum"), K=("is_k", "sum"), HBP=("is_hbp", "sum"), IBB=("is_ibb", "sum"),
-              SF=("is_sf", "sum"), TB=("tb", "sum"), H=("is_hit", "sum"))
+              SF=("is_sf", "sum"), TB=("tb", "sum"), H=("is_hit", "sum"), AB=("is_ab", "sum"))
     o["wOBA"] = o.wnum / o.wden.replace(0, np.nan)
-    AB = o.PA - o.BB - o.HBP - o.SF
-    o["OBP"] = (o.H + o.BB + o.HBP) / o.PA.replace(0, np.nan)
-    o["SLG"] = o.TB / AB.replace(0, np.nan)
+    # at-bats counted as the day rows count them (NON_AB). PA less walks, HBP and sacrifice flies had left sacrifice bunts and catcher's interference in, so AVG, SLG and ISO ran low for
+    # anyone who bunts: Nicky Lopez .257 for a real .270 in 2026, a third of the regulars a point or more (26 Dec 2026)
+    o["OBP"] = (o.H + o.BB + o.HBP) / (o.AB + o.BB + o.HBP + o.SF).replace(0, np.nan)
+    o["SLG"] = o.TB / o.AB.replace(0, np.nan)
     o["OPS"] = o.OBP + o.SLG
     o["K_pct"] = 100 * o.K / o.PA.replace(0, np.nan)
     o["BB_pct"] = 100 * o.BB / o.PA.replace(0, np.nan)
@@ -1390,9 +1408,7 @@ def hitter_metrics(d: pd.DataFrame) -> pd.DataFrame:
     r["BBT"] = f.BBT
     r["bats"] = g["stand"].agg(lambda s: "S" if s.nunique() > 1 else s.iloc[0])
     o = pa_outcomes(d, "batter")
-    o["AB"] = o.PA - o.BB - o.HBP - o.SF
-    o["BA"] = o.H / o.AB.replace(0, np.nan)
-    return r.join(o[["PA", "AB", "HBP", "IBB", "wOBA", "OPS", "BA", "SLG", "K_pct", "BB_pct"]], how="inner")
+    return r.join(o[["PA", "AB", "H", "TB", "HBP", "IBB", "wOBA", "OPS", "K_pct", "BB_pct"]], how="inner")
 
 
 def pitcher_metrics(d: pd.DataFrame) -> pd.DataFrame:
@@ -2021,9 +2037,11 @@ def build_hitters(hit: pd.DataFrame, sav: pd.DataFrame, people: dict, days_h: di
         # Mix wOBA: the league's value of his average ball in play by bucket — balls in play only, no bunts (Sean)
         mn = float(r.get("MixN", 0) or 0)
         m["mixw"] = round(float(r.MixSum) / mn, 3) if MIX and mn else None
+        # his at-bats: MLB's own count, since scorers change a few plays after Savant has them, unless it is for other games than these pitches (a morning when Savant is a few short)
         ab_ = float(r.AB) if pd.notna(r.AB) else 0.0
-        m["ba"] = None if pd.isna(r.BA) else round(float(r.BA), 3)
-        m["slg"] = None if pd.isna(r.SLG) else round(float(r.SLG), 3)
+        if info["ab"] and abs(info["ab"] - ab_) <= 3:
+            ab_ = float(info["ab"])
+        m["ba"], m["slg"] = (round(float(r.H) / ab_, 3), round(float(r.TB) / ab_, 3)) if ab_ else (None, None)
         xbs = sum(x[HITTER_DAY.index("xbsum")] for x in rows_d if len(x) > HITTER_DAY.index("xbsum"))
         xss = sum(x[HITTER_DAY.index("xssum")] for x in rows_d if len(x) > HITTER_DAY.index("xssum"))
         sav_x = XSAV.loc[pid] if XSAV is not None and pid in XSAV.index else None
@@ -2062,7 +2080,7 @@ def build_hitters(hit: pd.DataFrame, sav: pd.DataFrame, people: dict, days_h: di
         rows.append({
             "id": int(pid), "name": info["name"], "team": info["team"], "type": "H",
             "primary": info["primary"] or "DH", "pos": info["pos"], "milb": info.get("milb", {}), "bats": r["bats"],
-            "age": info["age"], "pa": int(r.PA), "ab": int(info["ab"] or 0),
+            "age": info["age"], "pa": int(r.PA), "ab": int(info["ab"] or ab_),
             "m": m,
             "ctx": {"wOBA": m["woba"], "OPS": None if pd.isna(r.OPS) else round(float(r.OPS), 3),
                     "K%": m["k"], "BB%": m["bb"],

@@ -498,14 +498,11 @@ off a list has the list dimmed. Both are built by `playerView()`; top to bottom:
 - **The title** (`pageTitle()`), in the plate and pinned with it: "**2026 MLB Percentiles**", bold, in the name's ink.
   The year and the level are the season pickers for the whole page (`titleSelect()`): each is a word over a dotted
   rule.
-- **Mix xwOBA** (`mixw`, under Batted-Ball Distribution; Sean, 26 Sep 2026; called Mix wOBA until 24 Dec, and still that on a pitcher's Raw side, where Mix xwOBA is the Stuff side's) — what a hitter's batted-ball
-  distribution alone is worth, **per ball in play**. Every typed ball in play (bunts out) takes the dataset's average
-  wOBA for its bucket — ground ball, popup, and line drives and fly balls each pulled / straightaway / the other way
-  (`PULL_LINE`); an air ball with no direction takes its type's average — and Mix xwOBA is the average over his. Ground
-  balls stay one bucket: split by direction they barely moved it and mostly measured handedness and speed. Walks and strikeouts
-  don't enter it (Sean). `consts.mix = {lg: the league's average ball, v: the buckets}` from `pitch_flags()`; day rows
-  carry `mixsum` / `mixn`, so windows and splits re-derive it. About .365 is average; this season a pulled fly ball is
-  worth ~.85, one to center ~.28, one the other way ~.22.
+- **Mix xISO** (`mixiso`, under Batted-Ball Distribution; Sean, 26 Dec 2026, in place of Mix xwOBA; a pitcher's Raw side calls it Mix ISO) — the ISO an average hitter would have with
+  his batted balls. Every typed ball in play (bunts out) takes the dataset's average extra bases for its bucket — ground ball, popup, and line drives and fly balls each pulled /
+  straightaway / the other way (`PULL_LINE`); an air ball with no direction takes its type's average — and their average is put per at-bat with strikeouts at the league's rate
+  (`consts.mix.xb`, `isoK`, `iso`), so the league's hitters average its ISO. Windows and splits re-derive it from the day rows' `mx*` counts. A pulled fly ball is worth about
+  1.19 extra bases, one to center .32, the other way .21, a grounder .02.
 - **Percentile bars, two looks** (Appearance ▸ Percentile bars, `state.bars`, per device): **Savant charts** (the
   default, below) or **Classic meters**, the older look — `meterRow()` rows with a pale rounded track, a big white-ringed
   bubble, the value bold with its unit, dashed rules between rows and the pool under the sections (`.pctclassic`).
@@ -550,13 +547,11 @@ off a list has the list dimmed. Both are built by `playerView()`; top to bottom:
     (a stint under a level file's 20-batter floor has no rates; GB% / PU% follow the same rule by batters faced); Rookie ball and short-season A have no
     translation. GB% / Popup% come from career.js / minors.js (appended to each line by `build_career.py`), else from
     the season's own file when it's loaded.
-  - **Mix** (hitters, `renderMixTab`): his Mix xwOBA taken apart (the bottom line is `m.mixw` and its pool percentile, the
+  - **Mix** (hitters, `renderMixTab`): his Mix xISO taken apart (the bottom line is `m.mixiso` and its pool percentile, the
     very numbers on the Batted-Ball Distribution bar). One row per bucket, dearest first — line drives and
     fly balls each pulled / center / oppo, ground balls, popups (and air balls with no direction when he has any) — each with a percentile bar for his share of it among the season's qualifiers
-    (a bucket worth more than the league's average ball counts higher-is-better, the rest lower-is-better), the share,
-    and the league's wOBA on it on a heat chip from the cheapest (blue) to the dearest (red). Below a rule,
-    **Mix xwOBA**: those values weighted by his shares, his average ball in play by where and how he hits it, with its
-    percentile bar and a chip coloured by that percentile. Counts come from `ctx.mix` (a season) or the
+    (grounders and popups lower is better, the rest higher), the share, and the league's ISO on it (a hitter who hit nothing else, at the league's strikeout rate) on a heat chip,
+    white at the league's ISO. Below a rule, **Mix xISO**: that column weighted by his shares, with its percentile bar. Counts come from `ctx.mix` (a season) or the
     `mx*` day fields (a window or split), in `build_data.MIX_COLS` order.
   - **Fantasy** (`renderFantasyTab`): his points under a saved scoring preset — the picker lists the fantasy page's
     presets and shares its choice (`fstore.current`), with a link to edit them. Tiles for the season total and points

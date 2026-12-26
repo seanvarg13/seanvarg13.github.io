@@ -46,8 +46,8 @@ def kind_dates(year, kind):
     start, end = season_bounds(year)
     if kind == "spring":
         return f"{year}-02-15", str((dt.date.fromisoformat(start) - dt.timedelta(days=1)))
-    if kind == "post":
-        return str(dt.date.fromisoformat(end) - dt.timedelta(days=0 if year in SEASONS else 3) + dt.timedelta(days=1)), f"{year}-11-10"
+    if kind == "post":                               # the day after MLB's own last one. The table's last days have a day or two of grace, which had cut the first day of the 2024 and 2025 playoffs off (26 Dec 2026)
+        return str(dt.date.fromisoformat(seasons.dates(year)["end"]) + dt.timedelta(days=1)), f"{year}-11-10"
     return start, end
 
 
