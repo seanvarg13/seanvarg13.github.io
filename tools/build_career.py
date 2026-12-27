@@ -582,7 +582,7 @@ def _xs_parts(i, L, park=False):
 
 # a pitcher's season numbers for his season table (Sean, 9 Oct 2026: "ERA, FIP, nERA, and SIERA ... k%, bb%, popup%, gb% ... whiff% and xBB%"):
 # nERA, SIERA, Popup% and his strike rates, under "pkeys" / "pp" in the same file (his xBB% and xnERA come from hist/xngap.js: tools/build_xngap.cjs)
-SBP_KEYS = ["nera", "siera", "pu", "strk", "fstrk", "b3strk", "zcon", "osw", "stuff", "ppi", "ppa", "ipgs"]   # ppi / ppa (pitches per inning / per PA, 19 Dec 2026) come from the season's pitch count, not p.m
+SBP_KEYS = ["nera", "siera", "pu", "strk", "fstrk", "b3strk", "zcon", "osw", "stuff", "ppi", "ppa", "ipgs", "wfb"]   # ppi / ppa (pitches per inning / per PA, 19 Dec 2026) come from the season's pitch count, not p.m
 
 
 MIX_ORDER = ["gb", "pu", "ld_p", "ld_c", "ld_o", "fb_p", "fb_c", "fb_o", "x"]      # build_data.MIX_COLS' order
@@ -620,6 +620,9 @@ def season_bb():
                 cxp = p.get("ctx") or {}; pit = cxp.get("Pitches")
                 pv = {"ppi": (pit / p["ip"]) if pit and p.get("ip") else None, "ppa": (pit / p["bf"]) if pit and p.get("bf") else None,
                       "ipgs": (cxp["IPs"] / cxp["GS"]) if cxp.get("GS") and cxp.get("IPs") is not None else None}   # innings in games he started only (Sean, 19 Dec 2026)
+                wh, fo, sw = pm.get("whf"), pm.get("foul"), pm.get("swing")   # W+F-B, app.js's wfbOf
+                if None not in (wh, fo, sw, pm.get("strk")) and sw and wh < 100:
+                    pv["wfb"] = wh + 100 * fo / (sw * (1 - wh / 100)) - (100 - pm["strk"])
                 pout.setdefault(str(p["id"]), {})[str(y)] = [r(pv[k] if k in pv else pm.get(k), 2 if k in ("nera", "siera", "ppa") else 1) for k in SBP_KEYS]
                 continue
             if p.get("type") != "H":
