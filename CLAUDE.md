@@ -1193,6 +1193,12 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   (`wbOf` in `app.js`, the same sum in `build_career.season_bb` as pp's `wb`), also a Leaderboard column. Against next season's K-BB% r about .57 (K-BB% .60). Versions
   with fouls tested a little better and he chose the plain one. SIERA is off the bars again (it was back for an hour, as was W+F-B). W-B is also a percentile bar under Z-O (Process), opening Whiff% and Strike% (Ball% = 100 − Strike%).
 
+* **nERA and xnERA refit to his league (Sean, 27 Dec 2026: "maximize its usage for the league scoring")**: weights now predict points per inning (IP 7.5, ER −4, H −2.5, K 2, BB −3,
+  HB −3; batting 2B 2, 3B 4, HR 9.5, BB 3, RBI .5, SB 2, AB −1, H 5.5, HBP 3, CS −3; CG 15, NH 50, PG 50, W 4, SV 5, HD 4), not ERA, at ridge 1 toward the old weights, so
+  section 4's numbers are the old ones. nERA gets a constant −.026 (`NE.c` / `NERA_C`) that keeps its average. 100+ BF, r with next season's points: nERA .516 → .533, xnERA
+  .484 → .493; with next season's ERA both a little worse (.392 → .380). He accepted that, and that soft-contact relievers like Tyler Rogers drop. Matching his K-to-walk
+  balance alone, SIERA and an "xSIERA" all did worse. Two critics checked the plan; the stronger refit (ridge .3) moved ground-ballers too far.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
