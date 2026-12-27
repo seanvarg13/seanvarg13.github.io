@@ -13,15 +13,15 @@
   // the Leaderboard's column-set tabs (Sean, 3 Oct 2026, from the redesign prototype); renderLbTabs draws them
   const LB_SETS = {
     H: [["Standard", ["xwn", "woba", "ba", "slg", "k", "bb"]],   /* the minimal pass (17 Nov 2026): park-neutral xwOBA beside the headline, wOBA and a few rates */   // the next-season projection is gone (Sean, 25 Oct 2026)
-        ["Advanced", ["woba", "xwdiff", "xwcon", "xk", "mixiso", "babip", "xbabip", "bluck", "brel"]],
-        ["Batted ball", ["ev", "evfb", "brfb", "fbq", "xhrfb", "ev90", "maxev", "brl", "hh", "bs", "air", "pull", "gb", "pu"]],   // fly-ball power after Avg EV (8 Oct 2026)
+        ["Advanced", ["woba", "xk", "xbbh", "xiso", "mixiso", "babip", "xbabip"]],
+        ["Batted ball", ["ev", "evfb", "evld", "evgb", "xhrfb", "ev90", "brl", "hh", "bs", "pullfb", "gb", "pu"]],   // fly-ball power after Avg EV (8 Oct 2026)
         ["Plate discipline", ["k", "xk", "bb", "whf", "osw", "zsw", "zcon", "ocon"]],
         ["Fantasy", ["fpts", "fpg", "fppa", "fpab", "fpwk", "xfpts", "xfpg", "xfppa", "xfpab", "xfpwk"]]],   // points per unit and expected (Sean, 16 Oct 2026)
-    P: [["Standard", ["xnera", "era", "k", "bb", "kbb", "xkbb", "whf", "strk", "gb"]],   // xnERA right after the nERA headline (Sean, 6 Oct 2026: "put that next to nERA on the leaderboard")   // nERA is the headline column (6 Oct 2026)
-        ["Advanced", ["xnera", "era", "fip", "xkf", "xbbf", "xkbb"]],   /* Rating, WSGP and u(K-BB%) off the site (22 Dec 2026, item 18 of the review) */
-        ["Batted ball", ["gb", "pu", "ev", "hh", "brl"]],
-        ["Plate discipline", ["whf", "strk", "zone", "osw", "swing", "zcon", "csw", "swstr"]],
-        ["Pitching+", ["pitch", "pwhf", "pbb", "sloc", "nwhf", "ngb", "npu", "fbv", "ext"]],
+    P: [["Standard", ["xnera", "era", "wb", "k", "bb", "kbb", "whf", "strk", "gb"]],   // xnERA right after the nERA headline; W-B (Sean, 27 Dec 2026)
+        ["Advanced", ["xnera", "era", "wb", "zco", "xks", "xbbf"]],
+        ["Batted ball", ["gb", "pu", "evgb", "evfb", "evld"]],
+        ["Plate discipline", ["wb", "whf", "strk", "zone", "osw", "zcon", "cstr"]],
+        ["Stuff", ["nwhf", "ncstr", "nfpc", "ngb", "npu", "fbv", "ext"]],
         ["Fantasy", ["fpts", "fpg", "fpgs", "fpip", "fpwk", "xfpts", "xfpg", "xfpgs", "xfpip", "xfpwk"]]],   // points per unit and expected (Sean, 16 Oct 2026)   // Pitching+ back in place of Stuff+ (Sean, 6 Oct 2026: "make stuff+ back into pitching+ with the addition of the location and command thing")
   };
   const colLab = (m) => { const l0 = SHORT[m.key] || m.label, l = WS_VAL.has(m.key) || WS_DIF.has(m.key) ? l0 : l0; return m.unit === "%" && !l.includes("%") ? l + "%" : l; };
@@ -476,15 +476,15 @@
   const sm = (key, label, sb, o) => Object.assign({ key, label, sb, hib: true, dec: 0, unit: "", showValue: true }, o);
   const SEA_H = [sm("sb_g", "G", "G", { int: true }), sm("sb_pa", "PA", "PA", { int: true }), sm("sb_hr", "HR", "HR", { int: true }), sm("sb_r", "R", "R", { int: true }), sm("sb_rbi", "RBI", "RBI", { int: true }),
     sm("sb_hrfb", "HR/FB", "HR/FB", { dec: 1, unit: "%" }), sm("sb_iso", "ISO", "ISO", { dec: 3 }), sm("sb_obp", "OBP", "OBP", { dec: 3 }), sm("sb_ops", "OPS", "OPS", { dec: 3 }), sm("sb_wrc", "FG wRC+", "wRC+", { int: true }),
-    sm("sb_fwar", "fWAR", "fWAR", { dec: 1 }), sm("sb_bwar", "bWAR", "bWAR", { dec: 1 }), sm("sb_bbe", "BBE", "BBE", { int: true }), sm("sb_con", "Contact%", "Contact%", { dec: 1, unit: "%" }),
+    sm("sb_fwar", "fWAR", "fWAR", { dec: 1 }), sm("sb_bwar", "bWAR", "bWAR", { dec: 1 }), sm("sb_bbe", "BBE", "BBE", { int: true }),
     sm("sb_cs", "CS", "CS", { int: true, hib: false }), sm("sb_bsr", "BsR", "BsR", { dec: 1 })];
-  const SEA_P = [sm("sb_wb", "W-B", "W-B", { dec: 1 }), sm("sb_whfstr", "Whf+Str", "Whf+Str", { int: true }), sm("sb_g", "G", "G", { int: true }), sm("sb_gs", "GS", "GS", { int: true }), sm("sb_ip", "IP", "IP", { dec: 1 }),
+  const SEA_P = [sm("sb_g", "G", "G", { int: true }), sm("sb_gs", "GS", "GS", { int: true }), sm("sb_ip", "IP", "IP", { dec: 1 }),
     sm("sb_pgs", "Pitches / start", "PGS", { dec: 1 }), sm("sb_fwar", "fWAR", "fWAR", { dec: 1 }), sm("sb_bwar", "bWAR", "bWAR", { dec: 1 })];
   const SEA_KEYS = new Set([...SEA_H, ...SEA_P].map((m) => m.key));
   // the card's bars and tables that had no column of their own
   const CARD_MORE_H = ["evld", "evgb", "xiso", "xbbh", "strk", "zsn", "ibbr", "fcon", "mixw", "swing", "pullp", "cent", "oppo"], CARD_MORE_P = ["ncstr"];
   const LB_EXTRA_H = ["xwpk", "xwn", "evfb", "brfb", "fbq", "xhrfb", "xwdiff", "xwcon", "xk", "mixiso", "mixbab", "babip", "xbabip", "bluck", "brel", "spd", "sb", "sba", "sbp", "fpts", "fpg", "fppa", "fpab", "fpwk", "xfpts", "xfpg", "xfppa", "xfpab", "xfpwk", "slot", "stpct", "patg", "lsp", "rsp", ...VS_KEYS, ...SEA_H.map((m) => m.key), ...CARD_MORE_H];
-  const LB_EXTRA_P = ["xnera", "zco", "ipgs", "ppi", "ppa", "pitch", "pwhf", "pbb", "sloc", "nwhf", "ngb", "npu", "nmiso", "nfpc", "fpc", "xkf", "xbbf", "xks", "xkbb", "xkbbs", "xkw", "xkws", "wgap", "pjwhf", "fpts", "fpg", "fpgs", "fpip", "fpwk", "xfpts", "xfpg", "xfpgs", "xfpip", "xfpwk", ...SEA_P.map((m) => m.key), ...CARD_MORE_P];   // Whiff vs exp. and the projected Whiff% (7 Oct 2026)   // Pitching+ family, xRating and the expected (Pitching+) columns off the lists (Sean, 6 Oct 2026: "get rid of pitching+ entirely and just go back to stuff+")   // pERA / pK% / pBB% / Pitching uERA off the lists (Sean, 4 Oct 2026: "I simply just want expected whiffs GBs and pus")   // Stuff uERA / Arsenal Opt. off the lists with Stuff+ (4 Oct 2026)
+  const LB_EXTRA_P = ["wb", "xnera", "zco", "ipgs", "ppi", "ppa", "pitch", "pwhf", "pbb", "sloc", "nwhf", "ngb", "npu", "nmiso", "nfpc", "fpc", "xkf", "xbbf", "xks", "xkbb", "xkbbs", "xkw", "xkws", "wgap", "pjwhf", "fpts", "fpg", "fpgs", "fpip", "fpwk", "xfpts", "xfpg", "xfpgs", "xfpip", "xfpwk", ...SEA_P.map((m) => m.key), ...CARD_MORE_P];   // Whiff vs exp. and the projected Whiff% (7 Oct 2026)   // Pitching+ family, xRating and the expected (Pitching+) columns off the lists (Sean, 6 Oct 2026: "get rid of pitching+ entirely and just go back to stuff+")   // pERA / pK% / pBB% / Pitching uERA off the lists (Sean, 4 Oct 2026: "I simply just want expected whiffs GBs and pus")   // Stuff uERA / Arsenal Opt. off the lists with Stuff+ (4 Oct 2026)
   const NEXT_KEYS = new Set(["xrat", "nwhf", "ngb", "npu", "nmiso", "wgap", "pjwhf", "xkf", "xks", "xkbb", "xkbbs", "xkw", "xkws", "nswstr", "ncsw", "ns2whf", "nfoul", "nfpc", "xnera"]);   // xFoul% of contact and xnERA (6 Oct 2026)   // xK% / xK% (4 Oct 2026)
   const XRW = { ksklx: 60, ctrl: 20, nmiso: 20 };   // xRating = the Rating's shape with the stuff models driving whiffs and fouls (Sean, 5 Oct 2026): xStrikeout (xWhiff% / x2-strike Whiff% / xFoul% percentiles averaged) 60, Control 20, Mix xwOBA 20. Was Pitching+ x(K-BB)% 80 / Mix xwOBA 20;   // the Rating's shape (x(K-BB)% 80 / Mix wOBA 20, 4 Oct 2026) with the stuff-side pair: Pitching+ x(K-BB)% and Mix xwOBA. Was xks 55 / xbbf 35 / nmix 10;   // the xRating (Sean, 4 Oct 2026: "xrating xK% ... using their stuff expected whiff rates and stuff expected foul rates ... xBB% as standard ... mix xwoba based on their stuff"), 55 / 35 / 10   // xRating and the expected Mix wOBA too (4 Oct 2026)
   // still computed and on the pool's stats, but off every list, panel and sort (Sean, 4 Oct 2026: one Pitching+; "get rid of pERA and pitching+ uERA")
@@ -670,7 +670,7 @@
   // pitch; over the contact he allows (swings × (1 − Whiff%)) it's the share of contact that goes foul — the scale the xFoul pairs and
   // the K%-conversion read use (league ~51%; a four-seam ride pitcher runs 55-60, a sinker / changeup pitcher 45-48)
   const foulPerContact = (m) => (m.foul == null || m.swing == null || m.whf == null || m.swing * (1 - m.whf / 100) <= 0 ? null : Math.round(1000 * m.foul / (m.swing * (1 - m.whf / 100))) / 10);
-  const SIDE_P = [{ key: "wb", label: "Whiff% − Ball%", hib: true, dec: 1, unit: "" }, { key: "fpc", label: "Foul% of contact", hib: true, dec: 1, unit: "%" }, { key: "nfpc", label: "xFoul% of contact", hib: true, dec: 1, unit: "%" }, { key: "xnera", label: "xnERA", hib: false, dec: 2, unit: "" }, { key: "xkf", label: "xK%", hib: true, dec: 1, unit: "%" }, { key: "xks", label: "xK%", hib: true, dec: 1, unit: "%" }, { key: "xkw", label: "Whiff% − xK%", hib: true, dec: 1, unit: "%", sign: true }, { key: "xkws", label: "xWhiff% − xK%", hib: true, dec: 1, unit: "%", sign: true }, { key: "xkbb", label: "x(K-BB)%", hib: true, dec: 1, unit: "%" }, { key: "xkbbs", label: "Pitching+ x(K-BB)%", hib: true, dec: 1, unit: "%" }, { key: "xbbf", label: "xBB%", hib: false, dec: 1, unit: "%" }, { key: "ssie", label: "Stuff SIERA", hib: false, dec: 2, unit: "" }, { key: "zco", label: "Z-Con% − O-Swing%", hib: false, dec: 1, unit: "" }, { key: "ipgs", label: "IP per start", hib: true, dec: 1, unit: "" }, { key: "ppi", label: "Pitches per inning", hib: false, dec: 1, unit: "" }, { key: "ppa", label: "Pitches per PA", hib: false, dec: 2, unit: "" }, { key: "swing", label: "Swing%", hib: true, dec: 1, unit: "%" }, { key: "suera", label: "Stuff uERA", hib: false, dec: 2, unit: "" }, { key: "puera", label: "Pitching uERA", hib: false, dec: 2, unit: "" }, { key: "pera", label: "pERA", hib: false, dec: 2, unit: "" }, { key: "wgap", label: "Whiff vs exp.", hib: false, dec: 1, unit: " pts", sign: true }, { key: "pjwhf", label: "Proj. Whiff%", hib: true, dec: 1, unit: "%" }, { key: "nmiso", label: "Mix xISO", hib: false, dec: 3, unit: "" }, { key: "xrat", label: "xRating", hib: true, dec: 0, unit: "" }, { key: "nk", label: "pK%", hib: true, dec: 1, unit: "%" }, { key: "nbb", label: "pBB%", hib: false, dec: 1, unit: "%" }, { key: "nwhf", label: "xWhiff%", hib: true, dec: 1, unit: "%" }, { key: "ncstr", label: "xCalled Strike%", hib: true, dec: 1, unit: "%" }, { key: "nswstr", label: "xSwStr%", hib: true, dec: 1, unit: "%" }, { key: "ncsw", label: "xCSW%", hib: true, dec: 1, unit: "%" }, { key: "ns2whf", label: "x2-strike Whiff%", hib: true, dec: 1, unit: "%" }, { key: "nfoul", label: "xFoul%", hib: true, dec: 1, unit: "%" }, { key: "s2whf", label: "2-strike Whiff%", hib: true, dec: 1, unit: "%" }, { key: "s2sw", label: "2-strike Swing%", hib: true, dec: 1, unit: "%" }, { key: "s2zone", label: "2-strike Zone%", hib: true, dec: 1, unit: "%" }, { key: "ngb", label: "xGB%", hib: true, dec: 1, unit: "%" }, { key: "npu", label: "xPU%", hib: true, dec: 1, unit: "%" },
+  const SIDE_P = [{ key: "wb", label: "W-B (Whiff% − Ball%)", hib: true, dec: 1, unit: "" }, { key: "fpc", label: "Foul% of contact", hib: true, dec: 1, unit: "%" }, { key: "nfpc", label: "xFoul% of contact", hib: true, dec: 1, unit: "%" }, { key: "xnera", label: "xnERA", hib: false, dec: 2, unit: "" }, { key: "xkf", label: "xK%", hib: true, dec: 1, unit: "%" }, { key: "xks", label: "xK%", hib: true, dec: 1, unit: "%" }, { key: "xkw", label: "Whiff% − xK%", hib: true, dec: 1, unit: "%", sign: true }, { key: "xkws", label: "xWhiff% − xK%", hib: true, dec: 1, unit: "%", sign: true }, { key: "xkbb", label: "x(K-BB)%", hib: true, dec: 1, unit: "%" }, { key: "xkbbs", label: "Pitching+ x(K-BB)%", hib: true, dec: 1, unit: "%" }, { key: "xbbf", label: "xBB%", hib: false, dec: 1, unit: "%" }, { key: "ssie", label: "Stuff SIERA", hib: false, dec: 2, unit: "" }, { key: "zco", label: "Z-Con% − O-Swing%", hib: false, dec: 1, unit: "" }, { key: "ipgs", label: "IP per start", hib: true, dec: 1, unit: "" }, { key: "ppi", label: "Pitches per inning", hib: false, dec: 1, unit: "" }, { key: "ppa", label: "Pitches per PA", hib: false, dec: 2, unit: "" }, { key: "swing", label: "Swing%", hib: true, dec: 1, unit: "%" }, { key: "suera", label: "Stuff uERA", hib: false, dec: 2, unit: "" }, { key: "puera", label: "Pitching uERA", hib: false, dec: 2, unit: "" }, { key: "pera", label: "pERA", hib: false, dec: 2, unit: "" }, { key: "wgap", label: "Whiff vs exp.", hib: false, dec: 1, unit: " pts", sign: true }, { key: "pjwhf", label: "Proj. Whiff%", hib: true, dec: 1, unit: "%" }, { key: "nmiso", label: "Mix xISO", hib: false, dec: 3, unit: "" }, { key: "xrat", label: "xRating", hib: true, dec: 0, unit: "" }, { key: "nk", label: "pK%", hib: true, dec: 1, unit: "%" }, { key: "nbb", label: "pBB%", hib: false, dec: 1, unit: "%" }, { key: "nwhf", label: "xWhiff%", hib: true, dec: 1, unit: "%" }, { key: "ncstr", label: "xCalled Strike%", hib: true, dec: 1, unit: "%" }, { key: "nswstr", label: "xSwStr%", hib: true, dec: 1, unit: "%" }, { key: "ncsw", label: "xCSW%", hib: true, dec: 1, unit: "%" }, { key: "ns2whf", label: "x2-strike Whiff%", hib: true, dec: 1, unit: "%" }, { key: "nfoul", label: "xFoul%", hib: true, dec: 1, unit: "%" }, { key: "s2whf", label: "2-strike Whiff%", hib: true, dec: 1, unit: "%" }, { key: "s2sw", label: "2-strike Swing%", hib: true, dec: 1, unit: "%" }, { key: "s2zone", label: "2-strike Zone%", hib: true, dec: 1, unit: "%" }, { key: "ngb", label: "xGB%", hib: true, dec: 1, unit: "%" }, { key: "npu", label: "xPU%", hib: true, dec: 1, unit: "%" },
                   { key: "stuff", label: "Stuff+", hib: true, dec: 0, unit: "" }, { key: "swhf", label: "Whiff+", hib: true, dec: 0, unit: "" },
                   { key: "sbb", label: "Batted-ball+", hib: true, dec: 0, unit: "" },
                   { key: "aopt", label: "Arsenal Opt.", hib: true, dec: 1, unit: " pts", sign: true },
@@ -819,6 +819,11 @@
   if (!state.lb.xkbbAdd) {   // x(K-BB)% beside K-BB% (Sean, 4 Oct 2026): a saved pitcher list that carries K-BB% and not it gets it once, so a Standard list stays Standard
     const add = (L) => { if (!Array.isArray(L) || L.includes("xkbb")) return; const i = L.indexOf("kbb"); if (i >= 0) L.splice(i + 1, 0, "xkbb"); };
     add(state.lb.P); for (const c of Object.values(state.cols || {})) if (c) add(c.P); state.lb.xkbbAdd = true; }
+  // saved lists drop what the table no longer offers; the pitchers' take W-B once (27 Dec 2026)
+  { const clean = (L, pit) => (Array.isArray(L) ? L.map((k) => (k === "sb_wb" ? "wb" : k)).filter((k) => !(pit ? ["swstr", "csw", "foul", "mera", "uk", "ubb", "fip", "siera", "ev", "hh", "brl", "wgap", "pjwhf", "xkf", "xkbb", "xkbbs", "xkw", "xkws", "nswstr", "ncsw", "ns2whf", "nfoul", "sb_whfstr", "pitch", "pwhf", "pbb", "sloc"] : ["xwpk", "xba", "xslg", "dxba", "dxslg", "xwdiff", "xwcon", "zmo", "maxev", "fbq", "brfb", "swing", "bluck", "brel", "sb_con"]).includes(k)) : L);
+    const wb = (L) => { if (!Array.isArray(L) || L.includes("wb")) return; const at = L.includes("era") ? L.indexOf("era") : L.indexOf("xnera"); L.splice(at + 1, 0, "wb"); };
+    for (const o of [state.lb, ...Object.values(state.cols || {})]) if (o) { for (const k of ["H", "P"]) if (o[k]) o[k] = clean(o[k], k === "P"); if (!state.lb.wbAdd) wb(o.P); }
+    state.lb.wbAdd = true; }
   if (!state.lb.heatSorted) { state.tbl.heat = false; delete state.tbl.soft; state.lb.heatSorted = true; }   // the heat map on the sorted column alone (Sean, 22 Dec 2026): every device once; Table format can still put it on all of them
   if (!state.lb.xnBest) { if (state.sort === "xnera") state.dir = state.dir === "asc" ? "desc" : "asc"; state.lb.xnBest = true; }   // xnERA's first tap listed the worst first until 25 Dec 2026: a list left sorted by it keeps the order it had
   if (!state.lb.bandBack) { state.tbl.band = true; state.lb.bandBack = true; }   // the light blue bands back (Sean, the same evening), on every device once: the switch had done nothing since 10 Dec 2026, so one saved as off meant nothing
@@ -1572,10 +1577,14 @@
   const isPitcherGroup = (g) => g !== "H";
   DATA.meta.hitterMetrics = DATA.meta.hitterMetrics.filter((m) => m.key !== "brgb");   /* Brl% on GB is 0.0 for every hitter: not a column (22 Dec 2026) */
   const metricsFor = (g) => (isPitcherGroup(g) ? DATA.meta.pitcherMetrics : DATA.meta.hitterMetrics);
+  // stats the site no longer shows anywhere else: off the Leaderboard's picker, sets, sorts and saved lists (Sean, 27 Dec 2026)
+  const LB_GONE_H = new Set(["xwpk", "xba", "xslg", "xdba", "xdslg", "dxba", "dxslg", "xwdiff", "xwcon", "zmo", "swsp", "sweet", "maxev", "fbq", "brfb", "swing", "bluck", "brel", "sb_con"]);
+  const LB_GONE_P = new Set(["swstr", "csw", "foul", "mera", "uk", "ubb", "fip", "siera", "ev", "hh", "brl", "wgap", "pjwhf", "xkf", "xkbb", "xkbbs", "xkw", "xkws", "nswstr", "ncsw", "ns2whf", "nfoul", "sb_wb", "sb_whfstr", "pitch", "pwhf", "pbb", "sloc"]);
+  const lbGone = (pit, k) => (pit ? LB_GONE_P : LB_GONE_H).has(k);
   // every card metric in card order, fold-outs right after their parent (the Leaderboard's column order)
   const lbOrder = (g) => { const pit = isPitcherGroup(g), seen = new Set(), out = []; for (const grp of (pit ? CARD_P : CARD)) for (const m of grp.metrics) for (const x of [m, ...((pit ? SUB_P : SUB)[m.key] || [])]) if (!seen.has(x.key)) { seen.add(x.key); out.push(x); }
     for (const k of pit ? LB_EXTRA_P : LB_EXTRA_H) { const x = [...(pit ? SIDE_P : SIDE_H), ...(pit ? FANT_P : FANT_H), ...(pit ? [] : LINE_H), ...(pit ? SEA_P : SEA_H), ...metricsFor(g)].find((m) => m.key === k); if (x && !seen.has(k)) { seen.add(k); out.push(x); } }
-    return out; };
+    return out.filter((m) => !lbGone(pit, m.key)); };
   // Year and Age: plain columns that always sit right after the name (no percentile)
   const PRE_COLS = { year: { key: "year", label: "Year" }, age: { key: "age", label: "Age" } };
   // the Year column is no longer automatic in a span: the year is on the name line (30 Sep 2026)
@@ -2535,7 +2544,7 @@
     const g = groupFor(state.pos);
     const sel = $("sort"); sel.innerHTML = "";
     const opts = [["score", (isPitcherGroup(g) ? "nERA" : HEAD.label)], ...(isPitcherGroup(g) ? [] : [["blend", "Skills blend pctl"]]),   /* the boards open in the projection's order (20 Oct 2026) */
-                  ...(isPitcherGroup(g) ? ALL_P.filter((m) => !RETIRED_P.has(m.key)) : ALL_H.filter((m) => m.key !== HEAD.key && m.key !== HEAD_DUP)).map((m) => [m.key, m.label + " pctl"]),
+                  ...(isPitcherGroup(g) ? ALL_P.filter((m) => !RETIRED_P.has(m.key) && !lbGone(true, m.key)) : ALL_H.filter((m) => m.key !== HEAD.key && m.key !== HEAD_DUP && !lbGone(false, m.key))).map((m) => [m.key, m.label + " pctl"]),
                   ["sample", isPitcherGroup(g) ? "Innings pitched" : "Plate appearances"], ...(preCols().some((c) => c.key === "year") ? [["year", "Year"]] : []), ["age", "Age"], ["name", "Name"]];
     for (const [v, l] of opts) { const o = el("option", null, l); o.value = v; sel.append(o); }
     sel.value = state.sort;
@@ -3616,7 +3625,15 @@
     groups.push({ group: "More from the card", metrics: (pit ? CARD_MORE_P : CARD_MORE_H).map((k) => lbOrder(g).find((m) => m.key === k)).filter(Boolean) });
     if (!pit) groups.push({ group: "Playing time", metrics: LINE_H });   // lineup slot, starts, PA a game, the platoon sides (28 Oct 2026)
     if (!pit) groups.push({ group: "Vs pitch type", metrics: VS_KEYS.map((k) => SIDE_H.find((m) => m.key === k)).filter(Boolean) });   // wOBA / xwOBA / Whiff% against fastballs 95+, under 95, breaking and offspeed (28 Oct 2026)
-    const seen = new Set();
+    if (pit) {   // the pitchers' groups by what they are, not the old card's (27 Dec 2026)
+      const all = lbOrder(g), G = (group, keys) => ({ group, metrics: keys.map((k) => all.find((m) => m.key === k)).filter(Boolean) });
+      groups.length = 0;
+      groups.push(G("Run prevention", ["xnera", "era", "wb", "zco"]), G("Swing & miss", ["k", "xks", "whf", "nwhf", "cstr", "ncstr", "fpc", "nfpc"]),
+        G("Command", ["bb", "xbbf", "kbb", "strk", "fstrk", "b3strk", "zone", "osw", "zcon"]), G("Batted ball", ["gb", "ngb", "pu", "npu", "mixiso", "nmiso", "evgb", "evfb", "evld"]),
+        G("Workload", ["sb_g", "sb_gs", "sb_ip", "ipgs", "sb_pgs", "ppi", "ppa"]), G("Stuff", ["fbv", "ext"]), G("Value", ["sb_fwar", "sb_bwar"]),
+        { group: "Fantasy points", metrics: FANT_P.filter((m) => !m.key.startsWith("x")) }, { group: "Expected fantasy points", metrics: FANT_P.filter((m) => m.key.startsWith("x")) });
+    }
+    const seen = new Set(), offered = new Set(lbOrder(g).map((m) => m.key));
     const grid = el("div", "colgrid");
     { // Year and Age always sit right after the name
       const sec = el("div", "colgroup"); sec.append(el("h4", null, "Player"));
@@ -3631,12 +3648,12 @@
     for (const grp of groups) {
       const sec = el("div", "colgroup"); sec.append(el("h4", null, grp.group));
       for (const m of grp.metrics) {
-        if (seen.has(m.key) || PICK_GONE.has(m.key) || (pit && RETIRED_P.has(m.key))) continue; seen.add(m.key);   // only live stats (Sean, 26 Nov 2026)
+        if (seen.has(m.key) || PICK_GONE.has(m.key) || (pit && RETIRED_P.has(m.key)) || lbGone(pit, m.key)) continue; seen.add(m.key);   // only live stats (Sean, 26 Nov 2026)
         const l = el("label", "toggle"); const c = el("input"); c.type = "checkbox"; c.checked = colKeys(g).includes(m.key);
         c.addEventListener("change", () => { const cur = colKeys(g).filter((k) => k !== m.key); if (c.checked) cur.push(m.key); setColKeys(g, cur); ensureSortValid(); drawOrder(); renderColhead(); renderRows(); });
         l.append(c, " ", m.label); sec.append(l);
       }
-      grid.append(sec);
+      if (sec.children.length > 1) grid.append(sec);
     }
     w.append(grid);
     const row = el("div", "row");

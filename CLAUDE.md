@@ -1199,6 +1199,12 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   .484 → .493; with next season's ERA both a little worse (.392 → .380). He accepted that, and that soft-contact relievers like Tyler Rogers drop. Matching his K-to-walk
   balance alone, SIERA and an "xSIERA" all did worse. Two critics checked the plan; the stronger refit (ridge .3) moved ground-ballers too far.
 
+* **W-B on the leaders table, and the dead stats off it (Sean, 27 Dec 2026)**: W-B is in the pitchers' Standard set after ERA (saved lists take it once). Stats the site shows
+  nowhere else are off the picker, sets, sorts and saved lists (`LB_GONE_H` / `LB_GONE_P`; the load-time cleanup lists them again): hitters' xBA, xSLG, xwOBA parks,
+  xwOBA − wOBA, xwOBAcon, Max EV, FB Power, Brl% on FB, Swing%, BABIP luck, BIP reliance, Contact% …; pitchers' FIP, SwStr%, CSW%, Foul%, Mix ERA, uK%, uBB%, Avg EV,
+  Hard-Hit%, Barrel%, Whf+Str, x(K-BB)% and the rest of the expected extras. The numbers are still computed. The pitchers' picker is grouped by what the stats are;
+  the "Pitching+" set is "Stuff". Don't offer a removed one again unasked.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
