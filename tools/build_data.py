@@ -2139,13 +2139,12 @@ def league_constants(pit: pd.DataFrame, people: dict, prior: dict | None = None)
 #      shown (NERA_K: batters, balls in play, tracked balls, pitches or swings of that average added to his own).
 #   2. The distance left, times its weight in runs (NERA_W; ground balls over the league's rate count NERA_GBX more), is added up and stretched to ERA's own
 #      spread (NERA_X), bent under the league so nobody goes below zero.
-# Refit to the fantasy league's points per inning on 27 Dec 2026 (CLAUDE.md section 8). Before that fitted on every pitcher-season 2015-26 against his ERA, runs and wOBA allowed two seasons on, the season after, and in the other half of the same season, each
+# Fitted on every pitcher-season 2015-26 against his ERA, runs and wOBA allowed two seasons on, the season after, and in the other half of the same season, each
 # scored season left out of its own fit (CLAUDE.md, section 8, 25 Dec 2026). The page does the same arithmetic on a window's day rows (NE, neraOf in app.js):
 # change the two together. The minors keep the weights with their own stretch and no zone contact (build_milb.py)
-NERA_W = {"k": -0.0977, "bb": 0.0406, "hbp": 0.0421, "gb": -0.0028, "fb": 0.008, "ld": 0.0, "pu": -0.0275,     # refit to the fantasy league's points per inning (Sean, 27 Dec 2026)
-          "evfb": 0.0532, "evld": 0.0317, "evgb": 0.0057, "strk": -0.0299, "zcon": 0.0267}
-NERA_GBX = -0.015
-NERA_C = -0.026                 # keeps the average nERA where it was before the refit
+NERA_W = {"k": -0.0918, "bb": 0.05, "hbp": 0.05, "gb": -0.0068, "fb": 0.0157, "ld": 0.0054, "pu": -0.03,
+          "evfb": 0.0738, "evld": 0.0535, "evgb": 0.0227, "strk": -0.0291, "zcon": 0.0242}
+NERA_GBX = -0.0239
 NERA_K = {"k": 120, "bb": 150, "hbp": 150, "gb": 45, "fb": 60, "ld": 100, "pu": 60, "evfb": 70, "evld": 50, "evgb": 40, "strk": 60, "zcon": 40}
 NERA_X, NERA_OFF = 1.5, ()      # the stretch to ERA's spread, and inputs left out
 NERA_IB = 4                     # pitches in the data for each intentional walk, all balls: they come out of Strike%
@@ -2242,7 +2241,7 @@ def neutral_era(r, consts) -> float | None:
     if not N or not getattr(r, "BF", 0):
         return None
     rates, q = _nera_of(r)
-    d = NERA_C
+    d = 0.0
     for k, w in NERA_W.items():
         L = N["l"].get(k)
         if L is None:

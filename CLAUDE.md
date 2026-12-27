@@ -1207,6 +1207,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **His header is light blue every day (Sean, 27 Dec 2026: "get rid of the navy blue page header")**: the navy day of 26 December (`data-navyday`) is gone. Don't bring it back.
 
+* **The league-scoring refit of nERA and xnERA is reversed (Sean, 27 Dec 2026: "Let's reverse what we did to nERA ... And xnERA")**: both are back to the 25 December formulas in section 4 (weights,
+  no `NE.c` constant, `XN` as before), every stored number with them. The refit's entry above is history; don't redo it unasked.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
