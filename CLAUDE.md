@@ -1180,6 +1180,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   FanGraphs wRC+ column stays (theirs). The nERA / xnERA build-ups count in that season's runs and say what it is on this scale. Home's best seasons are ranked against
   their own league (`hist/topxw.js` stores raw values). `hist/lg/*` holds scaled values, rebuilt with the career files.
 
+* **The pitcher's season table and header cut down (Sean, 27 Dec 2026)**: table: Whiff%, Strike%, Whf+Str | nERA, xnERA, Z-O | K%, BB%, K-BB%, PU%, GB% |
+  G, GS, IP | fWAR, bWAR. SIERA, FIP, ERA, IP/GS, P/IP and P/PA are off it (still Leaderboard columns). The header shows nERA and xnERA on both sides of the Raw / Stuff
+  switch, and no ERA. A postseason table keeps ERA (MLB's lines are all there is). Tried the same day and left out: a Stuff+ rebuilt on expected strikeouts and
+  batted balls to replace xnERA (next-season ERA r .348 against xnERA's .376 and nERA's .389); he kept xnERA.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

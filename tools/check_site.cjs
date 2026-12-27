@@ -46,7 +46,7 @@ const END = (strip) => {
     for (const row of card.querySelectorAll(".pbsrow")) { let last = null; for (const e of row.querySelectorAll(".pbsl, .pbsh, .pbsv")) { if (!shown(e)) continue; const g = document.createRange(); g.selectNodeContents(e); const L = [...g.getClientRects()].filter((r) => r.width > 1); if (!L.length) continue;
       const box = { l: Math.min(...L.map((r) => r.left)), r: Math.max(...L.map((r) => r.right)) }; if (Math.max(...L.map((r) => r.bottom)) - Math.min(...L.map((r) => r.top)) > 34) bad.push(`${said(e)} takes two lines`);
       if (last && box.l < last.r + 2) bad.push(`${said(e)} runs into the number before it`); if (e.matches(".sep") && box.l < R(e).left + 1) bad.push(`${said(e)} stands on the line beside it`); last = box; } }
-    const pills = [...card.querySelectorAll(".pbchip")].filter(shown).map(R).sort((x, y) => x.top - y.top); if (pills.some((r, i) => i && r.top < pills[i - 1].bottom + 2)) bad.push("the two pills in his header touch"); }
+    const pills = [...card.querySelectorAll(".pbchip")].filter(shown).map(R).sort((x, y) => x.top - y.top); if (pills.some((r, i) => pills.slice(0, i).some((q) => r.top < q.bottom + 2 && r.bottom > q.top - 2 && r.left < q.right + 2 && r.right > q.left - 2))) bad.push("two pills in his header touch"); }   /* a pitcher has two a row: nERA and xnERA */
   // a letter's painted edge isn't cut off by the box it's in (23 Dec 2026: "James Wood" had lost the left of its J, "Caglianone" the foot of its g). Each piece of lettering is tried with a J
   // in front and a g at the end, since the names change
   const pen = document.createElement("canvas").getContext("2d");
