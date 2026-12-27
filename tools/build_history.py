@@ -163,7 +163,7 @@ def build_index():
     # a finished season can have its own file while data.js still holds it (all winter, until the new one starts): data.js's copy is the one listed
     files = [f for f in sorted(OUT.glob("mlb-*.js")) if season_file(f) and f.stem != curkey]
     files += [f for lv in ("aaa", "aa", "ap", "a") for f in sorted(OUT.glob(f"{lv}-*.js")) if season_file(f)]   # MLB, then each minor-league level
-    lg = {curkey: (cur["meta"].get("consts") or {}).get("lgwOBA")}      # each season's league wOBA, for a wRC+ line whose own file isn't loaded
+    lg = {curkey: (cur["meta"].get("consts") or {}).get("lgwOBA")}      # each season's league wOBA, for a past-season wOBA line whose own file isn't loaded (shown on this season's scale)
     for f in files:
         raw = f.read_text(); ds = json.loads(raw[raw.index("= {") + 2:].rstrip().rstrip(";"))
         if not ds.get("kind"): lg[ds["key"]] = (ds.get("consts") or {}).get("lgwOBA")
