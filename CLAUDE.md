@@ -1185,6 +1185,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   switch, and no ERA. A postseason table keeps ERA (MLB's lines are all there is). Tried the same day and left out: a Stuff+ rebuilt on expected strikeouts and
   batted balls to replace xnERA (next-season ERA r .348 against xnERA's .376 and nERA's .389); he kept xnERA.
 
+* **Pitcher page, more out (Sean, 27 Dec 2026)**: the Pitch Efficiency bars, the SIERA bar, and Whiff%, Strike% and Whf+Str from the season table (the two bars stay). SIERA is off
+  the site everywhere it was shown (Leaderboard columns and picker too). Open: one Z-O-like number for whiffs and balls. Whiff% − Ball% (= Whiff% + Strike% − 100) goes with
+  K-BB% at r .85 and repeats at .68 (K-BB% .60), 2015-26. His league's scoring lives only in his browser, so a points stat waits on him sending it.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
