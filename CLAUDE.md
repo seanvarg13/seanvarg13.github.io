@@ -1205,6 +1205,8 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   Hard-Hit%, Barrel%, Whf+Str, x(K-BB)% and the rest of the expected extras. The numbers are still computed. The pitchers' picker is grouped by what the stats are;
   the "Pitching+" set is "Stuff". Don't offer a removed one again unasked.
 
+* **His header is light blue every day (Sean, 27 Dec 2026: "get rid of the navy blue page header")**: the navy day of 26 December (`data-navyday`) is gone. Don't bring it back.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
