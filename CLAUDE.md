@@ -1189,9 +1189,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   the site everywhere it was shown (Leaderboard columns and picker too). Open: one Z-O-like number for whiffs and balls. Whiff% − Ball% (= Whiff% + Strike% − 100) goes with
   K-BB% at r .85 and repeats at .68 (K-BB% .60), 2015-26. His league's scoring lives only in his browser, so a points stat waits on him sending it.
 
-* **ERA back, W+F-B, the SIERA bar back (Sean, 27 Dec 2026)**: the season table runs ERA | nERA, xnERA, W+F-B, Z-O | K% … . **W+F-B** = Whiff% + Foul% of contact −
-  (100 − Strike%) (`wfbOf` in `app.js`, the same sum in `build_career.season_bb` as pp's `wfb`). Against next season's K-BB% r .585 (K-BB% .601), repeats at .726
-  (.601), and it beat whiff − ball and every per-pitch-foul version. SIERA is a percentile bar again, only there.
+* **ERA back, W-B, no SIERA (Sean, 27 Dec 2026)**: the season table runs ERA (no heat map) | nERA, xnERA | W-B, Z-O | K% … . **W-B** = Whiff% − Ball% (100 − Strike%)
+  (`wbOf` in `app.js`, the same sum in `build_career.season_bb` as pp's `wb`), also a Leaderboard column. Against next season's K-BB% r about .57 (K-BB% .60). Versions
+  with fouls tested a little better and he chose the plain one. SIERA is off the bars again (it was back for an hour, as was W+F-B).
 
 ## 9. Things only Sean can do
 
