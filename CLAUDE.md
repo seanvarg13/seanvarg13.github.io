@@ -1172,6 +1172,14 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   `hist/career.js` + `career-bb.js` (about 2 MB on the wire) load only while one of the Season table columns is showing. Under dates or a split the official counting stats and WAR read "–"
   (PA, ISO, Contact%, a pitcher's G / GS / IP and Whf+Str, against that season's qualified pitchers, still fill). A new card stat needs a column here too.
 
+* **Plain stats again, past seasons on this season's scale (Sean, 27 Dec 2026: "lets go back to just xwoba and xera and xnera, lets just make everything on the same scale (scale
+  everything up to 2026s level) and once 2027 hits well scale everything up to 2027")**: the 26 December ERA+ / FIP+ / SIERA+ / nERA+ / xnERA+ and the wRC+ / xwRC+ display switch
+  are gone. The site reads wOBA, xwOBA, ERA, FIP, SIERA, nERA, xnERA ("xera" read as the ERA-scale ones; there is no xERA stat). A past MLB season's value is its own
+  × (this season's league / that season's): `eraEq` for the ERA ones (`meta.lgEras`, `OLD_ERA` before 2015), `eqF` / `fw` for wOBA (`LGW`), so 2027 takes over when data.js
+  does. **Display only**: files, builds, pools and percentiles are unscaled; `m.neraE` … keep a season's own. The minors aren't scaled; AVG / SLG / rates aren't; the
+  FanGraphs wRC+ column stays (theirs). The nERA / xnERA build-ups count in that season's runs and say what it is on this scale. Home's best seasons are ranked against
+  their own league (`hist/topxw.js` stores raw values). `hist/lg/*` holds scaled values, rebuilt with the career files.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

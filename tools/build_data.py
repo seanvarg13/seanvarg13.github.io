@@ -2437,7 +2437,7 @@ def main():
         "pitcherCardFold": PITCHER_CARD_FOLD,
         "pitcherSub": {k: [{"key": kk, "label": l, "hib": h, "dec": dc, "unit": u} for kk, l, h, dc, u in v] for k, v in PITCHER_SUB.items()},
         "consts": consts,
-        "lgEras": league_eras(),   # each finished season's league ERA, for nERA+ / xnERA+ on a player's stored season lines (26 Dec 2026)
+        "lgEras": league_eras(),   # each finished season's league ERA, to put a player's stored past-season ERA, FIP, SIERA and nERA on this season's scale
         "arsenalFields": STUFF_ARSENAL, "arsDayFields": ARS_DAY,
         "scoreNote": {
             "H": "xwOBA (Statcast expected wOBA from exit velocity and launch angle); the full season uses Savant's "
