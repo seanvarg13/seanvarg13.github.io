@@ -1093,7 +1093,7 @@ grounders; strikes per pitch; and contact on swings in the zone. No runs, hits, 
 - The formula is in two places, `neutral_era` in `tools/build_data.py` and `NE` in `app.js`; the page check compares them for every pitcher. The
   season's league rates ship as `consts.ne`, his counts as `ctx.ne`.
 - The minors have their own stretch and leave out contact in the zone; exit velocity counts where it's tracked.
-- The nERA tab walks from the league's ERA to his, one piece at a time, then the luck to his ERA. Beside it, what hitters have done on each kind of
+- The nERA tab walks from a league-rate pitcher to his, one piece at a time, then the luck to his ERA. Beside it, what hitters have done on each kind of
   ball he allowed against the league.
 
 ### xnERA, xK% and xBB% (25 Dec 2026)

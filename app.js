@@ -1871,9 +1871,9 @@
        xBB%  the league's BB% moved by his Strike%, 1st-pitch Strike% and 3-ball Strike% (one number for both sides of the card; the three weights are what carries to the next season)
        then  his expected ground balls and popups per ball in play (with location) and the wOBA his pitches should allow on contact, on their traits alone
      Every input is his rate less the league's (nLg), so a season the models read hot or cold cancels out. XN.c puts the average xnERA on the average nERA; the sum is stretched to ERA's
-     spread by the level's own factor (consts.ne.xs) and bent under the league like nERA (onERA). Fitted on 2020-26 against ERA, runs and wOBA two seasons on and in the other half of the
+     spread by the level's own factor (consts.ne.xs) and bent under the league like nERA (onERA). Fitted (before the 27 Dec 2026 refit to his league's points) on 2020-26 against ERA, runs and wOBA two seasons on and in the other half of the
      season, each scored season left out of its own fit; CLAUDE.md section 8, 25 Dec 2026, has the tests and what was left out */
-  const XN = { k: { xw: 0.63, xf: 0.85, xgs: 0.34, xps: 0.56 }, b: { strk: -0.53, fstrk: -0.165, b3strk: -0.09 }, run: 0.086, xg: -0.0515, xp: -0.13, xd: 10.2, c: -0.075 };
+  const XN = { k: { xw: 0.63, xf: 0.85, xgs: 0.34, xps: 0.56 }, b: { strk: -0.53, fstrk: -0.165, b3strk: -0.09 }, run: 0.089, xg: -0.0426, xp: -0.1257, xd: 8.98, c: -0.075 };   // run, xg, xp, xd refit to his league's points per inning (Sean, 27 Dec 2026)
   /* the league those are measured against: every pitcher with 20+ batters faced, over the season, whatever the view. Spring and October take their regular season's, a line of an each-season span
      its own season's, a span added up the average of its seasons' */
   const nLgCache = new Map();
@@ -1953,9 +1953,9 @@
      or relievers (ne.s, ne.r, by his share of outs in starts) by how little of it he has shown (NE.k: batters, balls, pitches or swings of that average added to his own; a part of a season is pulled
      toward his whole season instead, neSea), times its weight in
      runs (NE.w; grounders over the league's rate count NE.gbx more), added up, stretched to ERA's own spread (ne.x) and bent under the league (onERA). No runs, hits, homers or outs on balls in
-     play. Fitted on every pitcher-season 2015-26 (CLAUDE.md section 8, 25 Dec 2026). neutral_era in tools/build_data.py does the same arithmetic on the season's counts: change the two together,
+     play. Fitted on every pitcher-season 2015-26 (CLAUDE.md section 8, 25 Dec 2026), then refit to his league's points per inning (27 Dec 2026). neutral_era in tools/build_data.py does the same arithmetic on the season's counts: change the two together,
      tools/check_site.cjs compares them. A single outing (Game Logs) keeps its raw rates: nothing is pulled */
-  const NE = { w: { k: -0.0918, bb: 0.05, hbp: 0.05, gb: -0.0068, fb: 0.0157, ld: 0.0054, pu: -0.03, evfb: 0.0738, evld: 0.0535, evgb: 0.0227, strk: -0.0291, zcon: 0.0242 }, gbx: -0.0239,
+  const NE = { w: { k: -0.0977, bb: 0.0406, hbp: 0.0421, gb: -0.0028, fb: 0.008, ld: 0, pu: -0.0275, evfb: 0.0532, evld: 0.0317, evgb: 0.0057, strk: -0.0299, zcon: 0.0267 }, gbx: -0.015, c: -0.026,   /* refit to his league's points per inning, not ERA (Sean, 27 Dec 2026); c keeps the average where it was */
                k: { k: 120, bb: 150, hbp: 150, gb: 45, fb: 60, ld: 100, pu: 60, evfb: 70, evld: 50, evgb: 40, strk: 60, zcon: 40 } };
   const NEK = Object.keys(NE.w), neRun = (k, u) => NE.w[k] * u + (k === "gb" ? NE.gbx * Math.max(0, u) : 0);
   // the counts it reads off a sum of day rows, in ctx.ne's order (nera_line in build_data.py). The walks less the intentional ones come out of the wOBA sums, where an intentional walk is worth
@@ -1987,7 +1987,7 @@
      the 30 days before a date against what he did after it, 12,494 of them in 2015-26, r .318 against .294 pulled to the league and .266 as they were (25 Dec 2026). sp: "All as SP", every out a
      starter's. Null for a span of seasons added up, which has no season's counts of its own */
   function neSea(p, c, sp) { const N = c && c.ne, R = N && neOf({ ctx: p.ctx, bf: p.bf }); if (!R) return null; if (sp) R.q = 1; return neGaps(R, N); }
-  function neraOf(R, c, pull) { const N = c && c.ne; if (!R || !N || N.x == null) return null; const G = neGaps(R, N, pull); return onERA(NEK.reduce((a, k) => a + (G[k] ? neRun(k, G[k].u) : 0), 0), N.x, c.lgERA); }
+  function neraOf(R, c, pull) { const N = c && c.ne; if (!R || !N || N.x == null) return null; const G = neGaps(R, N, pull); return onERA(NEK.reduce((a, k) => a + (G[k] ? neRun(k, G[k].u) : 0), NE.c), N.x, c.lgERA); }
   function underlyingERA(pv, ik, sorted) {
     const c = K(), ctx = pv.ctx || {}, bbl = ctx.bbl;
     if (!c.bbw || c.wbb == null || !bbl || !ctx.PAw || !ik) return null;
@@ -4155,7 +4155,7 @@
     xkbb: "x(K-BB)%: xK% minus xBB% — the strikeout-minus-walk rate his rates say he should have (both fits on this season's process; higher is better).",
     xks: "xK% on the stuff side: the strikeout rate his pitches say he should have. It is the league's K% moved by the whiffs, fouls, ground balls and popups the pitch models expect of them, each weighted by what carries over to later seasons. No actual strikeouts, whiffs or walks.",
     cstr: "Called Strike%: called strikes per pitch — the strikes he gets without a swing. With SwStr% and Foul% it is one of the three ways to a strike. The Raw side's xK% reads it.",
-    xnera: "xnERA: the ERA his stuff and his strike-throwing say he should have, with no results in it. Strikeouts are the pitch models' xK%, walks come from his strike rates (xBB%), and the ground balls, popups and quality of contact are what the models expect on his pitches. nERA under it means his results have beaten his stuff; nERA over it, that he has pitched below it. A bit over a third of a gap like that is usually still there the next season. Lower is better.",
+    xnera: "xnERA: what his stuff and his strike-throwing say he should be, on nERA's scale with no results in it and the same league-scoring weights. Strikeouts are the pitch models' xK%, walks come from his strike rates (xBB%), and the ground balls, popups and quality of contact are what the models expect on his pitches. nERA under it means his results have beaten his stuff; nERA over it, that he has pitched below it. A bit over a third of a gap like that is usually still there the next season. Lower is better.",
     nfpc: "xFoul% of contact: how much of his contact the foul model expects to go foul, off his pitches' traits alone. The Stuff side of Foul% of contact, and one of the four things xK% reads. League about 51%.",
     fpc: "Foul% of contact: of the pitches hitters touched, the share that went foul. A foul keeps the strikeout alive and a ball in play ends it, so this is what turns whiffs into strikeouts. League about 51%.",
     foul: "Foul%: the share of his pitches fouled off — the strikes that were neither called, swung through nor put in play. It is what turns whiffs and strikes into strikeouts: contact that goes foul keeps the plate appearance alive, a ball in play ends it. With it, K% is explained to within half a point; without it, pitchers like Skenes read as over-performers and Webb / Phillips as under-performers. Repeats year to year like Strike%.",
@@ -4198,7 +4198,7 @@
     kbb: "Strikeout rate minus walk rate — the cleanest single read on a pitcher.",
     era: "Earned runs per nine innings, from official game logs.",
     fip: "Fielding-independent pitching: strikeouts, walks, hit batters and home runs only, scaled to look like an ERA.",
-    nera: "nERA, luck-neutral ERA: the ERA his own pitching is worth, with luck, defense and the order of the hits left out. It starts at the league's ERA and moves with how far he sits from the league on strikeouts, walks and hit batters, on how many ground balls, fly balls, line drives and popups he allowed and how hard each kind was hit, and on strikes thrown and contact in the zone. A small sample is pulled toward the league's average starter or reliever, and a part of a season (a month, a split) toward his whole season. Lower is better.",
+    nera: "nERA, luck-neutral ERA: what his own pitching is worth on an ERA's scale, with luck, defense and the order of the hits left out. Its weights are set to predict your league's points per inning rather than ERA. It starts from a pitcher at the league's rates and moves with how far he sits from the league on strikeouts, walks and hit batters, on how many ground balls, fly balls and popups he allowed and how hard each kind was hit, and on strikes thrown and contact in the zone. A small sample is pulled toward the league's average starter or reliever, and a part of a season (a month, a split) toward his whole season. Lower is better.",
     uera: "Underlying ERA: what his whiff, strike and batted-ball rates say his ERA should be. Strikeouts come in at the rate his Whiff%, Strike%, Swing%, Z-Contact%, Chase% and Zone% have historically come with, walks at the rate his Strike%, Zone%, Chase%, Swing%, Z-Contact% and Whiff% have historically come with, his ground-ball and popup shares stand, and the air balls that are left are split into line drives and fly balls at the league's rate — then every ball in play is worth the league's average for its type.",
     uk: "uK%: the strikeout rate his process implies — what pitchers with his Whiff%, Strike%, Swing%, Z-Contact%, Chase% and Zone% (each against the league's) have historically struck out. Whiff% and Strike% carry it, about +0.9 K% a point each; more swings mean fewer strikeouts (−0.5 a point).",
     ubb: "uBB%: the walk rate his process implies — what pitchers with his Strike%, Zone%, Chase%, Swing%, Z-Contact% and Whiff% (each against the league's) have historically walked. Strike% does most of it, about one walk per 100 batters for every point.",
@@ -7132,8 +7132,8 @@
     for (const k of NEK) if (G[k]) { raw[k] = neRun(k, G[k].g); du += neRun(k, G[k].u); dr += raw[k]; }
     // K%, BB% and Strike% stand here as everywhere on the page, his intentional walks in them; the IBB row is what taking those out of all three makes (25 Dec 2026: 8.0 in his header, 6.1 here)
     for (const [k, v, n] of [["k", R.r.k[0], pv.bf], ["bb", R.r.bb[0] + 100 * R.ibb, pv.bf], ["strk", R.r.strk[0], R.r.strk[1]]]) if (G[k] && n > 0 && L[k] != null && m[k] != null) { const d = neRun(k, v / n - L[k]); di += raw[k] - d; raw[k] = d; G[k] = { his: m[k], lg: L[k] }; }
-    const f = bend(du, N.x, c.lgERA), b = buildUp("nERA build-up", "the league's ERA moved by what he did, one piece at a time" + onNow("nERA", m.nera), "ERA", (x) => x.toFixed(2), ERAD, 0.5, true);
-    let cum = c.lgERA, run = ERA2(cum); b.row("League", null, null, E1, null, "\u2192", run, "the league's ERA: where an average pitcher starts");
+    const f = bend(du + NE.c, N.x, c.lgERA, NE.c), b = buildUp("nERA build-up", "a league-rate pitcher's nERA moved by what he did, one piece at a time" + onNow("nERA", m.nera), "ERA", (x) => x.toFixed(2), ERAD, 0.5, true);
+    let cum = onERA(NE.c, N.x, c.lgERA), run = ERA2(cum); b.row("League rates", null, null, E1, null, "\u2192", run, "where a pitcher whose every number is the league's starts, a little under its ERA");
     const step = (lab, his, lg, k, d, tip) => { cum += f * d; const v = ERA2(cum); b.row(lab, his, lg, E1, pc(k), ERA2(v - run), v, tip); run = v; };
     const one = (lab, k, tip) => { if (G[k]) step(lab, G[k].his, G[k].lg, k, raw[k], tip); };
     const some = (lab, list, tip) => { const L = list.filter(([, k]) => G[k]); if (!L.length) return; step(lab, null, null, null, L.reduce((a, [, k]) => a + raw[k], 0), tip);
@@ -8940,7 +8940,7 @@
     BsR: "FanGraphs' baserunning runs above average: steals, caught stealing and taking extra bases",
     "FIP": "Fielding-independent ERA: strikeouts, walks, hit batters and home runs (lower is better); a past season on this season's scale, so years compare", "Strike%": "Strikes per pitch: called, swinging, foul or in play", "Whiff%": "Misses per swing",
     "ERA": "Earned runs per nine innings (lower is better); a past season on this season's scale, so years compare. Not park adjusted", "SIERA": "Skill-interactive ERA: strikeouts, walks and ground balls (lower is better); a past season on this season's scale, so years compare",
-    "nERA": "Luck-neutral ERA: what his strikeouts, walks, strikes and batted balls (how many of each kind, how hard they were hit) are worth (lower is better); a past season on this season's scale, so years compare", SIERA: "Skill-interactive ERA", "PU%": "Popups per batted ball",
+    "nERA": "Luck-neutral ERA: what his strikeouts, walks, strikes and batted balls are worth, weighted to predict your league points (lower is better); a past season on this season's scale, so years compare", SIERA: "Skill-interactive ERA", "PU%": "Popups per batted ball",
     "xBB%": "The walk rate his Strike%, first-pitch and three-ball strike rates imply", "K-BB%": "Strikeouts less walks, per batter faced" };
   // a pitcher's table (Sean, 9 Oct 2026: "ERA, FIP, nERA, and SIERA then a line break / Then G, GS, IP, line break / Then k%, bb%, popup%, gb% then a
   // line break / Then whiff% and xBB% and then a line break and the position one at the end"); nERA / SIERA / PU% / xBB% come from career-bb.js's pp
