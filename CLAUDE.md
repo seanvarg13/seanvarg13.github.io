@@ -1191,7 +1191,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **ERA back, W-B, no SIERA (Sean, 27 Dec 2026)**: the season table runs ERA (no heat map) | nERA, xnERA | W-B, Z-O | K% … . **W-B** = Whiff% − Ball% (100 − Strike%)
   (`wbOf` in `app.js`, the same sum in `build_career.season_bb` as pp's `wb`), also a Leaderboard column. Against next season's K-BB% r about .57 (K-BB% .60). Versions
-  with fouls tested a little better and he chose the plain one. SIERA is off the bars again (it was back for an hour, as was W+F-B).
+  with fouls tested a little better and he chose the plain one. SIERA is off the bars again (it was back for an hour, as was W+F-B). W-B is also a percentile bar under Z-O (Process), opening Whiff% and Strike% (Ball% = 100 − Strike%).
 
 ## 9. Things only Sean can do
 
