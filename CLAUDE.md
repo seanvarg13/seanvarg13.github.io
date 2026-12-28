@@ -1259,6 +1259,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   Leave out 2020 on a row of their own at both sizes, one start → end date box with an "or last" drop-down, Min PA. (The player page's Filters are as they were.) A pitcher's season table: a gap, then IP and ERA,
   a gap, then nERA; no Pos column.
 
+* **Desktop tables and boxes fit their contents (Sean, 28 Dec 2026: "dont stretch to fit or fill the screen on the deskrtop version")**: on a computer every player-page table and box (season table, build-ups,
+  Bio, Playing time / Workload, Fantasy boxes) and the Leaderboard are as wide as what's in them, starting at the page's left margin; two side by side wrap when they don't fit. This replaces 22 Dec's
+  "tables run the full width of the boxes above". The last block of `styles.css`; `applyColumns` no longer lets the Leaderboard's name column grow. Phones unchanged.
+  `check_site.cjs` asks only the left edges of the list tables to line up on a computer.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

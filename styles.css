@@ -5070,3 +5070,20 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #pop .dlp :is(#daysfield, #lastfield) > span:first-child { display: none !important; }
   #pop .dlp :is(#daysfield, #lastfield) input { width: 66px !important; }
 }
+
+/* on a computer a table or box is as wide as what's in it, never stretched to the page (Sean, 28 Dec 2026) */
+@layer now {
+  :root:not([data-view="mobile"]) body.brlb#top .grid, :root:not([data-view="mobile"]) body.brlb .grid { grid-template-columns: var(--rankw, 44px) var(--namew, 180px) var(--pre1, 0px) var(--pre2, 0px) 46px 58px 60px var(--statcols, repeat(var(--n), var(--colw, 56px))) 104px var(--act, 0px) !important; width: max-content !important; min-width: 0 !important; }
+  :root:not([data-view="mobile"]) body.brlb #board#board > :is(#bscroll, #pagertop, #pagerbot):not(#x) { width: fit-content !important; max-width: 100% !important; margin-left: 0 !important; margin-right: auto !important; }
+  :root:not([data-view="mobile"]) :is(#xboard, #modal) .tbx#tbx, :root:not([data-view="mobile"]) :is(#xboard, #modal) .tbx:not(#x) { width: fit-content !important; max-width: 100% !important; justify-self: start !important; align-self: start !important; }
+  :root:not([data-view="mobile"]) :is(#xboard, #modal) > :is(.tbx, .tbset):not(#x) { margin-left: calc(min(6vw, 96px) - 20px) !important; margin-right: auto !important; justify-self: start !important; max-width: calc(100% - 2 * min(6vw, 96px) + 40px) !important; }
+  :root:not([data-view="mobile"]) :is(#xboard, #modal, #pitchboard, #pboard, #hub) :is(.sbscroll, .brscroll):not(#x) > table.sbt:not(#x):not(#y) :is(th, td):not(.gapc) { padding-left: 7px !important; padding-right: 7px !important; }
+  :root:not([data-view="mobile"]) :is(#xboard, #modal, #pitchboard, #pboard) .tbx:not(#x) > :is(.sbscroll, .brscroll):not(#x) { width: fit-content !important; max-width: 100% !important; }
+  :root:not([data-view="mobile"]) :is(#xboard, #modal, #pitchboard, #pboard, #hub) :is(.sbscroll, .brscroll):not(#x) > table.sbt:not(#x):not(#y) { width: auto !important; }
+  :root:not([data-view="mobile"]) :is(#xboard, #pitchboard, #pboard) :is(.sbscroll, .brscroll):not(#x) { width: fit-content !important; max-width: 100% !important; }
+  :root:not([data-view="mobile"]) :is(#xboard, #modal) .tbpair:not(#x):not(.workbox) { display: flex !important; flex-wrap: wrap !important; align-items: flex-start !important; column-gap: 32px !important; }
+  :root:not([data-view="mobile"]) :is(#xboard, #modal) .fanttiles:not(#x):not(#y) { display: flex !important; flex-wrap: wrap !important; width: max-content !important; max-width: calc(100vw - 2 * min(6vw, 96px)) !important; }
+  :root:not([data-view="mobile"]) :is(#xboard, #modal) .fanttiles:not(#x):not(#y) > * { flex: 0 0 auto !important; min-width: 108px !important; }
+  :root:not([data-view="mobile"]) :is(#xboard, #modal) .pbboxrow.pbduo:not(#x) { display: flex !important; flex-wrap: wrap !important; justify-content: flex-start !important; align-items: stretch !important; }
+  :root:not([data-view="mobile"]) :is(#xboard, #modal) .pbboxrow:not(#x) > * { flex: 0 0 auto !important; width: fit-content !important; min-width: 0 !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+}

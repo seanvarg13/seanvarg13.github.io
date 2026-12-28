@@ -2880,7 +2880,7 @@
     const m = mobileView(), lay = layoutOf(g, keys), shown = lay.filter((k) => !colHidden(k)), last = shown[shown.length - 1];
     const W = { year: m ? "54px" : "64px", age: m ? "54px" : "64px", tm: m ? "42px" : "46px", pt: m ? "50px" : "58px", score: m ? "54px" : "60px", pos: m ? "96px" : "104px" };
     const sc = (h.style.getPropertyValue("--statcols") || "").trim().split(/\s+/);
-    const tpl = ["var(--rankw)", m ? "var(--namew, 116px)" : "minmax(var(--namew, 180px), 1fr)", ...shown.map((k) => W[k] || (sc[keys.indexOf(k)] || (m ? "50px" : "56px")))].join(" ");
+    const tpl = ["var(--rankw)", m ? "var(--namew, 116px)" : "var(--namew, 180px)", ...shown.map((k) => W[k] || (sc[keys.indexOf(k)] || (m ? "50px" : "56px")))].join(" ");
     const set = (c, p, v) => c.style.setProperty(p, v, "important");
     for (const row of [h, ...$("rows").querySelectorAll(".row > .row-main")]) {
       set(row, "grid-template-columns", tpl);
