@@ -1224,7 +1224,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   location) + .57 xFoul% of contact (off the pitch alone), each against the league's (`XN.k`). The ground-ball and popup terms (.34, .56) had been fitted, not reasoned (Henderson lost 4 points for few grounders).
   Weights fitted to next season's K%, 100+ BF. What it costs (told him): next season's K% .652 → .643, xnERA against next season's ERA .361 → .348. `xcOf` centres his called strikes on the league's actual rate.
   - **A location foul model was already built** (`xfoull`, 4 Oct 2026; `xfoulw` adds the batter's swing). Tested 28 Dec in xK%: against actual foul per contact .771 vs .728, next K% .643 vs .642 (300+ .637 vs .631).
-    Not switched on: his call.
+    **Switched on the same day** ("Yeah let's do that"): every "xFoul" on the site is the location one (`XSUM.xf`, weighted by each pitch's contact; the pitch-alone rate where a file has no location sums); xK% weights refit
+    to .50 / .70 / .54. Stuff+ is unchanged (its foul model stays pitch-alone). The batter's-swing version stays unused: it is closer to a result.
+    `ctx.st` gained two entries (contacted pitches, their location foul chance; filled from the day rows in every stored season): a season rebuilt from arsenal rows missed rarely-contacted pitch types and didn't match its own
+    full date range (xK% up to .9 apart in Single-A).
 
 ## 9. Things only Sean can do
 
