@@ -3,6 +3,7 @@ import unittest
 import pandas as pd
 import numpy as np
 import whiffmodel as w
+from whiff_velocity import four_seam_delta, speed_ceiling
 
 
 class TestWhiff(unittest.TestCase):
@@ -32,6 +33,45 @@ class TestWhiff(unittest.TestCase):
         d.loc[d.pitcher == 1, "miss"] = 0
         np.testing.assert_allclose(w.calibrate(d, 2).iloc[:2], p.iloc[:2])
         np.testing.assert_allclose(w.calibrate(d.iloc[:2], 2), [.25, .25])
+
+
+class TestVelocity(unittest.TestCase):
+    def test_continuous_above_last_split(self):
+        # Supply a rising miss rate on ordinary fastballs and no training
+        # observations at the six test speeds. All six are from one arm.
+        v = np.r_[np.tile([93., 98.], 2500), 100.2 - 1e-6, 100.2, 100.2 + 1e-6, 101., 102., 104.]
+        ids = np.r_[np.repeat([1, 2], 2500), np.repeat(3, 6)]
+        # 20% misses at 93 and 40% at 98, below the probability cap.
+        y = np.r_[np.tile([1, 1, 0, 1, 0, 0, 0, 0, 0, 0], 500), np.zeros(6)]
+        raw = np.full(len(v), .35)
+        d = four_seam_delta(ids, v, y, raw, ceiling=100.2)
+        extreme = four_seam_delta(ids, v, np.tile([0., 1.], len(v) // 2), raw, ceiling=100.2)
+        self.assertLessEqual((raw + extreme).max(), 1.)
+        self.assertLess(np.ptp(d[-6:-3]), 1e-5)
+        self.assertTrue((np.diff(d[-3:]) > 0).all())
+        self.assertTrue(((raw + d >= 0) & (raw + d <= 1)).all())
+        y[-6:] = 1 - y[-6:]
+        np.testing.assert_allclose(d[-6:], four_seam_delta(ids, v, y, raw, ceiling=100.2)[-6:])
+
+    def test_no_peers_or_no_tracking(self):
+        np.testing.assert_array_equal(four_seam_delta([1, 1, 1], [97, 100, 101], [0, 1, 0],
+                                                      [.2, .2, .2], minimum=2), 0.)
+        self.assertEqual(speed_ceiling(None, ["velo"]), 100.)
+        self.assertEqual(four_seam_delta([1, 2, 3, 4], [np.nan, 95, 98, 102], [0, 1, 0, 0],
+                                        [.2] * 4, minimum=2, ceiling=np.full(4, 100.))[0], 0.)
+
+    def test_calibration_once_and_four_seams_only(self):
+        d = pd.DataFrame(dict(pitcher=np.repeat([1, 2, 3], 12), type_key=["FF", "FF", "FF", "SL"] * 9,
+                              velo=[95, 98, 103, 98] * 9, raw=.22, miss=[0, 1, 1, 0] * 9, ceiling=100.))
+        old = w.calibrate(d.drop(columns="ceiling"), 3)
+        new = w.calibrate(d, 3)
+        ff = d.type_key.eq("FF")
+        self.assertTrue((new[ff] != old[ff]).any())
+        np.testing.assert_array_equal(new[~ff], old[~ff])
+        d.loc[d.pitcher == 1, "miss"] = 0
+        np.testing.assert_allclose(new[d.pitcher == 1], w.calibrate(d, 3)[d.pitcher == 1])
+        d["miss"] = 0
+        np.testing.assert_allclose(w.calibrate(d, 3), 0., atol=1e-12)
 
 
 if __name__ == "__main__":

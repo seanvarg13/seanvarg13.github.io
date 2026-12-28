@@ -369,6 +369,16 @@ function minorsId() {
           p.ctx.arsenal.reduce((n, a) => n + a[sw], 0) !== p.ctx.st[6]).map(p => p.id);
       });
       if (wrongSwings.length) throw new Error("Whiff and xWhiff swing counts differ for " + wrongSwings.slice(0, 5).join(", "));
+      // The velocity correction is in expected misses, once per swing. The season and every date split use the same totals.
+      const wrongVelocity = await pg.evaluate(() => {
+        const d = window.DRAFT_DATA, vi = d.meta.dayFields.P.indexOf("stvw");
+        if (vi < 0 || !window.DRAFT_DAYS) return [];
+        return d.players.filter(p => {
+          const days = window.DRAFT_DAYS["P" + p.id];
+          return p.type === "P" && days && Math.abs(days.reduce((n, r) => n + (r[vi] || 0), 0) - (p.ctx?.vwh || 0)) > .0002;
+        }).map(p => p.id);
+      });
+      if (wrongVelocity.length) throw new Error("Velocity totals differ for " + wrongVelocity.slice(0, 5).join(", "));
       // the season table reads xnERA off a stored file (hist/xngap.js, tools/build_xngap.cjs), which a changed formula leaves behind: a finished season's have to be the page's own to the
       // digit, the season being played may be a morning old (25 Dec 2026)
       for (const y of [null, ...(QUICK ? [] : [2015])]) { const [yr, n, mid, most, over] = await pg.evaluate(async (y) => { const m = window.DRAFT_DATA.meta, yr = y || m.season, now = await window.__xnGap(yr), G = window.DRAFT_XNGAP || {};

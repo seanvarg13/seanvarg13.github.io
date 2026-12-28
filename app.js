@@ -579,8 +579,10 @@
   // pitcher's own grade (hundreds of pitches) is untouched. xAdj puts the season's level on an arsenal row's expected rates too
   const LOC_K = 70;
   const cmdOff = (p) => { const m = V(p).m; return m && m.cmdp ? m.sloc - 100 : null; };
-  function xAdj(r, off) {   // off: his Command+ - 100 puts the pitcher-level command on every pitch in place of the location model (13 Nov 2026)
+  function xAdj(r, off, vwh = 0) {   // off: his Command+ - 100 puts the pitcher-level command on every pitch in place of the location model (13 Nov 2026)
     if (!r) return r; const L0 = xLevel(), L = (r.pt && L0.pt && L0.pt[r.pt]) || L0, o = Object.assign({}, r), sh = (k, d) => { if (o[k] != null) o[k] = o[k] + d; };
+    // vwh is an expected miss count, already centered against the four-seam correction.
+    if (r.pt === "FF" && r.sw > 0 && vwh) sh("xwhfl", 100 * vwh / r.sw);
     sh("xwhfl", L.wl); sh("xwhf", L.ws); sh("xgbl", L.gl); sh("xgb", L.gs); sh("xpul", L.pl); sh("xpu", L.ps); sh("xfoul", L0.fs); sh("xfoull", L0.f); sh("xdmg", L0.d);
     if (off != null) { if (o.stuffp != null) { o.pitp = o.stuffp + off; o.whfpl = o.whfp; o.bbpl = o.bbp != null ? o.bbp + off : null; o.locp = 100 + off; } return o; }
     if (o.locp != null && o.n != null) {
@@ -610,6 +612,8 @@
         for (const k in XSUM) { const z = XSUM[k], x = k === "xf" ? r[I.xfoull] ?? r[I.xfoul] : r[I[z[0]]], n = k === "xf" ? contactOf(r, I) : r[I[z[1]]]; if (x != null && n > 0) add(k, n, n * x, n * ((k === "xf" && r[I.xfoull] == null ? L0.fs : L[z[2]] ?? L0[z[2]]) ?? 0)); } }   // (a pitch-alone foul chance takes the pitch-alone shift)
       // the build's own sums where the file has them: every pitch, where the arsenal rows leave out a type with under 5 swings or balls in play (his level still comes off those rows)
       const st = p.ctx && p.ctx.st; if (st) for (const k in XSUM) { const [, , l, , , v, n] = XSUM[k], s = out && out[k]; if (st[n] > 0) { out = out || {}; out[k] = [st[n], (k === "xd" ? 1 : 100) * st[v], st[n] * (s ? s[2] / s[0] : L0[l] ?? 0)]; } } } }
+    // A combined line has already included the correction once per season.
+    if (!p.parts && out && out.xw && p.ctx && p.ctx.vwh) out.xw[1] += 100 * p.ctx.vwh;
     if (!(p.parts ? p.parts.map(([d]) => d) : [DS]).some((d) => d.kind && !d.multi && !regularOf(d))) xSeaCache.set(p, out);   // spring and October wait for their regular season's level
     return out;
   }
@@ -1296,7 +1300,7 @@
       const home = SPLIT.venue === "all" ? -1 : SPLIT.venue === "home" ? 1 : 0;
       const role = p.type !== "P" ? -1 : roleFilt(SPLIT), gsi = DF.P.indexOf("gs"), norm = p.type === "P" && roleNorm(SPLIT);
       const roleOK = (row) => role < 0 || (row[gsi] ? 1 : 0) === role;
-      const tN = { stwl: 0, stgl: 0, stpl: 0 };   // the location-aware sums with the relief days moved to a starter's (All as SP)
+      const tN = { stwl: 0, stgl: 0, stpl: 0, stvw: 0 };   // the location-aware sums with the relief days moved to a starter's (All as SP)
       const dayset = new Set(), gsset = new Set(), evs = [];
       const ei = f.indexOf("evs"), bki = f.indexOf("evbk"), dni = f.indexOf("dnum"), mxe = [], mxn = [];   // evbk: each evs entry's Mix bucket (8 Oct 2026)
       // the park of each hitter day (pk, 15 Oct 2026): his PA, fly balls + popups, non-HR balls in play and non-HR hits by park and the side he
@@ -1321,6 +1325,8 @@
           const hr0 = row[ihr] || 0; a.pa += row[ipa] || 0; a.fb += (row[ipu] || 0) + (row[ifp] || 0) + (row[ifc] || 0) + (row[ifo] || 0); a.nh += (row[ibip] || 0) - hr0; a.nhh += (row[ihh] || 0) - hr0; }
         if (p.type === "P" && row[f.indexOf("gs")]) { gsset.add(row[0]); outsS += row[f.indexOf("outs")] || 0; }
         if (norm) { const g = (k) => row[f.indexOf(k)] || 0, rp = !row[gsi];
+          const dv = g("stvw");
+          tN.stvw += rp ? spNorm("xwl", dv, 0) : dv;
           tN.stwl += rp ? spNorm("xwl", g("stwl"), g("stnl")) : g("stwl"); tN.stgl += rp ? spNorm("xgb", g("stgl"), g("stnb")) : g("stgl"); tN.stpl += rp ? spNorm("xpu", g("stpl"), g("stnb")) : g("stpl"); }
         if (ei >= 0 && Array.isArray(row[ei])) { hasEvs = true; for (const e of row[ei]) evs.push(e);
           if (bki >= 0 && Array.isArray(row[bki])) { hasBk = true; row[bki].forEach((b, j) => { if (b >= 0 && row[ei][j] != null) { mxe[b] = (mxe[b] || 0) + row[ei][j]; mxn[b] = (mxn[b] || 0) + 1; } }); } }   // EV by Mix bucket
@@ -1364,7 +1370,7 @@
                    evfb: t.evfbn ? Math.round(10 * t.evfbs / t.evfbn) / 10 : null, evld: t.evldn ? Math.round(10 * t.evlds / t.evldn) / 10 : null, evgb: t.evgbn ? Math.round(10 * t.evgbs / t.evgbn) / 10 : null,   // EV allowed by batted-ball type (7 Oct 2026; null on a file built before the sums)
                    fstrk: rate(t.fps, t.fp), b3strk: rate(t.b3s, t.b3), s2whf: rate(t.s2wh, t.s2sw), s2sw: rate(t.s2sw, t.s2), s2zone: rate(t.s2z, t.s2),   // count states (null on files built before them)
                    xcraw: t.stcn ? 100 * (t.stck - t.stcs) / t.stcn : null,   // the command models' called-strike chance per pitch (strike chance − swing chance), uncentred
-                   ...stuffPlusLoc(t), _stn: t.stn, _stw: t.stw, _stg: t.stg, _stp: t.stp, _stnl: t.stnl, _stwl: norm ? tN.stwl : t.stwl, _stf: t.stf, _stfl: t.stfl, _stnf: t.stnf, _std: t.std, _stnb: t.stnb, _stgl: norm ? tN.stgl : t.stgl, _stpl: norm ? tN.stpl : t.stpl },
+                   ...stuffPlusLoc(t), _stn: t.stn, _stw: t.stw, _stg: t.stg, _stp: t.stp, _stnl: t.stnl, _stwl: norm ? tN.stwl + tN.stvw : t.stwl + (t.stvw || 0), _stvw: norm ? tN.stvw : t.stvw || 0, _stf: t.stf, _stfl: t.stfl, _stnf: t.stnf, _std: t.std, _stnb: t.stnb, _stgl: norm ? tN.stgl : t.stgl, _stpl: norm ? tN.stpl : t.stpl },
               sample: ip, ip, bf: t.bf, g: games, gs, role: p.primary, ex: arsenalExtras(p, t),
               ctx: { G: games, GS: gs, wOBA: t.wden ? Math.round(1000 * t.wnum / t.wden) / 1000 : null, Pitches: t.pit, bbl, ne: nl, PAw: t.wden, HBP: t.hbp, IPs: noDay ? ofYear(p.ctx.IPs) : outsS / 3 } };
       } else {
@@ -7112,7 +7118,7 @@
   function arsenalCompare(box, rows, o) {
     /* the expected rates on their own season's level, type by type (xAdj), as the xnERA tab shows them: raw, 2026 read ~3 whiff points hot and 2025 one cold,
        so every pitcher's expected whiffs rose ~4 points from 2025 to 2026 (22 Dec 2026) */
-    const objs = (r) => { const q = r.q, A = ((q && q.ctx && q.ctx.arsenal) || []).map((a) => Object.fromEntries(ARSENAL.map((k, i) => [k, a[i]]))), ds = r.ds || r.pool; return ds && A.length ? withDataset(ds, () => A.map((x) => xAdj(x))) : A; };
+    const objs = (r) => { const q = r.q, A = ((q && q.ctx && q.ctx.arsenal) || []).map((a) => Object.fromEntries(ARSENAL.map((k, i) => [k, a[i]]))), ds = r.ds || r.pool; return ds && A.length ? withDataset(ds, () => A.map((x) => xAdj(x, null, q.ctx.vwh))) : A; };
     const tot = (R) => R.reduce((s, r) => s + r.n, 0);
     const relOf = (c) => { const sc = c && c.stuff, T = (sc && sc.types) || {}; return (pt, v, part) => { const x = T[pt]; if (v == null || !x) return v; const [w, b] = stuffParts(sc, x[1], x[2], x[3], c.lgERA, x[4], x[5]); return v - (part === "w" ? w : part === "b" ? b : w + b - 100) + 100; }; };
     const line = (R, t, rel, m) => (r) => (r ? { pt: r.pt, kw: r.xwhfl != null ? "xwhfl" : "xwhf", kg: r.xgbl != null ? "xgbl" : "xgb", kp: r.xpul != null ? "xpul" : "xpu", use: 100 * r.n / t, n: r.n, velo: r.velo, ivb: r.ivb, hb: r.hb, spin: r.spin,
@@ -7231,7 +7237,7 @@
     const key = ds.key + (adj ? ":x" : ":r"); let C = typeXCache.get(key);
     if (!C) { C = {}; const F = (ds.meta && ds.meta.arsenalFields) || DATA.meta.arsenalFields;
       for (const q of ds.players || []) { const a = q.type === "P" && q.ctx && q.ctx.arsenal; if (!a || !F) continue;
-        for (const row of a) { const r0 = Object.fromEntries(F.map((f, i) => [f, row[i]])); if (!(r0.n >= 30)) continue; const x = adj ? xAdj(r0) : r0, T = C[x.pt] || (C[x.pt] = {});
+        for (const row of a) { const r0 = Object.fromEntries(F.map((f, i) => [f, row[i]])); if (!(r0.n >= 30)) continue; const x = adj ? xAdj(r0, null, q.ctx.vwh) : r0, T = C[x.pt] || (C[x.pt] = {});
           for (const f of ["xwhfl", "xgbl", "xpul", "xwhf", "xgb", "xpu", "whf", "gb", "pu", "foul", "cstr", "xcstr"]) if (x[f] != null && typeOk(x, f)) (T[f] || (T[f] = [])).push(x[f]); } }
       for (const T of Object.values(C)) for (const arr of Object.values(T)) arr.sort((x, y) => x - y);
       typeXCache.set(key, C); }
@@ -7310,12 +7316,13 @@
     const av = arsenalView(p), filtered = Array.isArray(av);
     if (av === "loading") box.append(el("p", "note", "Loading his pitches game by game…"));
     else if (av && !av.length) { box.append(el("p", "note", "No graded pitches in this selection.")); return set; }
-    const R0 = (filtered ? av : rows.map((a) => Object.fromEntries(ARSENAL.map((k, i) => [k, a[i]])))).map((r) => xAdj(r, cmdOff(p)));   // the season's level on the expected rates, Location+ shrunk by pitches (7 Oct 2026)
+    const vwh = filtered ? V(p).m._stvw : p.ctx && p.ctx.vwh;
+    const R0 = (filtered ? av : rows.map((a) => Object.fromEntries(ARSENAL.map((k, i) => [k, a[i]])))).map((r) => xAdj(r, cmdOff(p), vwh));   // the season's level on the expected rates, Location+ shrunk by pitches (7 Oct 2026)
     const tot = R0.reduce((s, r) => s + r.n, 0), R = R0.filter((r) => r.n >= 15);   // a pitch he's thrown a handful of times isn't graded on its own
     // B-Ref's dress (Sean, 9 Oct 2026, from the B-Ref Style Tables canvas: "I want that for everything"): an over-header naming each group, the
     // expected / actual pairs as two columns (Exp, Act in grey), the grades filling their cells, All pitches a band row under a gap
     const heads = [["Type", "l f1"], ["#", "", "Pitches thrown"], ["Use%", ""], ["Velo", ""], ["IVB", "", "Induced vertical break, inches"], ["HB", "", "Horizontal break, inches (arm side +)"], ["Spin", ""],
-                   ...PAIRH("The whiff rate per swing the location-aware model expects", "Misses on the same tracked swings as xWhiff. Excludes bunt attempts and counts foul tips as misses."), ...PAIRH("The location-aware model's ground-ball rate on contact", "his actual GB%"), ...PAIRH("The location-aware model's popup rate on contact", "his actual popups per ball in play"),
+                   ...PAIRH("Expected misses per swing given pitch traits and location. MLB regular-season four-seamers also use a continuous velocity adjustment learned from other pitchers.", "Misses on the same tracked swings as xWhiff. Excludes bunt attempts and counts foul tips as misses."), ...PAIRH("The location-aware model's ground-ball rate on contact", "his actual GB%"), ...PAIRH("The location-aware model's popup rate on contact", "his actual popups per ball in play"),
                    ...PAIRH("The foul model's share of contact that goes foul, off the pitch's traits alone", "his actual fouls per contact"),
                    ...PAIRH("The chance each pitch is taken for a called strike, from its traits, where it crossed and the count, on the level of the league's real rate", "his actual called strikes per pitch")];
     const { t: tbl, tb, fin, gap, wrap } = brTable([["Pitch", 1], ["Usage", 2], ["Shape", 4], ["Whiff%", 2], ["GB%", 2], ["PU%", 2], ["Foul%", 2], ["Called%", 2]], heads);

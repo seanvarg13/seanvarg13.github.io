@@ -16,6 +16,7 @@ import pandas as pd
 import requests
 import joblib
 import pybaseball as pb
+from whiff_velocity import four_seam_delta, speed_ceiling
 import season as seasons                 # tools/season.py: which season a day belongs to, and its dates
 import warnings
 warnings.filterwarnings("ignore", category=pd.errors.PerformanceWarning)   # a line per added column, thousands of them, buried the log
@@ -301,7 +302,7 @@ PITCHER_DAY = ["day", "hand", "home", "pit", "sw", "whf", "strk", "bip", "gb", "
                "fp", "fps", "b3", "b3s", "s2", "s2sw", "s2wh", "s2z",   # count states (3 Oct 2026): first pitches and the strikes among them, three-ball pitches and strikes, two-strike pitches and their swings, whiffs and in-zone pitches
                "stnf", "stfl", "stfs", "stfw",   # fouls with location (stfw: and the batter's swing) (4 Oct 2026): pitches contacted, the foul chance where each crossed and the stuff-only one on the same contact: pitches graded for it; their summed swing and strike chances; out-of-zone pitches and their swing chances; in-zone pitches, their swing chances and swing-and-miss chances; swing-and-miss chances on every pitch   # stb*: the league means of each graded pitch's own type (Stuff+ is graded against pitch type); h: hits allowed (fantasy splits by hand); stn / stw / stg / stp: graded pitches and their summed whiff, ground-ball and popup chances (Stuff); luck-neutral ERA inputs: line drives, wOBA numerator on balls in play and by type; evn = EV-eligible balls (no bunts)
                "evfbs", "evfbn", "evlds", "evldn", "evgbs", "evgbn",   # EV allowed by batted-ball type (7 Oct 2026): sums and counts of the EV-eligible fly balls / line drives / grounders, so a window re-derives EV on FB / LD / GB
-               "wk"]   # the wOBA value Statcast put on his strikeouts — a batter who reached on a wild pitch or passed ball reads .7, like a walk; nERA takes it off (23 Oct 2026)
+               "wk", "stvw"]   # stvw is the four-seam xWhiff adjustment summed over swings. wk is the wOBA value Statcast put on his strikeouts — a batter who reached on a wild pitch or passed ball reads .7, like a walk; nERA takes it off (23 Oct 2026)
 # per-game earned runs (from MLB game logs) ride along as "P<id>:er" rows: [day, home, er]
 FASTBALLS = {"FF", "SI", "FT"}
 PITCHER_CARD = [
@@ -735,6 +736,7 @@ STUFF_OUT = ["st_n", "st_w", "st_g", "st_p", "st_bw", "st_bg", "st_bp",   # st_b
                                                                       # stuff-only chance on the same swings, and the type's means of each (3 Oct 2026)
              "st_nb", "st_gl", "st_pl", "st_gs", "st_ps", "st_bgl", "st_bpl", "st_bgs", "st_bps",   # the same on balls in play for GB / PU
              "st_cn", "st_cs", "st_ck", "st_co", "st_cso", "st_ci", "st_csi", "st_cwi", "st_cw",    # command (3 Oct 2026): graded for it, its swing and strike chances, out of the zone (and its swing chance), in the zone (swing and swing-and-miss chances), swing-and-miss chance on every pitch
+             "st_vw",   # four-seam velocity calibration, separate from the raw grades used by Pitching+
              "st_nf", "st_fl", "st_fs", "st_fw"]   # fouls with location (and st_fw: with the batter's swing too, 4 Oct 2026) (4 Oct 2026): on the pitches contacted, the foul chance where the pitch crossed, and the stuff-only one on the same contact
 
 
@@ -910,6 +912,7 @@ def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None, prio
         out = {"w": wm.predict_proba(X)[:, 1], "b": bm.predict_proba(Xb), "f": fm.predict_proba(X)[:, 1],
                "d": dm.predict(Xb) if dm is not None else np.full(has.sum(), np.nan)}
         fl = pd.concat([f, location_features(x), seq_features(x)], axis=1) if lm is not None or lbm is not None or flm is not None else None
+        out["velo"] = f.velo.to_numpy()[has]
         out["wl"] = lm.predict_proba(fl[lcols].to_numpy()[has])[:, 1] if lm is not None else out["w"].copy()
         out["bl"] = lbm.predict_proba(fl[lbcols].to_numpy()[has]) if lbm is not None else out["b"].copy()
         out["fl"] = flm.predict_proba(fl[lcols].to_numpy()[has])[:, 1] if flm is not None else None   # None: a file trained before it, and the sums stay 0
@@ -964,6 +967,16 @@ def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None, prio
     # every pitch also carries the league's average chances for its own type, so a pitcher's grades are against pitch type
     # (Sean, 27 Sep 2026: "vs all pitches" gone) — summed like the chances, so any window or split re-derives them
     pts = d["pitch_type"][has]
+    # Only regular-season MLB has its own calibration pool. Spring, October and
+    # the minors use a separate MLB reference and keep their existing grades.
+    d["st_vw"] = 0.
+    if lm is not None and ref is None:
+        ff = pts.eq("FF").to_numpy(dtype=bool, na_value=False) & (swm > 0)
+        delta = four_seam_delta(d["pitcher"].to_numpy()[has][ff], o["velo"][ff],
+                                 (swm - conm)[ff], pwl[ff], ceiling=speed_ceiling(lm, lcols))
+        extra = np.zeros(len(swm))
+        extra[ff] = delta
+        d.loc[has, "st_vw"] = extra
     # the yardstick: this dataset's own pitches, or (the minors) the reference MLB season's, graded by the same models
     if ref is not None:
         hr, r = score(ref)
@@ -1014,7 +1027,7 @@ def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None, prio
                       csx=d["description"][has].eq("called_strike"))                            # called strikes (6 Oct 2026)
     agg = dict(n=("st_n", "sum"), w=("st_w", "sum"), g=("st_g", "sum"), p=("st_p", "sum"), bw=("st_bw", "sum"), bg=("st_bg", "sum"), bp=("st_bp", "sum"),
                f=("st_f", "sum"), dd=("st_d", "sum"), bf=("st_bf", "sum"), bd=("st_bd", "sum"),
-               nl=("st_nl", "sum"), wl=("st_wl", "sum"), ws=("st_ws", "sum"), bwl=("st_bwl", "sum"), bws=("st_bws", "sum"),
+               vw=("st_vw", "sum"), nl=("st_nl", "sum"), wl=("st_wl", "sum"), ws=("st_ws", "sum"), bwl=("st_bwl", "sum"), bws=("st_bws", "sum"),
                nb=("st_nb", "sum"), gl=("st_gl", "sum"), pl=("st_pl", "sum"), gs=("st_gs", "sum"), ps=("st_ps", "sum"),
                bgl=("st_bgl", "sum"), bpl=("st_bpl", "sum"), bgs=("st_bgs", "sum"), bps=("st_bps", "sum"),
                cn=("st_cn", "sum"), cs=("st_cs", "sum"), ck=("st_ck", "sum"), co=("st_co", "sum"), cso=("st_cso", "sum"),
@@ -1684,7 +1697,7 @@ def daily(d: pd.DataFrame, days: dict) -> tuple:
               **{c: (c, "sum") for c in ("evfbs", "evfbn", "evlds", "evldn", "evgbs", "evgbn") if c in d.columns},   # EV allowed by type (7 Oct 2026)
               **{c: (s, "sum") for c, s in [("stn", "st_n"), ("stw", "st_w"), ("stg", "st_g"), ("stp", "st_p"), ("stbw", "st_bw"), ("stbg", "st_bg"), ("stbp", "st_bp"),
                                                  ("stf", "st_f"), ("std", "st_d"), ("stbf", "st_bf"), ("stbd", "st_bd"),
-                                                 ("stnl", "st_nl"), ("stwl", "st_wl"), ("stws", "st_ws"), ("stbwl", "st_bwl"), ("stbws", "st_bws"),
+                                                 ("stvw", "st_vw"), ("stnl", "st_nl"), ("stwl", "st_wl"), ("stws", "st_ws"), ("stbwl", "st_bwl"), ("stbws", "st_bws"),
                                                  ("stnb", "st_nb"), ("stgl", "st_gl"), ("stpl", "st_pl"), ("stgs", "st_gs"), ("stps", "st_ps"),
                                                  ("stbgl", "st_bgl"), ("stbpl", "st_bpl"), ("stbgs", "st_bgs"), ("stbps", "st_bps"),
                                                  ("stcn", "st_cn"), ("stcs", "st_cs"), ("stck", "st_ck"), ("stco", "st_co"), ("stcso", "st_cso"),
@@ -1697,7 +1710,7 @@ def daily(d: pd.DataFrame, days: dict) -> tuple:
                            hr=("is_hr", "sum"), hbp=("is_hbp", "sum"), h=("is_hit", "sum"),
                            ld=("t_ld", "sum"), wbip=("w_bip", "sum"), wgb=("w_gb", "sum"), wld=("w_ld", "sum"), wfb=("w_fb", "sum"), wpu=("w_pu", "sum"), wk=("w_k", "sum"))
     q = q.join(qp, how="left").fillna(0)
-    for c in ["stn", "stw", "stg", "stp", "stbw", "stbg", "stbp", "stf", "std", "stbf", "stbd", "stnl", "stwl", "stws", "stbwl", "stbws", "stnb", "stgl", "stpl", "stgs", "stps", "stbgl", "stbpl", "stbgs", "stbps",
+    for c in ["stvw", "stn", "stw", "stg", "stp", "stbw", "stbg", "stbp", "stf", "std", "stbf", "stbd", "stnl", "stwl", "stws", "stbwl", "stbws", "stnb", "stgl", "stpl", "stgs", "stps", "stbgl", "stbpl", "stbgs", "stbps",
               "stcn", "stcs", "stck", "stco", "stcso", "stci", "stcsi", "stcwi", "stcw", "stnf", "stfl", "stfs", "stfw",
               "evfbs", "evfbn", "evlds", "evldn", "evgbs", "evgbn"]:
         if c not in q.columns:
@@ -1712,6 +1725,8 @@ def daily(d: pd.DataFrame, days: dict) -> tuple:
                 v = r[f]
                 if f == "evs":
                     row.append(v)
+                elif f == "stvw":
+                    row.append(round(float(v), 6) if v else 0)
                 else:
                     # xbsum / xssum are sums of per-ball probabilities: a day's bucket is well under 1, so int() would erase it
                     row.append(round(float(v), 3) if f in ("pkh", "pkb", "pkx") else round(float(v), 2) if f in ("evsum", "wnum", "xnum", "dnum", "bssum", "fbv", "exts", "ss", "wbip", "wgb", "wld", "wfb", "wpu", "wk", "xbsum", "xssum", "dbsum", "dssum", "stw", "stg", "stp", "stbw", "stbg", "stbp", "stf", "std", "stbf", "stbd", "stwl", "stws", "stbwl", "stbws", "stgl", "stpl", "stgs", "stps", "stbgl", "stbpl", "stbgs", "stbps", "stcs", "stck", "stcso", "stcsi", "stcwi", "stcw", "stfl", "stfs", "stfw", "mixsum", "wbh", "evfbs", "evlds", "evgbs", "xhgb", "xhld", "xhfb", "xhpu", *VS_FLOAT) else int(v))
@@ -2281,6 +2296,7 @@ def build_pitchers(pit: pd.DataFrame, people: dict, days_p: dict, consts: dict) 
                     # every pitch's expected chances summed (25 Dec 2026), app.js's xSea: graded pitches, whiff, ground-ball, popup, foul and wOBA-on-contact chances; swings and the whiff chance
                     # with location; balls in play and the ground-ball and popup chances with location. The arsenal rows round, and leave a pitch blank under 5 swings or balls in play
                     "st": st_,
+                    **({"vwh": round(float(s_.vw), 6)} if st_ is not None and s_.vw else {}),
                     "arsenal": stuff_rows},     # per pitch type: STUFF_ARSENAL fields
         })
     return rows

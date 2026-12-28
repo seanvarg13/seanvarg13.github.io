@@ -718,6 +718,19 @@ Chase% read a couple of points under the actual rates, and he preferred the walk
 at the original uBB% and no command column remains. The expected rates did nothing for K%, so uK%
 still runs on his actual rates. Seasons built before the models read "–".
 
+**Four-seam velocity and xWhiff** (28 Dec 2026). For MLB regular seasons, the location model still grades each
+tracked swing from the pitch and its location. The build then estimates how its misses vary with park-adjusted speed,
+leaving the pitcher out. The ordinary four-seam adjustment remains the starting point. On top of it, the calibration
+fits a trend above 97 mph and smooths local differences between half-mph marks. Sparse groups shrink toward that trend.
+Above the trees’ last velocity boundary, the model continues the positive whiff slope measured on other pitchers’
+92–99 mph four-seamers. The location model still accounts for other pitch characteristics. No count inputs were added.
+
+The correction uses at least 2,000 peer swings in the scoring window. For the backtest that window ends at the requested
+cutoff. The site uses the whole observed season for the fit and sums the adjusted pitches in the selected split.
+`ctx.vwh` and the pitcher-day field `stvw` hold extra expected misses, including negative corrections. Add them once
+to the location model’s swing totals for xWhiff. Keep the raw location grades for Pitching+, Stuff+ and the existing
+projection inputs. Old files default to zero. The xK weights, contact inputs and ERA scale are unchanged.
+
 **Matching whiff samples** (28 Dec 2026). The Whiff% column still covers all swings. On the xnERA, Spring and year-over-year
 pitch comparisons, the actual rate next to xWhiff uses the same tracked swings as the location model. Bunt attempts are excluded
 and foul tips count as misses. Pitch-type averages use those swing counts too. A pitcher's full-season and filtered comparisons

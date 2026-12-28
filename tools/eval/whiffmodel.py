@@ -18,6 +18,7 @@ from sklearn.ensemble import HistGradientBoostingClassifier
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build_data as bd
+from whiff_velocity import four_seam_delta, speed_ceiling
 
 
 def prior_years(y, available):
@@ -55,7 +56,13 @@ def calibrate(x, minimum=2000):
     common = (residual.sum() - by_arm.transform("sum")) / left.replace(0, np.nan)
     count = by_type.transform("size") - by_both.transform("size")
     gap = (by_type.transform("sum") - by_both.transform("sum")) / count.replace(0, np.nan)
-    return x.raw + gap.where(count >= minimum, common.fillna(0))
+    p = x.raw + gap.where(count >= minimum, common.fillna(0))
+    if "ceiling" in x and "velo" in x:
+        ff = x.type_key.eq("FF")
+        q = x[ff]
+        p.loc[ff] += four_seam_delta(q.pitcher, q.velo, q.miss, q.raw, minimum=minimum,
+                                      ceiling=q.ceiling.to_numpy())
+    return p
 
 
 def predict(train, test, grouped=True):
@@ -65,6 +72,7 @@ def predict(train, test, grouped=True):
     if not cols or cols[0] != "pt":
         raise ValueError("Missing pitch types in the training data")
     pred = pd.Series(np.nan, index=test.index)
+    ceilings = pred.copy()
     for g in (range(3) if grouped else [None]):
         t = train[train.pitcher % 3 != g] if grouped else train
         idx = test.index[test.pitcher % 3 == g] if grouped else test.index
@@ -76,10 +84,11 @@ def predict(train, test, grouped=True):
             min_samples_leaf=200, l2_regularization=1., categorical_features=[0],
             early_stopping=True, validation_fraction=.1, random_state=0)
         model.fit(t[cols].to_numpy(), t.miss.to_numpy())
+        ceilings.loc[idx] = speed_ceiling(model, cols)
         pred.loc[idx] = model.predict_proba(test.loc[idx, cols].to_numpy())[:, 1]
     if pred.isna().any():
         raise ValueError("Incomplete prior-only predictions")
-    return pred
+    return pred, ceilings
 
 
 def run(paths, y, through=None, grouped=True):
@@ -98,7 +107,7 @@ def run(paths, y, through=None, grouped=True):
     x = features(current)
     if x.empty:
         raise ValueError("No tracked swings in this window")
-    x["raw"] = predict(train, x, grouped)
+    x["raw"], x["ceiling"] = predict(train, x, grouped)
     x["pw"] = calibrate(x)
     out = x.groupby("pitcher").agg(nsw=("pw", "size"), xwhiff=("pw", "mean"),
         actual=("miss", "mean"), unadjusted=("raw", "mean")).reset_index().rename(columns={"pitcher": "id"})
