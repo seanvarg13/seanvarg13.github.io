@@ -1241,7 +1241,7 @@
   function shrinkM(p, v) {
     const g = p.type === "P" ? (p.primary || "P") : "H", mu = priorMeans(g);
     const n = p.type === "P" ? (v.bf != null ? v.bf : (v.sample || 0) * 4.3) : v.sample || 0, w = n / (n + SHRINK_K), m = Object.assign({}, v.m);
-    const done = v.tal && v.tal.wd != null ? WREG : null;   /* a date window's skills numbers are regressed already (TW_WIN, 12 Nov 2026), and nERA is by its own pulls (NE.k) */
+    const done = v.tal && v.tal.wd != null ? WREG : null;   /* a date window's skills numbers are regressed already (TW_WIN, 12 Nov 2026), and nERA is never pulled */
     for (const k in mu) if (k !== "nera" && k !== "neraE" && !(done && done.has(k)) && typeof m[k] === "number" && isFinite(m[k])) m[k] = w * m[k] + (1 - w) * mu[k];
     return m;
   }
@@ -1874,15 +1874,12 @@
     const sws = m.swing * xw / 100, cs = m.ncstr != null ? m.ncstr : m.cstr;   // the expected called-strike rate where the file has it (4 Oct 2026), else his own
     return { whf: xw, cstr: cs, swstr: sws, csw: cs == null ? null : cs + sws, s2whf: s2x(m, xw), foul: xf == null ? m.foul : m.swing * (1 - xw / 100) * xf / 100, fpc: xf == null ? m.fpc : xf };   /* the fit reads Foul% of contact, the bar's own number (30 Nov 2026) */
   };
-  /* xnERA (25 Dec 2026; Sean: "for xnERA ... that same thing but instead for what is expected based on their stuff and location"): nERA's shape with nothing in it but what the pitch models
-     expect of his pitches and his own strike rates. No strikeouts, walks, whiffs, hits or runs of his.
+  /* xnERA is nERA's formula (neRuns, onERA) on what his pitches and strike rates should give (Sean, 28 Dec 2026: "do that for xnERA too ... these are the expected k bb gb popup rates"):
        xK%   the league's K% moved by his expected whiffs per swing (with location), and by the fouls per contact, ground balls and popups his pitches get on their traits alone
        xBB%  the league's BB% moved by his Strike%, 1st-pitch Strike% and 3-ball Strike% (one number for both sides of the card; the three weights are what carries to the next season)
-       then  his expected ground balls and popups per ball in play (with location) and the wOBA his pitches should allow on contact, on their traits alone
-     Every input is his rate less the league's (nLg), so a season the models read hot or cold cancels out. XN.c puts the average xnERA on the average nERA; the sum is stretched to ERA's
-     spread by the level's own factor (consts.ne.xs) and bent under the league like nERA (onERA). Fitted on 2020-26 against ERA, runs and wOBA two seasons on and in the other half of the
-     season, each scored season left out of its own fit; CLAUDE.md section 8, 25 Dec 2026, has the tests and what was left out */
-  const XN = { k: { xw: 0.63, xf: 0.85, xgs: 0.34, xps: 0.56 }, b: { strk: -0.53, fstrk: -0.165, b3strk: -0.09 }, run: 0.086, xg: -0.0515, xp: -0.13, xd: 10.2, c: -0.075 };
+       then  his expected ground balls and popups per ball in play (with location)
+     No strikeouts, walks, whiffs, hits or runs of his, and no expected damage on contact. Every input is his rate less the league's (nLg), so a season the models read hot or cold cancels out */
+  const XN = { k: { xw: 0.63, xf: 0.85, xgs: 0.34, xps: 0.56 }, b: { strk: -0.53, fstrk: -0.165, b3strk: -0.09 } };
   /* the league those are measured against: every pitcher with 20+ batters faced, over the season, whatever the view. Spring and October take their regular season's, a line of an each-season span
      its own season's, a span added up the average of its seasons' */
   const nLgCache = new Map();
@@ -1909,8 +1906,8 @@
   // W-B: Whiff% less Ball% (Sean, 27 Dec 2026). The same sum is in tools/build_career.py for past seasons
   const wbOf = (m) => (m.whf == null || m.strk == null ? null : Math.round(10 * (m.whf - (100 - m.strk))) / 10);
   const lgFor = (p) => (p && p.src ? withDataset(p.src, nLg) : nLg()), constsFor = (p) => (p && p.src ? p.src.consts : K());
-  /* a span of seasons added up: nERA and xnERA are his seasons' own, averaged by the batters he faced in each, which is what his Career row shows (25 Dec 2026). The stretch and the sample-size pull
-     are fitted on one season, and on twelve years' counts they ran past what he did in any of them (Hader 2015-26: 2.03, his seasons average 2.50). f gives a season's number (k its name); undefined
+  /* a span of seasons added up: nERA and xnERA are his seasons' own, averaged by the batters he faced in each, which is what his Career row shows (25 Dec 2026). The stretch
+     is fitted on one season, and on twelve years' counts they ran past what he did in any of them (Hader 2015-26: 2.03, his seasons average 2.50). f gives a season's number (k its name); undefined
      on anything but such a span, null when no season has one. A last-N window is one sample and is worked out whole */
   const spanAvg = new WeakMap();   // whole seasons' averages, by the span's own player: they don't change while the page is open
   function ofSeasons(p, k, f) {
@@ -1932,9 +1929,10 @@
     const L = lgFor(p), c = constsFor(p), N = c && c.ne; if (L.k == null || Object.keys(XN.k).some((k) => R[k] == null || L[k] == null)) return null;
     const lu = { bb: N && N.l ? N.l.bb : null, strk: L.u_strk, fstrk: L.u_fstrk, b3strk: L.u_b3strk }, u = ownStrk(vw(p), ibPit(N));   // the walks less the intentional ones, his and the league's
     const dk = Object.keys(XN.k).reduce((a, k) => a + XN.k[k] * (R[k] - L[k]), 0), db = xbMove(u, lu), o = { R, L, u, lu, dk, db, k: L.k + dk, xk: pct1(L.k + dk), xb: db == null ? null : pct1(lu.bb + db), xn: null, xnp: null };
-    if (db == null || !N || N.xs == null || R.xd == null || L.xd == null) return o;
+    if (db == null || !N || N.xs == null || !N.l || N.l.hbp == null || !c.bbw || R.xg == null || L.xg == null || R.xp == null || L.xp == null) return o;
     o.x = N.xs; o.lg = c.lgERA;
-    o.d = [["c", XN.c], ["k", -XN.run * dk], ["b", XN.run * db], ["g", XN.xg * (R.xg - L.xg)], ["p", XN.xp * (R.xp - L.xp)], ["d", XN.xd * (R.xd - L.xd)]];
+    const h = Object.assign({}, N.l); let was = 0; o.h = h;   // the expected rates laid on the league's, one at a time, each step the runs it adds
+    o.d = [["k", "k", dk], ["b", "bb", db], ["g", "gb", R.xg - L.xg], ["p", "pu", R.xp - L.xp]].map(([tag, k, gap]) => { h[k] = N.l[k] + gap; const now = neRuns(c, h), d = now - was; was = now; return [tag, d]; });
     const own = ofSeasons(p, "xnera", (q) => { const y = xnParts(q); return y && y.xn; });
     o.xn = Math.round(100 * (own != null ? own : onERA(o.d.reduce((a, [, d]) => a + d, 0), o.x, o.lg))) / 100;
     const ownP = ofSeasons(p, "xnp", (q) => { const y = xnParts(q); return y && y.xnp; });   /* on this season's scale */
@@ -1956,17 +1954,19 @@
   // one price for a ball in the air, read by the expected fantasy points (Sean, 23 Oct 2026: "neutral to fb and line drive ratio ... all that changes is volume"; nERA read it until 25 Dec 2026): the league's
   // wOBA over its line drives and fly balls together (consts.bbw.air, built since 23 Oct 2026; the Stuff+ constants' vair is the same number on an older file); null on a file with neither
   function airValue(c) { return c && c.bbw && c.bbw.air != null ? c.bbw.air : c && c.stuff && c.stuff.vair != null ? c.stuff.vair : null; }
-  /* nERA (25 Dec 2026; Sean: "make nERA essentially SIERA but incorporating how the pitcher did vs league average on fly balls, gbs, popups, and line drives"): the league's ERA moved by twelve
-     things he did, each against the season's league (consts.ne.l). Per batter faced, intentional walks out: strikeouts, walks, hit batters. Per ball in play: how many were grounders, flies,
-     liners and popups. How hard the flies, liners and grounders were hit. Strikes per pitch, and contact on swings in the zone. Each one is pulled toward the average of the league's starters
-     or relievers (ne.s, ne.r, by his share of outs in starts) by how little of it he has shown (NE.k: batters, balls, pitches or swings of that average added to his own; a part of a season is pulled
-     toward his whole season instead, neSea), times its weight in
-     runs (NE.w; grounders over the league's rate count NE.gbx more), added up, stretched to ERA's own spread (ne.x) and bent under the league (onERA). No runs, hits, homers or outs on balls in
-     play. Fitted on every pitcher-season 2015-26 (CLAUDE.md section 8, 25 Dec 2026). neutral_era in tools/build_data.py does the same arithmetic on the season's counts: change the two together,
-     tools/check_site.cjs compares them. A single outing (Game Logs) keeps its raw rates: nothing is pulled */
-  const NE = { w: { k: -0.0918, bb: 0.05, hbp: 0.05, gb: -0.0068, fb: 0.0157, ld: 0.0054, pu: -0.03, evfb: 0.0738, evld: 0.0535, evgb: 0.0227, strk: -0.0291, zcon: 0.0242 }, gbx: -0.0239,
-               k: { k: 120, bb: 150, hbp: 150, gb: 45, fb: 60, ld: 100, pu: 60, evfb: 70, evld: 50, evgb: 40, strk: 60, zcon: 40 } };
-  const NEK = Object.keys(NE.w), neRun = (k, u) => NE.w[k] * u + (k === "gb" ? NE.gbx * Math.max(0, u) : 0);
+  /* nERA (rebuilt 28 Dec 2026; Sean: "assume on each batted ball type the league average wOBA for that batted ball type ... when we normalize for the fb-to-LD ratio for air balls, we give
+     those the league avg wOBA for each too"): his wOBA rebuilt from four things, on ERA's scale. A strikeout is nothing, a walk its wOBA (consts.wbb), and every ball in play the league's
+     wOBA for its type (consts.bbw): grounders, popups, and the rest in the air at the league's mix of fly balls and line drives (bbw.air). Everyone hits batters at the league's rate (ne.l.hbp)
+     and intentional walks are out. That wOBA less the league's own, built the same way, in runs (wobaScale, pa9), stretched to ERA's spread (ne.x) and bent under the league (onERA). No fitted
+     weights, no exit velocity, strike rates or zone contact, and nothing pulled toward an average: a few batters read as they happened. neutral_era in tools/build_data.py does the same
+     arithmetic on the season's counts: change the two together, tools/check_site.cjs compares them */
+  const NEK = ["k", "bb", "gb", "pu"];
+  // h: his four rates in percent. Runs a nine innings over or under the league
+  function neRuns(c, h) {
+    const L = c.ne.l, b = c.bbw, hbp = L.hbp / 100;
+    const xw = (r) => { const k = r.k / 100, bb = r.bb / 100, gb = r.gb / 100, pu = r.pu / 100; return bb * c.wbb + hbp * c.whbp + (1 - k - bb - hbp) * (gb * b.gb + pu * b.pu + (1 - gb - pu) * b.air); };
+    return (xw(h) - xw(L)) / c.wobaScale * c.pa9;
+  }
   // the counts it reads off a sum of day rows, in ctx.ne's order (nera_line in build_data.py). The walks less the intentional ones come out of the wOBA sums, where an intentional walk is worth
   // nothing; spring training has no wOBA sums, so there every walk counts
   function neLine(t, c, outsS) {
@@ -1984,19 +1984,9 @@
   const neOfDays = (t, c, outsS, gs) => neRates(neLine(t, c, outsS), t.bf, t.hbp || 0, { gb: t.gb, fb: t.fbt, ld: t.ld, pu: t.pu }, t.pit, gs);   // from a sum of day rows
   const neOf = (pv) => { const x = pv.ctx, b = x && x.bbl, n = (k) => (b[k] || [0])[0] || 0; return x && x.ne && b ? neRates(x.ne, pv.bf, x.HBP || 0, { gb: n("gb"), fb: n("fb"), ld: n("ld"), pu: n("pu") }, x.Pitches || 0, x.GS) : null; };   // from a pitcher's numbers on the view
   const ibPit = (N) => (N && N.ib) || 4;   // the pitches an intentional walk is in the data: four in Savant's, one stand-in at Gameday's levels (Double-A and below)
-  // per input: his rate, the league's, the gap, and the gap that counts (u: after the pull; the raw one when pull is false; moved off his season's when pull is his season's, neSea)
-  function neGaps(R, N, pull) {
-    const o = {};
-    for (const k of NEK) { const L = N.l[k]; if (L == null) continue; const v = R.r[k][0], n = Math.max(0, R.r[k][1] - (k === "strk" ? ibPit(N) * R.ibb : 0)), g = n > 0 ? v / n - L : 0, w = n / (n + NE.k[k]), S = pull && pull[k];
-      o[k] = { his: n > 0 ? v / n : null, lg: L, g, u: pull === false ? g : S ? S.u + w * (n > 0 ? g - S.g : 0) : w * g + (1 - w) * (R.q * ((N.s && N.s[k]) || 0) + (1 - R.q) * ((N.r && N.r[k]) || 0)) }; }
-    return o;
-  }
-  /* what a part of his season (a date range, a last-N, a hand, a park, his starts) is pulled toward: the whole of it, itself pulled toward the league as above. Pulled toward the league like the
-     season, every month and both hands of a good pitcher came out worse than his season (Misiorowski 2026: 2.11, months 2.30 to 3.37); this way the parts average out to it. It also reads him better:
-     the 30 days before a date against what he did after it, 12,494 of them in 2015-26, r .318 against .294 pulled to the league and .266 as they were (25 Dec 2026). sp: "All as SP", every out a
-     starter's. Null for a span of seasons added up, which has no season's counts of its own */
-  function neSea(p, c, sp) { const N = c && c.ne, R = N && neOf({ ctx: p.ctx, bf: p.bf }); if (!R) return null; if (sp) R.q = 1; return neGaps(R, N); }
-  function neraOf(R, c, pull) { const N = c && c.ne; if (!R || !N || N.x == null) return null; const G = neGaps(R, N, pull); return onERA(NEK.reduce((a, k) => a + (G[k] ? neRun(k, G[k].u) : 0), 0), N.x, c.lgERA); }
+  // his four rates, the league's where he has no batter or typed ball to take one from
+  const neHis = (R, L) => Object.fromEntries(NEK.map((k) => [k, R.r[k][1] > 0 ? R.r[k][0] / R.r[k][1] : L[k]]));
+  function neraOf(R, c) { const N = c && c.ne; if (!R || !N || N.x == null || !N.l || N.l.hbp == null || !c.bbw || c.wbb == null) return null; return onERA(neRuns(c, neHis(R, N.l)), N.x, c.lgERA); }
   function underlyingERA(pv, ik, sorted) {
     const c = K(), ctx = pv.ctx || {}, bbl = ctx.bbl;
     if (!c.bbw || c.wbb == null || !bbl || !ctx.PAw || !ik) return null;
@@ -4172,7 +4162,7 @@
     xkbb: "x(K-BB)%: xK% minus xBB% — the strikeout-minus-walk rate his rates say he should have (both fits on this season's process; higher is better).",
     xks: "xK% on the stuff side: the strikeout rate his pitches say he should have. It is the league's K% moved by the whiffs, fouls, ground balls and popups the pitch models expect of them, each weighted by what carries over to later seasons. No actual strikeouts, whiffs or walks.",
     cstr: "Called Strike%: called strikes per pitch — the strikes he gets without a swing. With SwStr% and Foul% it is one of the three ways to a strike. The Raw side's xK% reads it.",
-    xnera: "xnERA: the ERA his stuff and his strike-throwing say he should have, with no results in it. Strikeouts are the pitch models' xK%, walks come from his strike rates (xBB%), and the ground balls, popups and quality of contact are what the models expect on his pitches. nERA under it means his results have beaten his stuff; nERA over it, that he has pitched below it. A bit over a third of a gap like that is usually still there the next season. Lower is better.",
+    xnera: "xnERA: nERA's arithmetic on what his pitches and strike rates say should have happened. Strikeouts are the pitch models' xK%, walks come from his strike rates (xBB%), and the ground balls and popups are what the models expect on his pitches. No results are in it. nERA under it means his results have beaten his stuff; nERA over it, that he has pitched below it. Lower is better.",
     nfpc: "xFoul% of contact: how much of his contact the foul model expects to go foul, off his pitches' traits alone. The Stuff side of Foul% of contact, and one of the four things xK% reads. League about 51%.",
     fpc: "Foul% of contact: of the pitches hitters touched, the share that went foul. A foul keeps the strikeout alive and a ball in play ends it, so this is what turns whiffs into strikeouts. League about 51%.",
     foul: "Foul%: the share of his pitches fouled off — the strikes that were neither called, swung through nor put in play. It is what turns whiffs and strikes into strikeouts: contact that goes foul keeps the plate appearance alive, a ball in play ends it. With it, K% is explained to within half a point; without it, pitchers like Skenes read as over-performers and Webb / Phillips as under-performers. Repeats year to year like Strike%.",
@@ -4215,7 +4205,7 @@
     kbb: "Strikeout rate minus walk rate — the cleanest single read on a pitcher.",
     era: "Earned runs per nine innings, from official game logs.",
     fip: "Fielding-independent pitching: strikeouts, walks, hit batters and home runs only, scaled to look like an ERA.",
-    nera: "nERA, luck-neutral ERA: the ERA his own pitching is worth, with luck, defense and the order of the hits left out. It starts at the league's ERA and moves with how far he sits from the league on strikeouts, walks and hit batters, on how many ground balls, fly balls, line drives and popups he allowed and how hard each kind was hit, and on strikes thrown and contact in the zone. A small sample is pulled toward the league's average starter or reliever, and a part of a season (a month, a split) toward his whole season. Lower is better.",
+    nera: "nERA, luck-neutral ERA: the ERA his strikeouts, walks, ground balls and popups are worth, with luck and defense left out. It starts at the league's ERA and moves with how far he sits from the league on those four (intentional walks out). His other balls in play are taken as fly balls and line drives at the league's mix. How hard he was hit isn't counted, and a small sample isn't pulled toward average, so a few batters can read very high or low. Lower is better.",
     uera: "Underlying ERA: what his whiff, strike and batted-ball rates say his ERA should be. Strikeouts come in at the rate his Whiff%, Strike%, Swing%, Z-Contact%, Chase% and Zone% have historically come with, walks at the rate his Strike%, Zone%, Chase%, Swing%, Z-Contact% and Whiff% have historically come with, his ground-ball and popup shares stand, and the air balls that are left are split into line drives and fly balls at the league's rate — then every ball in play is worth the league's average for its type.",
     uk: "uK%: the strikeout rate his process implies — what pitchers with his Whiff%, Strike%, Swing%, Z-Contact%, Chase% and Zone% (each against the league's) have historically struck out. Whiff% and Strike% carry it, about +0.9 K% a point each; more swings mean fewer strikeouts (−0.5 a point).",
     ubb: "uBB%: the walk rate his process implies — what pitchers with his Strike%, Zone%, Chase%, Swing%, Z-Contact% and Whiff% (each against the league's) have historically walked. Strike% does most of it, about one walk per 100 batters for every point.",
@@ -4336,7 +4326,7 @@
     say("Hitters", `lists lead with xwOBA, his wOBA rebuilt from his skills: strikeouts and walks (half his actual rate, half the expected one), home runs per fly ball, hits on the other balls in play and extra bases. It carries the parks he hits in unless you switch to park-neutral (Leaderboard, then Stats).`);
     say("Pitchers", `lists lead with nERA: what his strikeouts, walks, strikes and batted balls (how many of each kind, and how hard they were hit) are worth, so luck and defense wash out. xnERA asks the same of his pitches and strike rates alone. A pitcher whose nERA sits well over his xnERA has pitched below his stuff, and the other way round.`);
     say("Percentiles", `hitters are ranked against hitters with ${REF_PA}+ PA, pitchers against pitchers with ${REF_PA}+ batters faced, starters and relievers together. Early in a season that bar follows the games played. The minimum you set only decides who is listed.`);
-    say("Dates and splits", `pick a stretch of games, a pitcher's or batter's hand, or home and away, and every number and percentile is worked out again from those games, against everyone else's same stretch. Over a short stretch xwOBA is pulled toward the league and nERA toward the pitcher's own season.`);
+    say("Dates and splits", `pick a stretch of games, a pitcher's or batter's hand, or home and away, and every number and percentile is worked out again from those games, against everyone else's same stretch. Over a short stretch xwOBA is pulled toward the league and nERA is read as it happened, however short the stretch.`);
     say("Positions", `a hitter is listed everywhere he played ${ESPN.posGames}+ games this season, MLB and minors together (ESPN's rule), outfield combined. Pitchers are SP with ${ESPN.spIP}+ innings as a starter and RP with ${ESPN.rpIP}+ in relief.`);
     say("Mock draft", `a snake or auction room against computer teams. Prices come from what your 2026 room paid; finished and ended drafts are kept in History.`);
     say("Where it comes from", `Statcast, pitch by pitch, from Baseball Savant; official stats from MLB; projections and WAR from FanGraphs. In season it rebuilds every morning. Built ${m.built} UTC.`);
@@ -5576,7 +5566,7 @@
     }
     box.append(wrap);
     box.append(el("p", "note", mode === "fantasy" ? `Official game logs scored under ${pre.name}. A hand split shares each game's line out by that day's Statcast rows, so it's an estimate.`
-      : mode === "std" ? `Counts and the slash line from the official game logs (hand splits estimated from each day's Statcast rows); rates are the site's own for that split, ${grp === "H" ? "xwOBA pulled toward the league on a small sample" : "nERA pulled toward his season's on a small sample"}. Colored against the season's qualifiers.`
+      : mode === "std" ? `Counts and the slash line from the official game logs (hand splits estimated from each day's Statcast rows); rates are the site's own for that split${grp === "H" ? ", xwOBA pulled toward the league on a small sample" : ""}. Colored against the season's qualifiers.`
       : "The site's own rates for each part of the season."));
     return box;
   }
@@ -7143,25 +7133,18 @@
   const E1 = (x) => x.toFixed(1), E3 = (x) => x.toFixed(3).replace(/^0/, ""), ERA2 = (x) => Math.round(100 * x) / 100, ERAD = (d) => (d > 0 ? "+" : d < 0 ? "\u2212" : "") + Math.abs(d).toFixed(2);
   function renderNeraBuild(p, st, g) {
     const pv = V(p), m = pv.m, c = constsFor(p), R = neOf(pv), N = c && c.ne; if (m.nera == null || !R || !N) return null;
-    const part = winIdx() || SPLIT.hand !== "all" || SPLIT.venue !== "all" || roleFilt(SPLIT) >= 0, G = neGaps(R, N, neSea(p, c, roleNorm(SPLIT))), L = lgFor(p), pc = (k) => (st && st.pct && st.pct[k] != null ? st.pct[k] : null), raw = {}; let du = 0, dr = 0, di = 0;
-    for (const k of NEK) if (G[k]) { raw[k] = neRun(k, G[k].g); du += neRun(k, G[k].u); dr += raw[k]; }
-    // K%, BB% and Strike% stand here as everywhere on the page, his intentional walks in them; the IBB row is what taking those out of all three makes (25 Dec 2026: 8.0 in his header, 6.1 here)
-    for (const [k, v, n] of [["k", R.r.k[0], pv.bf], ["bb", R.r.bb[0] + 100 * R.ibb, pv.bf], ["strk", R.r.strk[0], R.r.strk[1]]]) if (G[k] && n > 0 && L[k] != null && m[k] != null) { const d = neRun(k, v / n - L[k]); di += raw[k] - d; raw[k] = d; G[k] = { his: m[k], lg: L[k] }; }
-    const f = bend(du, N.x, c.lgERA), b = buildUp("nERA build-up", "the league's ERA moved by what he did, one piece at a time" + onNow("nERA", m.nera), "ERA", (x) => x.toFixed(2), ERAD, 0.5, true);
-    let cum = c.lgERA, run = ERA2(cum); b.row("League", null, null, E1, null, "\u2192", run, "the league's ERA: where an average pitcher starts");
-    const step = (lab, his, lg, k, d, tip) => { cum += f * d; const v = ERA2(cum); b.row(lab, his, lg, E1, pc(k), ERA2(v - run), v, tip); run = v; };
-    const one = (lab, k, tip) => { if (G[k]) step(lab, G[k].his, G[k].lg, k, raw[k], tip); };
-    const some = (lab, list, tip) => { const L = list.filter(([, k]) => G[k]); if (!L.length) return; step(lab, null, null, null, L.reduce((a, [, k]) => a + raw[k], 0), tip);
-      b.kids(L.map(([l, k, t]) => ({ lab: l, his: G[k].his, lg: G[k].lg, f: E1, pc: pc(k), d: ERA2(f * raw[k]), tip: t }))); };
-    one("K%", "k", "his strikeouts per batter faced");
-    one("BB%", "bb", "his walks per batter faced, the intentional ones included: the IBB row takes those back off");
-    if (R.ibb || L.ibb) step("IBB", 100 * R.ibb / pv.bf, L.ibb, null, di, IBTIP);
-    one("HBP%", "hbp", "batters he hit");
-    some("Batted balls", [["GB%", "gb", "ground balls per ball in play"], ["FB%", "fb", "fly balls per ball in play"], ["LD%", "ld", "line drives per ball in play"], ["PU%", "pu", "popups per ball in play"]], "how many of his balls in play were ground balls, fly balls, line drives and popups, against the league");
-    some("How hard they were hit", [["EV on FB", "evfb", "average exit velocity on his fly balls"], ["EV on LD", "evld", "average exit velocity on his line drives"], ["EV on GB", "evgb", "average exit velocity on his ground balls"]], "the exit velocity he allowed on each kind of ball, against the league");
-    one("Strike%", "strk", "strikes per pitch: at the same strikeouts and walks, more strikes still mean fewer runs");
-    one("Z-Contact%", "zcon", "contact on swings at pitches in the zone");
-    step("Sample-size pull", null, null, null, du - dr, `each piece pulled toward ${part ? "his whole season's, by how little of it this part of the season has" : "the league's average starter or reliever, by how little of it he has shown"}: 120 batters of ${part ? "his season" : "average"} added to his strikeouts, 45 to 100 balls in play to his batted balls, 40 to 70 balls to his exit velocities`);
+    const L = lgFor(p), pc = (k) => (st && st.pct && st.pct[k] != null ? st.pct[k] : null), h = neHis(R, N.l), cur = Object.assign({}, N.l);
+    const b = buildUp("nERA build-up", "every ball in play at the league's wOBA for its type, one piece at a time" + onNow("nERA", m.nera), "ERA", (x) => x.toFixed(2), ERAD, 0.5, true);
+    let run = ERA2(c.lgERA); b.row("League", null, null, E1, null, "\u2192", run, "the league's ERA: where an average pitcher starts");
+    const step = (lab, his, lg, k, to, tip) => { Object.assign(cur, to); const v = ERA2(onERA(neRuns(c, cur), N.x, c.lgERA)); b.row(lab, his, lg, E1, pc(k), ERA2(v - run), v, tip); run = v; };
+    // K% and BB% stand here as everywhere on the page, his intentional walks in them; the IBB row is what taking those out of both makes (25 Dec 2026)
+    const shown = pv.bf > 0 && m.k != null && m.bb != null ? { k: 100 * R.r.k[0] / 100 / pv.bf, bb: (R.r.bb[0] + 100 * R.ibb) / pv.bf } : { k: h.k, bb: h.bb };
+    step("K%", m.k != null ? m.k : h.k, L.k != null ? L.k : N.l.k, "k", { k: shown.k }, "his strikeouts per batter faced");
+    step("BB%", m.bb != null ? m.bb : h.bb, L.bb != null ? L.bb : N.l.bb, "bb", { bb: shown.bb }, "his walks per batter faced, the intentional ones included: the IBB row takes those back off");
+    if (R.ibb || L.ibb) step("IBB", 100 * R.ibb / pv.bf, L.ibb, null, { k: h.k, bb: h.bb }, IBTIP);
+    else Object.assign(cur, { k: h.k, bb: h.bb });
+    step("GB%", h.gb, N.l.gb, "gb", { gb: h.gb }, `ground balls per ball in play, each worth the league's ${E3(c.bbw.gb)} wOBA`);
+    step("PU%", h.pu, N.l.pu, "pu", { pu: h.pu }, `popups per ball in play, each worth ${E3(c.bbw.pu)}. The rest are fly balls and line drives at the league's mix, ${E3(c.bbw.air)} each`);
     b.mark("nERA");
     const era = m.eraE !== undefined ? m.eraE : m.era != null ? m.era : !winIdx() && !splitActive() && p.m ? p.m.era : null;
     if (era != null) b.band("Luck", ERA2(era - run), era, "his ERA over his nERA: balls in play finding holes or gloves, the order the hits came in, the official scorer. Over a few outings it is mostly the small sample");
@@ -7169,19 +7152,18 @@
   }
   function renderXnBuild(p, st, g) {
     const X = xnParts(p); if (!X || X.xn == null) return null;
-    const L = X.L, R = X.R, D = Object.fromEntries(X.d), f = bend(X.d.reduce((a, [, d]) => a + d, 0), X.x, X.lg, D.c), pc = (k) => (st && st.pct && st.pct[k] != null ? st.pct[k] : null);
-    const b = buildUp("xnERA build-up", "the average nERA moved by what his pitches and strike rates say, one piece at a time" + onNow("xnERA", X.xnp), "ERA", (x) => x.toFixed(2), ERAD, 0.5, true);
-    let cum = onERA(D.c, X.x, X.lg), run = ERA2(cum); b.row("Average nERA", null, null, E1, null, "\u2192", run, "where a pitcher whose every rate is the league's starts: the season's average nERA, a little under its ERA");
+    const L = X.L, R = X.R, D = Object.fromEntries(X.d), f = bend(X.d.reduce((a, [, d]) => a + d, 0), X.x, X.lg), pc = (k) => (st && st.pct && st.pct[k] != null ? st.pct[k] : null);
+    const b = buildUp("xnERA build-up", "the league's ERA moved by what his pitches and strike rates say, one piece at a time" + onNow("xnERA", X.xnp), "ERA", (x) => x.toFixed(2), ERAD, 0.5, true);
+    let cum = X.lg, run = ERA2(cum); b.row("League", null, null, E1, null, "\u2192", run, "the league's ERA: where a pitcher whose every rate is the league's starts");
     const step = (lab, his, lg, fm, k, d, tip) => { cum += f * d; const v = ERA2(cum); b.row(lab, his, lg, fm, pc(k), ERA2(v - run), v, tip); run = v; };
     step("xK%", X.xk, L.k, E1, "xks", D.k, "the strikeout rate his pitches should earn");
-    b.kids(xkRows(X, st).map((z) => ({ lab: z.lab, his: z.his, lg: z.lg, f: E1, pc: z.pc, d: ERA2(-f * XN.run * z.w * (z.his - z.lg)), tip: z.tip })));
-    const m = V(p).m, db = XN.run * xbMove(m, L), a = (V(p).ctx || {}).ne, ib = (a && a[2]) || 0;   // the page's own strike rates, his intentional walks' balls in them; the IBB row takes those out
+    b.kids(xkRows(X, st).map((z) => ({ lab: z.lab, his: z.his, lg: z.lg, f: E1, pc: z.pc, d: X.dk ? ERA2(f * D.k * z.w * (z.his - z.lg) / X.dk) : 0, tip: z.tip })));
+    const m = V(p).m, mv = xbMove(m, L), per = X.db ? D.b / X.db : 0, db = per * mv, a = (V(p).ctx || {}).ne, ib = (a && a[2]) || 0;   // the page's own strike rates, his intentional walks' balls in them; the IBB row takes those out
     step("xBB%", m.xbbf, L.bb, E1, "xbbf", db, "the walk rate his strike rates say he should have");
-    b.kids(XBROWS.map(([lab, k, tip]) => ({ lab, his: m[k], lg: L[k], f: E1, pc: pc(k), d: m[k] == null ? 0 : ERA2(f * XN.run * XN.b[k] * (m[k] - L[k])), tip })));
+    b.kids(XBROWS.map(([lab, k, tip]) => ({ lab, his: m[k], lg: L[k], f: E1, pc: pc(k), d: m[k] == null ? 0 : ERA2(f * per * XN.b[k] * (m[k] - L[k])), tip })));
     if (ib || L.ibb) step("IBB", 100 * ib / V(p).bf, L.ibb, E1, null, D.b - db, "intentional walks per 100 batters. Their pitches are his manager's call, not his strike-throwing, so they come out of the strike rates above, his and the league's; this row is the difference that makes");
     step("xGB%", R.xg, L.xg, E1, "ngb", D.g, "the ground balls per ball in play his pitches should get where he threw them");
     step("xPU%", R.xp, L.xp, E1, "npu", D.p, "the popups per ball in play his pitches should get where he threw them");
-    step("xwOBA on contact", R.xd, L.xd, E3, "nxd", D.d, "the wOBA his pitches should allow on a ball in play, off their traits alone");
     b.mark("xnERA");
     return b.done();   /* ends at xnERA, no luck row (Sean, 30 Nov 2026) */
   }
@@ -7443,7 +7425,7 @@
   // an outing's nERA: the season's arithmetic on one day's counts, each rate as it was (nothing pulled); a kind of ball he didn't allow drops out
   function dayNERA(g, c) {
     if (!g || !g.w || !c || !c.ne || !(g.bf > 0)) return null;
-    return neraOf(neOfDays(g, c, g.gs ? g.outs : 0, g.gs), c, false);
+    return neraOf(neOfDays(g, c, g.gs ? g.outs : 0, g.gs), c);
   }
   // every outing of the season by kind, for the colours (2026: the middle start 4.21, half of them from 2.87 to 5.65; the middle relief outing 3.68, half
   // of them from 1.75 to 6.32) — negated, so higher is better for insertPct. A postseason log ranks among its year's regular season, as its card does
@@ -7531,19 +7513,13 @@
     // the totals row is his header's own numbers when it covers the same games (a batter-hand split's row is whole outings, so it's added up): a finished season's day file counts a
     // plate appearance cut short by a runner's out as a batter faced and the season doesn't, which had them a hundredth apart
     const T = { w: games.every((g) => g.w) }, vm = hand < 0 ? V(p).m : null; for (const k of OUT_F) T[k] = games.reduce((a, g) => a + g[k], 0);
-    const tn = vm ? (vm.neraE !== undefined ? vm.neraE : vm.nera) : T.w ? neraOf(neOfDays(T, c, games.reduce((a, g) => a + (g.gs ? g.outs : 0), 0), games.some((g) => g.gs)), c, neSea(p, c)) : null;
+    const tn = vm ? (vm.neraE !== undefined ? vm.neraE : vm.nera) : T.w ? neraOf(neOfDays(T, c, games.reduce((a, g) => a + (g.gs ? g.outs : 0), 0), games.some((g) => g.gs)), c) : null;
     const trt = el("tr", "tot first");
     trt.append(el("td", "l f1", `${games.length} ${games.length === 1 ? "game" : "games"}`), el("td"), el("td", null, mi(sc(tn), 2)), el("td", null, hand < 0 ? mi(sc(xn1()), 2) : ""), el("td", null, fmtIP(T.outs / 3)),
                el("td", null, String(T.k)), el("td", null, String(T.bb)), el("td", null, vm && vm.kbb != null ? mi(vm.kbb, 1) + "%" : kbb(T)), el("td", null, pc(T.gb, T.bip)), el("td", null, pc(T.pu, T.bip)));
     tb.append(gap(), fin(trt));
     box.append(wrap);
     if (hand >= 0) box.append(el("p", "note", "Each row is the whole outing: the batter-hand split doesn't cut a game in two."));
-    /* a few outings' total is pulled (a season's toward an average pitcher, a filter's toward his season) and the outings aren't, so it can sit away from every one of them. Said under the table, a
-       phone having no hover for the column's note. A filter's is his season's number moved by part of how these games differ from it, so what they come to alone is no end of that and isn't printed; a filter that keeps all of his games is his season */
-    const sO = games.reduce((a, g) => a + (g.gs ? g.outs : 0), 0), nS = games.filter((g) => g.gs).length, own = vm && tn != null && T.w ? neraOf(neOfDays(T, c, sO, nS > 0), c, false) : null, each = games.map((g) => dayNERA(g, c)).filter((x) => x != null);
-    const nIP = fmtIP(T.outs / 3).replace(/\.0$/, ""), few = `${nIP} inning${nIP === "1" ? "" : "s"} is a small sample, so the nERA total `, sea = filt ? wholeSeason(() => { const m = V(p).m; return m.neraE !== undefined ? m.neraE : m.nera; }) : null, part = sea != null && tn != null && Math.abs(sea - tn) >= 0.005, kind = nS === games.length ? "start" : "outing", these = games.length === 1 ? `this ${kind}` : `these ${games.length} ${kind}s`;
-    if (own != null && part && T.outs < 180 && Math.abs(own - tn) >= 0.2) box.append(el("p", "note", `${few}is his season's ${mi(sc(sea), 2)} moved only part of the way toward ${these}.`));
-    if (own != null && !part && (tn < Math.min(...each) || tn > Math.max(...each))) box.append(el("p", "note", `${few}is pulled toward an average ${nS === games.length ? "starter" : nS ? "pitcher" : "reliever"}'s. On ${these} alone it would be ${mi(sc(own), 2)}.`));
     return box;
   }
   // Hitter Game Logs (Sean, 29 Sep 2026): the pitchers' tab for a hitter — every game this season from the day rows, whatever the

@@ -2095,7 +2095,7 @@ def build_hitters(hit: pd.DataFrame, sav: pd.DataFrame, people: dict, days_h: di
     return rows
 
 
-def league_constants(pit: pd.DataFrame, people: dict, prior: dict | None = None) -> dict:
+def league_constants(pit: pd.DataFrame, people: dict) -> dict:
     """FIP constant and SIERA shift so both average out to the league ERA (official ER over Statcast IP), plus the
     luck-neutral ERA inputs: league wOBA on each batted-ball type, league wOBA, and PA per nine innings."""
     ids = [i for i in pit.index if int(i) in people and people[int(i)]["er"] is not None]
@@ -2119,7 +2119,7 @@ def league_constants(pit: pd.DataFrame, people: dict, prior: dict | None = None)
                     "wbb": round(float(pit.wUBB.sum() / max(1, pit.nUBB.sum())), 3),      # wOBA value of a walk / a hit by pitch
                     "whbp": round(float(pit.wHBP.sum() / max(1, pit.HBP.sum())), 3)})
     if "bbw" in out:                                              # nERA's league values and role averages (25 Dec 2026): every pitcher with 20+ BF
-        ne = nera_league(pit[pit.BF >= CONST_MIN_BF], prior)
+        ne = nera_league(pit[pit.BF >= CONST_MIN_BF])
         if ne:
             out["ne"] = ne
     if MIX:
@@ -2131,33 +2131,20 @@ def league_constants(pit: pd.DataFrame, people: dict, prior: dict | None = None)
     return out
 
 
-# nERA (25 Dec 2026; Sean: "make nERA essentially SIERA but incorporating how the pitcher did vs league average on fly balls, gbs, popups, and line drives"):
-# the league's ERA moved by twelve things he did, each against the season's league. Per batter faced (intentional walks out): strikeouts, walks, hit batters.
-# Per ball in play: how many were grounders, flies, liners and popups. How hard the flies, liners and grounders were hit. Strikes per pitch (the pitches of
-# intentional walks out) and contact on swings in the zone. No runs, hits, homers or outs on balls in play.
-#   1. Each rate is pulled toward the average of the league's starters or relievers, by his share of outs in starts, in proportion to how little of it he has
-#      shown (NERA_K: batters, balls in play, tracked balls, pitches or swings of that average added to his own).
-#   2. The distance left, times its weight in runs (NERA_W; ground balls over the league's rate count NERA_GBX more), is added up and stretched to ERA's own
-#      spread (NERA_X), bent under the league so nobody goes below zero.
-# Fitted on every pitcher-season 2015-26 against his ERA, runs and wOBA allowed two seasons on, the season after, and in the other half of the same season, each
-# scored season left out of its own fit (CLAUDE.md, section 8, 25 Dec 2026). The page does the same arithmetic on a window's day rows (NE, neraOf in app.js):
-# change the two together. The minors keep the weights with their own stretch and no zone contact (build_milb.py)
-NERA_W = {"k": -0.0918, "bb": 0.05, "hbp": 0.05, "gb": -0.0068, "fb": 0.0157, "ld": 0.0054, "pu": -0.03,
-          "evfb": 0.0738, "evld": 0.0535, "evgb": 0.0227, "strk": -0.0291, "zcon": 0.0242}
-NERA_GBX = -0.0239
-NERA_K = {"k": 120, "bb": 150, "hbp": 150, "gb": 45, "fb": 60, "ld": 100, "pu": 60, "evfb": 70, "evld": 50, "evgb": 40, "strk": 60, "zcon": 40}
-NERA_X, NERA_OFF = 1.5, ()      # the stretch to ERA's spread, and inputs left out
-NERA_IB = 4                     # pitches in the data for each intentional walk, all balls: they come out of Strike%
-XNERA_X = 1.3                   # xnERA's stretch, which the page reads with the rest
-NERA_OWN = 45000                # batters faced (six weeks) from which a season's own starters and relievers say how far apart the two sit; before that, part last season's (prior_roles)
-NERA_SEEN = 0.05                # an exit velocity counts where at least this share of the level's balls of the kind was tracked
+# nERA (rebuilt 28 Dec 2026; Sean: "assume on each batted ball type the league average wOBA for that batted ball type"): his wOBA rebuilt from strikeouts, walks
+# (intentional out), ground balls and popups, on ERA's scale. A walk is worth its wOBA, every ball in play the league's wOBA for its type (consts.bbw), what is in the
+# air and not a popup at the league's mix of fly balls and line drives (bbw.air), and everyone hits batters at the league's rate. That less the league's own wOBA built
+# the same way, in runs, stretched to ERA's spread (NERA_X) and bent under the league. No fitted weights, exit velocity, strike rates or zone contact, and nothing
+# pulled toward an average. The page does the same arithmetic on a window's day rows (neRuns, neraOf in app.js): change the two together. xnERA is this on expected
+# rates and is worked out in app.js only
+NERA_X = 1.15                   # the stretch to ERA's spread; xnERA's is the same
+NERA_IB = 4                     # pitches in the data for each intentional walk, all balls: xBB%'s strike rates leave them out
 
 
 def nera_level(level: str) -> None:
-    """The level's stretch, and what it leaves out. The weights are MLB's everywhere. A run in the number moves a minor leaguer's runs allowed by more, so the
-    minors' stretch is their own (fitted on 2021-26); contact in the zone said nothing about runs down there, where the zone is read off a pitch plot."""
-    global NERA_X, NERA_OFF, XNERA_X, NERA_IB
-    NERA_X, NERA_OFF, XNERA_X = (1.5, (), 1.3) if level == "mlb" else (2.25, ("zcon",), 1.95 if level == "aaa" else 1.4)
+    """The level's stretch: a run in the number moves a minor leaguer's ERA by a little more."""
+    global NERA_X, NERA_IB
+    NERA_X = 1.15 if level == "mlb" else 1.4 if level == "aaa" else 1.2
     NERA_IB = 4 if level in ("mlb", "aaa") else 1             # Savant has the four pitches, Gameday's levels one stand-in row (build_milb.py)
 
 
@@ -2183,73 +2170,38 @@ def nera_line(r) -> list:
             round(g("EVGBs"), 1), int(g("EVGBn")), int(g("outsS")), int(g("outs"))]
 
 
-def nera_rates(a, bf, hbp, gb, fb, ld, pu, pit) -> dict:
-    """Each input as (what he did, out of how many), in points of a percent or miles an hour."""
-    pa, typed = bf - a[2], gb + fb + ld + pu
-    return {"k": (100 * a[0], pa), "bb": (100 * a[1], pa), "hbp": (100 * hbp, pa), "gb": (100 * gb, typed), "fb": (100 * fb, typed), "ld": (100 * ld, typed),
-            "pu": (100 * pu, typed), "evfb": (a[6], a[7]), "evld": (a[8], a[9]), "evgb": (a[10], a[11]), "strk": (100 * a[3], pit - NERA_IB * a[2]), "zcon": (100 * a[4], a[5])}
-
-
-def _nera_of(r):
-    """his rates and his share of outs in starts, from a row of pitcher_metrics"""
+def _nera_of(r) -> dict:
+    """Each input as (what he did, out of how many), in points of a percent, from a row of pitcher_metrics."""
     z = lambda k: 0 if pd.isna(getattr(r, k, 0)) else int(getattr(r, k, 0))
-    a = nera_line(r)
-    q = a[12] / a[13] if a[13] > 0 else float(z("GS") > 0)
-    return nera_rates(a, z("BF"), z("HBP"), z("nGB"), z("nFB"), z("nLD"), z("nPU"), z("Pitches")), q
+    a = nera_line(r); pa = z("BF") - a[2]; typed = z("nGB") + z("nFB") + z("nLD") + z("nPU")
+    return {"k": (100 * a[0], pa), "bb": (100 * a[1], pa), "gb": (100 * z("nGB"), typed), "pu": (100 * z("nPU"), typed), "hbp": (100 * z("HBP"), pa)}
 
 
-def prior_roles(level: str, season: int) -> dict:
-    """How far starters and relievers sat from the level's league the season before (consts.ne in its finished file), for a season still too young to say: every pitcher is
-    pulled toward his role's average, and two games' worth of it had starters .3 to .4 runs off as a group on the first mornings (six Aprils replayed, 25 Dec 2026)."""
-    try:
-        with open(HERE / "hist" / f"{level}-{int(season) - 1}.js", encoding="utf-8") as f:
-            m = re.search(r'"ne":\s*\{"l":\s*\{[^{}]*\},\s*"s":\s*(\{[^{}]*\}),\s*"r":\s*(\{[^{}]*\})', f.read(60000))
-        return {"s": json.loads(m[1]), "r": json.loads(m[2])} if m else {}
-    except (OSError, ValueError, TypeError):
-        return {}
-
-
-def nera_league(pit: pd.DataFrame, prior: dict | None = None) -> dict | None:
-    """The league's rate for each input (l), and how far the league's starters (s) and relievers (r) sit from it, over the pitchers given. A young season's s and r are
-    part last season's (prior), by how far it is from NERA_OWN batters."""
-    if not {"BBn", "nUBB", "nGB", "Strikes", "outsS"} <= set(pit.columns) or not len(pit):
+def nera_league(pit: pd.DataFrame) -> dict | None:
+    """The league's rate for each input (l), hit batters among them, over the pitchers given, with the stretches the page reads."""
+    if not {"BBn", "nUBB", "nGB"} <= set(pit.columns) or not len(pit):
         return None
     rows = [_nera_of(r) for r in pit.itertuples()]
-    ne = {"l": {}, "s": {}, "r": {}, "x": NERA_X, "xs": XNERA_X, "ib": NERA_IB}
-    own = min(1.0, float(pit.BF.sum()) / NERA_OWN) if prior else 1.0
-    for k in NERA_W:
-        x = [(*rt[k], q) for rt, q in rows if rt[k][1] > 0]
-        den = sum(n for _, n, _ in x)
-        # an input the level doesn't have, or doesn't use: left out for everyone. A few tracked balls don't make a league: Double-A 2024 had 47, all from one game, and read as the
-        # league's they put every starter a run up and every reliever .8 down
-        few = k.startswith("ev") and den < NERA_SEEN * sum(rt[k[2:]][0] for rt, _ in rows) / 100
-        if k in NERA_OFF or not den or few:
-            ne["l"][k] = None
-            continue
-        L = ne["l"][k] = round(sum(v for v, _, _ in x) / den, 4)
-        for role, w in (("s", lambda q: q), ("r", lambda q: 1 - q)):
-            t = sum(n * w(q) for _, n, q in x)
-            gap = round(sum(w(q) * (v - L * n) for v, n, q in x) / t, 4) if t else 0
-            was = prior[role].get(k) if prior else None
-            ne[role][k] = gap if was is None else round(own * gap + (1 - own) * was, 4)
+    ne = {"l": {}, "x": NERA_X, "xs": NERA_X, "ib": NERA_IB}
+    for k in ("k", "bb", "gb", "pu", "hbp"):
+        den = sum(rt[k][1] for rt in rows if rt[k][1] > 0)
+        ne["l"][k] = round(sum(rt[k][0] for rt in rows if rt[k][1] > 0) / den, 4) if den else None
     return ne
 
 
 def neutral_era(r, consts) -> float | None:
-    """Luck-neutral ERA: see the note over NERA_W."""
-    N = consts.get("ne")
-    if not N or not getattr(r, "BF", 0):
+    """Luck-neutral ERA: see the note over NERA_X."""
+    N, b = consts.get("ne"), consts.get("bbw")
+    if not N or not b or consts.get("wbb") is None or N["l"].get("hbp") is None or not getattr(r, "BF", 0):
         return None
-    rates, q = _nera_of(r)
-    d = 0.0
-    for k, w in NERA_W.items():
-        L = N["l"].get(k)
-        if L is None:
-            continue
-        v, n = rates[k]
-        role = q * (N["s"].get(k) or 0) + (1 - q) * (N["r"].get(k) or 0)
-        u = ((v - L * n if n > 0 else 0) + role * NERA_K[k]) / (max(n, 0) + NERA_K[k])
-        d += w * u + (NERA_GBX * max(0.0, u) if k == "gb" else 0)
+    L, hbp = N["l"], N["l"]["hbp"] / 100
+    his = {k: v / n if n > 0 else L[k] for k, (v, n) in _nera_of(r).items() if k != "hbp"}
+
+    def xw(h):
+        k, bb, gb, pu = (h[x] / 100 for x in ("k", "bb", "gb", "pu"))
+        return bb * consts["wbb"] + hbp * consts["whbp"] + (1 - k - bb - hbp) * (gb * b["gb"] + pu * b["pu"] + (1 - gb - pu) * b["air"])
+
+    d = (xw(his) - xw(L)) / consts["wobaScale"] * consts["pa9"]
     lg, x = consts["lgERA"], N["x"]
     return round(lg * math.exp(x * d / lg) if d < 0 else lg + x * d, 2)
 
@@ -2405,7 +2357,7 @@ def main():
         ref_min_pa = int(round(ref_min_pa / 10) * 10)
     global CONST_MIN_BF
     CONST_MIN_BF = min(CONST_MIN_BF, ref_min_pa)              # ... and the league's rates come from everyone past it: only starters reach 20 batters in the first week
-    consts = league_constants(pit[pit.BF >= CONST_MIN_BF], people, prior_roles("mlb", SEASON))
+    consts = league_constants(pit[pit.BF >= CONST_MIN_BF], people)
     log(f"  league ERA {consts['lgERA']}, FIP constant {consts['fipC']}, SIERA shift {consts['sieraShift']}")
     pitchers = build_pitchers(pit, people, days_p, consts)
     meta = {
