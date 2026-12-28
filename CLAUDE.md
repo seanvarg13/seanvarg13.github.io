@@ -1229,6 +1229,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     `ctx.st` gained two entries (contacted pitches, their location foul chance; filled from the day rows in every stored season): a season rebuilt from arsenal rows missed rarely-contacted pitch types and didn't match its own
     full date range (xK% up to .9 apart in Single-A).
 
+* **As a starter, a button on the xnERA tab (Sean, 28 Dec 2026: "just make it a simple adjustment button")**: for a pitcher with more relief innings than starting ones: As a reliever | As a starter, showing his expected rates
+  and xnERA after the move (`asStarterRates`). From 113 relievers who became starters against those who stayed, 2015-26: whiffs `2.9 − .19x` (was 3.47 in All as SP too), ground balls and popups `AS_SP`'s, called strikes +0.4,
+  foul per contact −0.6, walks unchanged; about +0.2 of xnERA for a typical one, more for a big whiffer (Mason Miller 2.80 → 3.14, an extrapolation: few closers have ever made the move). Fitted and tested on the same pairs.
+  Pitch count, velocity and age didn't improve it. A translation, not a projection. The move is scaled by his share of innings in relief (a swingman's starts aren't charged twice); hidden under a Role filter and for hitters who pitched. **Filters ▸ Role ▸ All as SP** is separate and still moves only the days he relieved, not called strikes or fouls.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
