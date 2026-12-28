@@ -1,6 +1,7 @@
 /* the type, kept with the site (Sean, 23 Dec 2026): the files Google Fonts serves, in fonts/ with their license, so the home-screen app has them with no signal (sw.js
    keeps them). Each file's own address at Google stands behind it, in case the folder is ever missing. Only the letters the site uses: a new face, weight or alphabet is a
    file here and a line there */
+@layer top, now;
 @font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/source-sans-3.woff2?v=81e3aa90bf") format("woff2"), url("https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3w8aZejf5Hc.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Source Sans 3"; font-style: italic; font-weight: 400 700; font-display: swap; src: url("fonts/source-sans-3-italic.woff2?v=56d2f71a2c") format("woff2"), url("https://fonts.gstatic.com/s/sourcesans3/v20/nwpMtKy2OAdR1K-IwhWudF-R3woqZ-LYxnV18A.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400 700; font-display: swap; src: url("fonts/source-sans-3-greek.woff2?v=df482cdd96") format("woff2"), url("https://fonts.gstatic.com/s/sourcesans3/v20/nwpStKy2OAdR1K-IwhWudF-R3wwaZejf5HdF8Q.woff2") format("woff2"); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
@@ -5025,4 +5026,29 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .tfsw small { display: block !important; color: var(--muted) !important; font-size: 12px !important; }
   .tfsw .seg { display: flex !important; flex: none !important; }
   .tfsw .seg .segbtn { min-width: 40px !important; }
+}
+/* SHADOWS (Sean, 28 Dec 2026: "add shadows to like everything inclusive of the like bars with filter selectors and like the bio and playing time boxes too and buttons too").
+   This layer is named first, so it wins over every rule above without padding a selector. A thing that already draws its line with a ring keeps the ring and gets the shadow
+   after it. A new box, bar or button goes in the first list */
+@layer top {
+  :root { --sh: 0 3px 10px rgba(19, 41, 75, .34); }
+  :is(.btn, .btab, .ptab, .pill.ddbox, .spick .pill, .segbtn, .hdropt, .fontcard, .czpick, .czhex, .syncrow > input, .gitem, .sbviews, .pbinfo, .fanttile, .hub section.hc, .pgctl,
+    .xpopx, .pop-close, .pop, #pop, .ddmenu, .ddlist, .addlist, #glist, .statpop, .textmodal, .infobody, .phwin, .tflist, #gsearch, .psize select, .phthru, .phmark > img,
+    .mkpill, .mknum, .mksel, .mkbpl > input, .mkpk, .mkfbtn, .mkfsearch, .mkpzb, .mkhubx) { box-shadow: var(--sh) !important; }
+  :is(.tftabs, .popfoot) .segbtn, .tflist .btn { box-shadow: var(--sh) !important; }
+  /* tables: the ring each one is framed with, then the shadow */
+  #bscroll { box-shadow: 0 0 0 var(--xlw, 1px) var(--xlt, var(--xl)), var(--sh) !important; }
+  .sbscroll { box-shadow: 0 0 0 1px var(--xl, #13294b), var(--sh) !important; }
+  :is(.sblock, .btabbody) .sbscroll { box-shadow: -1px 0 0 0 var(--xl, #13294b), 1px 0 0 0 var(--xl, #13294b), var(--sh) !important; }
+  /* a table cut into blocks by blank columns reads as that many tables: each block's shadow falls into the gap beside it */
+  table.sbt :is(td, th).gapc { background: linear-gradient(to right, rgba(19, 41, 75, .24), rgba(19, 41, 75, .07) 55%, rgba(19, 41, 75, 0) 75%, rgba(19, 41, 75, .09)) !important; }
+  /* buttons whose own line is a ring */
+  .pbtn, header.top .modes > a { box-shadow: inset 0 0 0 1px var(--houl, var(--xl, #13294b)), var(--sh) !important; }
+  #pagerbot .pbtn { box-shadow: inset 0 0 0 1px var(--nvl, var(--houl, #13294b)), var(--sh) !important; }
+  #pagerbot .pbtn[aria-current] { box-shadow: inset 0 0 0 1px var(--nvl, #fff), var(--sh) !important; }
+  .pbchip { box-shadow: 0 0 0 1px var(--uo, #17191c), var(--sh) !important; }
+  /* a row of tabs that slides keeps room under it, or the shadows are cut off */
+  :root[data-view="mobile"] #xboard .btabs { padding-bottom: 12px !important; margin-bottom: -12px !important; }
+  /* the headers' and the bottom bars' own tabs stand flat, as they did */
+  :is(.pbar, .mktabs) :is(a, button) { box-shadow: none !important; }
 }

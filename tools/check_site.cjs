@@ -75,12 +75,13 @@ const END = (strip) => {
     const rest = e.matches(".sbwin.sbend") && (e.scrollTop <= 1 || e.scrollTop >= e.scrollHeight - e.clientHeight - 1);
     if ((sx && c.overscrollBehaviorX !== "none") || (sy && c.overscrollBehaviorY !== "none" && !rest)) bad.push(`${who} bounces at its end`);
     if (sx && !sy && c.overscrollBehaviorY !== "auto" && first === doc && doc.scrollHeight > innerHeight + 1 && !e.closest("header, .pbar, .pop, .phwin")) bad.push(`a swipe on ${who} can't scroll the page`); }
-  // one thin line round things and no shadows (23 Dec 2026: a table's shadow had made the page beside it a shade darker than the white gaps between its columns). A percentile bubble's
+  // one thin line round things, and no shadow but the site's own (23 Dec 2026: a table's shadow had made the page beside it a shade darker than the white gaps between its columns). A percentile bubble's
   // white ring is Savant's, the samples in Appearance draw a uniform's own stripe, and the halo on a colored pill is what makes its white number readable
+  const SH = "rgba(19, 41, 75, 0.34)";   // the one soft shadow boxes, bars, tables and buttons have (28 Dec 2026, --sh in styles.css): no other
   const ink = (q) => !!q && !/, 0\)$|transparent/.test(q);
   for (const e of root.querySelectorAll("*")) { if (e.closest("svg, .uniopt") || !shown(e) || e === document.activeElement) continue; const c = cs(e), who = () => `${e.tagName.toLowerCase()}.${String(e.getAttribute("class") || "").split(" ").slice(0, 2).join(".")}`;
     const parts = c.boxShadow === "none" ? [] : [...c.boxShadow.matchAll(/(rgba?\([^)]*\)) (-?[\d.]+)px (-?[\d.]+)px ([\d.]+)px (-?[\d.]+)px/g)].filter((m) => ink(m[1]));
-    if (parts.some((m) => +m[4] > 0) || /drop-shadow/.test(c.filter) || (c.textShadow !== "none" && !e.matches(".uchip, .uchip *"))) bad.push(`${who()} has a shadow`);
+    if (parts.some((m) => +m[4] > 0 && m[1] !== SH) || /drop-shadow/.test(c.filter) || (c.textShadow !== "none" && !e.matches(".uchip, .uchip *"))) bad.push(`${who()} has a shadow`);
     const wide = ["Top", "Right", "Bottom", "Left"].filter((s) => parseFloat(c[`border${s}Width`]) > 1.05 && c[`border${s}Style`] !== "none" && ink(c[`border${s}Color`])).length;
     if (!e.matches(".bub") && (wide > 1 || parts.some((m) => !+m[2] && !+m[3] && !+m[4] && +m[5] > 1.05))) bad.push(`${who()} has a bold outline`); }
   // in the UNC pair the picked one of a set of buttons is the jersey's color and the others are white (Sean, 26 Dec 2026: "when there are other button options let's make the selected one be the
