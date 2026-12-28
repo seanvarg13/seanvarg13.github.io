@@ -2240,6 +2240,7 @@ def build_pitchers(pit: pd.DataFrame, people: dict, days_p: dict, consts: dict) 
                                                                s_.f, s_.dd, s_.bf, s_.bd)
             m["pwhf"], m["pbb"], m["pitch"], m["sloc"] = pitching_grade(m["swhf"], m["sbb"], s_, sc, consts["lgERA"])
             st_ = [int(s_.n)] + [round(float(s_[k]), 2) for k in ("w", "g", "p", "f")] + [round(float(s_.dd), 3), int(s_.nl), round(float(s_.wl), 2), int(s_.nb), round(float(s_.gl), 2), round(float(s_.pl), 2)]
+            st_ += [int(s_.nf), round(float(s_.fl), 2)]     # contacted pitches and the location foul chance on them, so a season reads what its days add up to
             if "cn" in s_ and s_.cn >= 1:                 # command (3 Oct 2026): the rates his pitches, where he threw them, deserve —
                 r1 = lambda v: None if pd.isna(v) else round(float(v), 1)   # the app's xBB% / Command+ / Pitching uBB% run on these
                 m["xstrk"], m["xswing"] = r1(100 * s_.ck / s_.cn), r1(100 * s_.cs / s_.cn)

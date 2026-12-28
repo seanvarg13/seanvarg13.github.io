@@ -548,13 +548,13 @@
   function xLevel() {
     const R = regularOf(DS); if (R) return withDataset(R, xLevel);   // spring and October: their regular season's
     const key = DS.key; if (xLevelCache.has(key)) return xLevelCache.get(key);
-    const F = DATA.meta.arsenalFields, out = { wl: 0, ws: 0, gl: 0, gs: 0, pl: 0, ps: 0, f: 0, d: 0 };
+    const F = DATA.meta.arsenalFields, out = { wl: 0, ws: 0, gl: 0, gs: 0, pl: 0, ps: 0, f: 0, fs: 0, d: 0 };
     if (!F) { xLevelCache.set(key, out); return out; }
     const I = arsAt(), KS = [["wl", "whf", "xwhfl", "sw"], ["ws", "whf", "xwhf", "sw"], ["gl", "gb", "xgbl", "bip"], ["gs", "gb", "xgb", "bip"], ["pl", "pu", "xpul", "bip"], ["ps", "pu", "xpu", "bip"]].map(([k, a, x, w]) => [k, I[a], I[x], I[w]]), S = new Float64Array(18);
     // per pitch type too (Sean's review of the pitching models, 13 Nov 2026): a new season drifts by type — 2026 before its retrain read curveballs
     // 2.3 whiff points hot, sliders 1.8, kick-changes 3.1 and four-seamers 1.1 too cold — so one league shift left every curveball pitcher
     // looking worse than his expected rate. The types with 2,000+ swings (balls in play) take their own shift, the rest the league's
-    let fa = 0, fc = 0, fx = 0, fn = 0, dx = 0, dn = 0;   // fouls (his contact's against every pitch's chance) and the wOBA of a ball in play: one shift each, the league's
+    let fa = 0, fc = 0, fx = 0, fn = 0, lx = 0, ln = 0, dx = 0, dn = 0;   // fouls (his contact's against every pitch's chance) and the wOBA of a ball in play: one shift each, the league's
     const T = {};   // per type, as in S: each rate's [actual, expected, how many], one after the other
     for (const q of DS.players) {
       if (q.type !== "P" || !(q.bf >= lgMin()) || !q.ctx || !q.ctx.arsenal) continue;
@@ -562,11 +562,12 @@
         const pt = r[I.pt], t = pt ? T[pt] || (T[pt] = new Float64Array(18)) : null;
         for (let j = 0; j < 6; j++) { const z = KS[j], a = r[z[1]], x = r[z[2]], w = r[z[3]]; if (a == null || x == null || !(w > 0)) continue; const i = 3 * j; S[i] += a * w; S[i + 1] += x * w; S[i + 2] += w; if (t) { t[i] += a * w; t[i + 1] += x * w; t[i + 2] += w; } }
         const sw = r[I.sw], whf = r[I.whf], n = r[I.n], xf = r[I.xfoul], xd = r[I.xdmg], fo = r[I.foul], c = sw != null ? sw * (1 - (whf || 0) / 100) : 0;
-        if (fo != null && c > 0) { fa += fo * c; fc += c; } if (xf != null) { fx += xf * n; fn += n; } if (xd != null) { dx += xd * n; dn += n; }
+        if (fo != null && c > 0) { fa += fo * c; fc += c; } if (xf != null) { fx += xf * n; fn += n; } const xl = r[I.xfoull] ?? xf; if (xl != null && c > 0) { lx += xl * c; ln += c; } if (xd != null) { dx += xd * n; dn += n; }
       }
     }
     const ut = K() && K().bbw && K().bbw.ut;
-    if (fc >= 2000 && fn) out.f = Math.round(100 * (fa / fc - fx / fn)) / 100;
+    if (fc >= 2000 && fn) out.fs = Math.round(100 * (fa / fc - fx / fn)) / 100;   // the pitch-alone foul chance's shift
+    if (fc >= 2000 && ln) out.f = Math.round(100 * (fa / fc - lx / ln)) / 100;     // ... and the location one's, over the same contact
     if (dn >= 5000 && ut != null) out.d = Math.round(1e4 * (ut - dx / dn)) / 1e4;
     const lvl = (A, i, or) => (A[i + 2] >= 2000 ? Math.round(100 * (A[i] - A[i + 1]) / A[i + 2]) / 100 : or);   // a real league, not a handful of rows
     KS.forEach(([k], j) => { out[k] = lvl(S, 3 * j, out[k]); });
@@ -580,7 +581,7 @@
   const cmdOff = (p) => { const m = V(p).m; return m && m.cmdp ? m.sloc - 100 : null; };
   function xAdj(r, off) {   // off: his Command+ - 100 puts the pitcher-level command on every pitch in place of the location model (13 Nov 2026)
     if (!r) return r; const L0 = xLevel(), L = (r.pt && L0.pt && L0.pt[r.pt]) || L0, o = Object.assign({}, r), sh = (k, d) => { if (o[k] != null) o[k] = o[k] + d; };
-    sh("xwhfl", L.wl); sh("xwhf", L.ws); sh("xgbl", L.gl); sh("xgb", L.gs); sh("xpul", L.pl); sh("xpu", L.ps); sh("xfoul", L0.f); sh("xdmg", L0.d);
+    sh("xwhfl", L.wl); sh("xwhf", L.ws); sh("xgbl", L.gl); sh("xgb", L.gs); sh("xpul", L.pl); sh("xpu", L.ps); sh("xfoul", L0.fs); sh("xfoull", L0.f); sh("xdmg", L0.d);
     if (off != null) { if (o.stuffp != null) { o.pitp = o.stuffp + off; o.whfpl = o.whfp; o.bbpl = o.bbp != null ? o.bbp + off : null; o.locp = 100 + off; } return o; }
     if (o.locp != null && o.n != null) {
       const w = o.n / (o.n + LOC_K), dw = o.whfpl != null && o.whfp != null ? o.whfpl - o.whfp : null, db = o.bbpl != null && o.bbp != null ? o.bbpl - o.bbp : null;
@@ -595,7 +596,8 @@
      season reads what the season does (one league shift for everyone had it up to half a whiff point off) */
   const vw = (p) => (needsRows() ? V(p) : p);   // his counts and rates on the view: V() works out every other column too, which a span of seasons asked for twelve times a pitcher
   const XSUM = { xw: ["xwhfl", "sw", "wl", "_stwl", "_stnl", 7, 6], xg: ["xgbl", "bip", "gl", "_stgl", "_stnb", 9, 8], xp: ["xpul", "bip", "pl", "_stpl", "_stnb", 10, 8], xws: ["xwhf", "n", "ws", "_stw", "_stn", 1, 0],
-                 xgs: ["xgb", "n", "gs", "_stg", "_stn", 2, 0], xps: ["xpu", "n", "ps", "_stp", "_stn", 3, 0], xf: ["xfoul", "n", "f", "_stf", "_stn", 4, 0], xd: ["xdmg", "n", "d", "_std", "_stn", 5, 0] };   // …, their places in ctx.st
+                 xgs: ["xgb", "n", "gs", "_stg", "_stn", 2, 0], xps: ["xpu", "n", "ps", "_stp", "_stn", 3, 0], xf: ["xfoull", null, "f", "_stfl", "_stnf", 12, 11], xd: ["xdmg", "n", "d", "_std", "_stn", 5, 0] };   // …, their places in ctx.st
+  const contactOf = (r, I) => (r[I.sw] != null ? r[I.sw] * (1 - (r[I.whf] || 0) / 100) : 0);   // a pitch type's swings that touched it: what a foul chance is a share of
   const xSeaCache = new WeakMap();
   function xSea(p) {
     if (p.src) return withDataset(p.src, () => xSea(p.real));                  // a line of an each-season span: his own season's
@@ -605,7 +607,7 @@
     if (p.parts) for (const [d, q] of p.parts) { const S = withDataset(d, () => xSea(q)); if (S) for (const k in S) add(k, ...S[k]); }   // seasons added up
     else { const a = p.ctx && p.ctx.arsenal, I = arsAt(); if (a && I.pt != null) { const L0 = xLevel();
       for (const r of a) { const L = (L0.pt && L0.pt[r[I.pt]]) || L0;
-        for (const k in XSUM) { const z = XSUM[k], x = r[I[z[0]]], n = r[I[z[1]]]; if (x != null && n > 0) add(k, n, n * x, n * (L[z[2]] ?? L0[z[2]] ?? 0)); } }
+        for (const k in XSUM) { const z = XSUM[k], x = k === "xf" ? r[I.xfoull] ?? r[I.xfoul] : r[I[z[0]]], n = k === "xf" ? contactOf(r, I) : r[I[z[1]]]; if (x != null && n > 0) add(k, n, n * x, n * ((k === "xf" && r[I.xfoull] == null ? L0.fs : L[z[2]] ?? L0[z[2]]) ?? 0)); } }   // (a pitch-alone foul chance takes the pitch-alone shift)
       // the build's own sums where the file has them: every pitch, where the arsenal rows leave out a type with under 5 swings or balls in play (his level still comes off those rows)
       const st = p.ctx && p.ctx.st; if (st) for (const k in XSUM) { const [, , l, , , v, n] = XSUM[k], s = out && out[k]; if (st[n] > 0) { out = out || {}; out[k] = [st[n], (k === "xd" ? 1 : 100) * st[v], st[n] * (s ? s[2] / s[0] : L0[l] ?? 0)]; } } } }
     if (!(p.parts ? p.parts.map(([d]) => d) : [DS]).some((d) => d.kind && !d.multi && !regularOf(d))) xSeaCache.set(p, out);   // spring and October wait for their regular season's level
@@ -623,7 +625,8 @@
     const S = xSea(p), m = vw(p).m, win = "_stn" in m, o = {};
     if (!S && !win) return null;
     for (const k in XSUM) { const [, , l, f, w] = XSUM[k], s = S && S[k], u = k === "xd" ? 1 : 100;
-      if (win) { if (m[w] > 0 && m[f] != null) o[k] = u * m[f] / m[w] + (s ? s[2] / s[0] : xLevel()[l] || 0); }
+      if (win) { if (m[w] > 0 && m[f] != null) o[k] = u * m[f] / m[w] + (s ? s[2] / s[0] : xLevel()[l] || 0);
+        else if (k === "xf" && m._stn > 0 && m._stf != null) o[k] = 100 * m._stf / m._stn + (xLevel().fs || 0); }   // a file without the location sums: the pitch alone
       else if (s) o[k] = (s[1] + s[2]) / s[0]; }
     if (o.xws == null && o.xw == null) return null;
     o.xc = xcOf(p);
@@ -1345,7 +1348,7 @@
                    evfb: t.evfbn ? Math.round(10 * t.evfbs / t.evfbn) / 10 : null, evld: t.evldn ? Math.round(10 * t.evlds / t.evldn) / 10 : null, evgb: t.evgbn ? Math.round(10 * t.evgbs / t.evgbn) / 10 : null,   // EV allowed by batted-ball type (7 Oct 2026; null on a file built before the sums)
                    fstrk: rate(t.fps, t.fp), b3strk: rate(t.b3s, t.b3), s2whf: rate(t.s2wh, t.s2sw), s2sw: rate(t.s2sw, t.s2), s2zone: rate(t.s2z, t.s2),   // count states (null on files built before them)
                    xcraw: t.stcn ? 100 * (t.stck - t.stcs) / t.stcn : null,   // the command models' called-strike chance per pitch (strike chance − swing chance), uncentred
-                   ...stuffPlusLoc(t), _stn: t.stn, _stw: t.stw, _stg: t.stg, _stp: t.stp, _stnl: t.stnl, _stwl: norm ? tN.stwl : t.stwl, _stf: t.stf, _std: t.std, _stnb: t.stnb, _stgl: norm ? tN.stgl : t.stgl, _stpl: norm ? tN.stpl : t.stpl },
+                   ...stuffPlusLoc(t), _stn: t.stn, _stw: t.stw, _stg: t.stg, _stp: t.stp, _stnl: t.stnl, _stwl: norm ? tN.stwl : t.stwl, _stf: t.stf, _stfl: t.stfl, _stnf: t.stnf, _std: t.std, _stnb: t.stnb, _stgl: norm ? tN.stgl : t.stgl, _stpl: norm ? tN.stpl : t.stpl },
               sample: ip, ip, bf: t.bf, g: games, gs, role: p.primary, ex: arsenalExtras(p, t),
               ctx: { G: games, GS: gs, wOBA: t.wden ? Math.round(1000 * t.wnum / t.wden) / 1000 : null, Pitches: t.pit, bbl, ne: nl, PAw: t.wden, HBP: t.hbp, IPs: noDay ? ofYear(p.ctx.IPs) : outsS / 3 } };
       } else {
@@ -1884,11 +1887,11 @@
     return { whf: xw, cstr: cs, swstr: sws, csw: cs == null ? null : cs + sws, s2whf: s2x(m, xw), foul: xf == null ? m.foul : m.swing * (1 - xw / 100) * xf / 100, fpc: xf == null ? m.fpc : xf };   /* the fit reads Foul% of contact, the bar's own number (30 Nov 2026) */
   };
   /* xnERA is nERA's formula (neRuns, onERA) on what his pitches and strike rates should give (Sean, 28 Dec 2026: "do that for xnERA too ... these are the expected k bb gb popup rates"):
-       xK%   the league's K% moved by his expected called strikes and whiffs per swing (both with location) and the fouls per contact his pitches get on their traits alone. No batted balls (28 Dec 2026)
+       xK%   the league's K% moved by his expected called strikes and whiffs per swing (both with location) and the fouls per contact (with location too, since the same day). No batted balls (28 Dec 2026)
        xBB%  the league's BB% moved by his Strike%, 1st-pitch Strike% and 3-ball Strike% (one number for both sides of the card; the three weights are what carries to the next season)
        then  his expected ground balls and popups per ball in play (with location)
      No strikeouts, walks, whiffs, hits or runs of his, and no expected damage on contact. Every input is his rate less the league's (nLg), so a season the models read hot or cold cancels out */
-  const XN = { k: { xc: 0.41, xw: 0.69, xf: 0.57 }, b: { strk: -0.53, fstrk: -0.165, b3strk: -0.09 } };
+  const XN = { k: { xc: 0.50, xw: 0.70, xf: 0.54 }, b: { strk: -0.53, fstrk: -0.165, b3strk: -0.09 } };
   /* the league those are measured against: every pitcher with 20+ batters faced, over the season, whatever the view. Spring and October take their regular season's, a line of an each-season span
      its own season's, a span added up the average of its seasons' */
   const nLgCache = new Map();
@@ -4173,7 +4176,7 @@
     xks: "xK% on the stuff side: the strikeout rate his pitches say he should have. It is the league's K% moved by the called strikes, whiffs and fouls the pitch models expect of them, each weighted by what carries over to later seasons. No actual strikeouts, whiffs or walks.",
     cstr: "Called Strike%: called strikes per pitch — the strikes he gets without a swing. With SwStr% and Foul% it is one of the three ways to a strike. The Raw side's xK% reads it.",
     xnera: "xnERA: nERA's arithmetic on what his pitches and strike rates say should have happened. Strikeouts are the pitch models' xK%, walks come from his strike rates (xBB%), and the ground balls and popups are what the models expect on his pitches. No results are in it. nERA under it means his results have beaten his stuff; nERA over it, that he has pitched below it. Lower is better.",
-    nfpc: "xFoul% of contact: how much of his contact the foul model expects to go foul, off his pitches' traits alone. The Stuff side of Foul% of contact, and one of the three things xK% reads. League about 51%.",
+    nfpc: "xFoul% of contact: how much of his contact the foul model expects to go foul, from his pitches' traits and where he threw them. The Stuff side of Foul% of contact, and one of the three things xK% reads. League about 51%.",
     fpc: "Foul% of contact: of the pitches hitters touched, the share that went foul. A foul keeps the strikeout alive and a ball in play ends it, so this is what turns whiffs into strikeouts. League about 51%.",
     foul: "Foul%: the share of his pitches fouled off — the strikes that were neither called, swung through nor put in play. It is what turns whiffs and strikes into strikeouts: contact that goes foul keeps the plate appearance alive, a ball in play ends it. With it, K% is explained to within half a point; without it, pitchers like Skenes read as over-performers and Webb / Phillips as under-performers. Repeats year to year like Strike%.",
     xkf: "xK%: the strikeout rate his rates say he should have. The Raw side reads four of his own rates (Whiff%, Called Strike%, Foul% of contact and BB%); the Stuff side reads what the pitch models expect of his pitches (called strikes, whiffs and fouls), with none of his actual strikeouts or whiffs in it. Each input counts for how far it sits from the league's, so the build-up adds up to the number exactly.",
@@ -6853,7 +6856,7 @@
     ["Swing decisions and contact", ["swing", "osw", "zcon", "s2sw"]], ["Batted-ball mix", ["gb", "pu"]], ["Velocity and stuff grades", ["fbv", "ext", "pitch", "sloc", "stuff"]]];
   // the three expected rates of the Stuff side's xK%, for its build-up and for the rows under xK% in xnERA's
   const xkRows = (X, st) => [["xCalled Strike%", "xc", "ncstr", "called strikes per pitch his pitches should get, from their traits and where he threw them"], ["xWhiff%", "xw", "nwhf", "the whiffs per swing his pitches should get where he threw them"],
-    ["xFoul% of contact", "xf", "nfpc", "how much of the contact goes foul, off the pitches' traits alone: a foul keeps the strikeout alive"]]
+    ["xFoul% of contact", "xf", "nfpc", "how much of the contact goes foul, from the pitches' traits and where he threw them: a foul keeps the strikeout alive"]]
     .map(([lab, k, pk, tip]) => ({ lab, w: XN.k[k], his: X.R[k], lg: X.L[k], pc: pk && st && st.pct ? st.pct[pk] : null, tip }));
   function renderXkFit(p, st) {
     const stuff = stuffSide(), v = V(p), m = v.m, pj = projRates(p), sr = stuffRates(p), ex = arsenalExtras(p, m), L = xKLeague();
@@ -7215,7 +7218,7 @@
       const tr = el("tr");
       tr.append(el("td", "l nm f1", PITCH_NAME[r.pt] || r.pt), el("td", null, String(r.n)), el("td", null, pct(100 * r.n / tot)), el("td", null, f1n(r.velo)), el("td", null, f1n(r.ivb)), el("td", null, f1n(r.hb)),
                 el("td", null, r.spin == null ? "–" : String(r.spin)),
-                ...pair(r.xwhfl, r.whf, ap(r, "whf")), ...pair(r.xgbl, r.gb, ap(r, "gb")), ...pair(r.xpul, r.pu, ap(r, "pu")), ...pair(r.xfoul, r.foul, ap(r, "foul")), ...pair(r.xcstr == null ? null : r.xcstr + cshift, r.cstr, ap(r, "cstr")));
+                ...pair(r.xwhfl, r.whf, ap(r, "whf")), ...pair(r.xgbl, r.gb, ap(r, "gb")), ...pair(r.xpul, r.pu, ap(r, "pu")), ...pair(r.xfoull ?? r.xfoul, r.foul, ap(r, "foul")), ...pair(r.xcstr == null ? null : r.xcstr + cshift, r.cstr, ap(r, "cstr")));
       tb.append(fin(tr));
     }
     // his whole arsenal: the expected rates the bars and the build-up read (xRates), beside his actual ones as the rest of the page has them (added up from the rows, each rounded and an untyped
