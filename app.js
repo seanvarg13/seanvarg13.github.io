@@ -1937,8 +1937,19 @@
   // runs over or under the league onto ERA's scale: a straight line over the league, bent under it so nobody goes below zero (nERA and xnERA)
   const onERA = (d, x, lg) => (d < 0 ? lg * Math.exp(x * d / lg) : lg + x * d);
   // xnERA and its pieces on the view: his rates (R), the league's (L), xK% and xBB%, each piece in runs before the stretch
-  function xnParts(p) {
-    const R = xRates(p); if (!R) return null;
+  /* A reliever read as a starter (Sean, 28 Dec 2026: "a button that ... assumes it was all as an RP and then ... makes them like swap to a starter and downgrades it"): each expected rate moved by what
+     relievers who became starters lost, against relievers who stayed (113 of them, 2015-26): whiffs by AS_SP (more the more he misses), ground balls and popups by AS_SP, called strikes up 0.4, fouls
+     down 0.6. Strike rates don't move, so xBB% is his own. Pitch count, velocity and age didn't change the answer */
+  const AS_SP_ADD = { xc: 0.4, xf: -0.6 };
+  const reliefShare = (p) => { const c = p.ctx || {}, n = (c.IPs || 0) + (c.IPr || 0); return n ? (c.IPr || 0) / n : 1; };   // the innings he started are a starter's already
+  function asStarterRates(R, w) {
+    const o = Object.assign({}, R), by = (k, j) => { if (o[k] != null) o[k] += w * (spNorm(j, o[k], 100) - o[k]); };
+    by("xw", "xwl"); by("xg", "xgb"); by("xp", "xpu"); for (const k in AS_SP_ADD) if (o[k] != null) o[k] += w * AS_SP_ADD[k];
+    return o;
+  }
+  let asSpFor = null;   // the pitcher whose xnERA tab is showing him as a starter
+  function xnParts(p, asSP) {
+    let R = xRates(p); if (!R) return null; if (asSP) R = asStarterRates(R, reliefShare(p));
     const L = lgFor(p), c = constsFor(p), N = c && c.ne; if (L.k == null || Object.keys(XN.k).some((k) => R[k] == null || L[k] == null)) return null;
     const lu = { bb: N && N.l ? N.l.bb : null, strk: L.u_strk, fstrk: L.u_fstrk, b3strk: L.u_b3strk }, u = ownStrk(vw(p), ibPit(N));   // the walks less the intentional ones, his and the league's
     const dk = Object.keys(XN.k).reduce((a, k) => a + XN.k[k] * (R[k] - L[k]), 0), db = xbMove(u, lu), o = { R, L, u, lu, dk, db, k: L.k + dk, xk: pct1(L.k + dk), xb: db == null ? null : pct1(lu.bb + db), xn: null, xnp: null };
@@ -1946,9 +1957,9 @@
     o.x = N.xs; o.lg = c.lgERA;
     const h = Object.assign({}, N.l); let was = 0; o.h = h;   // the expected rates laid on the league's, one at a time, each step the runs it adds
     o.d = [["k", "k", dk], ["b", "bb", db], ["g", "gb", R.xg - L.xg], ["p", "pu", R.xp - L.xp]].map(([tag, k, gap]) => { h[k] = N.l[k] + gap; const now = neRuns(c, h), d = now - was; was = now; return [tag, d]; });
-    const own = ofSeasons(p, "xnera", (q) => { const y = xnParts(q); return y && y.xn; });
+    const own = ofSeasons(p, asSP ? "xnerasp" : "xnera", (q) => { const y = xnParts(q, asSP); return y && y.xn; });
     o.xn = Math.round(100 * (own != null ? own : onERA(o.d.reduce((a, [, d]) => a + d, 0), o.x, o.lg))) / 100;
-    const ownP = ofSeasons(p, "xnp", (q) => { const y = xnParts(q); return y && y.xnp; });   /* on this season's scale */
+    const ownP = ofSeasons(p, asSP ? "xnpsp" : "xnp", (q) => { const y = xnParts(q, asSP); return y && y.xnp; });   /* on this season's scale */
     o.xnp = ownP !== undefined ? ownP : mlbDs(p.src || DS) ? eraEq(o.xn, o.lg) : o.xn;
     return o;
   }
@@ -6812,7 +6823,7 @@
   // the mix barely moves with the role (scratch role2.py): xGB% 4.42 − .120x (−0.8 for a typical reliever), xPU% +0.1
   // Strike% goes the other way (role3.py): a starter paces himself — Zone% +0.7, first-pitch strikes +1.0, three-ball strikes +3.0, Chase%
   // flat — so Strike% reads +0.4 to +0.5 as a starter and BB% about a point lower
-  const AS_SP = { xwl: [3.47, -0.19], pitch: [27.17, -0.32], stuff: [27.29, -0.32], fbv: [15.30, -0.17], xgb: [4.42, -0.120], xpu: [0.44, -0.046], strk: [1.38, -0.015], fstrk: [1.0, 0], b3strk: [3.0, 0] };   // fstrk / b3strk: role3.py's plain shifts
+  const AS_SP = { xwl: [2.9, -0.19], pitch: [27.17, -0.32], stuff: [27.29, -0.32], fbv: [15.30, -0.17], xgb: [4.42, -0.120], xpu: [0.44, -0.046], strk: [1.38, -0.015], fstrk: [1.0, 0], b3strk: [3.0, 0] };   // fstrk / b3strk: role3.py's plain shifts
   // the same effect on a summed chance (whiff chances over nl swings, ground-ball / popup chances over nb balls in play): the rate moved by
   // a + b·x, so the sum moves by a·n / 100 + b·sum — used by V() and arsenalView for the relief days under All as SP
   const spNorm = (k, sum, n) => (sum || 0) * (1 + AS_SP[k][1]) + (n || 0) * AS_SP[k][0] / 100;
@@ -7192,6 +7203,19 @@
       const rws = [bar("xnera", "xnERA", xnv), bar("nera", "nERA", m.nera)].filter(Boolean);
       if (rws.length) { const c = el("div", "pcttab"); c.append(pctChart([{ title: "xnERA and nERA", rows: rws }], 0, false)); box.append(c); }
     }
+    /* only for a man who has mostly relieved: a starter's numbers already are a starter's */
+    const relief = reliefShare(p) > 0.5 && roleOf(SPLIT) === "all" && !(DS.players || []).some((q) => q.id === p.id && q.type === "H" && q.pa >= 30), sim = relief && asSpFor === p.id;
+    if (relief && xnParts(p)) box.append(viewBar([["no", "As a reliever"], ["sp", "As a starter"]], sim ? "sp" : "no", (k) => { asSpFor = k === "sp" ? p.id : null; render(); }));
+    const spBox = () => {
+      const A = xnParts(p), B = sim && A && xnParts(p, true); if (!B || B.xn == null) return;
+      const t = brTable(null, [["Expected", "l f1"], ["Reliever", ""], ["Starter", ""]]), f = (x) => (x == null ? "–" : x.toFixed(1));
+      [["xWhiff%", A.R.xw, B.R.xw], ["xCalled Strike%", A.R.xc, B.R.xc], ["xFoul% of contact", A.R.xf, B.R.xf], ["xGB%", A.R.xg, B.R.xg], ["xPU%", A.R.xp, B.R.xp], ["xK%", A.xk, B.xk], ["xBB%", A.xb, B.xb]].forEach(([l, a, b]) => {
+        const tr = el("tr"); tr.append(el("td", "l f1", l), el("td", null, f(a)), el("td", null, f(b))); t.tb.append(tr); });
+      const tr = el("tr", "tot"); tr.append(el("td", "l f1", "xnERA"), el("td", null, A.xnp.toFixed(2)), el("td", null, B.xnp.toFixed(2))); t.tb.append(tr);
+      appendWrap(box, t.wrap);
+      box.append(el("p", "note", "What relievers lost when they moved to the rotation, 2015-26. It translates this season, it isn't a forecast; walks don't change."));
+    };
+    spBox();
     const build = () => { const xb = renderXnBuild(p, st, g); if (xb) set.append(xb); return set; };
     if (!rows.length) {   // no pitch tracking (Double-A and below): no arsenal table
       box.append(el("p", "note", DS.level && DS.level !== "MLB" ? "No pitch tracking at this level, so there are no pitches to grade and no xnERA." : "The arsenal table comes with the next build of this season's data."));
@@ -7229,7 +7253,7 @@
                ...pair(X.xw, m.whf), ...pair(X.xg, m.gb), ...pair(X.xp, m.pu), ...pair(X.xf, fn ? fa / fn : m.fpc), ...pair(m.ncstr, m.cstr));
     tb.append(gap(), fin(trt)); box.append(wrap);
     if (roleNorm(SPLIT)) { const d = el("div", "aopt spnorm");
-      d.append(el("b", null, "All innings as a starter"), el("span", null, ": every pitch he threw, with the days he relieved read as a starter: their expected whiff, ground-ball and popup rates moved by the reliever-to-starter effect from history (about −0.9 whiff points, −0.8 ground-ball points and +0.1 popup points for a typical reliever, more the better his relief numbers). So xWhiff%, xGB%, xPU% and Mix xISO are what the whole season says about him in the rotation; his actual rates and the start days are as they were."));
+      d.append(el("b", null, "All innings as a starter"), el("span", null, ": every pitch he threw, with the days he relieved read as a starter: their expected whiff, ground-ball and popup rates moved by the reliever-to-starter effect from history (about −1.9 whiff points, −0.8 ground-ball points and +0.1 popup points for a typical reliever, more the better his relief numbers). So xWhiff%, xGB%, xPU% and Mix xISO are what the whole season says about him in the rotation; his actual rates and the start days are as they were."));
       box.append(d); }
     return build();
   }
