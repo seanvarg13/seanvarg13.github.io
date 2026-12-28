@@ -361,6 +361,13 @@ function minorsId() {
     await step("pitcher page", async () => { await hash("#player/694973"); await count("table.sbt tbody tr", 2, 60000); await topBox("Workload"); await clickAll("#xboard .btabs .btab", "tab");
       // nERA is worked out in two places, the build and app.js: every stored one has to be the page's own (25 Dec 2026), and each build-up has to end on the number its tab is named for
       const [n, off] = await pg.evaluate(() => window.__neraCheck()); if (!n || off.length) throw new Error(`${off.length} of ${n} stored nERAs differ from the page's: ${JSON.stringify(off.slice(0, 2))}`);
+      // The arsenal excludes exactly the swings xWhiff excludes. Keep the headline Whiff% on its own sample.
+      const wrongSwings = await pg.evaluate(() => {
+        const d = window.DRAFT_DATA, sw = d.meta.arsenalFields.indexOf("sw");
+        return d.players.filter(p => p.type === "P" && p.ctx?.st?.[6] != null && p.ctx.arsenal &&
+          p.ctx.arsenal.reduce((n, a) => n + a[sw], 0) !== p.ctx.st[6]).map(p => p.id);
+      });
+      if (wrongSwings.length) throw new Error("Whiff and xWhiff swing counts differ for " + wrongSwings.slice(0, 5).join(", "));
       // the season table reads xnERA off a stored file (hist/xngap.js, tools/build_xngap.cjs), which a changed formula leaves behind: a finished season's have to be the page's own to the
       // digit, the season being played may be a morning old (25 Dec 2026)
       for (const y of [null, ...(QUICK ? [] : [2015])]) { const [yr, n, mid, most, over] = await pg.evaluate(async (y) => { const m = window.DRAFT_DATA.meta, yr = y || m.season, now = await window.__xnGap(yr), G = window.DRAFT_XNGAP || {};

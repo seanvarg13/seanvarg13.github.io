@@ -718,6 +718,17 @@ Chase% read a couple of points under the actual rates, and he preferred the walk
 at the original uBB% and no command column remains. The expected rates did nothing for K%, so uK%
 still runs on his actual rates. Seasons built before the models read "–".
 
+**Matching whiff samples** (28 Dec 2026). The Whiff% column still covers all swings. On the xnERA, Spring and year-over-year
+pitch comparisons, the actual rate next to xWhiff uses the same tracked swings as the location model. Bunt attempts are excluded
+and foul tips count as misses. Pitch-type averages use those swing counts too. A pitcher's full-season and filtered comparisons
+can differ slightly from his public Whiff% for this reason.
+
+**Point-in-time whiff testing** (28 Dec 2026). Run `python3 tools/eval/whiffmodel.py --through 2026-06-24 --seasons /path/to/seasons`
+to score a past date from the season parquet files. The cutoff is inclusive. Training uses up to two earlier seasons, holding out
+the pitcher's group by default. The pitcher's arsenal, park effects and league corrections use data available by the cutoff.
+The pitcher is left out of his own pitch-type and league adjustments. The first available season is training data only. The
+published historical board still uses the regular retrospective models. A date filter on that board is a descriptive split.
+
 **Expected whiff on the real scale** (3 Oct 2026). Inside Stuff uERA and Pitching uERA the models' expected Whiff% is first put on the real
 Whiff% scale — centred on the league's real rate and stretched to the real spread across pitchers — before it feeds the strikeout estimate.
 The models' rates are compressed toward the middle, and on a season they haven't seen they can sit off level (2026 ran 2.6 points hot), which
