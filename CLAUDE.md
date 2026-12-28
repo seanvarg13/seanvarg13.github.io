@@ -1239,6 +1239,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   columns stay put on a sideways scroll (`state.tbl.freeze`, Rk and Player until picked); `applyFreeze()` pins the cells inline after every draw, and stops adding once
   only 90px would be left to scroll.
 
+* **Table format is three tabs (design B, Sean, 28 Dec 2026)**: Columns | Frozen | Look. Columns is the mock draft queue's list and drag (`liftDrag`, the same lift as `mkQDrag`): every
+  column past Rk and Player can be moved or removed, Year, Tm, IP / PA, the headline and Pos too, with dividers as rows of their own, "+ Add stat" (the Stats tab) and a button back
+  for whatever was removed. Saved as `state.tbl.order` (a phone's and a computer's apart) and `tbl.hide`; `applyColumns()` sets each cell's order and the grid's tracks after a draw,
+  and does nothing until something is moved, removed or divided. Frozen is Off / On per column; Look has the old switches.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

@@ -1100,7 +1100,7 @@
   /* a list he has open, or a box he's typing in: a late file's redraw took it down under his finger, so it waits (22 Dec 2026). A file the page is waiting on waits for a list, a
      number or a date (23 Dec 2026: the day file is asked for the moment "Last N PA" is picked, and landing after the 1 of 150 it left "last 1 PA"), not for the panels' search boxes */
   const inBox = (sel) => { const a = document.activeElement; return !!(a && a.matches(sel)); };
-  const midPick = (now) => !!ddOpen || dateBusy || performance.now() - sbMoved < 300 || inBox("input[type=number], input[type=date]") || (!now && inBox(".phmodal input, .pop input"));
+  const midPick = (now) => !!ddOpen || dateBusy || colDrag || performance.now() - sbMoved < 300 || inBox("input[type=number], input[type=date]") || (!now && inBox(".phmodal input, .pop input"));
   function drawSoon(now) {   // now: a file the page is waiting on (his career, a season, the day rows), not a garnish — drawn the moment it lands
     if (drawT && !now) return;
     const by = performance.now() + 2500;
@@ -2839,6 +2839,45 @@
     for (const row of $("rows").querySelectorAll(".row:not(.brgap) > .row-main")) { const w = row.children[1]; if (w) pin(row, 2, solid(w)); }
   }
   window.addEventListener("resize", () => requestAnimationFrame(applyFreeze));
+  // The order and the choice of the table's columns past Rk and Player (Table format ▸ Columns, Sean, 28 Dec 2026). A phone keeps its own
+  // order (IP / PA and Tm at the end), the stats' order is the Stats list's on both, and nothing is touched until something is moved.
+  let colDrag = false;
+  const viewSide = (g) => (mobileView() ? "m" : "d") + (isPitcherGroup(g) ? "P" : "H");
+  const colHidden = (k) => (k === "year" ? (state.pre || {}).year === false : k === "age" ? !(state.pre || {}).age : ((state.tbl && state.tbl.hide) || []).includes(k));
+  const brkList = (g) => (state.tbl.breaks || {})[brkKey(g)] || [];
+  function layoutOf(g, stats) {
+    const def = mobileView() ? ["year", "age", "score", ...stats, "pt", "tm", "pos"] : ["year", "age", "tm", "pt", "score", ...stats, "pos"];
+    const saved = state.tbl.order && state.tbl.order[viewSide(g)]; if (!saved) return def;
+    const isStat = new Set(stats), fixed = ["year", "age", "tm", "pt", "score", "pos"], queue = stats.slice(), out = [];
+    for (const k of saved) { if (fixed.includes(k)) out.push(k); else if (queue.length) out.push(queue.shift()); }
+    let at = -1; out.forEach((k, i) => { if (isStat.has(k)) at = i; });
+    if (queue.length) out.splice(at >= 0 ? at + 1 : Math.max(0, out.indexOf("pos")), 0, ...queue);
+    for (const k of fixed) if (!out.includes(k)) out.splice(Math.min(def.indexOf(k), out.length), 0, k);
+    return out;
+  }
+  function applyColumns() {
+    const h = $("colhead"); if (!h || !brOn() || !h.children.length) return;
+    h.style.removeProperty("grid-template-columns");   /* the header itself outlives a draw */
+    const g = groupFor(state.pos), keys = [...h.querySelectorAll(":scope > [data-key]")].map((x) => x.dataset.key), brk = new Set(brkList(g));
+    if (!(state.tbl.order && state.tbl.order[viewSide(g)]) && !(state.tbl.hide || []).length && !brk.size) return;
+    const m = mobileView(), lay = layoutOf(g, keys), shown = lay.filter((k) => !colHidden(k)), last = shown[shown.length - 1];
+    const W = { year: m ? "54px" : "64px", age: m ? "54px" : "64px", tm: m ? "42px" : "46px", pt: m ? "50px" : "58px", score: m ? "54px" : "60px", pos: m ? "96px" : "104px" };
+    const sc = (h.style.getPropertyValue("--statcols") || "").trim().split(/\s+/);
+    const tpl = ["var(--rankw)", m ? "var(--namew, 116px)" : "minmax(var(--namew, 180px), 1fr)", ...shown.map((k) => W[k] || (sc[keys.indexOf(k)] || (m ? "50px" : "56px")))].join(" ");
+    const set = (c, p, v) => c.style.setProperty(p, v, "important");
+    for (const row of [h, ...$("rows").querySelectorAll(".row > .row-main")]) {
+      set(row, "grid-template-columns", tpl);
+      if (row.parentElement.classList && row.parentElement.classList.contains("brgap")) continue;
+      for (const [k, c] of frzCells(row, keys)) {
+        const i = k === "rank" ? -2 : k === "who" ? -1 : lay.indexOf(k);
+        set(c, "order", i + 3);
+        if (i >= 0 && colHidden(k)) { set(c, "display", "none"); continue; }
+        if (k === last) set(c, "border-right", "0"); else if (brk.has(k)) set(c, "border-right", "3px double var(--xl, var(--ink))"); else if (k === "pos") set(c, "border-right", "1px solid var(--xl, var(--ink))");
+      }
+    }
+    const band = $("colband"); if (band) band.style.setProperty("display", "none", "important");   // its runs are counted on the standard order
+  }
+  const layoutTable = () => { applyColumns(); applyFreeze(); };
   // what a column measures: an outcome (Result) or the process behind it; anything unlisted reads as Process
   const RESULT_KEYS = new Set(["score", "nera", "xnera", "era", "fip", "siera", "mera", "uera", "k", "bb", "kbb", "xk", "xkf", "xbbf", "xkbb", "xkbbs", "xks", "uk", "ubb", "nk", "nbb", "pera",
                                "woba", "xwd", "xws", "xwdiff", "xwcon", "avg", "ba", "obp", "slg", "ops", "hr", "babip", "xbabip", "bluck", "brel", "dxba", "dxslg", "xba", "xslg", "sb", "sba", "sbp", "fpts", "fpg", "fppa", "fpab", "fpwk", "fpip", "fpgs", "xfpts", "xfpg", "xfppa", "xfpab", "xfpwk", "xfpip", "xfpgs", "xpts", "npts", "upts", ...VS_G.flatMap(([g]) => [g + "woba", g + "xw"])]);   // wOBA / xwOBA by pitch group are results, Whiff% process (28 Oct 2026)
@@ -3001,7 +3040,7 @@
     if (BR && onePage() && list.length && pg.end >= (list.length)) frag.append(...brTotRows(g, ms, stats, ends, preOn));   // the foot of the Leaderboard's last page (not a ranked list's)
     ol.append(frag);
     fitNameCol();
-    applyFreeze();
+    layoutTable();
     // a phone draws only the rows near the screen and reserves the rest at a placeholder height (content-visibility, styles.css): that height
     // is the drawn row's own, measured here — the guessed 23px put a scroll put back after a player's popup rows away from where it was on
     // the Classic tables' 30px rows (Sean, 19 Oct 2026: closing his page "brings me to the spot ... where I am in the second screenshot")
@@ -3049,7 +3088,7 @@
     statColsMemo.clear(); measureFont = null; const h = $("colhead"), was = h.style.getPropertyValue("--statcols"); if (!was) return;
     setStatCols(h, colsFor(groupFor(state.pos))); const now = h.style.getPropertyValue("--statcols");
     if (now !== was) for (const r of document.querySelectorAll("#rows .row-main.grid")) r.style.setProperty("--statcols", now);
-    applyFreeze();
+    layoutTable();
   });
   function fitNameCol() {
     const board = $("board"), first = $("rows").querySelector(".row .who");
@@ -10052,82 +10091,97 @@
     renderDates();
     if (one) { renderMin(); renderLbTools(); }
   }
-  // "Table" panel: how the list is drawn
+  // Table format (design B, Sean, 28 Dec 2026: "do B"): three tabs. Columns is his mock draft queue's list (× and the ≡ grip, the
+  // same lift-and-slide drag), Frozen and Look are Off / On rows
+  let tfTab = "cols";
+  const TBL_DEF = () => ({ heat: false, band: true, sortHl: true, density: "comfortable", numbers: "auto" });
   function renderTablePanel() {
     parkControls();
+    const old = document.querySelector("#pop .tfmt"), sc0 = old && old.closest("#pop") ? [old.scrollTop, $("pop").scrollTop] : null;
     const body = panelOpen();
-    const g = groupFor(state.pos), T = state.tbl;
-    const w = el("div", "textmodal panel");
+    const g = groupFor(state.pos), T = state.tbl, P = isPitcherGroup(g);
+    const w = el("div", "textmodal panel tfmt");
     const h2 = el("h2", null, "Table format"); h2.id = "modal-title"; w.append(h2);
-    const apply = () => { savePrefs(); render(); renderTablePanel(); };
-    const toggle = (label, hint, key) => { const l = el("label", "toggle trow"); const c = el("input"); c.type = "checkbox"; c.checked = !!T[key]; c.addEventListener("change", () => { T[key] = c.checked; apply(); }); const t = el("span"); t.append(el("b", null, label)); if (hint) t.append(el("small", null, hint)); l.append(c, t); return l; };
-    const sec = el("div", "psec"); sec.append(el("h4", null, "Look"));
-    sec.append(toggle("Heat map on every column", "off: the sorted column only", "heat"),
-               toggle("Banded rows", "every other row shaded", "band"),
-               toggle("Highlight the sorted stat", "shade the column the table is sorted by", "sortHl"),
-               toggle("Regress small samples", "in a date window or split, pull every rate toward the league average by how little he has played (120 PA or batters faced is the halfway point), so a hot week reads as a lean, not a new player", "shrink"));
-    const dens = el("div", "prow"); dens.append(el("span", "plbl", "Density"));
-    const dseg = el("div", "seg"); for (const [v, l] of [["comfortable", "Comfortable"], ["compact", "Compact"]]) { const b = el("button", "segbtn", l); b.type = "button"; b.setAttribute("aria-pressed", String(T.density === v)); b.addEventListener("click", () => { T.density = v; apply(); }); dseg.append(b); }
-    dens.append(dseg); sec.append(dens);
-    const nums = el("div", "prow"); nums.append(el("span", "plbl", "Numbers"));
-    const nseg = el("div", "seg"); for (const [v, l] of [["auto", "Page default"], ["values", "Values"], ["pct", "Percentiles"]]) { const b = el("button", "segbtn", l); b.type = "button"; b.setAttribute("aria-pressed", String(T.numbers === v)); b.addEventListener("click", () => { T.numbers = v; apply(); }); nseg.append(b); }
-    nums.append(nseg); sec.append(nums);
-    w.append(sec);
-    // Column order (Sean, 30 Sep 2026: "make the ordering easier for the user and look better"): one stat a line, left to
-    // right read top to bottom; drag the grip (mouse or finger) or use ↑ ↓, "Gap after" starts a new group after it, × drops it
-    const sec2 = el("div", "psec"); sec2.append(el("h4", null, "Column order"));
-    sec2.append(el("p", "note", "Top to bottom is left to right on the table. Drag a stat by its grip, or use the arrows. Tick more stats on the Stats tab."));
-    const list = el("ol", "olist");
-    const redraw = () => { renderColhead(); renderRows(); };
-    const drawOrder = () => {
-      list.innerHTML = "";
-      const keys = colKeys(g), all = lbOrder(g);
-      keys.forEach((k, i) => {
-        const m = all.find((x) => x.key === k); if (!m) return;
-        const li = el("li", "orow" + (hasBreak(g, k) ? " brk" : "")); li.dataset.key = k;
-        const grip = el("span", "ogrip", "⠿"); grip.title = "Drag to move"; grip.setAttribute("aria-hidden", "true");
-        const btn = (cls, txt, title, dis, fn) => { const b = el("button", cls, txt); b.type = "button"; b.title = title; b.setAttribute("aria-label", title); b.disabled = dis; b.addEventListener("click", (e) => { e.stopPropagation(); fn(); drawOrder(); redraw(); }); return b; };
-        const up = btn("omove", "↑", `Move ${m.label} left`, i === 0, () => moveColKey(g, k, -1));
-        const dn = btn("omove", "↓", `Move ${m.label} right`, i === keys.length - 1, () => moveColKey(g, k, 1));
-        const gap = btn("obrk" + (hasBreak(g, k) ? " on" : ""), "Gap after", hasBreak(g, k) ? "Remove the dividing line after this stat" : "A dividing line after this stat", false, () => toggleBreak(g, k));
-        gap.setAttribute("aria-pressed", String(hasBreak(g, k)));
-        const rm = btn("orm", "×", `Take ${m.label} off the table`, keys.length < 2, () => { setColKeys(g, colKeys(g).filter((x) => x !== k)); ensureSortValid(); renderSortSelect(); });
-        li.append(grip, el("span", "onum", String(i + 1)), el("span", "olbl", m.label), up, dn, gap, rm);
-        grip.addEventListener("pointerdown", (e) => dragRow(e, li));
-        list.append(li);
-      });
-    };
-    // drag: the row follows the pointer, the others shuffle round it, the order is kept on release
-    const dragRow = (e, li) => {
-      e.preventDefault(); const scroller = list.closest(".textmodal") || list;
-      li.classList.add("drag"); list.classList.add("dragging");
-      const move = (ev) => {
-        const rows = [...list.children].filter((r) => r !== li);
-        const after = rows.find((r) => { const b = r.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; });
-        if (after) { if (li.nextSibling !== after) list.insertBefore(li, after); } else if (list.lastChild !== li) list.append(li);
-        const sb = scroller.getBoundingClientRect();                     // near an edge of the scrolling box: scroll it
-        if (ev.clientY < sb.top + 30) scroller.scrollTop -= 8; else if (ev.clientY > sb.bottom - 30) scroller.scrollTop += 8;
+    const apply = () => { savePrefs(); render(); };
+    const tabs = el("div", "seg tftabs");
+    for (const [v, l] of [["cols", "Columns"], ["frz", "Frozen"], ["look", "Look"]]) { const b = el("button", "segbtn", l); b.type = "button"; b.setAttribute("aria-pressed", String(tfTab === v)); b.addEventListener("click", (e) => { e.stopPropagation(); tfTab = v; renderTablePanel(); }); tabs.append(b); }
+    w.append(tabs);
+    const onoff = (label, on, fn, hint) => { const r = el("div", "tfsw"), t = el("span"), s2 = el("span", "seg"); t.append(el("b", null, label)); if (hint) t.append(el("small", null, hint));
+      for (const [v, l] of [[false, "Off"], [true, "On"]]) { const b = el("button", "segbtn", l); b.type = "button"; b.setAttribute("aria-pressed", String(on === v)); b.setAttribute("aria-label", `${label}: ${l}`); b.addEventListener("click", (e) => { e.stopPropagation(); fn(v); }); s2.append(b); }
+      r.append(t, s2); return r; };
+    const ms = brOn() ? colsFor(g) : [], keys = ms.map((m) => m.key);
+    const label = (k) => ({ rank: "Rk", who: "Player", year: "Year", age: "Age", tm: "Tm", pt: P ? "IP" : "PA", score: P ? "nERA" : wobaHead() ? "wOBA" : HEAD.label, pos: "Pos" })[k] || (ms.find((m) => m.key === k) || {}).label || k;
+    const lay = layoutOf(g, keys), shown = lay.filter((k) => !colHidden(k));
+    if (tfTab === "cols") {
+      w.append(el("p", "note", "Drag ≡ to move. Top is the left of the table."));
+      const list = el("div", "tflist");
+      // the list as it stands now, kept: the order, the dividers and the stats' own order
+      const keep = () => {
+        const ids = [], brk = []; for (const r of list.children) { if (r.dataset.col) ids.push(r.dataset.col); else brk.push(ids.length ? ids[ids.length - 1] : "who"); }
+        const order = ids.slice(); lay.forEach((k, i) => { if (colHidden(k)) order.splice(i ? order.indexOf(lay[i - 1]) + 1 : 0, 0, k); });
+        T.order = Object.assign({}, T.order, { [viewSide(g)]: order });
+        T.breaks = Object.assign({}, T.breaks, { [brkKey(g)]: [...new Set(brk)] });
+        const stats = order.filter((k) => keys.includes(k)); setColKeys(g, [...stats, ...colKeys(g).filter((k) => !stats.includes(k))]);
       };
-      const up = () => {
-        removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
-        const order = [...list.children].map((r) => r.dataset.key), rest = colKeys(g).filter((k) => !order.includes(k));
-        setColKeys(g, [...order, ...rest]); drawOrder(); redraw();
+      const addRow = (col, name, remove) => {
+        const r = el("div", "tfrow" + (col ? "" : " tfdiv")); if (col) r.dataset.col = col;
+        const x = el("button", "btn tfx", "×"); x.type = "button"; x.title = `Remove ${col ? name : "divider"}`; x.setAttribute("aria-label", x.title); x.addEventListener("click", (e) => { e.stopPropagation(); remove(r); });
+        const grip = el("span", "tfgrip", "≡"); grip.title = "Drag to move";
+        r.append(el("b", null, name), x, grip); liftDrag(grip, r, list, () => { keep(); apply(); }); list.append(r);
       };
-      addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
-    };
-    drawOrder(); sec2.append(list); w.insertBefore(sec2, sec);       // the order first: it's what this tab is mostly for
-    if (brOn()) {   // which columns stay put while the table scrolls sideways
-      const sec3 = el("div", "psec"); sec3.append(el("h4", null, "Frozen columns"), el("p", "note", "Ticked columns stay on screen while you scroll sideways."));
-      const grid = el("div", "colgrid"), box = el("div", "colgroup"), P = isPitcherGroup(g);
-      const names = [["rank", "Rk"], ["who", "Player"], ...preCols().map((c) => [c.key, c.label]), ["tm", "Tm"], ["pt", P ? "IP" : "PA"], ["score", P ? "nERA" : wobaHead() ? "wOBA" : HEAD.label], ...colsFor(g).map((m) => [m.key, colLab(m)]), ["pos", "Pos"]];
-      for (const [k, label] of names) { const l = el("label", "toggle"), c = el("input"); c.type = "checkbox"; c.checked = frozenKeys().includes(k);
-        c.addEventListener("change", () => { const cur = frozenKeys().filter((x) => x !== k); if (c.checked) cur.push(k); T.freeze = cur; savePrefs(); applyFreeze(); });
-        l.append(c, " ", label); box.append(l); }
-      grid.append(box); sec3.append(grid); w.insertBefore(sec3, sec);
+      const div = () => addRow(null, "── Divider ──", (r) => { r.remove(); keep(); apply(); });
+      const brk = new Set(brkList(g)); if (brk.has("who")) div();
+      for (const k of shown) {
+        addRow(k, label(k), () => {
+          if (k === "year" || k === "age") state.pre[k] = false; else if (keys.includes(k)) setColKeys(g, colKeys(g).filter((x) => x !== k)); else T.hide = [...(T.hide || []), k];
+          ensureSortValid(); renderSortSelect(); apply();
+        });
+        if (brk.has(k)) div();
+      }
+      w.append(list);
+      const adds = el("div", "tfadds"), btn = (txt, fn) => { const b = el("button", "btn", txt); b.type = "button"; b.addEventListener("click", (e) => { e.stopPropagation(); fn(); }); adds.append(b); };
+      btn("+ Add stat", () => { parkControls(); state.panel = state.panelTab = "stats"; state.colPick = true; savePrefs(); render(); });
+      btn("+ Divider", () => { div(); const r = list.lastChild; const before = [...list.children].filter((x) => x.dataset.col); if (before.length > 1) list.insertBefore(r, before[before.length - 1]); keep(); apply(); });
+      for (const k of lay) if (colHidden(k) && k !== "age") btn("+ " + label(k), () => { if (k === "year") state.pre.year = true; else T.hide = (T.hide || []).filter((x) => x !== k); apply(); });
+      w.append(adds);
+    } else if (tfTab === "frz") {
+      w.append(el("p", "note", "A column that's On stays on screen while you scroll sideways."));
+      for (const k of ["rank", "who", ...shown]) w.append(onoff(label(k), frozenKeys().includes(k), (v) => { const cur = frozenKeys().filter((x) => x !== k); if (v) cur.push(k); T.freeze = cur; apply(); }));
+    } else {
+      w.append(onoff("Banded rows", !!T.band, (v) => { T.band = v; apply(); }, "every other row shaded"),
+               onoff("Heat map on every column", !!T.heat, (v) => { T.heat = v; apply(); }, "off: the sorted column only"),
+               onoff("Highlight the sorted stat", !!T.sortHl, (v) => { T.sortHl = v; apply(); }),
+               onoff("Regress small samples", !!T.shrink, (v) => { T.shrink = v; apply(); }, "in a date window or split, pull every rate toward the league average by how little he has played"));
+      for (const [name, key, opts] of [["Density", "density", [["comfortable", "Comfortable"], ["compact", "Compact"]]], ["Numbers", "numbers", [["auto", "Page default"], ["values", "Values"], ["pct", "Percentiles"]]]]) {
+        const s2 = el("div", "seg tftabs"); for (const [v, l] of opts) { const b = el("button", "segbtn", l); b.type = "button"; b.setAttribute("aria-pressed", String(T[key] === v)); b.addEventListener("click", (e) => { e.stopPropagation(); T[key] = v; apply(); }); s2.append(b); }
+        w.append(el("p", "note", name), s2);
+      }
     }
     const row = el("div", "row"); const done = el("button", "btn", "Done"); done.type = "button"; done.addEventListener("click", () => closePanel(false));
-    const reset = el("button", "btn btn-quiet", "Reset to defaults"); reset.type = "button"; reset.addEventListener("click", () => { state.tbl = { heat: false, band: true, sortHl: true, density: "comfortable", numbers: "auto" }; apply(); });
+    const reset = el("button", "btn btn-quiet", "Reset to defaults"); reset.type = "button"; reset.addEventListener("click", (e) => { e.stopPropagation(); state.tbl = TBL_DEF(); state.pre = { year: true, age: false }; apply(); });
     row.append(done, reset); popFoot(body, w, row);
+    if (sc0) { w.scrollTop = sc0[0]; $("pop").scrollTop = sc0[1]; }
+  }
+  // the queue's drag (mkQDrag) for a list of rows: the one you grab floats under the finger, tilted and in a navy line, while the others slide out of its way
+  function liftDrag(handle, row, list, done) {
+    handle.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation(); colDrag = true;
+      const box = row.getBoundingClientRect(), off = e.clientY - box.top, ghost = row.cloneNode(true);
+      ghost.className = row.className + " tfghost"; ghost.style.cssText = `left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px;`;
+      $("pop").append(ghost); row.style.visibility = "hidden";
+      let sc = list.parentElement; while (sc && !(sc.scrollHeight > sc.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(sc).overflowY))) sc = sc.parentElement;
+      const move = (ev) => { ev.preventDefault(); ghost.style.top = (ev.clientY - off) + "px";
+        if (sc) { const b = sc.getBoundingClientRect(); if (ev.clientY < b.top + 40) sc.scrollTop -= 10; else if (ev.clientY > b.bottom - 70) sc.scrollTop += 10; }
+        const rows = [...list.children], after = rows.filter((r) => r !== row).find((r) => { const b = r.getBoundingClientRect(); return ev.clientY < b.top + b.height / 2; }) || null;
+        if (after === row.nextElementSibling) return;
+        const from = new Map(rows.map((x) => [x, x.getBoundingClientRect().top]));
+        list.insertBefore(row, after);
+        for (const x of rows) { if (x === row) continue; const dy = from.get(x) - x.getBoundingClientRect().top; if (!dy) continue; x.style.transition = "none"; x.style.transform = `translateY(${dy}px)`; x.getBoundingClientRect(); x.style.transition = "transform .16s ease"; x.style.transform = ""; } };
+      const up = () => { document.removeEventListener("pointermove", move); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up);
+        ghost.style.transition = "top .12s, transform .12s"; ghost.style.top = row.getBoundingClientRect().top + "px"; ghost.style.transform = "none";
+        setTimeout(() => { ghost.remove(); row.style.visibility = ""; colDrag = false; done(); }, 130); };
+      document.addEventListener("pointermove", move, { passive: false }); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+    });
   }
   $("pop-close").addEventListener("click", () => closePanel(false));
   document.addEventListener("click", (e) => {            // clicking away from a dropdown applies it and puts it away

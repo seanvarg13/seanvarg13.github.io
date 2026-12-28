@@ -1261,23 +1261,6 @@ footer.notes:empty { display: none; }
 #lbseason:not(#_#_._._._._._._._._._._._._._._) .spanseg { flex: 0 0 100%; display: flex; }
 #lbseason:not(#_#_._._._._._._._._._._._._._._) .spanseg .segbtn { flex: 1 1 0; }
 /* the column order: one stat a line, grip · number · name · ↑ ↓ · Gap after · × */
-.olist { list-style: none; margin: 6px 0 0; padding: 0; border: 1px solid var(--hair); }
-.orow { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 6px 0 0; background: var(--surface); border-bottom: 1px solid var(--hair); font-size: 13px; }
-.orow:last-child { border-bottom: 0; }
-.orow.brk { border-bottom: 2px solid var(--rule); }
-.orow.brk:last-child { border-bottom: 0; }
-.orow .ogrip { align-self: stretch; display: flex; align-items: center; padding: 0 8px; color: var(--muted); font-size: 16px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
-.orow .onum { width: 20px; color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; text-align: right; }
-.orow .olbl { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; padding: 0; }
-.orow .omove, .orow .orm { flex: none; width: 30px; height: 28px; padding: 0; border: 1px solid var(--hair); background: var(--surface); color: var(--ink-2); font-size: 14px; cursor: pointer; }
-.orow .omove:disabled, .orow .orm:disabled { color: var(--hair); cursor: default; }
-.orow .omove:hover:not(:disabled), .orow .orm:hover:not(:disabled) { background: var(--accent-wash); }
-.orow .obrk { flex: none; height: 28px; padding: 0 8px; border: 1px solid var(--hair); border-left: 1px solid var(--hair); background: var(--surface); color: var(--muted); font-size: 12px; cursor: pointer; }
-.orow .obrk.on { border-color: var(--accent-2); background: var(--accent-2); color: var(--rule); font-weight: 600; }
-.olist.dragging { cursor: grabbing; }
-.orow.drag { position: relative; z-index: 1; background: var(--accent-wash); outline: 1px solid var(--accent-2); }
-.orow.drag .ogrip { cursor: grabbing; }
-:root[data-view="mobile"] .orow .obrk { padding: 0 6px; }
 :root.nopattern body { background: var(--ground); }
 :root[data-view="mobile"] .svpct .svsecname { font-size: 19px; }
 /* minimal pass 4: every heading inside a card's tabs — Season Stats */
@@ -5021,4 +5004,25 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root[data-uni="unc"] #hub#hub#hub#hub .htab thead tr > th:not(.heat) { background: var(--uj) !important; color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; -webkit-text-stroke: 2.4px #13294b !important; paint-order: stroke fill !important; }
   /* home's third pitcher list sits under the other two (Sean, 26 Dec 2026) */
   @media (min-width: 800px) { :root:not([data-view="mobile"]) #hub#hub .hpair > .hc:nth-child(3) { grid-column: 2 !important; } }
+
+  /* Table format, design B: the tabs, the queue-like column list, the Off / On rows */
+  .tfmt .tftabs { display: flex !important; width: 100% !important; margin: 4px 0 !important; }
+  .tfmt > .tftabs:first-of-type { width: calc(100% - 38px) !important; }   /* clear of the panel's × */
+  .tfmt .tftabs .segbtn { flex: 1 1 0 !important; }
+  .tfmt .tflist { border: 1px solid var(--xl, var(--ink)) !important; }
+  .tfrow { display: flex !important; align-items: center !important; gap: 8px !important; height: 38px !important; padding: 0 6px 0 10px !important; box-sizing: border-box !important; background: var(--surface) !important; border-bottom: 1px solid var(--xl, var(--ink)) !important; font-size: 14px !important; }
+  .tflist .tfrow:nth-child(even) { background: var(--rowband) !important; }
+  .tflist .tfrow:last-child { border-bottom: 0 !important; }
+  .tfrow b { flex: 1 !important; min-width: 0 !important; overflow: hidden !important; white-space: nowrap !important; text-overflow: ellipsis !important; font-weight: 600 !important; }
+  .tfdiv b { color: var(--muted) !important; }
+  .tfmt .tfx, .tfghost .tfx { width: 27px !important; height: 27px !important; min-height: 0 !important; padding: 0 !important; flex: none !important; }
+  .tfgrip { align-self: stretch !important; display: flex !important; align-items: center !important; justify-content: center !important; width: 36px !important; font-size: 28px !important; color: #888 !important; cursor: grab !important; touch-action: none !important; user-select: none !important; -webkit-user-select: none !important; }
+  .tfrow.tfghost { position: fixed !important; z-index: 500 !important; pointer-events: none !important; border: 1px solid var(--uid, var(--ink)) !important; transform: perspective(700px) rotateX(7deg) scale(1.04); transform-origin: 50% 100%; }
+  .tfmt .tfadds { display: flex !important; flex-wrap: wrap !important; gap: 8px !important; margin: 8px 0 !important; }
+  .tfmt .tfadds .btn { flex: 1 1 auto !important; }
+  .tfsw { display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 10px !important; min-height: 42px !important; border-bottom: 1px solid var(--hair) !important; }
+  .tfsw b { font-weight: 600 !important; }
+  .tfsw small { display: block !important; color: var(--muted) !important; font-size: 12px !important; }
+  .tfsw .seg { display: flex !important; flex: none !important; }
+  .tfsw .seg .segbtn { min-width: 40px !important; }
 }
