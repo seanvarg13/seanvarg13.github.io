@@ -611,6 +611,14 @@
     if (!(p.parts ? p.parts.map(([d]) => d) : [DS]).some((d) => d.kind && !d.multi && !regularOf(d))) xSeaCache.set(p, out);   // spring and October wait for their regular season's level
     return out;
   }
+  /* his expected called strikes per pitch, centered on the league's actual rate as the column is (xCalled); spring and October on their regular season's, seasons added up by batters faced */
+  function xcOf(p) {
+    if (p.src) return withDataset(p.src, () => xcOf(p.real));
+    const own = withDataset(regularOf(DS) || DS, () => xCalled(vw(p).m));
+    if (own != null || !p.parts) return own;
+    let n = 0, t = 0; for (const [d, q] of p.parts) { const v = withDataset(d, () => xcOf(q)); if (v != null && q.bf) { n += q.bf; t += q.bf * v; } }
+    return n ? t / n : null;
+  }
   function xRates(p) {
     const S = xSea(p), m = vw(p).m, win = "_stn" in m, o = {};
     if (!S && !win) return null;
@@ -618,6 +626,7 @@
       if (win) { if (m[w] > 0 && m[f] != null) o[k] = u * m[f] / m[w] + (s ? s[2] / s[0] : xLevel()[l] || 0); }
       else if (s) o[k] = (s[1] + s[2]) / s[0]; }
     if (o.xws == null && o.xw == null) return null;
+    o.xc = xcOf(p);
     // a start or two in, no single pitch has the 5 swings or 5 balls in play its location rates ask for: that part is the pitch-alone rate (22 Dec 2026)
     if (o.xw == null) o.xw = o.xws; if (o.xg == null) { o.xg = o.xgs; o.xp = o.xps; }
     return o;
@@ -1875,11 +1884,11 @@
     return { whf: xw, cstr: cs, swstr: sws, csw: cs == null ? null : cs + sws, s2whf: s2x(m, xw), foul: xf == null ? m.foul : m.swing * (1 - xw / 100) * xf / 100, fpc: xf == null ? m.fpc : xf };   /* the fit reads Foul% of contact, the bar's own number (30 Nov 2026) */
   };
   /* xnERA is nERA's formula (neRuns, onERA) on what his pitches and strike rates should give (Sean, 28 Dec 2026: "do that for xnERA too ... these are the expected k bb gb popup rates"):
-       xK%   the league's K% moved by his expected whiffs per swing (with location), and by the fouls per contact, ground balls and popups his pitches get on their traits alone
+       xK%   the league's K% moved by his expected called strikes and whiffs per swing (both with location) and the fouls per contact his pitches get on their traits alone. No batted balls (28 Dec 2026)
        xBB%  the league's BB% moved by his Strike%, 1st-pitch Strike% and 3-ball Strike% (one number for both sides of the card; the three weights are what carries to the next season)
        then  his expected ground balls and popups per ball in play (with location)
      No strikeouts, walks, whiffs, hits or runs of his, and no expected damage on contact. Every input is his rate less the league's (nLg), so a season the models read hot or cold cancels out */
-  const XN = { k: { xw: 0.63, xf: 0.85, xgs: 0.34, xps: 0.56 }, b: { strk: -0.53, fstrk: -0.165, b3strk: -0.09 } };
+  const XN = { k: { xc: 0.41, xw: 0.69, xf: 0.57 }, b: { strk: -0.53, fstrk: -0.165, b3strk: -0.09 } };
   /* the league those are measured against: every pitcher with 20+ batters faced, over the season, whatever the view. Spring and October take their regular season's, a line of an each-season span
      its own season's, a span added up the average of its seasons' */
   const nLgCache = new Map();
@@ -1901,6 +1910,7 @@
       for (const k in XN.b) if (u[k] != null) add("u_" + k, q.bf, q.bf * u[k]); }
     for (const k in T) o[k] = T[k][1] / T[k][0];
     for (const k of ["k", "bb", "strk", "fstrk", "b3strk"]) if (L[k] != null) o[k] = L[k];
+    if (L.cstr != null) o.xc = L.cstr;   // xK%'s called strikes: his are centered on this
     if (!(DS.kind && !DS.multi)) nLgCache.set(key, o); return o;
   }
   // W-B: Whiff% less Ball% (Sean, 27 Dec 2026). The same sum is in tools/build_career.py for past seasons
@@ -4160,13 +4170,13 @@
     xkw: "Whiff% − xK%: the whiffs his strike rates haven't turned into strikeouts — fouls, called strikes, strikes thrown, two-strike whiffs. A high number on a high Whiff% is the breakout shape (Cade Cavalli 2025: whiffs 27.9, xK% 18.2, +9.7): K% beyond whiffs is about half skill and half noise, year to year r .5, so believe the whiffs and about half of this. Steady over seasons it is his (Tyler Anderson, Corbin high every year; Pivetta, Sale, Wheeler low).",
     xkws: "xWhiff% − xK%: the same gap on the stuff side — the whiff rate the model expects from his pitches against the xK%.",
     xkbb: "x(K-BB)%: xK% minus xBB% — the strikeout-minus-walk rate his rates say he should have (both fits on this season's process; higher is better).",
-    xks: "xK% on the stuff side: the strikeout rate his pitches say he should have. It is the league's K% moved by the whiffs, fouls, ground balls and popups the pitch models expect of them, each weighted by what carries over to later seasons. No actual strikeouts, whiffs or walks.",
+    xks: "xK% on the stuff side: the strikeout rate his pitches say he should have. It is the league's K% moved by the called strikes, whiffs and fouls the pitch models expect of them, each weighted by what carries over to later seasons. No actual strikeouts, whiffs or walks.",
     cstr: "Called Strike%: called strikes per pitch — the strikes he gets without a swing. With SwStr% and Foul% it is one of the three ways to a strike. The Raw side's xK% reads it.",
     xnera: "xnERA: nERA's arithmetic on what his pitches and strike rates say should have happened. Strikeouts are the pitch models' xK%, walks come from his strike rates (xBB%), and the ground balls and popups are what the models expect on his pitches. No results are in it. nERA under it means his results have beaten his stuff; nERA over it, that he has pitched below it. Lower is better.",
     nfpc: "xFoul% of contact: how much of his contact the foul model expects to go foul, off his pitches' traits alone. The Stuff side of Foul% of contact, and one of the four things xK% reads. League about 51%.",
     fpc: "Foul% of contact: of the pitches hitters touched, the share that went foul. A foul keeps the strikeout alive and a ball in play ends it, so this is what turns whiffs into strikeouts. League about 51%.",
     foul: "Foul%: the share of his pitches fouled off — the strikes that were neither called, swung through nor put in play. It is what turns whiffs and strikes into strikeouts: contact that goes foul keeps the plate appearance alive, a ball in play ends it. With it, K% is explained to within half a point; without it, pitchers like Skenes read as over-performers and Webb / Phillips as under-performers. Repeats year to year like Strike%.",
-    xkf: "xK%: the strikeout rate his rates say he should have. The Raw side reads four of his own rates (Whiff%, Called Strike%, Foul% of contact and BB%); the Stuff side reads what the pitch models expect of his pitches (whiffs, fouls, ground balls and popups), with none of his actual strikeouts or whiffs in it. Each input counts for how far it sits from the league's, so the build-up adds up to the number exactly.",
+    xkf: "xK%: the strikeout rate his rates say he should have. The Raw side reads four of his own rates (Whiff%, Called Strike%, Foul% of contact and BB%); the Stuff side reads what the pitch models expect of his pitches (called strikes, whiffs and fouls), with none of his actual strikeouts or whiffs in it. Each input counts for how far it sits from the league's, so the build-up adds up to the number exactly.",
     wb: "W-B: Whiff% less Ball% (100 − Strike%), whiffs and strikes in one number. Higher is better.",
     zco: "Z-O: Z-Contact% minus O-Swing%, how often hitters hit his strikes less how often they chase. Lower is better for a pitcher.",
     xbbf: "xBB%: the walk rate his Strike%, 1st-pitch Strike% and 3-ball Strike% say he should have, each weighted by what carries over to the next season. Usually within two points of the real one. A BB% over it means he walked more than his strikes call for.",
@@ -6841,9 +6851,9 @@
      in named groups, so the last row is exactly his xK% and nothing is "everything else". Stuff side: the strike rates the Pitching+ models expect. */
   const XK_GROUPS = [["Whiffs and swinging strikes", ["whf", "csw", "swstr", "s2whf", "xw", "xws"]], ["Fouls", ["foul", "fpc"]], ["Called strikes and the zone", ["strk", "cstr", "zone", "fstrk", "b3strk", "s2zone"]],
     ["Swing decisions and contact", ["swing", "osw", "zcon", "s2sw"]], ["Batted-ball mix", ["gb", "pu"]], ["Velocity and stuff grades", ["fbv", "ext", "pitch", "sloc", "stuff"]]];
-  // the four expected rates of the Stuff side's xK%, for its build-up and for the rows under xK% in xnERA's
-  const xkRows = (X, st) => [["xWhiff%", "xw", "nwhf", "the whiffs per swing his pitches should get where he threw them"], ["xFoul% of contact", "xf", "nfpc", "how much of the contact goes foul, off the pitches' traits alone: a foul keeps the strikeout alive"],
-    ["xGB%, stuff alone", "xgs", null, "ground balls per ball in play off the pitches' traits alone. At the same whiffs and fouls, the pitches that get these strike out a few more"], ["xPU%, stuff alone", "xps", null, "popups per ball in play off the pitches' traits alone, the same way"]]
+  // the three expected rates of the Stuff side's xK%, for its build-up and for the rows under xK% in xnERA's
+  const xkRows = (X, st) => [["xCalled Strike%", "xc", "ncstr", "called strikes per pitch his pitches should get, from their traits and where he threw them"], ["xWhiff%", "xw", "nwhf", "the whiffs per swing his pitches should get where he threw them"],
+    ["xFoul% of contact", "xf", "nfpc", "how much of the contact goes foul, off the pitches' traits alone: a foul keeps the strikeout alive"]]
     .map(([lab, k, pk, tip]) => ({ lab, w: XN.k[k], his: X.R[k], lg: X.L[k], pc: pk && st && st.pct ? st.pct[pk] : null, tip }));
   function renderXkFit(p, st) {
     const stuff = stuffSide(), v = V(p), m = v.m, pj = projRates(p), sr = stuffRates(p), ex = arsenalExtras(p, m), L = xKLeague();
@@ -7487,7 +7497,7 @@
     // nERA leads the numbers, then Pit, then the rest as they were (Sean, 18 Oct 2026: "put nERA first, then pitches then everything as is")
     const { t, tb, fin, gap, wrap, ends } = brTable(null, [["Date", "l f1"], ["Opp", "l", "The other side (@ = on the road), from MLB's game log"],
       ["nERA", "", "The ERA that outing's strikeouts, walks, ground balls and popups are worth, runs left out. Each outing and the totals row are read as they were. Colored by its place among the season's starts (a relief outing among relief outings)"],
-      ["xnERA", "", "The ERA his pitches and his strike rates called for that outing: the pitch models' expected whiffs, fouls, ground balls and popups"],
+      ["xnERA", "", "The ERA his pitches and his strike rates called for that outing: the pitch models' expected called strikes, whiffs, fouls, ground balls and popups"],
       ["IP"], ["K"], ["BB"], ["K-BB%"], ["GB%", "", "Ground balls per ball in play"], ["PU%", "", "Popups per ball in play"]], "glbt");
     for (const i of [1, 3, 6]) ends.add(i);   // K-BB% sits with GB% and PU% (Sean, 25 Nov 2026: "put the k-bb% in the same section as gb% and pu%")
     // xnERA by outing (Sean, 25 Nov 2026: "also add xnERA to the game logs tab"): xnParts under a one-day window; the totals row is the games shown, added up. No Pit column (Sean, 18 Oct 2026:

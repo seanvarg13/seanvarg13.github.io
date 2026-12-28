@@ -1093,7 +1093,7 @@ strike rates, runs or hits go in.
 
 nERA's formula on what should have happened: none of his strikeouts, walks, whiffs, hits or runs are in it.
 
-- **xK%** (the Stuff side's): the league's K% moved by the whiffs, fouls, ground balls and popups the pitch models expect of his pitches.
+- **xK%** (the Stuff side's): the league's K% moved by the called strikes, whiffs and fouls the pitch models expect of his pitches. No batted balls.
 - **xBB%** (both sides'): the league's BB% moved by his Strike%, 1st-pitch Strike% and 3-ball Strike%, each weighted by what carries over to the next
   season.
 - **xnERA**: those two and his expected ground balls and popups, through nERA's arithmetic. The xnERA tab shows every step and ends there. nERA under it means
