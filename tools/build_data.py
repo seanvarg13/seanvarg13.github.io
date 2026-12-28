@@ -1004,8 +1004,9 @@ def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None, prio
     for c in ("gl", "pl", "gs", "ps"):                                    # and on his balls in play, with st_nb
         d.loc[has, "st_b" + c] = pts.map(tm[c]).fillna(base[c]).to_numpy() * bim
     fr0 = stuff_features(d, park=False)                                   # the arsenal table shows what was measured, park and all
-    g = d[has].assign(velo=fr0.velo[has], ivb=fr0.ivb[has], hb=fr0.hb[has], spin=fr0.spin[has], wh=d["description"][has].isin(WHIFF),
-                      swg=d["description"][has].isin(SWING), gbx=d["bb_type"][has].eq("ground_ball"), pux=d["bb_type"][has].eq("popup"),
+    # The arsenal compares actual and expected on the same swings. The public Whiff% still uses SWING.
+    g = d[has].assign(velo=fr0.velo[has], ivb=fr0.ivb[has], hb=fr0.hb[has], spin=fr0.spin[has], wh=swm - conm,
+                      swg=swm, gbx=d["bb_type"][has].eq("ground_ball"), pux=d["bb_type"][has].eq("popup"),
                       bipx=d["bb_type"][has].isin(STUFF_BB.keys()),
                       stkx=d["type"][has].isin(["S", "X"]) & (d["st_cn"][has] > 0),        # what happened on the command-graded pitches:
                       oszx=d["description"][has].isin(SWING) & (d["st_co"][has] > 0),       # strikes, and swings at the ones out of the zone
@@ -1754,7 +1755,7 @@ def arsenal_daily(d: pd.DataFrame, days: dict) -> dict:
     y = pd.DataFrame({"pitcher": x["pitcher"], "game_date": x["game_date"], "bhand": x["bhand"], "phome": x["phome"], "pt": x["pitch_type"],
                       "n": x["st_n"], "w": x["st_w"], "g": x["st_g"], "p": x["st_p"], "velo": num("release_speed"),
                       "ivb": 12 * num("pfx_z"), "hb": 12 * num("pfx_x") * np.where(L, 1, -1), "spin": spin.fillna(0), "spn": spin.notna().astype(int),
-                      "sw": x["description"].isin(SWING).astype(int), "wh": x["description"].isin(WHIFF).astype(int),
+                      "sw": x["st_nl"], "wh": x["st_nl"] * x["description"].isin(WHIFF),
                       "bip": x["bb_type"].isin(STUFF_BB.keys()).astype(int), "gb": x["bb_type"].eq("ground_ball").astype(int),
                       "pu": x["bb_type"].eq("popup").astype(int), "f": x["st_f"], "d": x["st_d"], "nl": x["st_nl"], "wl": x["st_wl"], "ws": x["st_ws"],
                       "nb": x["st_nb"], "gl": x["st_gl"], "pl": x["st_pl"], "gs": x["st_gs"], "ps": x["st_ps"],
