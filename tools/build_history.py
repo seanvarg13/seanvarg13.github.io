@@ -106,6 +106,15 @@ def build_season(year: int, kind: str = "reg"):
 
     empty = pd.Series(dtype=float)
     hitters = bd.build_hitters(hit, sav, people, rows_h, empty, empty)
+    # his parks from the real day rows (28 Dec 2026): rows_h has one row per hand x home/away with a constant day, so its park is the first
+    # game's ("first") and every road game read as that one park (Judge 2024: Daikin Park 52%, his road games all filed under Houston),
+    # which put the wrong park on the label and the wrong K% / BB% residuals into the talent xwOBA. The day rows keep each game's park
+    for q in hitters:
+        rd = daily_h.get(q["id"])
+        if rd:
+            pkf, pk3 = bd.park_fields(rd, q.get("bats"), year)
+            q["m"].update(pkf)
+            q["ctx"]["pk3"] = pk3
     consts = bd.league_constants(pit[pit.BF >= bd.MIN_BF_PITCHER], people)
     pitchers = bd.build_pitchers(pit, people, rows_p, consts)
     # season GS on every pitcher row (rows are hand x venue splits; games are not split-able)
