@@ -269,7 +269,7 @@ function minorsId() {
         const off = (a, b, n = 1) => Math.abs(a - b) > n, ref = G["#leaderboard"], pk = G["#bullpens"].pick;
         for (const h in G) { const g = G[h]; if (off(g.bar[1], ref.bar[1]) || off(g.bar[0], ref.bar[0])) throw new Error(`the bar moves: ${h} at ${g.bar.slice(0, 2)} vs ${ref.bar.slice(0, 2)}`);
           if (off(g.bar[0], g.frame[0] - 1, 0.6)) throw new Error(`${h}: the bar starts at ${g.bar[0]}, the table's line is at ${g.frame[0] - 1}`);
-          if (off(g.frame[0], ref.frame[0]) || off(g.frame[2], ref.frame[2])) throw new Error(`the table's sides differ: ${h} ${g.frame} vs ${ref.frame}`);
+          if (off(g.frame[0], ref.frame[0]) || (name === "phone" && off(g.frame[2], ref.frame[2])))   /* a computer's tables are as wide as their contents (28 Dec 2026) */ throw new Error(`the table's sides differ: ${h} ${g.frame} vs ${ref.frame}`);
           if (g.pick && (off(g.pick[0], pk[0]) || off(g.pick[2] - g.pick[0], pk[2] - pk[0]))) throw new Error(`the list of pages moves: ${h} ${g.pick} vs ${pk}`); }
         if (name === "phone" && (ref.swipe > 1 || off(ref.bar[2], ref.frame[2] + 1, 0.6))) throw new Error(`the Leaders bar ends at ${ref.bar[2]} (${ref.swipe} px to swipe), its table at ${ref.frame[2] + 1}`); });
       // the Mock draft (29 Oct 2026): the bar's picker says the page; Start draft opens the room as a popup; its × leaves it (the draft pauses) and
