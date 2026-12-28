@@ -674,6 +674,10 @@ def stuff_features(d: pd.DataFrame, park: bool = True) -> pd.DataFrame:
     f["season"] = (yr - 2020).astype(float)
     rel = pd.DataFrame({"x": f.relx, "z": f.relz}).groupby([d["pitcher"].to_numpy(), yr, d["pitch_type"].astype(str).to_numpy()]).std()
     f["relsd"] = np.sqrt(rel.x ** 2 + rel.z ** 2).reindex(pd.MultiIndex.from_arrays([d["pitcher"].to_numpy(), yr, d["pitch_type"].astype(str).to_numpy()])).to_numpy()
+    # the models read velocity in STUFF_STEP mph steps (28 Dec 2026). scikit-learn cuts a column in at most 255 places, by default into equal shares of
+    # all the pitches, so the last cut on velocity fell at 100.2-100.4 mph and 103 scored as 100.5 did (four-seamers at 102+: 36.5% whiffs, 31.4%
+    # expected). With fewer distinct speeds than that it can cut between any two. Last, so the gap to his own fastball is exact; park=False is as measured
+    if park: f["velo"] = (f.velo.clip(70, 105) / STUFF_STEP).round() * STUFF_STEP
     f.loc[f.pt.isna() | f.velo.isna() | f.ivb.isna()] = np.nan                        # untracked or unclassed: no grade
     return f
 
@@ -682,6 +686,8 @@ def stuff_features(d: pd.DataFrame, park: bool = True) -> pd.DataFrame:
 # pitcher's own results the expected rates absorbed on a retrain (19% -> 29% of his whiff gap, scratch pm/leak.js) and added nothing forward (the app's
 # league shift already puts a new season on its level), so they are computed but no longer fed to a model
 STUFF_UNUSED = ["season", "relsd"]
+STUFF_STEP = 0.15                                  # 70 to 105 mph in 234 speeds; keep it under 255
+STUFF_UP = {"velo"}                                # the whiff models: all else the same, a faster pitch never has the lower chance
 STUFF_WHIFF_ONLY = ["use", "depth"]                # inputs the batted-ball model leaves out (they didn't help it)
 
 
@@ -833,7 +839,8 @@ def train_stuff_models(train: pd.DataFrame) -> dict | None:
     bcols = [c for c in wcols if c not in STUFF_WHIFF_ONLY and seen(c, bip)]
     if len(wcols) < len(ftr.columns): log(f"  stuff: graded without {', '.join(c for c in ftr.columns if c not in wcols)}")
     ftr = ftr[wcols]; Xtr = ftr.to_numpy()
-    wm = HistGradientBoostingClassifier(**kw).fit(Xtr[sw], np.isin(desc[sw], list(WHIFF)))
+    up = lambda cols: [int(c in STUFF_UP) for c in cols]
+    wm = HistGradientBoostingClassifier(**kw, monotonic_cst=up(wcols)).fit(Xtr[sw], np.isin(desc[sw], list(WHIFF)))
     bm = HistGradientBoostingClassifier(**kw).fit(ftr[bcols].to_numpy()[bip], bb.to_numpy()[bip].astype(int))
     # foul: of the swings that made contact, the ones that stayed alive; damage: a ball in play's wOBA value
     con = sw & ~np.isin(desc, list(WHIFF))
@@ -845,7 +852,7 @@ def train_stuff_models(train: pd.DataFrame) -> dict | None:
     # whiff with location (3 Oct 2026): the same inputs plus where the pitch crossed the plate
     loc = pd.concat([location_features(train), seq_features(train)], axis=1); lcols = wcols + STUFF_LOC + STUFF_SEQ   # + the pitch before (7 Oct 2026)
     fl = pd.concat([ftr, loc], axis=1); lbcols = bcols + STUFF_LOC + STUFF_SEQ
-    lm = HistGradientBoostingClassifier(**kw).fit(fl[lcols].to_numpy()[sw], np.isin(desc[sw], list(WHIFF))) if seen_loc(loc, sw) else None
+    lm = HistGradientBoostingClassifier(**kw, monotonic_cst=up(lcols)).fit(fl[lcols].to_numpy()[sw], np.isin(desc[sw], list(WHIFF))) if seen_loc(loc, sw) else None
     lbm = HistGradientBoostingClassifier(**kw).fit(fl[lbcols].to_numpy()[bip], bb.to_numpy()[bip].astype(int)) if seen_loc(loc, bip) else None
     # foul with location (Sean, 4 Oct 2026: "factor in the sequencing location and count for expected foul balls"): where the
     # pitch crossed lifts the pitcher-level fit with foul-on-contact from r .69-.75 to .74-.79 (2025-26, models through 2024)

@@ -1269,6 +1269,16 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   The Year over year tab is gone, its Spring view with it (don't bring either back unasked). The xnERA tab's two bars are a Stats column's width on a computer (406px),
   and the header's nERA / xnERA pills shrink with their columns (they overlapped on a narrower window).
 
+* **The whiff models see past 100 mph (Sean, 28 Dec 2026: "jacob misiorowskis 103mph fastball is treated similar to a 98 mph one", then "Retrain and rescore")**: scikit-learn cuts an input in 255 places at
+  equal shares of all pitches, so velocity's last cut was at 100.2-100.4 mph and everything faster scored alike. `stuff_features` now rounds velocity to `STUFF_STEP` (0.15 mph, 234 speeds), so the models can cut
+  between any two, and in both whiff models a faster pitch never has the lower chance (`STUFF_UP`). Every pitch model reads the rounded speed.
+  - **Out of sample, 2020-26, four-seamers with location** (actual / before / after): 100 mph 31.3 / 30.1 / 29.9, 101 33.6 / 30.8 / 31.4, 102 34.8 / 31.3 / 33.6, 103+ 41.7 / 31.5 / 35.1. Ground balls on 100+ fastballs
+    50.5 / 48.7 / 49.7. Up to 99 mph nothing was wrong.
+  - **It is less biased over 101 mph, not more accurate overall**: log loss and next season's r are level (.7128 → .7109), and the gain on 100+ swings isn't proven by a bootstrap over pitchers (961 swings at 102+, 31 men).
+    Most of Misiorowski's gap isn't velocity: his 98s and 99s beat the models too.
+  - Tried: a second velocity input for 98+ only (blank under it). A little closer at the top, but a pitch at 98.0 scored up to 2 points under one at 97.9. Don't use a blank as a threshold with a one-way rule: the rule
+    doesn't cover blank against a number.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
