@@ -2382,15 +2382,7 @@ body.brlb:not(#_#_#_#_._._._._._._._._._._._._._) #colhead .h { font-size: 13px 
 :root:not(.tsans):not(#_#_#_#_#_._._) body.brlb #colhead .h { font: 700 12px/1.25 var(--body, "Source Sans 3", sans-serif) !important; min-height: 23px !important; padding: 4px 3px !important; }
 :root:not(.tsans):not(#_#_#_#_#_._._) body.brlb #colband > * { font: 700 12px var(--body, "Source Sans 3", sans-serif) !important; height: 21px; }
 /* The Spring tab as a table per pitch: the pitch's name over its own B-Ref table, a size under the tab's title */
-:is(#xboard, #modal):not(#_#_#_._._._._._._._._._._._._._) .springbr > .rollhd.sphd { margin-top: 14px; }
-:is(#xboard, #modal):not(#_#_#_#_._._) .springbr > .rollhd.sphd .rollname { font-size: 19px !important; }
 :root[data-view="mobile"]:not(#_#_#_#_._) :is(#xboard, #modal) .springbr > .rollhd.sphd .rollname { font-size: 16px !important; }
-:is(#xboard, #modal):not(#_#_#_._._._._._._._._._._._._._) .springbr .brscroll { margin: 4px 0 6px; }
-:is(#xboard, #modal):not(#_#_#_._._._._._._._._._._._._._) .springbr .sflag { display: inline-block; padding: 0 6px; font-size: 11px; line-height: 18px; border: 1px solid var(--line-soft, #c9ced6); color: var(--ink-2); }
-:is(#xboard, #modal):not(#_#_#_._._._._._._._._._._._._._) .springbr .sflag.new { border-color: var(--stripe-line, #c8102e); color: var(--ink); }
-:is(#xboard, #modal):not(#_#_#_#_._._) .springbr .spt tr.sdelta td:not(.heat) { background: color-mix(in srgb, var(--ink) 5%, var(--surface, #fff)); }
-:is(#xboard, #modal):not(#_#_#_#_._._) .springbr .spt tr.scur td.f1 { font-weight: 600; }
-:is(#xboard, #modal):not(#_#_#_._._._._._._._._._._._._._) .springbr > .note { margin-top: 12px; }
 /* The card's tabs in the Filters / Raw buttons' dress */
 :is(#xboard, #modal):not(#_#_#_#_._._._._._._._._._._._._._._) .btabs .btab { display: inline-flex !important; align-items: center; justify-content: center; height: 40px !important; padding: 0 14px !important; background: #ffffff !important; color: var(--ink-day, var(--ink)) !important; border: 1px solid #c3d3e3 !important; border-radius: 0 !important; font: 700 18px/1 var(--display) !important; letter-spacing: 0 !important; text-transform: none !important; box-shadow: none !important; }
 :is(#xboard, #modal):not(#_#_#_#_#_._._) .btabs .btab:hover { background: #f3f7fb !important; }
@@ -2625,8 +2617,6 @@ body[data-mode="bullpens"]:not(#_._._) .listpage > .foldnote { margin: 0 0 8px; 
 .alchip:not(._._._._._._) { display: inline-block; padding: 1px 6px; font-size: 11px; font-weight: 700; line-height: 1.5; color: #fff; background: var(--ink-day, var(--ink)); white-space: nowrap; }
 .alchip.al-velo:not(._._._._._._) { background: var(--band2, var(--accent-2, #7bafd4)); color: var(--band2-ink, #fff); }
 /* Year over year: the tab's section headings and tables share the Workload tab's spacing */
-:is(#xboard, #modal):not(#_#_#_._._._._._._) .yoybox .rollhd.worksub { margin-top: 16px; }
-:is(#xboard, #modal):not(#_#_#_._._._._._._) .yoybox .rollhd.sphd { margin-top: 14px; }
 /* vs Pitch type: the card tab's table — the League rows muted under the gap (six roots */
 :is(#xboard, #modal):not(#_#_#_._._._._._._) .vsptbox tr.vslg td:not(.heat) { color: var(--ink-2); }
 :is(#xboard, #modal):not(#_#_#_._._._._._._) .vsptbox tr.vslg td.l { font-weight: 400; }
@@ -4288,8 +4278,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* a computer: an open tab keeps Overview's edges and starts under the tabs, so nothing shifts sideways from tab to tab */
   :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 > .btabbody { max-width: none !important; padding-left: 0 !important; padding-right: 0 !important; }
   :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 > .btabbody > * { margin-left: 0 !important; }
-  :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 > .btabbody > :is(.stuffbox, .yoybox) { max-width: none !important; }
-  :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 .stuffbox > .pcttab { max-width: 720px !important; margin-left: 0 !important; padding-left: 0 !important; }
+  :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 > .btabbody > .stuffbox { max-width: none !important; }
+  :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 .stuffbox > .pcttab { max-width: 406px !important;   /* a Stats tab column's width (28 Dec 2026) */ margin-left: 0 !important; padding-left: 0 !important; }
   :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 > .btabbody > .bbqtab { padding-left: 0 !important; padding-right: 0 !important; }
   :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 .bbqtab > .pctcols { max-width: 1144px !important; }
   /* Fantasy's second heading clear of the line above it */
@@ -4619,10 +4609,10 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
    .rollhd, then .sbviews, .brscroll or .sbscroll, .note. .tbset is a column of them; .tbpair puts them two abreast on a computer, .tbwide takes the whole row. Bio, Playing
    time and Workload are boxes still */
 @layer now {
-  #xboard#xboard .tbx:not(.sblock), #xboard#xboard :is(.yoybox, .springbr, .fantbox) { display: block !important; max-width: none !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+  #xboard#xboard .tbx:not(.sblock), #xboard#xboard .fantbox { display: block !important; max-width: none !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
   /* the name, and a note that goes under it when it doesn't fit beside it */
-  #xboard#xboard :is(.tbx:not(.sblock), .yoybox, .springbr, .fantsec) > .rollhd { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; justify-content: flex-start !important; gap: 3px 10px !important; margin: 0 0 14px !important; }
-  #xboard#xboard :is(.tbx:not(.sblock), .yoybox, .springbr, .fantsec) > .rollhd > :is(.rollname, .rollsub) { margin: 0 !important; }
+  #xboard#xboard :is(.tbx:not(.sblock), .fantsec) > .rollhd { display: flex !important; flex-wrap: wrap !important; align-items: baseline !important; justify-content: flex-start !important; gap: 3px 10px !important; margin: 0 0 14px !important; }
+  #xboard#xboard :is(.tbx:not(.sblock), .fantsec) > .rollhd > :is(.rollname, .rollsub) { margin: 0 !important; }
   #xboard#xboard .tbx > .rollhd > .rollsub { padding: 0 !important; font: 400 13px/1.35 var(--body) !important; text-align: left !important; }
   /* its bars, side by side on a computer */
   #xboard#xboard .tbx > .sbviews { display: inline-flex !important; vertical-align: top !important; box-sizing: border-box !important; width: auto !important; max-width: 100% !important; margin: 0 12px 14px 0 !important; }
@@ -4656,8 +4646,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
     :root:not([data-view="mobile"]) #xboard#xboard .xwtab > .pwbox { grid-column: 2 !important; grid-row: 1 / span 2 !important; }
   }
   /* Year over year's line, with its tables under it; Fantasy's boxes */
-  #xboard#xboard :is(.yoybox, .springbr) > .sbviews, #xboard#xboard .fantbox > .fanttop { margin: 0 0 14px !important; }
-  #xboard#xboard :is(.yoybox, .springbr) > .note { max-width: 80ch !important; margin: 16px 0 0 !important; }
+  #xboard#xboard .fantbox > .fanttop { margin: 0 0 14px !important; }
   #xboard#xboard .fantsec .outline27 { margin-bottom: 0 !important; }
   /* "Loading …" where a tab's content goes, in line with the tabs */
   #xboard#xboard > .pgload { margin-top: 22px !important; }
@@ -5086,4 +5075,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root:not([data-view="mobile"]) :is(#xboard, #modal) .fanttiles:not(#x):not(#y) > * { flex: 0 0 auto !important; min-width: 108px !important; }
   :root:not([data-view="mobile"]) :is(#xboard, #modal) .pbboxrow.pbduo:not(#x) { display: flex !important; flex-wrap: wrap !important; justify-content: flex-start !important; align-items: stretch !important; }
   :root:not([data-view="mobile"]) :is(#xboard, #modal) .pbboxrow:not(#x) > * { flex: 0 0 auto !important; width: fit-content !important; min-width: 0 !important; max-width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; }
+}
+@layer now {
+  /* the header's two ERA pills never wider than their columns (28 Dec 2026: their minimum width had them over each other on a narrower window) */
+  :root:not([data-view="mobile"]) :is(body, #_#_#_) .pbsv .uchip.pbchip { min-width: 0 !important; width: calc(100% - 6px) !important; max-width: 4em !important; padding-left: 0 !important; padding-right: 0 !important; }
 }

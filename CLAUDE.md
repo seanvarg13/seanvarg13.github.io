@@ -1264,6 +1264,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   "tables run the full width of the boxes above". The last block of `styles.css`; `applyColumns` no longer lets the Leaderboard's name column grow. Phones unchanged.
   `check_site.cjs` asks only the left edges of the list tables to line up on a computer.
 
+* **Fantasy and Projections tabs, the game log, no Year over year (Sean, 28 Dec 2026)**: next season's fantasy boxes (`outlook27`) moved from the Fantasy tab to the top of
+  Projections, with the same Scoring picker. The pitcher's game log reads Date, Type (Start / Relief), Pts, Dec (W / L / ND; no saves or holds) | IP, K, BB | ER, H.
+  The Year over year tab is gone, its Spring view with it (don't bring either back unasked). The xnERA tab's two bars are a Stats column's width on a computer (406px),
+  and the header's nERA / xnERA pills shrink with their columns (they overlapped on a narrower window).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
