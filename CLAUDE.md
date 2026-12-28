@@ -1234,6 +1234,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   foul per contact −0.6, walks unchanged; about +0.2 of xnERA for a typical one, more for a big whiffer (Mason Miller 2.80 → 3.14, an extrapolation: few closers have ever made the move). Fitted and tested on the same pairs.
   Pitch count, velocity and age didn't improve it. A translation, not a projection. The move is scaled by his share of innings in relief (a swingman's starts aren't charged twice); hidden under a Role filter and for hitters who pitched. **Filters ▸ Role ▸ All as SP** is separate and still moves only the days he relieved, not called strikes or fouls.
 
+* **Year column by default, and frozen columns you pick (Sean, 28 Dec 2026)**: the Leaderboard shows Year between the name and Tm unless it's unticked (Stats ▸ Player;
+  `state.pre.year` — `"auto"`, what every device had saved, now means on), and the year leaves the name line while it does. **Table format ▸ Frozen columns** ticks which
+  columns stay put on a sideways scroll (`state.tbl.freeze`, Rk and Player until picked); `applyFreeze()` pins the cells inline after every draw, and stops adding once
+  only 90px would be left to scroll.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

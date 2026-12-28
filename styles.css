@@ -2013,7 +2013,7 @@ table.hrfbt:not(._._._._._._) tr.tot td { font-weight: 700 !important; border-to
 #pitchboard:not(#_#_#_._._._._._._._._._._._._) .sbt.pbt td.f1, #pitchboard:not(#_#_#_._._._._._._._._._._._._) .sbt.pbt td.f3 { z-index: 2; }
 #pitchboard:not(#_#_#_._._._._._._._._._._._._) .sbt.pbt td { height: 28px; }
 /* the Leaderboard / Recent in B-Ref's dress */
-body.brlb:not(._._._._._._._._._._._._) .grid { grid-template-columns: var(--rankw, 44px) var(--namew, 180px) 46px var(--pre1, 0px) var(--pre2, 0px) 58px 60px var(--statcols, repeat(var(--n), var(--colw, 56px))) 104px var(--act, 0px) !important; width: max-content !important; min-width: 0 !important; }
+body.brlb:not(._._._._._._._._._._._._) .grid { grid-template-columns: var(--rankw, 44px) var(--namew, 180px) var(--pre1, 0px) var(--pre2, 0px) 46px 58px 60px var(--statcols, repeat(var(--n), var(--colw, 56px))) 104px var(--act, 0px) !important; width: max-content !important; min-width: 0 !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #colhead, body.brlb:not(#_#_#_._._._._._._._._._._._._) #colband { background: var(--band2, var(--accent-2)) !important; border: 0 !important; padding: 0 !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #colband { display: grid !important; background: color-mix(in srgb, var(--ink) 9%, var(--band2, var(--accent-2))) !important; }
 body.brlb:not(#_#_#_._._._._._._._._._._._._) #colband > * { height: 24px; display: flex; align-items: center; justify-content: center; color: #fff !important; font: 600 11.5px var(--body) !important; letter-spacing: 0 !important; text-transform: none !important; background: none !important; padding: 0 !important; margin: 0 !important; }
@@ -2762,7 +2762,7 @@ body.boardon:not(#_#_._._._._._._._._._) main.wrap > .toolbar { display: none !i
 /* a desktop: the one column, centred, on every Leaders and Fantasy page */
 :root:not([data-view="mobile"]):not(#_#_#_#_#_._._._._._._._._._) body.brlb #board { width: min(100%, var(--lbcol)) !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_#_._._._._._._._._._) body.brlb #bscroll { width: 100% !important; margin-bottom: 10px !important; }
-:root:not([data-view="mobile"]):not(#_#_._._._._._._._._) body.brlb .grid { grid-template-columns: var(--rankw, 44px) minmax(var(--namew, 180px), 1fr) 46px var(--pre1, 0px) var(--pre2, 0px) 58px 60px var(--statcols, repeat(var(--n), var(--colw, 56px))) 104px var(--act, 0px) !important; min-width: 100% !important; }
+:root:not([data-view="mobile"]):not(#_#_._._._._._._._._) body.brlb .grid { grid-template-columns: var(--rankw, 44px) minmax(var(--namew, 180px), 1fr) var(--pre1, 0px) var(--pre2, 0px) 46px 58px 60px var(--statcols, repeat(var(--n), var(--colw, 56px))) 104px var(--act, 0px) !important; min-width: 100% !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_#_._._._._._._._._._) body[data-mode="bullpens"] #pitchboard > .listpage { width: min(100%, var(--lbcol)) !important; min-width: 0 !important; }
 :root:not([data-view="mobile"]):not(#_#_#_#_#_._._._._._._._._._) body[data-mode="mock"] #pitchboard > .pgrow { align-self: center; width: min(100%, var(--lbcol)); box-sizing: border-box; }
 /* the card pages' card: 12px round the column (the card 12px up, so the bar's top is the same 87px as the other pages') */
