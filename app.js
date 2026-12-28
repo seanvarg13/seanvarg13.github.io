@@ -1320,7 +1320,7 @@
           /* a past season's hand or venue rows carry no game, so no start: his season's share of innings in starts stands in. All as SP: every out is a starter's */
           const pc = p.ctx, ipA = (pc.IPs || 0) + (pc.IPr || 0), gsN = norm ? 1 : noDay ? pc.GS : gs, cn = constsFor(p);
           nl = neLine(t, cn, norm ? t.outs : noDay ? t.outs * (ipA > 0 ? pc.IPs / ipA : pc.GS > 0 ? 1 : 0) : outsS);
-          const own = ofSeasons(p, "neraE", (q) => { const x = (DS.kind ? V(q) : vw(q)).m; return x.neraE !== undefined ? x.neraE : x.nera; }); nera = r2(own != null ? own : neraOf(neRates(nl, t.bf, t.hbp, { gb: t.gb, fb: t.fbt, ld: t.ld, pu: t.pu }, t.pit, gsN), cn, neSea(p, cn, norm)));
+          const own = ofSeasons(p, "neraE", (q) => { const x = (DS.kind ? V(q) : vw(q)).m; return x.neraE !== undefined ? x.neraE : x.nera; }); nera = r2(own != null ? own : neraOf(neRates(nl, t.bf, t.hbp, { gb: t.gb, fb: t.fbt, ld: t.ld, pu: t.pu }, t.pit, gsN), cn));
           bbl = { gb: [t.gb, t.gb ? Math.round(1000 * t.wgb / t.gb) / 1000 : null], ld: [t.ld, t.ld ? Math.round(1000 * t.wld / t.ld) / 1000 : null],
                   fb: [t.fbt, t.fbt ? Math.round(1000 * t.wfb / t.fbt) / 1000 : null], pu: [t.pu, t.pu ? Math.round(1000 * t.wpu / t.pu) / 1000 : null] };
         }
