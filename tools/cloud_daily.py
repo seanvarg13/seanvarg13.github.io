@@ -22,7 +22,7 @@ from zoneinfo import ZoneInfo
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
 os.chdir(ROOT)
-SCRIPTS = ["season.py", "build_data.py", "build_history.py", "build_milb.py", "build_fantasy.py", "build_career.py", "build_similar.py"]
+SCRIPTS = ["season.py", "whiff_velocity.py", "build_data.py", "build_history.py", "build_milb.py", "build_fantasy.py", "build_career.py", "build_similar.py"]
 sys.path.insert(0, TOOLS)
 import season
 # what the site serves: the same list publish.py stamps, plus every hist/ file
@@ -41,7 +41,9 @@ def say(msg):
 # the old copy and published files the new code had changed (4 Oct: data.js with the old card layout; 7-8 Oct: career.js without the
 # positions or FanGraphs' numbers). Now every step first adopts tools/ as main carries it, and a publish re-runs any step of this run
 # whose script (or a script it imports) changed on main after the step ran, before it pushes.
-DEPS = {"build_data.py": ["season.py"], "build_history.py": ["build_data.py", "season.py"], "build_milb.py": ["build_data.py", "build_history.py", "season.py"], "build_similar.py": ["build_career.py", "season.py"]}
+DATA_DEPS = ["season.py", "whiff_velocity.py"]
+DEPS = {"build_data.py": DATA_DEPS, "build_history.py": ["build_data.py", *DATA_DEPS],
+        "build_milb.py": ["build_data.py", "build_history.py", *DATA_DEPS], "build_similar.py": ["build_career.py", "season.py"]}
 RAN = []                                                 # [[script, args, {script: sha1 of the copy it ran with}, did all of it hold up]] since the last publish
 
 
