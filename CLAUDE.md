@@ -1244,6 +1244,12 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   for whatever was removed. Saved as `state.tbl.order` (a phone's and a computer's apart) and `tbl.hide`; `applyColumns()` sets each cell's order and the grid's tracks after a draw,
   and does nothing until something is moved, removed or divided. Frozen is Off / On per column; Look has the old switches.
 
+* **Shadows are back (Sean, 28 Dec 2026, after mockups: "add shadows to like everything inclusive of the like bars with filter selectors and like the bio and playing time boxes too and buttons
+  too")**: one soft shadow, `--sh`, on tables, boxes, filter bars, buttons, fields, pop-ups and the header's pills, over the 23 December no-shadows rule. The lines stay as they were (he tried
+  a mockup without inside borders and kept what he had). A table cut into blocks by blank columns gets a shadow a block (a gradient in the `.gapc` cells). The bottom bars' tabs stay flat.
+  The rules are the `@layer top` block at the end of `styles.css` (named first, so it wins over `now`): a new box, bar or button goes in its list, and a thing framed by a ring keeps the ring
+  in the same declaration. `check_site.cjs` allows this shadow and no other.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
