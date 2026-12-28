@@ -5052,3 +5052,21 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* the headers' and the bottom bars' own tabs stand flat, as they did */
   :is(.pbar, .mktabs) :is(a, button) { box-shadow: none !important; }
 }
+
+/* the Dates tab as labelled boxes and drop-downs (Sean, 28 Dec 2026) */
+@layer now {
+  :root:not([data-view="mobile"]) #pop.datesp { width: min(640px, calc(100vw - 24px)) !important; }
+  :root:not([data-view="mobile"]) #pop .dlp .dl:first-of-type { padding-right: 38px !important; }
+  #pop .dlp .dl { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 10px 16px !important; margin: 0 0 12px !important; }
+  #pop .dlp :is(#lbseason, .spick) { display: flex !important; flex-wrap: wrap !important; align-items: center !important; gap: 10px 16px !important; width: 100% !important; }
+  #pop .dlp #lbseason .spanseg { display: flex !important; flex-basis: auto !important; gap: 6px !important; }
+  #pop .dlp .dlf { display: inline-flex !important; align-items: center !important; gap: 8px !important; white-space: nowrap !important; }
+  #pop .dlp .dlchecks { display: flex !important; flex: 0 0 100% !important; gap: 22px !important; }
+  #pop .dlp .dlchecks label { display: inline-flex !important; align-items: center !important; gap: 7px !important; cursor: pointer !important; }
+  #pop .dlp .dlchecks input { width: 17px !important; height: 17px !important; margin: 0 !important; accent-color: #13294b !important; }
+  #pop .dlp .daterange { display: flex !important; flex-wrap: nowrap !important; gap: 6px !important; }
+  #pop .dlp .daterange input[type="date"] { flex: 0 1 auto !important; width: 134px !important; min-width: 0 !important; }
+  :root[data-view="mobile"] #pop .dlp .daterange input[type="date"] { width: 118px !important; }
+  #pop .dlp :is(#daysfield, #lastfield) > span:first-child { display: none !important; }
+  #pop .dlp :is(#daysfield, #lastfield) input { width: 66px !important; }
+}
