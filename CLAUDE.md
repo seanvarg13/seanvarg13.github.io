@@ -1220,6 +1220,12 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     season's ERA nERA is a little better (.620 → .635). A handful of batters can read very high or low.
   - Every stored season restated (`restate_nera.py`), then career, similar, xngap, lg, home and topxw.
 
+* **xK% has no batted balls in it (Sean, 28 Dec 2026: "let's get rid of the batted ball aspect on the expected k stuff")**: the Stuff side's xK% (and so xnERA's) = the league's K% + .41 xCalled Strike% + .69 xWhiff% (with
+  location) + .57 xFoul% of contact (off the pitch alone), each against the league's (`XN.k`). The ground-ball and popup terms (.34, .56) had been fitted, not reasoned (Henderson lost 4 points for few grounders).
+  Weights fitted to next season's K%, 100+ BF. What it costs (told him): next season's K% .652 → .643, xnERA against next season's ERA .361 → .348. `xcOf` centres his called strikes on the league's actual rate.
+  - **A location foul model was already built** (`xfoull`, 4 Oct 2026; `xfoulw` adds the batter's swing). Tested 28 Dec in xK%: against actual foul per contact .771 vs .728, next K% .643 vs .642 (300+ .637 vs .631).
+    Not switched on: his call.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
