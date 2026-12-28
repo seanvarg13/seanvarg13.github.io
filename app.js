@@ -314,8 +314,8 @@
   // Members are the built seasons in the range at that level and game type.
   const isMulti = (key) => /^[a-z]+-\d{4}_\d{4}/.test(key || "");
   function parseMulti(key) {
-    const m = /^([a-z]+)-(\d{4})_(\d{4})(-spring|-post)?(\+each)?$/.exec(key || ""); if (!m) return null;
-    const years = []; for (let y = Number(m[2]); y <= Number(m[3]); y++) years.push(y);
+    const m = /^([a-z]+)-(\d{4})_(\d{4})(-spring|-post)?(\+each)?(~x20)?$/.exec(key || ""); if (!m) return null;
+    const years = []; for (let y = Number(m[2]); y <= Number(m[3]); y++) if (!(m[6] && y === 2020)) years.push(y);
     return { level: m[1], from: Number(m[2]), to: Number(m[3]), kind: m[4] ? m[4].slice(1) : "", each: !!m[5], years, members: years.map((y) => `${m[1]}-${y}${m[4] || ""}`) };
   }
   const multiKey = (level, from, to, kind, each) => `${level}-${from}_${to}${kind ? "-" + kind : ""}${each ? "+each" : ""}`;
@@ -804,7 +804,8 @@
     colPick: false,                                // Leaderboard: the column picker is open
     lbDs: prefs.lbDs || null,                      // Leaderboard: the season / level shown (null = the current season)
     lbTo: prefs.lbTo || null,                      // Leaderboard: the last year of a span (null = one season)
-    lbEach: !!prefs.lbEach,                        // span: every player-season on its own line (else one combined line per player)
+    lbEach: !!prefs.lbEach,
+    no2020: prefs.no2020 !== false,                // leave the 60-game 2020 out of a span of seasons (Sean, 28 Dec 2026)                        // span: every player-season on its own line (else one combined line per player)
     pre: Object.assign({ year: true, age: false }, prefs.pre || {}),
     teamF: prefs.teamF || null,                    // {kind: "lg" | "div" | "team", v} — only that league, division or team                        // filters tucked away behind a slim bar (it stays pinned, so they can come back from anywhere)   // Year / Age columns right after the name ("auto": Year when the list spans seasons)
     lbSplit: { hand: "all", venue: "all" },       // Leaderboard: vs L / R and home / away (session only, like the card's)
@@ -866,7 +867,7 @@
     if (oldRoles) { for (const [id, r] of Object.entries(oldRoles)) { const l = state.extraPos[id] || (state.extraPos[id] = []); if (!l.includes(r)) l.push(r); } changed = true; }
     if (changed) { save(LS.extraPos, state.extraPos); try { localStorage.removeItem(LS.extra); localStorage.removeItem(LS.roles); } catch {} }
   })();
-  function savePrefs() { save(LS.prefs, { v: 2, pos: state.pos, posAlso: state.posAlso, sort: state.sort, dir: state.dir, min: state.min, x: state.x, open: state.open, panelTab: state.panelTab, lb: state.lb, lbDs: state.lbDs, lbTo: state.lbTo, lbEach: state.lbEach, pre: state.pre, teamF: state.teamF, pbtab: state.pbtab, pageSize: state.pageSize, cols: state.cols, cardTools: state.cardTools, cardSide: state.cardSide, tbl: state.tbl}); }
+  function savePrefs() { save(LS.prefs, { v: 2, pos: state.pos, posAlso: state.posAlso, sort: state.sort, dir: state.dir, min: state.min, x: state.x, open: state.open, panelTab: state.panelTab, lb: state.lb, lbDs: state.lbDs, lbTo: state.lbTo, lbEach: state.lbEach, no2020: state.no2020, pre: state.pre, teamF: state.teamF, pbtab: state.pbtab, pageSize: state.pageSize, cols: state.cols, cardTools: state.cardTools, cardSide: state.cardSide, tbl: state.tbl}); }
   // Expected stats are one model, the directional one: xwOBA over exit velocity, launch angle, spray and pull angle and
   // the batter's sprint speed, summed from the same day-by-day rows so it follows any window or split, and xBA / xSLG
   // from the same recipe (a season not yet rescored for those two shows Statcast's until it is). Statcast's own xwOBA
@@ -2841,12 +2842,13 @@
     const seen = [...head].map(([k, c], i) => ({ k, i, o: +getComputedStyle(c).order || 0, w: c.classList.contains("off") ? 0 : c.getBoundingClientRect().width })).sort((a, b) => a.o - b.o || a.i - b.i);
     const left = new Map(); let x = 0; const max = bs.clientWidth - 90;   // some of the table is always left to scroll
     for (const c of seen) if (on.has(c.k) && c.w && (!max || x + c.w <= Math.max(max, 0))) { left.set(c.k, x); x += c.w; }
-    const PROPS = ["position", "left", "z-index", "background-color"];
+    const PROPS = ["position", "left", "z-index", "background-color", "box-shadow"];
     const pin = (row, z, bg) => { for (const [k, c] of frzCells(row, keys)) {
       if (c.dataset.frz) { for (const p of PROPS) c.style.removeProperty(p); delete c.dataset.frz; }
       if (c.classList.contains("off")) continue;
       if (!left.has(k)) { if (k === "rank" || k === "who") { c.style.setProperty("position", "static", "important"); c.dataset.frz = "1"; } continue; }
       c.style.setProperty("position", "sticky", "important"); c.style.setProperty("left", left.get(k) + "px", "important"); c.style.setProperty("z-index", z, "important"); c.dataset.frz = "1";
+      if (z === 2) c.style.setProperty("box-shadow", "inset 0 -1px 0 var(--xl)", "important");   /* the row's line, which a pinned cell otherwise paints over */
       if (bg && !c.classList.contains("hot") && /rgba\(.*, 0\)|transparent/.test(getComputedStyle(c).backgroundColor)) c.style.setProperty("background-color", bg, "important");
     } };
     const solid = (n) => { for (; n; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor; if (!/rgba\(.*, 0\)|transparent/.test(b)) return b; } return "var(--surface)"; };
@@ -3498,7 +3500,7 @@
   function lbKey() {
     const base = state.lbDs && !keyKind(state.lbDs) ? state.lbDs : CUR.key; if (!state.lbTo) return base;
     const y = keyYear(base); if (!(state.lbTo > y)) return base;
-    return multiKey(levelOf(base), y, state.lbTo, keyKind(base), state.lbEach);
+    return multiKey(levelOf(base), y, state.lbTo, keyKind(base), state.lbEach) + (state.no2020 && y <= 2020 && state.lbTo >= 2020 ? "~x20" : "");   // its own key, so nothing kept for the span with 2020 is reused
   }
   const lbMulti = () => state.mode === "leaderboard" && isMulti(lbKey());
   function renderLbTools() {
@@ -9038,7 +9040,7 @@
   // ISO after HR/FB, in its group with BABIP (Sean, 24 Dec 2026: "put iso in the group with babip and hr to fb and put it after hr to fb"; it had been
   // behind OPS since 8 Oct); the 2027 projections and the Splits tab's Standard columns go in the same order
   const SB_H = ["wOBA", "xwOBA", "G", "PA", "HR", "R", "RBI", "BB%", "K%", "HR/FB", "ISO", "BABIP", "AVG", "OBP", "SLG", "OPS", "wRC+", "fWAR", "bWAR"];   // Sprint / SB moved to Baserunning (9 Oct 2026)
-  const SB_BRK = { H: new Set(["G", "BB%", "HR/FB", "AVG", "fWAR", "Pos"]), P: new Set(["nERA", "W-B", "K%", "G", "fWAR", "Pos"]) };   /* ERA alone, nERA and xnERA, then W-B and Z-O (Sean, 27 Dec 2026) */   // a heavier rule before each of these
+  const SB_BRK = { H: new Set(["G", "BB%", "HR/FB", "AVG", "fWAR", "Pos"]), P: new Set(["nERA", "W-B", "K%", "PU%", "IP", "Pos"]) };   /* ERA alone, nERA and xnERA, then W-B and Z-O (Sean, 27 Dec 2026) */   // a heavier rule before each of these
   const SB_FG = ["fWAR", "bWAR", "wRC+", "Sprint", "HR/FB", "BsR"], SB_SAB = { "wRC+": 0, BsR: 1, fWAR: 4 };   // SB_FG: not in MLB's postseason lines
   const SB_HEAT = new Set(["xwOBA"]);   // filled in their percentile colour among that season's qualified hitters — wOBA plain (Sean, 9 Oct 2026: "only xwoba is heatmapped not woba"), Sprint plain too ("get rid of the heat map on sprint speed")
   const SB_TIP = { "W-B": "Whiff% less Ball% (100 − Strike%): whiffs and strikes in one number. Higher is better", "Whf+Str": "The average of his Whiff% percentile and his Strike% percentile among qualified pitchers that season (100 is best)", "xnERA": "Expected nERA: the ERA his pitches and his strike rates called for, with no results in it", "xwOBA": "His wOBA rebuilt from expected rates only — xK%, xBB%, xHR/FB, the nine-driver xBABIP and the model's extra bases — no luck or noise (the xwOBA tab on his card shows the build-up; a minors line keeps the batted-ball model's)", "BB%": "Walks per plate appearance", "K%": "Strikeouts per plate appearance", ISO: "Isolated power: SLG minus AVG",
@@ -9054,7 +9056,7 @@
     "xBB%": "The walk rate his Strike%, first-pitch and three-ball strike rates imply", "K-BB%": "Strikeouts less walks, per batter faced" };
   // a pitcher's table (Sean, 9 Oct 2026: "ERA, FIP, nERA, and SIERA then a line break / Then G, GS, IP, line break / Then k%, bb%, popup%, gb% then a
   // line break / Then whiff% and xBB% and then a line break and the position one at the end"); nERA / SIERA / PU% / xBB% come from career-bb.js's pp
-  const SB_P = ["ERA", "nERA", "xnERA", "W-B", "Z-O", "K%", "BB%", "K-BB%", "PU%", "GB%", "G", "GS", "IP", "fWAR", "bWAR"];   // SIERA, FIP, ERA, the pitch-efficiency three, then Whiff%, Strike% and Whf+Str out (Sean, 27 Dec 2026)
+  const SB_P = ["ERA", "nERA", "xnERA", "W-B", "Z-O", "K%", "BB%", "K-BB%", "PU%", "GB%", "IP"];   /* G, GS, both WARs and Awards off a pitcher's table (Sean, 28 Dec 2026) */   //   // SIERA, FIP, ERA, the pitch-efficiency three, then Whiff%, Strike% and Whf+Str out (Sean, 27 Dec 2026)
   const SB_BEST_LO = { H: new Set(["K%"]), P: new Set(["ERA", "FIP", "nERA", "xnERA", "SIERA", "WHIP", "BB%"]) };
   // a line's value for a column: the record's counts, the rates recomputed for a sum, our numbers from its adv
   // a hitter's wOBA: ours where the season is built (2015 on), FanGraphs' before it
@@ -9164,16 +9166,17 @@
     { const G = lgOf(y); if (G && G.sbp) return G.sbp; }
     const ck = y + ":" + sbxReady();
     if (SB_POOLS_P.has(ck)) return SB_POOLS_P.get(ck);
-    const out = { "K-BB%": [], "nERA": [], "xnERA": [], "ERA": [], "SIERA": [], "FIP": [], "Whiff%": [], "Strike%": [], "Z-O": [], "W-B": [], "IP/GS": [], "P/IP": [], "P/PA": [], "Stuff SIERA": [] }, C = window.DRAFT_CAREER || {}, b = 2 + RAW_P.length, iK = 2 + RAW_P.indexOf("K"), iB = 2 + RAW_P.indexOf("BB"), iIP = 2 + RAW_P.indexOf("IP");
+    const out = { "K-BB%": [], "nERA": [], "xnERA": [], "ERA": [], "SIERA": [], "FIP": [], "Whiff%": [], "Strike%": [], "Z-O": [], "W-B": [], "IP/GS": [], "P/IP": [], "P/PA": [], "Stuff SIERA": [], "PU%": [], "GB%": [] }, C = window.DRAFT_CAREER || {}, b = 2 + RAW_P.length, iK = 2 + RAW_P.indexOf("K"), iB = 2 + RAW_P.indexOf("BB"), iIP = 2 + RAW_P.indexOf("IP");
     for (const id in C) for (const r of C[id].P || []) {
       if (y ? r[0] !== y : r[0] < 2015) continue;
       if (ipNum(r[iIP]) < teamGames(r[0])) continue;
       { const e = r[4] === "" || r[4] == null ? null : eraEq(+r[4], lgEraOf(r[0])); if (e != null) out["ERA"].push(e); }
-      { const a = r[b + 2]; if (Array.isArray(a)) { const f = a[0] == null ? null : eraEq(+a[0], lgEraOf(r[0])); if (f != null) out["FIP"].push(f); if (a[5] != null) out["Whiff%"].push(+a[5]); if (a[6] != null) out["Strike%"].push(+a[6]); } }
+      { const a = r[b + 2]; if (Array.isArray(a)) { const f = a[0] == null ? null : eraEq(+a[0], lgEraOf(r[0])); if (f != null) out["FIP"].push(f); if (a[5] != null) out["Whiff%"].push(+a[5]); if (a[6] != null) out["Strike%"].push(+a[6]); if (a[7] != null) out["GB%"].push(+a[7]); } }
       const bf = +r[b + 1] || 0; if (bf) out["K-BB%"].push(100 * ((+r[iK] || 0) - (+r[iB] || 0)) / bf);
       const q = sbpOf(id, r[0]); if (q && q.nera != null) out.nERA.push(-q.nera); if (q && q.xnera != null) out.xnERA.push(-q.xnera); if (q && q.siera != null) out.SIERA.push(-q.siera);
       if (q && q.zcon != null && q.osw != null) out["Z-O"].push(-(q.zcon - q.osw));
       if (q && q.wb != null) out["W-B"].push(q.wb);
+      if (q && q.pu != null) out["PU%"].push(q.pu);
       if (q && q.ipgs != null) out["IP/GS"].push(q.ipgs);
       if (q && q.ppi != null) out["P/IP"].push(-q.ppi); if (q && q.ppa != null) out["P/PA"].push(-q.ppa);
       { const v = q && stuffSiera(q); if (v != null) out["Stuff SIERA"].push(-v); }
@@ -9181,7 +9184,7 @@
     for (const k in out) out[k].sort((a, b) => a - b);
     if (careerReady()) SB_POOLS_P.set(ck, out); return out;
   }
-  const SB_HEAT_P = new Set(["W-B", "Whiff%", "Strike%", "FIP", "K-BB%", "nERA", "xnERA", "SIERA", "Z-O", "IP/GS", "P/IP", "P/PA", "Stuff SIERA"]), SB_LO_P = new Set(["ERA", "FIP", "nERA", "xnERA", "SIERA", "Z-O", "P/IP", "P/PA", "Stuff SIERA"]);
+  const SB_HEAT_P = new Set(["W-B", "Whiff%", "Strike%", "FIP", "K-BB%", "PU%", "GB%", "nERA", "xnERA", "SIERA", "Z-O", "IP/GS", "P/IP", "P/PA", "Stuff SIERA"]), SB_LO_P = new Set(["ERA", "FIP", "nERA", "xnERA", "SIERA", "Z-O", "P/IP", "P/PA", "Stuff SIERA"]);
   // League leaders, Baseball-Reference's way (Sean, 8 Oct 2026: "the bold indicates the player led the league and italics indicates they led the
   // MLB"): for a season, every column's best value in the AL, the NL and MLB from every player's line in hist/career.js — the file holds every
   // MLB player since 2015 with his whole career, so a season before 2015 is missing whoever had retired and isn't marked. Counts lead by the
@@ -9432,9 +9435,9 @@
     const lev = milb.length > 0;
     // with the minors in, the level is the second frozen column and the club scrolls (Sean, 9 Oct 2026, from B-Ref's Register Batting on his phone:
     // "when the table includes minor leagues could you make it do this when I scroll" — Year and Lg frozen, Aff sliding under them)
-    const awd = post ? null : awardsOf(p);   // Map(season → awards) once MLB's record is in; the column waits for it
-    if (!post) ensureScript("hist/awards.js", () => !!window.DRAFT_VOTES);   // vote finishes; the column shows MLB's winners until it lands
-    for (const h of ["Season", "Age", ...(lev ? ["Lev", "Team"] : ["Team"]), ...cols, "Pos", ...(post ? [] : ["Awards"])]) {
+    const awd = post || !H ? null : awardsOf(p);   // Map(season → awards) once MLB's record is in; the column waits for it
+    if (!post && H) ensureScript("hist/awards.js", () => !!window.DRAFT_VOTES);   // vote finishes; the column shows MLB's winners until it lands
+    for (const h of ["Season", "Age", ...(lev ? ["Lev", "Team"] : ["Team"]), ...cols, "Pos", ...(post || !H ? [] : ["Awards"])]) {
       const th = el("th", ["Season", "Team", "Lev", "Pos", "Awards"].includes(h) ? "l" : null, H && (h === "wOBA" || h === "xwOBA") ? h : h); if (h === "Awards") { th.classList.add("awd"); th.title = "Season awards from MLB's record, with MVP / Cy Young / Rookie of the Year vote finishes (MVP-8 = 8th in the voting; bold = won): MVP, Cy Young (CYA), Rookie of the Year, All-Star (AS), Gold / Platinum Glove (GG / PG), Silver Slugger (SS), Hank Aaron (HA), Reliever of the Year (REL), Comeback Player (CPOY), All-MLB first / second team (MLB1 / MLB2), World Series / LCS MVP, Roberto Clemente (RC)"; } if (h === "Season") th.classList.add("f1"); if (h === "Age") th.classList.add("f2"); if (h === (lev ? "Lev" : "Team")) th.classList.add("f3");
       if (gEnd.has(h)) th.classList.add("ge"); if ((H || ["ERA", "FIP", "nERA", "xnERA", "SIERA", "PU%", "Whiff%", "Strike%", "Whf+Str", "W-B", "Z-O"].includes(h)) && (SB_TIP[h] || SBX_TIP[h])) th.title = SB_TIP[h] || SBX_TIP[h];
       tr.append(th);
@@ -9495,7 +9498,7 @@
       const pp = opts.season ? posOf(l) : null, pt = cell(pp ? pp.map((x) => x[0]).join(", ") : (opts.season ? "–" : ""), "l pos");
       if (pp) pt.title = pp.map(([k, g]) => `${k}: ${g} G`).join(" · ");
       trr.append(pt);
-      if (!post) {   // his awards that season on an MLB season row; "…" while MLB's record loads
+      if (!post && H) {   // his awards that season on an MLB season row; "…" while MLB's record loads
         const al = opts.season && l && l.mlb !== false && opts.awards ? seasonAwards(awd, p.id, l.season) : null;
         const at = cell(al && al.length ? "" : (opts.awards && awd === null ? "…" : ""), "l awd");
         if (al && al.length) {
@@ -9992,7 +9995,7 @@
   const PARKED = ["searchbox", "lbseason", "sortfield", "daterange", "daysfield", "lastfield",
                   "minfield", "lbsplit"];
   function parkControls() { const park = $("park"); for (const id of PARKED) { const n = $(id); if (id === "minfield" && n && n.parentNode && n.parentNode.id === "pagertop") continue; if (n && n.parentNode !== park) park.append(n); } }   // the Min box seated in the Leaderboard's top row stays there (renderPager parks it when the page changes)
-  const PANEL_KEYS = ["sort", "dir", "lb", "cols", "win", "min", "lbSplit", "pre", "teamF"];
+  const PANEL_KEYS = ["sort", "dir", "lb", "cols", "win", "min", "lbSplit", "pre", "teamF", "no2020"];
   function openPanel(name) {
     state.panelSnap = JSON.stringify(Object.fromEntries(PANEL_KEYS.map((k) => [k, state[k]])));   // Cancel still reverts; clicking away applies
     state.panel = name; state.colPick = name === "stats"; render();
@@ -10071,7 +10074,10 @@
     const w = el("div", "textmodal panel");
     const h2 = el("h2", null, "Dates"); h2.id = "modal-title"; w.append(h2);
     const one = onePage();   // the Leaderboard / Recent: the season and the minimum ride here too (Sean, 11 Oct 2026: "put the year stuff in the dates as well as the minimum pa")
-    if (one && state.mode === "leaderboard") { const b = el("div", "psec"); b.append(el("h4", null, "Season and level")); const r = el("div", "prow"); r.append($("lbseason")); b.append(r); w.append(b); }
+    if (one && state.mode === "leaderboard") { const b = el("div", "psec"); b.append(el("h4", null, "Season and level")); const r = el("div", "prow"); r.append($("lbseason")); b.append(r);
+      const x = el("label", "poschk no2020" + (state.no2020 ? " on" : "")), c = el("input"); c.type = "checkbox"; c.checked = state.no2020;
+      c.addEventListener("change", () => { state.no2020 = c.checked; state.page = 1; savePrefs(); render(); });
+      x.append(c, el("span", "pname", "Leave out 2020 (the 60-game season)")); b.append(x, el("p", "note", "For lists that cover more than one season. 2020 picked on its own still shows.")); w.append(b); }
     if (lbMulti()) {
       const sec = el("div", "psec"); sec.append(el("h4", null, "Dates")); sec.append(el("p", "note", `A span of seasons is always the whole of each season — pick one season (${one ? "above" : "Filters"}) for a date range.`)); w.append(sec);
     } else {
@@ -10104,7 +10110,7 @@
       b.append(el("p", "note", lbMulti() ? "The minimum is per season; a combined span multiplies it by the seasons in it." : `The minimum is who is listed; percentiles are always against ${pit ? "pitchers with 300+ batters faced" : "hitters with 300+ PA"} on the season.`));
       w.append(b);
     }
-    popFoot(body, w, panelButtons(() => { state.win = { from: "", to: "", last: "" }; render(); }));
+    popFoot(body, w, panelButtons(() => { state.win = { from: "", to: "", last: "" }; state.no2020 = true; savePrefs(); render(); }));
     renderDates();
     if (one) { renderMin(); renderLbTools(); }
   }

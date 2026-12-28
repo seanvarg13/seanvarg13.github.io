@@ -1250,6 +1250,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   The rules are the `@layer top` block at the end of `styles.css` (named first, so it wins over `now`): a new box, bar or button goes in its list, and a thing framed by a ring keeps the ring
   in the same declaration. `check_site.cjs` allows this shadow and no other.
 
+* **Pitcher season table trimmed, 2020 left out of spans, frozen Year's lines (Sean, 28 Dec 2026)**: a pitcher's season table (and Playoffs) lost G, GS, both WARs and Awards, has a
+  break after K-BB%, and heat-maps PU% and GB% (pools in `sbPoolP`, `hist/lg/*` rebuilt). Hitters' table and the projections are unchanged. **Dates ▸ Leave out 2020**, ticked
+  by default (`state.no2020`; a span's key carries `~x20`), drops 2020 from multi-season Leaderboard lists; 2020 picked alone still shows, and home's best seasons still count it.
+  A frozen column past Player painted over the rows' lines (`applyFreeze` draws them). A Dates tab redesign was mocked up and awaits his yes: don't build it unasked.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
