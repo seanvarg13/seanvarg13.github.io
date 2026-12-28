@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The stored seasons' nERA worked out again from the counts each file holds (ctx.ne, HBP, bbl), by build_data.py's own functions. Nothing rebuilds a finished
-season, so this is what to run after a weight changes in NERA_W (and in NE in app.js with it): consts.ne and every pitcher's nera are rewritten, the rest of the
+season, so this is what to run after a weight changes in neutral_era (and in neRuns in app.js with it): consts.ne and every pitcher's nera are rewritten, the rest of the
 file stays byte for byte. A file as it was built changes nothing, which is also the check.
 
     python3 tools/restate_nera.py --check          # says what would change, writes nothing

@@ -4324,7 +4324,7 @@
     // the how-to prose are kept here for the Settings page (renderSettings), every page's blurb whatever page is open
     const prose = [], say = (h, t) => prose.push(Object.assign(el("div"), { innerHTML: `<b>${h}</b>: ${t}` }));
     say("Hitters", `lists lead with xwOBA, his wOBA rebuilt from his skills: strikeouts and walks (half his actual rate, half the expected one), home runs per fly ball, hits on the other balls in play and extra bases. It carries the parks he hits in unless you switch to park-neutral (Leaderboard, then Stats).`);
-    say("Pitchers", `lists lead with nERA: what his strikeouts, walks, strikes and batted balls (how many of each kind, and how hard they were hit) are worth, so luck and defense wash out. xnERA asks the same of his pitches and strike rates alone. A pitcher whose nERA sits well over his xnERA has pitched below his stuff, and the other way round.`);
+    say("Pitchers", `lists lead with nERA: what his strikeouts, walks, ground balls and popups are worth, every ball in play at the league's value for its type, so luck and defense wash out. xnERA asks the same of his pitches and strike rates alone. A pitcher whose nERA sits well over his xnERA has pitched below his stuff, and the other way round.`);
     say("Percentiles", `hitters are ranked against hitters with ${REF_PA}+ PA, pitchers against pitchers with ${REF_PA}+ batters faced, starters and relievers together. Early in a season that bar follows the games played. The minimum you set only decides who is listed.`);
     say("Dates and splits", `pick a stretch of games, a pitcher's or batter's hand, or home and away, and every number and percentile is worked out again from those games, against everyone else's same stretch. Over a short stretch xwOBA is pulled toward the league and nERA is read as it happened, however short the stretch.`);
     say("Positions", `a hitter is listed everywhere he played ${ESPN.posGames}+ games this season, MLB and minors together (ESPN's rule), outfield combined. Pitchers are SP with ${ESPN.spIP}+ innings as a starter and RP with ${ESPN.rpIP}+ in relief.`);
@@ -7486,8 +7486,8 @@
     const pc = (n, d) => (d ? (100 * n / d).toFixed(1) + "%" : "–"), kbb = (g) => (g.bf ? mi(100 * (g.k - g.bb) / g.bf, 1) + "%" : "–");
     // nERA leads the numbers, then Pit, then the rest as they were (Sean, 18 Oct 2026: "put nERA first, then pitches then everything as is")
     const { t, tb, fin, gap, wrap, ends } = brTable(null, [["Date", "l f1"], ["Opp", "l", "The other side (@ = on the road), from MLB's game log"],
-      ["nERA", "", "The ERA that outing's strikeouts, walks, strikes and balls in play (their type and how hard they were hit) are worth, runs left out. An outing is taken as it was, and the totals row is pulled for its size. Colored by its place among the season's starts (a relief outing among relief outings)"],
-      ["xnERA", "", "The ERA his pitches and his strike rates called for that outing: the pitch models' expected whiffs, fouls, ground balls, popups and contact quality"],
+      ["nERA", "", "The ERA that outing's strikeouts, walks, ground balls and popups are worth, runs left out. Each outing and the totals row are read as they were. Colored by its place among the season's starts (a relief outing among relief outings)"],
+      ["xnERA", "", "The ERA his pitches and his strike rates called for that outing: the pitch models' expected whiffs, fouls, ground balls and popups"],
       ["IP"], ["K"], ["BB"], ["K-BB%"], ["GB%", "", "Ground balls per ball in play"], ["PU%", "", "Popups per ball in play"]], "glbt");
     for (const i of [1, 3, 6]) ends.add(i);   // K-BB% sits with GB% and PU% (Sean, 25 Nov 2026: "put the k-bb% in the same section as gb% and pu%")
     // xnERA by outing (Sean, 25 Nov 2026: "also add xnERA to the game logs tab"): xnParts under a one-day window; the totals row is the games shown, added up. No Pit column (Sean, 18 Oct 2026:
@@ -7624,7 +7624,7 @@
       hd.append(sub);
     }
     box.append(hd);
-    box.title = "What hitters have done on each kind of ball he allowed, against the league on that kind. Some of a gap is how hard they hit him, which nERA counts; the rest is luck, and nERA leaves it out. Diff is his wOBA allowed less the league's, in points: red means the type has gone his way, blue that it has hurt him.";
+    box.title = "What hitters have done on each kind of ball he allowed, against the league on that kind. nERA counts only how many of each kind he allowed, each at the league's value, so none of a gap here is in it. Diff is his wOBA allowed less the league's, in points: red means the type has gone his way, blue that it has hurt him.";
     // B-Ref's dress (Sean, 14 Oct 2026: "make the nERA table follow that same format"): Batted ball | Balls in play | wOBA allowed, Diff filled
     // by its size (red = the type has gone his way, blue = it has hurt him), all balls in play a band row under a gap
     const { tb, fin, gap, wrap } = brTable([["", 1], ["Balls in play", 2], ["wOBA allowed", 3]],
@@ -8931,7 +8931,7 @@
     BsR: "FanGraphs' baserunning runs above average: steals, caught stealing and taking extra bases",
     "FIP": "Fielding-independent ERA: strikeouts, walks, hit batters and home runs (lower is better); a past season on this season's scale, so years compare", "Strike%": "Strikes per pitch: called, swinging, foul or in play", "Whiff%": "Misses per swing",
     "ERA": "Earned runs per nine innings (lower is better); a past season on this season's scale, so years compare. Not park adjusted", "SIERA": "Skill-interactive ERA: strikeouts, walks and ground balls (lower is better); a past season on this season's scale, so years compare",
-    "nERA": "Luck-neutral ERA: what his strikeouts, walks, strikes and batted balls (how many of each kind, how hard they were hit) are worth (lower is better); a past season on this season's scale, so years compare", SIERA: "Skill-interactive ERA", "PU%": "Popups per batted ball",
+    "nERA": "Luck-neutral ERA: what his strikeouts, walks, ground balls and popups are worth, with no account of how hard he was hit (lower is better); a past season on this season's scale, so years compare", SIERA: "Skill-interactive ERA", "PU%": "Popups per batted ball",
     "xBB%": "The walk rate his Strike%, first-pitch and three-ball strike rates imply", "K-BB%": "Strikeouts less walks, per batter faced" };
   // a pitcher's table (Sean, 9 Oct 2026: "ERA, FIP, nERA, and SIERA then a line break / Then G, GS, IP, line break / Then k%, bb%, popup%, gb% then a
   // line break / Then whiff% and xBB% and then a line break and the position one at the end"); nERA / SIERA / PU% / xBB% come from career-bb.js's pp
