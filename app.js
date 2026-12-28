@@ -790,7 +790,7 @@
     lbDs: prefs.lbDs || null,                      // Leaderboard: the season / level shown (null = the current season)
     lbTo: prefs.lbTo || null,                      // Leaderboard: the last year of a span (null = one season)
     lbEach: !!prefs.lbEach,                        // span: every player-season on its own line (else one combined line per player)
-    pre: Object.assign({ year: "auto", age: false }, prefs.pre || {}),
+    pre: Object.assign({ year: true, age: false }, prefs.pre || {}),
     teamF: prefs.teamF || null,                    // {kind: "lg" | "div" | "team", v} — only that league, division or team                        // filters tucked away behind a slim bar (it stays pinned, so they can come back from anywhere)   // Year / Age columns right after the name ("auto": Year when the list spans seasons)
     lbSplit: { hand: "all", venue: "all" },       // Leaderboard: vs L / R and home / away (session only, like the card's)
     lb: Object.assign({ H: LB_SLIM.H.slice(), P: LB_SLIM.P.slice() }, prefs.lb || {}),   // Leaderboard columns
@@ -1599,8 +1599,8 @@
     return out.filter((m) => !lbGone(pit, m.key)); };
   // Year and Age: plain columns that always sit right after the name (no percentile)
   const PRE_COLS = { year: { key: "year", label: "Year" }, age: { key: "age", label: "Age" } };
-  // the Year column is no longer automatic in a span: the year is on the name line (30 Sep 2026)
-  const preCols = () => { const pre = state.pre || {}; const out = []; if (pre.year === true) out.push(PRE_COLS.year); if (pre.age) out.push(PRE_COLS.age); return out; };
+  // the Year column is on unless unticked (Sean, 28 Dec 2026); "auto" is what every device saved before that
+  const preCols = () => { const pre = state.pre || {}; const out = []; if (pre.year !== false) out.push(PRE_COLS.year); if (pre.age) out.push(PRE_COLS.age); return out; };
   const seasonOf = (p) => p.season ?? (p.seasons ? p.seasons[p.seasons.length - 1] : DS.season);
   const preValue = (k, p) => (k === "age" ? (p.age ?? "–") : p.season != null ? String(p.season) : p.seasons ? yearSpan(p.seasons) : String(DS.season));
   // no directional xwOBA at this level (the minors): wOBA carries the hitters' headline, and its own column would repeat it
@@ -2732,7 +2732,7 @@
     main.style.setProperty("--rankw", mobile ? "22px" : "44px");
     main.style.setProperty("--pre1", preOn("year") ? "var(--prew, 64px)" : "0px"); main.style.setProperty("--pre2", preOn("age") ? "var(--prew, 64px)" : "0px");
     const who = el("div", "who"); who.append(el("div", "name", `Qualified avg (${ref.length})`));
-    main.append(el("div", "rank"), who, el("div", "brtm ge"), el("div", "pct pre off"), el("div", "pct pre off"));
+    main.append(el("div", "rank"), who, el("div", "pct pre off"), el("div", "pct pre off"), el("div", "brtm ge"));
     const pt = mean((q) => (q.type === "P" ? V(q).ip : V(q).pa));
     main.append(el("div", "brpt ge", pt == null ? "" : P ? fmtIP(pt) : String(Math.round(pt))));
     const hv = P ? avg((q) => V(q).m.nera) : avg((q) => { const st = stats.get(q.type + q.id) || pl.stats.get(q.type + q.id); return st ? st.score : null; });
@@ -2763,7 +2763,6 @@
     // no "Rank" over the numbers (minimal pass 5): they say what they are
     h.append(el("div", "h", (brOn() ? "Rk" : "")), el("div", "h left", ref === g ? "Player" : `Player · ranked vs ${POOL_NAME[ref]}`));
     const BR = brOn(), ends = BR ? brEnds(ms, g) : null;
-    if (BR) h.append(el("div", "h brtm ge", "Tm"));
     // B-Ref's title over the table (Sean, 9 Oct 2026, from the canvas's phone board: "make it so it looks like the first image"):
     // "Standard batting" / "Advanced pitching" … and what it's sorted by, over a red rule, outside the rows' scroller
     { let tt = $("lbtitle"); const bs = $("bscroll");
@@ -2786,6 +2785,7 @@
     const pre = preCols(), preOn = (k) => pre.some((c) => c.key === k);
     for (const k of ["year", "age"]) h.style.setProperty("--pre" + (k === "year" ? 1 : 2), preOn(k) ? "var(--prew, 64px)" : "0px");
     for (const c of [PRE_COLS.year, PRE_COLS.age]) { const on = preOn(c.key); const hb = on ? head(c.key, c.label, c.key === "year" ? "Season" : "Age that season") : el("div", "h"); hb.classList.add("pre"); if (!on) hb.classList.add("off"); h.append(hb); }
+    if (BR) h.append(el("div", "h brtm ge", "Tm"));
     if (BR) h.append(el("div", "h brpt ge", isPitcherGroup(g) ? "IP" : "PA"));
     { const woH = !isPitcherGroup(g) && wobaHead();
       const sh = head("score", isPitcherGroup(g) ? "nERA" : woH ? "wOBA" : HEAD.label, woH ? "wOBA — no directional xwOBA at this level" : isPitcherGroup(g) ? `Lowest first. ${GLOSS.nera}` : DATA.meta.scoreNote.H); /* "Rating" (Sean, 3 Oct 2026: "Score" said nothing) */ if (hasBreak(g, "score")) sh.classList.add("brk"); if (BR && ends.has("score")) sh.classList.add("ge"); if (BR) sh.classList.add("brsc"); h.append(sh); }
@@ -2806,14 +2806,39 @@
       if (onePage() && ms.length) {
         if (band.parentNode !== h.parentNode || band.nextSibling !== h) h.before(band);
         band.style.cssText = h.style.cssText; band.innerHTML = "";
-        band.append(el("div"), el("div", BR ? "brfz" : null)); if (BR) band.append(el("div", "ge"));
-        band.append(el("div", "pre"), el("div", "pre")); if (BR) band.append(el("div", "ge"));
+        band.append(el("div"), el("div", BR ? "brfz" : null));
+        band.append(el("div", "pre"), el("div", "pre")); if (BR) band.append(el("div", "ge")); if (BR) band.append(el("div", "ge"));
         const cat = (k) => (RESULT_KEYS.has(k) ? "Result" : "Process"), runs = [];
         for (const k of ["score", ...ms.map((m) => m.key)]) { const c = cat(k); if (runs.length && runs[runs.length - 1][0] === c && !(BR && ends.has(runs[runs.length - 1][2]))) { runs[runs.length - 1][1]++; runs[runs.length - 1][2] = k; } else runs.push([c, 1, k]); }
         for (const [c, n] of runs) { const d = el("div", "band " + c.toLowerCase() + (BR ? " ge" : ""), c); d.style.gridColumn = `span ${n}`; band.append(d); }
         if (BR) band.append(el("div"));
       } else band.remove(); }
   }
+  // Frozen columns (Sean, 28 Dec 2026: "select which columns get freeze paned"): Table format picks them, Rk and Player until
+  // then. Every cell is pinned inline, past the stylesheet's own sticky rank and name, at the widths of the frozen columns before it.
+  const FRZ_DEF = ["rank", "who"];
+  const frozenKeys = () => (state.tbl && state.tbl.freeze) || FRZ_DEF;
+  const frzCells = (row, keys) => { const q = (c) => row.querySelector(":scope > " + c), pre = row.querySelectorAll(":scope > .pre"), stats = row.querySelectorAll(":scope > .pcts > *, :scope > [data-key]");
+    return new Map([["rank", row.firstElementChild], ["who", row.children[1]], ["year", pre[0]], ["age", pre[1]], ["tm", q(".brtm")], ["pt", q(".brpt")], ["score", q(".score") || q(".brsc")], ...keys.map((k, i) => [k, stats[i]]), ["pos", q(".brpos")]].filter(([, c]) => c)); };
+  function applyFreeze() {
+    const h = $("colhead"), bs = $("bscroll"); if (!h || !bs || !brOn() || !h.children.length) return;
+    const keys = [...h.querySelectorAll(":scope > [data-key]")].map((x) => x.dataset.key), head = frzCells(h, keys), on = new Set(frozenKeys());
+    const seen = [...head].map(([k, c], i) => ({ k, i, o: +getComputedStyle(c).order || 0, w: c.classList.contains("off") ? 0 : c.getBoundingClientRect().width })).sort((a, b) => a.o - b.o || a.i - b.i);
+    const left = new Map(); let x = 0; const max = bs.clientWidth - 90;   // some of the table is always left to scroll
+    for (const c of seen) if (on.has(c.k) && c.w && (!max || x + c.w <= Math.max(max, 0))) { left.set(c.k, x); x += c.w; }
+    const PROPS = ["position", "left", "z-index", "background-color"];
+    const pin = (row, z, bg) => { for (const [k, c] of frzCells(row, keys)) {
+      if (c.dataset.frz) { for (const p of PROPS) c.style.removeProperty(p); delete c.dataset.frz; }
+      if (c.classList.contains("off")) continue;
+      if (!left.has(k)) { if (k === "rank" || k === "who") { c.style.setProperty("position", "static", "important"); c.dataset.frz = "1"; } continue; }
+      c.style.setProperty("position", "sticky", "important"); c.style.setProperty("left", left.get(k) + "px", "important"); c.style.setProperty("z-index", z, "important"); c.dataset.frz = "1";
+      if (bg && !c.classList.contains("hot") && /rgba\(.*, 0\)|transparent/.test(getComputedStyle(c).backgroundColor)) c.style.setProperty("background-color", bg, "important");
+    } };
+    const solid = (n) => { for (; n; n = n.parentElement) { const b = getComputedStyle(n).backgroundColor; if (!/rgba\(.*, 0\)|transparent/.test(b)) return b; } return "var(--surface)"; };
+    pin(h, 5, solid(head.get("who")));
+    for (const row of $("rows").querySelectorAll(".row:not(.brgap) > .row-main")) { const w = row.children[1]; if (w) pin(row, 2, solid(w)); }
+  }
+  window.addEventListener("resize", () => requestAnimationFrame(applyFreeze));
   // what a column measures: an outcome (Result) or the process behind it; anything unlisted reads as Process
   const RESULT_KEYS = new Set(["score", "nera", "xnera", "era", "fip", "siera", "mera", "uera", "k", "bb", "kbb", "xk", "xkf", "xbbf", "xkbb", "xkbbs", "xks", "uk", "ubb", "nk", "nbb", "pera",
                                "woba", "xwd", "xws", "xwdiff", "xwcon", "avg", "ba", "obp", "slg", "ops", "hr", "babip", "xbabip", "bluck", "brel", "dxba", "dxslg", "xba", "xslg", "sb", "sba", "sbp", "fpts", "fpg", "fppa", "fpab", "fpwk", "fpip", "fpgs", "xfpts", "xfpg", "xfppa", "xfpab", "xfpwk", "xfpip", "xfpgs", "xpts", "npts", "upts", ...VS_G.flatMap(([g]) => [g + "woba", g + "xw"])]);   // wOBA / xwOBA by pitch group are results, Whiff% process (28 Oct 2026)
@@ -2929,7 +2954,7 @@
       if (seasonSample(p) < effMin(g) * shortYear(p) && !hasExtra(p, state.pos)) { flag.classList.add("low"); flag.title = `Under the Min ${sampleLabel(g)} — listed after everyone who qualifies; his percentiles are where he'd land among them`; }
       meta.append(flag);
       // the season on the name line (Sean, 30 Sep 2026): each player-season's own year in a span, the span or season otherwise
-      if (lbMulti()) meta.append(el("span", "yr", preValue("year", p)));   // spans only (minimal pass 4); a combined player: the seasons he played in it
+      if (lbMulti() && !preOn("year")) meta.append(el("span", "yr", preValue("year", p)));   // spans only (minimal pass 4); a combined player: the seasons he played in it
       if (hasExtra(p, state.pos)) {
         const tag = el("span", "added", `added ${state.pos}`);
         const x = el("button", "unadd", "×"); x.type = "button"; x.title = `Remove ${state.pos} from ${p.name}'s eligibility`;
@@ -2938,8 +2963,8 @@
         tag.append(x); meta.append(tag);
       }
       who.append(meta); main.append(who);
-      if (BR) main.append(el("div", "brtm ge", p.team || ""));
       for (const c of [PRE_COLS.year, PRE_COLS.age]) { const on = preOn(c.key); const b = el("div", "pct pre", on ? preValue(c.key, p) : ""); if (!on) b.classList.add("off"); else { if (state.sort === c.key) b.classList.add("sorted"); b.prepend(el("span", "lbl", c.label)); } main.append(b); }
+      if (BR) main.append(el("div", "brtm ge", p.team || ""));
       if (BR) main.append(el("div", "brpt ge", p.type === "P" ? fmtIP(V(p).ip) : String(V(p).pa)));
       const nv = p.type === "P" ? V(p).m.nera : null, sc = el("div", "score", p.type === "H" ? (p.parts ? fwRow(p, wobaHead() ? "woba" : HEAD.key, st.score) : fw(st.score)) : nv == null ? "–" : nv.toFixed(2));
       // a pitcher's headline is his nERA itself (Sean, 6 Oct 2026: "show their actual nERA not their percentile"); the sort is still the
@@ -2976,6 +3001,7 @@
     if (BR && onePage() && list.length && pg.end >= (list.length)) frag.append(...brTotRows(g, ms, stats, ends, preOn));   // the foot of the Leaderboard's last page (not a ranked list's)
     ol.append(frag);
     fitNameCol();
+    applyFreeze();
     // a phone draws only the rows near the screen and reserves the rest at a placeholder height (content-visibility, styles.css): that height
     // is the drawn row's own, measured here — the guessed 23px put a scroll put back after a player's popup rows away from where it was on
     // the Classic tables' 30px rows (Sean, 19 Oct 2026: closing his page "brings me to the spot ... where I am in the second screenshot")
@@ -3023,6 +3049,7 @@
     statColsMemo.clear(); measureFont = null; const h = $("colhead"), was = h.style.getPropertyValue("--statcols"); if (!was) return;
     setStatCols(h, colsFor(groupFor(state.pos))); const now = h.style.getPropertyValue("--statcols");
     if (now !== was) for (const r of document.querySelectorAll("#rows .row-main.grid")) r.style.setProperty("--statcols", now);
+    applyFreeze();
   });
   function fitNameCol() {
     const board = $("board"), first = $("rows").querySelector(".row .who");
@@ -3651,8 +3678,7 @@
     const grid = el("div", "colgrid");
     { // Year and Age always sit right after the name
       const sec = el("div", "colgroup"); sec.append(el("h4", null, "Player"));
-      const multi = state.mode === "leaderboard" && isMulti(lbKey());
-      for (const [k, label, hint] of [["year", "Year", multi ? "" : " (on by itself when the list spans seasons)"], ["age", "Age", ""]]) {
+      for (const [k, label, hint] of [["year", "Year", ""], ["age", "Age", ""]]) {
         const l = el("label", "toggle"); const c = el("input"); c.type = "checkbox"; c.checked = preCols().some((x) => x.key === k);
         c.addEventListener("change", () => { state.pre[k] = c.checked; ensureSortValid(); renderSortSelect(); renderColhead(); renderRows(); });
         l.append(c, " ", label + hint); sec.append(l);
@@ -10090,6 +10116,15 @@
       addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
     };
     drawOrder(); sec2.append(list); w.insertBefore(sec2, sec);       // the order first: it's what this tab is mostly for
+    if (brOn()) {   // which columns stay put while the table scrolls sideways
+      const sec3 = el("div", "psec"); sec3.append(el("h4", null, "Frozen columns"), el("p", "note", "Ticked columns stay on screen while you scroll sideways."));
+      const grid = el("div", "colgrid"), box = el("div", "colgroup"), P = isPitcherGroup(g);
+      const names = [["rank", "Rk"], ["who", "Player"], ...preCols().map((c) => [c.key, c.label]), ["tm", "Tm"], ["pt", P ? "IP" : "PA"], ["score", P ? "nERA" : wobaHead() ? "wOBA" : HEAD.label], ...colsFor(g).map((m) => [m.key, colLab(m)]), ["pos", "Pos"]];
+      for (const [k, label] of names) { const l = el("label", "toggle"), c = el("input"); c.type = "checkbox"; c.checked = frozenKeys().includes(k);
+        c.addEventListener("change", () => { const cur = frozenKeys().filter((x) => x !== k); if (c.checked) cur.push(k); T.freeze = cur; savePrefs(); applyFreeze(); });
+        l.append(c, " ", label); box.append(l); }
+      grid.append(box); sec3.append(grid); w.insertBefore(sec3, sec);
+    }
     const row = el("div", "row"); const done = el("button", "btn", "Done"); done.type = "button"; done.addEventListener("click", () => closePanel(false));
     const reset = el("button", "btn btn-quiet", "Reset to defaults"); reset.type = "button"; reset.addEventListener("click", () => { state.tbl = { heat: false, band: true, sortHl: true, density: "comfortable", numbers: "auto" }; apply(); });
     row.append(done, reset); popFoot(body, w, row);
