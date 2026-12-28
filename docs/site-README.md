@@ -1076,35 +1076,28 @@ league's pieces to his xISO one step at a time (strikeouts and walks, fly balls 
 bases), then the park, the luck and his ISO; under it, his ISO and xISO by season. It follows the card's dates and splits. xSLG is still on the
 Leaderboard and the card's Results bars.
 
-### nERA (25 Dec 2026)
+### nERA (28 Dec 2026)
 
-The ERA a pitcher's own work is worth, with luck, defense and the order of the hits left out. It starts at the league's ERA and moves with how far he
-sits from the season's league on twelve things: strikeouts, walks and hit batters per batter faced (intentional walks out; a strikeout the batter
-reached on is a strikeout); ground balls, fly balls, line drives and popups per ball in play; the average exit velocity of his flies, liners and
-grounders; strikes per pitch; and contact on swings in the zone. No runs, hits, home runs or outs on balls in play go in.
+The ERA a pitcher's strikeouts, walks, ground balls and popups are worth. His wOBA is rebuilt from those: a walk at its wOBA value, every ground ball and
+popup at the league's wOBA for that type, and the rest of his balls in play as fly balls and line drives at the league's mix, each at its own league wOBA.
+Everyone hits batters at the league's rate and intentional walks are out. That less the league's, turned into runs, moves the league's ERA. No exit velocity,
+strike rates, runs or hits go in.
 
-- Each one is pulled toward the average of the league's starters or relievers by how little of it he has shown (120 batters of average for his
-  strikeouts, 45 to 100 balls in play for his batted-ball mix, 40 to 70 balls for his exit velocities, 60 pitches, 40 swings), so a week's nERA is a
-  sensible number. A part of a season (a month, one hand, a park) is pulled toward his own whole season instead, so the parts average out to it. One
-  outing in Game Logs is read as it was, with nothing pulled; when that leaves the total away from what the outings themselves come
-  to, a line under the table says why.
+- Nothing is pulled toward average: a date range, one hand or a single outing is read as it happened, so a few batters can read very high or low.
 - Several seasons added up show his seasons' nERAs averaged by batters faced, the same as his Career row.
 - The gaps are added up in runs, stretched to ERA's own spread and bent under the league, so nobody goes below zero.
-- The formula is in two places, `neutral_era` in `tools/build_data.py` and `NE` in `app.js`; the page check compares them for every pitcher. The
-  season's league rates ship as `consts.ne`, his counts as `ctx.ne`.
-- The minors have their own stretch and leave out contact in the zone; exit velocity counts where it's tracked.
-- The nERA tab walks from the league's ERA to his, one piece at a time, then the luck to his ERA. Beside it, what hitters have done on each kind of
-  ball he allowed against the league.
+- The formula is in two places, `neutral_era` in `tools/build_data.py` and `NE` in `app.js`; the page check compares them for every pitcher.
+- The nERA tab walks from the league's ERA to his, one piece at a time, then the luck to his ERA.
 
-### xnERA, xK% and xBB% (25 Dec 2026)
+### xnERA, xK% and xBB% (28 Dec 2026)
 
-The same number from his stuff and his strike-throwing alone: none of his strikeouts, walks, whiffs, hits or runs are in it.
+nERA's formula on what should have happened: none of his strikeouts, walks, whiffs, hits or runs are in it.
 
 - **xK%** (the Stuff side's): the league's K% moved by the whiffs, fouls, ground balls and popups the pitch models expect of his pitches.
 - **xBB%** (both sides'): the league's BB% moved by his Strike%, 1st-pitch Strike% and 3-ball Strike%, each weighted by what carries over to the next
   season.
-- **xnERA**: those two, his expected ground balls and popups, and the wOBA his pitches should allow on contact, each against the league's, on nERA's
-  scale. The xnERA tab shows every step and ends there. nERA under it means his results have beaten his stuff.
+- **xnERA**: those two and his expected ground balls and popups, through nERA's arithmetic. The xnERA tab shows every step and ends there. nERA under it means
+  his results have beaten his stuff.
 
 ### The season table's switch on a phone, and a pitcher's Raw / Stuff (25 Oct 2026)
 

@@ -497,7 +497,7 @@ def build_season(year: int, level: str = "aaa"):
     if tracked < 0.05:                                      # nothing tracked: an "xwOBA" would just be K/BB outcomes
         for h in hitters:
             h["m"]["xwoba"] = None
-    consts = bd.league_constants(pit[pit.BF >= floor], people, bd.prior_roles(level, year))
+    consts = bd.league_constants(pit[pit.BF >= floor], people)
     pitchers = bd.build_pitchers(pit, people, rows_p, consts)
     for q in pitchers:
         for r in rows_p.get(q["id"], []):

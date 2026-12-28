@@ -514,7 +514,7 @@ rebuild to pick it up.
 machinery, but K% and BB% held at the pool's, so it is the mix and nothing else. ~4.15 is average, lower is
 better.
 
-**Luck-neutral ERA / nERA** (`neutral_era` in `build_data.py`, `NE` / `neraOf` in `app.js`; since 25 Dec 2026): the league's ERA moved by how far he sits from
+**(Superseded 28 Dec 2026, last entry of §8.)** **Luck-neutral ERA / nERA** (`neutral_era` in `build_data.py`, `NE` / `neraOf` in `app.js`; since 25 Dec 2026): the league's ERA moved by how far he sits from
 the season's league on twelve things. Per batter faced, intentional walks out: K% (−.0918 runs a point), BB% (+.05), HBP% (+.05). Per typed ball in play: GB%
 (−.0068, and −.0239 more over the league's rate), FB% (+.0157), LD% (+.0054), PU% (−.03). Average exit velocity on flies (+.0738 a mph), liners (+.0535) and
 grounders (+.0227). Strike% (−.0291; `ne.ib` pitches out for each intentional walk) and zone contact (+.0242). Each gap is pulled toward the average of the league's starters
@@ -1209,6 +1209,16 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **The league-scoring refit of nERA and xnERA is reversed (Sean, 27 Dec 2026: "Let's reverse what we did to nERA ... And xnERA")**: both are back to the 25 December formulas in section 4 (weights,
   no `NE.c` constant, `XN` as before), every stored number with them. The refit's entry above is history; don't redo it unasked.
+
+* **nERA and xnERA are league wOBA by batted-ball type (Sean, 28 Dec 2026: "remove the sample size adjustment and also remove all 3 of those ... gbs popups and ... set flyballs and liners
+  to like the league average rate between the two ... do that for xnERA too", then "assume on each batted ball type the league average wOBA for that batted ball type")**: xw =
+  uBB%·wbb + lgHBP%·whbp + BIP·(GB%·bbw.gb + PU%·bbw.pu + the rest·bbw.air), BIP = 1 − K% − uBB% − lgHBP% (intentional walks out of PA). d = (xw − the league's, built the same way)
+  / wobaScale · pa9; ERA = lg + x·d over the league, lg·e^(x·d / lg) under; x = 1.15 MLB, 1.4 Triple-A, 1.2 below. **No fitted weights**, exit velocity, strike rates, zone contact,
+  role averages or sample pull. xnERA is the same on xK%, xBB%, xGB%, xPU% (the expected rates' gaps laid on the league's), no expected damage or constant. `neRuns` / `neraOf` in
+  `app.js` and `neutral_era` in `tools/build_data.py`: change both. **Section 4's nERA / xnERA paragraphs and the 25 December entry's formulas are history.**
+  - **What it costs** (told him): against next season's ERA, nERA .389 → .359 (100+ BF; 300+ .458 → .433), level with or just under SIERA (.360 / .441); xnERA .376 → .361. Against the same
+    season's ERA nERA is a little better (.620 → .635). A handful of batters can read very high or low.
+  - Every stored season restated (`restate_nera.py`), then career, similar, xngap, lg, home and topxw.
 
 ## 9. Things only Sean can do
 

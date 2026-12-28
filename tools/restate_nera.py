@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The stored seasons' nERA worked out again from the counts each file holds (ctx.ne, HBP, bbl), by build_data.py's own functions. Nothing rebuilds a finished
-season, so this is what to run after a weight changes in NERA_W (and in NE in app.js with it): consts.ne and every pitcher's nera are rewritten, the rest of the
+season, so this is what to run after a weight changes in neutral_era (and in neRuns in app.js with it): consts.ne and every pitcher's nera are rewritten, the rest of the
 file stays byte for byte. A file as it was built changes nothing, which is also the check.
 
     python3 tools/restate_nera.py --check          # says what would change, writes nothing
@@ -17,7 +17,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_data as bd  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-bd.HERE = ROOT                                         # the daily run copies build_data.py there: prior_roles() looks for last season's file beside it
 
 
 def row(p: dict) -> SimpleNamespace:
@@ -37,9 +36,7 @@ def restate(f: Path, write: bool) -> int:
     bd.nera_level("mlb" if f.name == "data.js" else f.name.split("-")[0])
     bd.CONST_MIN_BF = min(20, H.get("refMinPA") or H.get("refPA") or 20)      # the build's own bar: a young season's is under 20 batters
     P = [(p, row(p)) for p in d["players"] if p["type"] == "P" and "ne" in p["ctx"]]
-    lv, y = ("mlb", H["season"]) if f.name == "data.js" else f.name[:-3].split("-")[:2]
-    prior = None if f.name.count("-") > 1 else bd.prior_roles(lv, y)          # spring's and October's files stand on their own numbers, as they're built
-    c["ne"] = bd.nera_league(bd.pd.DataFrame([vars(r) for _, r in P if r.BF >= bd.CONST_MIN_BF]), prior); moved = []
+    c["ne"] = bd.nera_league(bd.pd.DataFrame([vars(r) for _, r in P if r.BF >= bd.CONST_MIN_BF])); moved = []
     for p, r in P:
         v = bd.neutral_era(r, c)
         if v != p["m"].get("nera"):

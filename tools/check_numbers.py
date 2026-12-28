@@ -87,7 +87,7 @@ def nera_league(new, old, games, nights):
     bad = []; m, C = new["meta"], new["meta"].get("consts") or {}; m0 = old["meta"] if old else {}; C0 = m0.get("consts") or {}
     L, L0 = ((c.get("ne") or {}).get("l") or {} for c in (C, C0))
     early = games < 200 or m0["season"] != m["season"] if old else True
-    for k, was in L0.items():
+    for k, was in ((k, L0.get(k)) for k in ("k", "bb", "gb", "pu", "hbp")):
         lo = (0.25 if early else 0.6) if k in ("hbp", "pu") else 0.6 if early else 0.85
         if was and not lo <= (L.get(k) or 0) / was <= 1 / lo:
             bad.append(f"nERA's league {k} went from {was} to {L.get(k)}")
@@ -162,7 +162,7 @@ def check(new, old, days=None):
                 if k == "nera":                             # less each build's league ERA (middle())
                     x, y = [[v - ((d.get("consts") or {}).get("lgERA") or 0) for v in z] for z, d in ((x, om), (y, m))]
                     a10, b10 = st.quantiles(x, n=10), st.quantiles(y, n=10); wide = (b10[8] - b10[0]) / max(a10[8] - a10[0], 1e-9)
-                    if not 0.5 < wide < 2:
+                    if not (0.5 if games >= 200 else 0.3) < wide < (2 if games >= 200 else 3.3):
                         bad.append(f"nera's spread is {wide:.2f} times what it was")
                 qs = st.quantiles(x, n=10); sd = max((qs[8] - qs[0]) / 2.56, 0.5 * st.pstdev(x), 1e-9)
                 was_mid, now_mid = middle(x), middle(y); jump = abs(now_mid - was_mid) / sd
