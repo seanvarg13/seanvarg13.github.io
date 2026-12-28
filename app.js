@@ -2665,7 +2665,7 @@
     return box;
   }
   function renderDates() {
-    for (const [id, k] of [["dfrom", "from"], ["dto", "to"]]) { const i = $(id); i.min = seasonFirst(); i.max = seasonLast(); if (document.activeElement !== i) i.value = state.win[k] || ""; }
+    for (const [id, k] of [["dfrom", "from"], ["dto", "to"]]) { const i = $(id); i.min = seasonFirst(); i.max = seasonLast(); if (document.activeElement !== i) i.value = state.win[k] || (k === "from" ? seasonFirst() : seasonLast()); }   /* a blank side reads as the season's own end */
     const dd = $("ddays"); if (document.activeElement !== dd) dd.value = state.win.days || "";
     const li = $("dlast"); if (document.activeElement !== li) li.value = state.win.last || ""; li.step = lastUnit() === "IP" ? 5 : 25;
     $("dlastunit").textContent = lastUnit(); $("dfrom").disabled = !!lastN(state.win); $("dfrom").title = lastN(state.win) ? "Clear Last to use a start date" : "Blank = season start";
@@ -3545,23 +3545,13 @@
       else { const from = earlier[Math.min(1, earlier.length - 1)]; state.lbTo = year(cur); state.lbDs = keyAt(from) === CUR.key ? null : keyAt(from); }
       state.win = { from: "", to: "", last: "" }; state.page = 1; savePrefs(); render();
     };
-    { const seg = el("div", "seg spanseg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Seasons");
-      for (const [v, l] of [[false, "One season"], [true, "Multiple seasons"]]) {
-        const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String(spanOn === v));
-        b.disabled = v && !later.length && !earlier.length; b.addEventListener("click", () => setSpan(v)); seg.append(b);
-      }
-      box.append(seg); }
-    box.append(el("span", "splbl", spanOn ? "From" : "Season"));
-    box.append(pillSelect(String(year(cur)), years.map((y) => [String(y), String(y)]), String(year(cur)), (y) => { const opts = inYear(Number(y)); pick((opts.find((k) => levelOf(k) === levelOf(cur) && !keyKind(k)) || opts.find((k) => levelOf(k) === levelOf(cur)) || opts[0])); }, "Season"));
-    if (spanOn) {
-      box.append(el("span", "splbl", "to"));
-      const toPill = pillSelect(String(state.lbTo), later.map((y) => [String(y), String(y)]), String(state.lbTo), (y) => { state.lbTo = Number(y); state.win = { from: "", to: "", last: "" }; state.page = 1; savePrefs(); render(); }, "Through");
-      toPill.classList.add("topill"); if (later.length === 1) toPill.classList.add("solo"); box.append(toPill);
-    }
+    /* his layout (28 Dec 2026, from FanGraphs' date bar): Level, then Single / Multiple seasons, which brings up that choice's drop-downs, and
+       Split seasons / Leave out 2020 on a row of their own */
+    const f = (label, ...nodes) => { const x = el("span", "dlf"); if (label) x.append(el("span", "splbl", label)); x.append(...nodes); return x; };
     const lv = inYear(year(cur)).filter((k) => !keyKind(k) || k === cur);          // one entry per level; the game type is its own control
     const lvPill = pillSelect((LEVEL_NAMES[levelOf(cur)] || levelOf(cur)) + kindTag(cur), lv.map((k) => [k, (LEVEL_NAMES[levelOf(k)] || levelOf(k)) + kindTag(k)]), cur, pick, "Level");
     lvPill.classList.add("lvl"); if (lv.length === 1) lvPill.classList.add("solo");
-    box.append(lvPill);
+    box.append(f("Level", lvPill));
     // regular season / spring training / postseason for this year and level, where built
     const kinds = keys.filter((k) => keyBase(k) === keyBase(cur));
     if (kinds.length > 1) {
@@ -3573,13 +3563,25 @@
       }
       box.append(seg);
     }
-    if (spanOn) {
-      const seg = el("div", "seg kindseg eachseg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Span");
-      for (const [v, l, t] of [[false, "Combined", "One line per player: every season in the span added together"], [true, "Each season", "Every player-season on its own line"]]) {
-        const b = el("button", "segbtn small", l); b.type = "button"; b.title = t; b.setAttribute("aria-pressed", String(state.lbEach === v));
-        b.addEventListener("click", () => { if (state.lbEach !== v) { state.lbEach = v; state.page = 1; savePrefs(); render(); } }); seg.append(b);
+    { const seg = el("div", "seg spanseg"); seg.setAttribute("role", "group"); seg.setAttribute("aria-label", "Seasons");
+      for (const [v, l] of [[false, "Single season"], [true, "Multiple seasons"]]) {
+        const b = el("button", "segbtn small", l); b.type = "button"; b.setAttribute("aria-pressed", String(spanOn === v));
+        b.disabled = v && !later.length && !earlier.length; b.addEventListener("click", () => setSpan(v)); seg.append(b);
       }
-      box.append(seg);
+      box.append(seg); }
+    const yearPill = pillSelect(String(year(cur)), years.map((y) => [String(y), String(y)]), String(year(cur)), (y) => { const opts = inYear(Number(y)); pick((opts.find((k) => levelOf(k) === levelOf(cur) && !keyKind(k)) || opts.find((k) => levelOf(k) === levelOf(cur)) || opts[0])); }, "Season");
+    if (!spanOn) box.append(f("Season", yearPill));
+    else {
+      const toPill = pillSelect(String(state.lbTo), later.map((y) => [String(y), String(y)]), String(state.lbTo), (y) => { state.lbTo = Number(y); state.win = { from: "", to: "", last: "" }; state.page = 1; savePrefs(); render(); }, "Through");
+      toPill.classList.add("topill"); if (later.length === 1) toPill.classList.add("solo");
+      box.append(f("From", yearPill, el("span", "splbl", "to"), toPill));
+      const row = el("div", "dlchecks");
+      for (const [name, on, set, cls] of [["Split seasons", state.lbEach, (v) => (state.lbEach = v), "split"], ["Leave out 2020", state.no2020, (v) => (state.no2020 = v), "no2020"]]) {
+        const x = el("label", cls), c = el("input"); c.type = "checkbox"; c.checked = on;
+        c.addEventListener("change", () => { set(c.checked); state.page = 1; savePrefs(); render(); });
+        x.append(c, el("span", null, name)); row.append(x);
+      }
+      box.append(row);
     }
   }
   // the Leaderboard's column picker: every card metric, grouped as on the card
@@ -3657,6 +3659,7 @@
     const pop = $("pop"), body = $("pop-body");
     pop.hidden = false; body.innerHTML = "";
     pop.classList.toggle("grppop", GRP.has(state.panel));
+    pop.classList.toggle("datesp", state.panel === "dates" && onePage());
     if (GRP.has(state.panel)) { state.panelTab = state.panel; pop.classList.toggle("notabs", onePage());   /* the Leaderboard's tabs are the buttons outside now (25 Oct 2026) */
       if (!onePage()) body.append(grpTabs());
       if (onePage() && state.panel === "stats") { body.append(lbSetButtons()); if (!isPitcherGroup(groupFor(state.pos))) body.append(xwParkSwitch()); } }   // the column sets as buttons at the top of the Stats tab, both layouts (Sean, 11 Oct 2026: "select advanced and it selects all of the advanced stats")   // a phone's Standard ▾ pill rides at the top of the Stats tab (6 Oct 2026); the Filters tab already has the Season row   // one Filters button again (6 Oct 2026), so the tabs ride in the dropdown
@@ -9047,7 +9050,7 @@
   // ISO after HR/FB, in its group with BABIP (Sean, 24 Dec 2026: "put iso in the group with babip and hr to fb and put it after hr to fb"; it had been
   // behind OPS since 8 Oct); the 2027 projections and the Splits tab's Standard columns go in the same order
   const SB_H = ["wOBA", "xwOBA", "G", "PA", "HR", "R", "RBI", "BB%", "K%", "HR/FB", "ISO", "BABIP", "AVG", "OBP", "SLG", "OPS", "wRC+", "fWAR", "bWAR"];   // Sprint / SB moved to Baserunning (9 Oct 2026)
-  const SB_BRK = { H: new Set(["G", "BB%", "HR/FB", "AVG", "fWAR", "Pos"]), P: new Set(["nERA", "W-B", "K%", "PU%", "IP", "Pos"]) };   /* ERA alone, nERA and xnERA, then W-B and Z-O (Sean, 27 Dec 2026) */   // a heavier rule before each of these
+  const SB_BRK = { H: new Set(["G", "BB%", "HR/FB", "AVG", "fWAR", "Pos"]), P: new Set(["nERA", "W-B", "K%", "PU%"]) };   /* ERA alone, nERA and xnERA, then W-B and Z-O (Sean, 27 Dec 2026) */   // a heavier rule before each of these
   const SB_FG = ["fWAR", "bWAR", "wRC+", "Sprint", "HR/FB", "BsR"], SB_SAB = { "wRC+": 0, BsR: 1, fWAR: 4 };   // SB_FG: not in MLB's postseason lines
   const SB_HEAT = new Set(["xwOBA"]);   // filled in their percentile colour among that season's qualified hitters — wOBA plain (Sean, 9 Oct 2026: "only xwoba is heatmapped not woba"), Sprint plain too ("get rid of the heat map on sprint speed")
   const SB_TIP = { "W-B": "Whiff% less Ball% (100 − Strike%): whiffs and strikes in one number. Higher is better", "Whf+Str": "The average of his Whiff% percentile and his Strike% percentile among qualified pitchers that season (100 is best)", "xnERA": "Expected nERA: the ERA his pitches and his strike rates called for, with no results in it", "xwOBA": "His wOBA rebuilt from expected rates only — xK%, xBB%, xHR/FB, the nine-driver xBABIP and the model's extra bases — no luck or noise (the xwOBA tab on his card shows the build-up; a minors line keeps the batted-ball model's)", "BB%": "Walks per plate appearance", "K%": "Strikeouts per plate appearance", ISO: "Isolated power: SLG minus AVG",
@@ -9063,7 +9066,7 @@
     "xBB%": "The walk rate his Strike%, first-pitch and three-ball strike rates imply", "K-BB%": "Strikeouts less walks, per batter faced" };
   // a pitcher's table (Sean, 9 Oct 2026: "ERA, FIP, nERA, and SIERA then a line break / Then G, GS, IP, line break / Then k%, bb%, popup%, gb% then a
   // line break / Then whiff% and xBB% and then a line break and the position one at the end"); nERA / SIERA / PU% / xBB% come from career-bb.js's pp
-  const SB_P = ["ERA", "nERA", "xnERA", "W-B", "Z-O", "K%", "BB%", "K-BB%", "PU%", "GB%", "IP"];   /* G, GS, both WARs and Awards off a pitcher's table (Sean, 28 Dec 2026) */   //   // SIERA, FIP, ERA, the pitch-efficiency three, then Whiff%, Strike% and Whf+Str out (Sean, 27 Dec 2026)
+  const SB_P = ["IP", "ERA", "nERA", "xnERA", "W-B", "Z-O", "K%", "BB%", "K-BB%", "PU%", "GB%"];   /* IP leads, ERA beside it, no Pos (Sean, 28 Dec 2026); G, GS, both WARs and Awards off a pitcher's table (Sean, 28 Dec 2026) */   //   // SIERA, FIP, ERA, the pitch-efficiency three, then Whiff%, Strike% and Whf+Str out (Sean, 27 Dec 2026)
   const SB_BEST_LO = { H: new Set(["K%"]), P: new Set(["ERA", "FIP", "nERA", "xnERA", "SIERA", "WHIP", "BB%"]) };
   // a line's value for a column: the record's counts, the rates recomputed for a sum, our numbers from its adv
   // a hitter's wOBA: ours where the season is built (2015 on), FanGraphs' before it
@@ -9352,7 +9355,7 @@
   function gapWatch(t) {
     const fix = () => { let n = 0;
       for (const tr of t.rows) { if (tr.dataset.gp) { n = Math.max(n, +tr.dataset.gp); continue; } let k = 0;
-        for (const c of [...tr.cells]) if (c.classList.contains("ge") && !c.classList.contains("f3")) { const g = document.createElement(c.tagName); g.className = "gapc"; c.after(g); k++; }
+        for (const c of [...tr.cells]) if (c.classList.contains("gg") || (c.classList.contains("ge") && !c.classList.contains("f3"))) { const g = document.createElement(c.tagName); g.className = "gapc"; c.after(g); k++; }
         tr.dataset.gp = String(k); n = Math.max(n, k); }
       for (const tr of t.rows) if (tr.dataset.gp === "0" && tr.cells.length === 1 && !tr.dataset.gs) { tr.cells[0].colSpan += n; tr.dataset.gs = "1"; } };
     const toth = () => { const r = [...t.querySelectorAll("tr.tot")].pop(); if (r) t.style.setProperty("--toth", r.getBoundingClientRect().height + "px"); };
@@ -9428,7 +9431,7 @@
     if (!post) for (const l of mlb) ensureLg(l.season);   // each season's heat pools and league leaders (hist/lg/<season>.js), filled in as they land
     let cols = sx ? SBX_COLS[view] : post ? (H ? SB_H.filter((k) => !["wOBA", "xwOBA", ...SB_FG].includes(k)) : SB_P.filter((k) => !["nERA", "xnERA", "W-B", "PU%", "GB%", "fWAR", "bWAR"].includes(k))) : (H ? SB_H : SB_P), b = bio(p.id);   /* October has MLB's own lines only, so its results column is ERA */
     // the group rules: a column whose next column starts a group ends one (FanGraphs' heavier lines)
-    const allCols = [...cols, "Pos"], brk = new Set(sx ? SBX_BRK[view] : SB_BRK[p.type] || []); if (post && H) brk.add("ISO");   /* no HR/FB in October: ISO starts their group */
+    const allCols = H ? [...cols, "Pos"] : cols, brk = new Set(sx ? SBX_BRK[view] : SB_BRK[p.type] || []); if (post && H) brk.add("ISO"); if (post && !H) brk.add("Z-O");   /* no HR/FB in October: ISO starts their group */
     const gEnd = new Set(allCols.filter((k, i) => i + 1 < allCols.length && brk.has(allCols[i + 1])));
     const ageIn = (y) => {
       if (b && b.born) { const d = new Date(b.born + "T12:00:00Z"); if (!isNaN(d)) { let a = y - d.getUTCFullYear(); if (d.getUTCMonth() > 5 || (d.getUTCMonth() === 5 && d.getUTCDate() > 30)) a--; return a; } }
@@ -9444,9 +9447,9 @@
     // "when the table includes minor leagues could you make it do this when I scroll" — Year and Lg frozen, Aff sliding under them)
     const awd = post || !H ? null : awardsOf(p);   // Map(season → awards) once MLB's record is in; the column waits for it
     if (!post && H) ensureScript("hist/awards.js", () => !!window.DRAFT_VOTES);   // vote finishes; the column shows MLB's winners until it lands
-    for (const h of ["Season", "Age", ...(lev ? ["Lev", "Team"] : ["Team"]), ...cols, "Pos", ...(post || !H ? [] : ["Awards"])]) {
+    for (const h of ["Season", "Age", ...(lev ? ["Lev", "Team"] : ["Team"]), ...cols, ...(H ? ["Pos"] : []), ...(post || !H ? [] : ["Awards"])]) {
       const th = el("th", ["Season", "Team", "Lev", "Pos", "Awards"].includes(h) ? "l" : null, H && (h === "wOBA" || h === "xwOBA") ? h : h); if (h === "Awards") { th.classList.add("awd"); th.title = "Season awards from MLB's record, with MVP / Cy Young / Rookie of the Year vote finishes (MVP-8 = 8th in the voting; bold = won): MVP, Cy Young (CYA), Rookie of the Year, All-Star (AS), Gold / Platinum Glove (GG / PG), Silver Slugger (SS), Hank Aaron (HA), Reliever of the Year (REL), Comeback Player (CPOY), All-MLB first / second team (MLB1 / MLB2), World Series / LCS MVP, Roberto Clemente (RC)"; } if (h === "Season") th.classList.add("f1"); if (h === "Age") th.classList.add("f2"); if (h === (lev ? "Lev" : "Team")) th.classList.add("f3");
-      if (gEnd.has(h)) th.classList.add("ge"); if ((H || ["ERA", "FIP", "nERA", "xnERA", "SIERA", "PU%", "Whiff%", "Strike%", "Whf+Str", "W-B", "Z-O"].includes(h)) && (SB_TIP[h] || SBX_TIP[h])) th.title = SB_TIP[h] || SBX_TIP[h];
+      if (gEnd.has(h)) th.classList.add("ge"); if (!H && h === "Team") th.classList.add("ge", "gg"); if ((H || ["ERA", "FIP", "nERA", "xnERA", "SIERA", "PU%", "Whiff%", "Strike%", "Whf+Str", "W-B", "Z-O"].includes(h)) && (SB_TIP[h] || SBX_TIP[h])) th.title = SB_TIP[h] || SBX_TIP[h];
       tr.append(th);
     }
     thead.append(tr); table.append(thead);
@@ -9474,6 +9477,7 @@
       if (lead.length === 1) { const lab = cell("", "l sbl f3"), sp = el("span", "sblab", lead[0]); lab.append(sp); trr.append(cell("", "l sbl0 f1"), cell("", "sbl0 f2"), lab); if (lev) trr.append(cell("", "l")); }
       else if (lev) trr.append(cell(lead[0], "l f1"), cell(lead[1] == null ? "" : String(lead[1]), "f2"), cell(lead[3] || "", "l f3"), cell(lead[2] || "", "l"));
       else trr.append(cell(lead[0], "l f1"), cell(lead[1] == null ? "" : String(lead[1]), "f2"), cell(lead[2] || "", "l f3"));
+      if (!H) trr.lastElementChild.classList.add("ge", "gg");   // a gap between who and the season's IP / ERA
       for (const k of cols) {
         const v = !l ? null : k === "Whf+Str" ? whfStr(l, opts.heat) : sbVal(H, l, k), td = cell(H && (k === "wOBA" || k === "xwOBA") && !sx ? (l && l.wsum && l.wsum[k] !== undefined ? (l.wsum[k] == null ? "–" : fmtX(l.wsum[k])) : fw(v, sbLgKey(l))) : sbFmt(k, v));
         const xd = SBX[k];
@@ -9504,7 +9508,7 @@
       }
       const pp = opts.season ? posOf(l) : null, pt = cell(pp ? pp.map((x) => x[0]).join(", ") : (opts.season ? "–" : ""), "l pos");
       if (pp) pt.title = pp.map(([k, g]) => `${k}: ${g} G`).join(" · ");
-      trr.append(pt);
+      if (H) trr.append(pt);
       if (!post && H) {   // his awards that season on an MLB season row; "…" while MLB's record loads
         const al = opts.season && l && l.mlb !== false && opts.awards ? seasonAwards(awd, p.id, l.season) : null;
         const at = cell(al && al.length ? "" : (opts.awards && awd === null ? "…" : ""), "l awd");
@@ -10081,12 +10085,32 @@
     const w = el("div", "textmodal panel");
     const h2 = el("h2", null, "Dates"); h2.id = "modal-title"; w.append(h2);
     const one = onePage();   // the Leaderboard / Recent: the season and the minimum ride here too (Sean, 11 Oct 2026: "put the year stuff in the dates as well as the minimum pa")
-    if (one && state.mode === "leaderboard") { const b = el("div", "psec"); b.append(el("h4", null, "Season and level")); const r = el("div", "prow"); r.append($("lbseason")); b.append(r);
-      const x = el("label", "poschk no2020" + (state.no2020 ? " on" : "")), c = el("input"); c.type = "checkbox"; c.checked = state.no2020;
-      c.addEventListener("change", () => { state.no2020 = c.checked; state.page = 1; savePrefs(); render(); });
-      x.append(c, el("span", "pname", "Leave out 2020 (the 60-game season)")); b.append(x, el("p", "note", "For lists that cover more than one season. 2020 picked on its own still shows.")); w.append(b); }
+    const clearWin = () => { state.win = { from: "", to: "", last: "" }; state.no2020 = true; savePrefs(); render(); };
+    if (one && state.mode === "leaderboard") {   // labelled boxes and drop-downs, a line each (Sean, 28 Dec 2026)
+      w.classList.add("dlp");
+      const line = (...nodes) => { const x = el("div", "dl"); x.append(...nodes); w.append(x); return x; };
+      line($("lbseason"));
+      if (!lbMulti()) {
+        const d = state.win.days ? Number(state.win.days) : 0, n = lastN(state.win);
+        const sel = d ? ([7, 14, 30].includes(d) ? "d" + d : "dn") : n ? "ln" : "";
+        const opts = [["", "—"], ["d7", "7 days"], ["d14", "14 days"], ["d30", "30 days"], ["dn", "N days"], ["ln", `N ${unit}`]];
+        const last = pillSelect(opts.find((o) => o[0] === sel)[1], opts, sel, (v) => {
+          if (!v) state.win = { from: "", to: "", last: "" };
+          else if (v === "ln") state.win = { from: "", to: state.win.to || "", last: String(n || (pit ? 30 : 100)) };
+          else { const k = v === "dn" ? 60 : Number(v.slice(1)); state.win = { from: daysBack(k), to: "", last: "", days: k }; }
+          render();
+        }, "Last");
+        const or = el("span", "dlf"); or.append(el("span", "splbl", "or last"), last);
+        if (sel === "dn") or.append($("daysfield")); else if (sel === "ln") or.append($("lastfield"));
+        line($("daterange"), or);
+      }
+      line($("minfield"));
+      popFoot(body, w, panelButtons(clearWin));
+      renderDates(); renderMin(); renderLbTools();
+      return;
+    }
     if (lbMulti()) {
-      const sec = el("div", "psec"); sec.append(el("h4", null, "Dates")); sec.append(el("p", "note", `A span of seasons is always the whole of each season — pick one season (${one ? "above" : "Filters"}) for a date range.`)); w.append(sec);
+      const sec = el("div", "psec"); sec.append(el("h4", null, "Dates")); sec.append(el("p", "note", `A span of seasons is always the whole of each season — pick one season (Filters) for a date range.`)); w.append(sec);
     } else {
       const sec = el("div", "psec"); sec.append(el("h4", null, "Dates"));
       const kinds = el("div", "seg"); kinds.setAttribute("role", "group");
@@ -10109,17 +10133,8 @@
       sec.append(el("p", "note", cur === "days" ? `Everyone's games in the last N days through ${DATA.meta.through}; the Min ${unit} box scales to the window's share of the season.` : cur === "last" ? `Each player's most recent ${unit === "IP" ? "innings" : "plate appearances"}. Every stat and percentile is rebuilt from those games; anyone with three quarters of N is listed.` : cur === "range" ? (oneDay() ? "One game day: everyone who played is listed, and a hitter's xwOBA and xBABIP are the batted-ball model's for that game, as the Game Logs read them — a game is too small to build the skills from. Percentiles are against the qualified players who played that day." : "A blank side means the season's start or end. Every stat and percentile is rebuilt from those games.") : "Full-season numbers."));
       w.append(sec);
     }
-    if (one) {
-      const minNode = $("minfield");
-      const b = el("div", "psec"); b.append(el("h4", null, "Minimum"));
-      const r = el("div", "prow"); r.append(minNode);
-      b.append(r);
-      b.append(el("p", "note", lbMulti() ? "The minimum is per season; a combined span multiplies it by the seasons in it." : `The minimum is who is listed; percentiles are always against ${pit ? "pitchers with 300+ batters faced" : "hitters with 300+ PA"} on the season.`));
-      w.append(b);
-    }
-    popFoot(body, w, panelButtons(() => { state.win = { from: "", to: "", last: "" }; state.no2020 = true; savePrefs(); render(); }));
+    popFoot(body, w, panelButtons(clearWin));
     renderDates();
-    if (one) { renderMin(); renderLbTools(); }
   }
   // Table format (design B, Sean, 28 Dec 2026: "do B"): three tabs. Columns is his mock draft queue's list (× and the ≡ grip, the
   // same lift-and-slide drag), Frozen and Look are Off / On rows

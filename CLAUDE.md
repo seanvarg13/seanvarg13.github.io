@@ -1255,6 +1255,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   by default (`state.no2020`; a span's key carries `~x20`), drops 2020 from multi-season Leaderboard lists; 2020 picked alone still shows, and home's best seasons still count it.
   A frozen column past Player painted over the rows' lines (`applyFreeze` draws them). A Dates tab redesign was mocked up and awaits his yes: don't build it unasked.
 
+* **Dates tab rebuilt; IP beside ERA (Sean, 28 Dec 2026)**: Dates, from the FanGraphs bar he sent: Level, a Single season | Multiple seasons selector that brings up its own drop-downs, Split seasons and
+  Leave out 2020 on a row of their own at both sizes, one start → end date box with an "or last" drop-down, Min PA. (The player page's Filters are as they were.) A pitcher's season table: a gap, then IP and ERA,
+  a gap, then nERA; no Pos column.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
