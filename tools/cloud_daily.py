@@ -369,8 +369,8 @@ def main():
         # a season that fails, or that vet() turns down, costs its own file: the others are built and go out, and the run ends FAILED so GitHub writes to him. It had ended "success" (25 Dec 2026)
         built = [run("build_history.py", *years)] if years else []
         built += [run("build_history.py", kind, *ys) for kind, ys in other.items()] + [run("build_milb.py", lvl, *ys) for lvl, ys in milb.items()]
-        # the search index too, so a newly built spring / postseason shows in the cards' MLB dropdown; and the season table's xnERA (hist/xngap.js), which kept the old models' (25 Dec 2026)
-        ok = run("build_history.py", "index") and run("build_career.py") and (not years or node("tools/build_xngap.cjs", *years) or True) and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and publish(f"rescored {' '.join(toks)}" + ("" if all(built) else ", not all built"), end, a.dry)
+        # the search index too, so a newly built spring / postseason shows in the cards' MLB dropdown
+        ok = run("build_history.py", "index") and run("build_career.py") and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and publish(f"rescored {' '.join(toks)}" + ("" if all(built) else ", not all built"), end, a.dry)
         say(f"=== {dt.datetime.now(ZoneInfo('America/New_York')):%F %T} {'done' if ok and all(built) else 'FAILED'}")
         sys.exit(0 if ok and all(built) else 1)
     steps = set(a.steps.split(","))
@@ -421,7 +421,6 @@ def main():
         # hist/home.js (20 Oct 2026): home's
         # day-file lists, computed by the site's own code on the new files — without it home loads the day rows and computes them itself
         ok = (run("build_data.py", "--end", end) and (run("build_similar.py") or True)
-              and (node("tools/build_xngap.cjs", str(want), *([str(had)] if moving else [])) or True)   # the season table's xnERA column, this season's row
               and (node("tools/build_home.cjs") or True) and (_run("tools/build_injuries.py") or True) and (_run("tools/build_lineups.py") or True) and (_run("tools/build_alerts.py") or True))
         # a new season's first morning: Bullpens, the Fantasy tab and the search list read these two, which would hold the old season until the second publish. The
         # career files can wait for it (half an hour of old box scores when GitHub has dropped the cache). If they can't be had the numbers go out all the same

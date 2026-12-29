@@ -1571,8 +1571,6 @@ body[data-mode="leaderboard"]:not(#_#_#_._._._._._) #colhead .h { padding-top: 1
 :root[data-view="mobile"] body[data-mode="leaderboard"] .pnavrow .pnav { align-items: center; }
 .drivers .note { margin-top: 10px; }
 /* Whiffs to strikeouts: the Pitching+ tab's conversion table under the arsenal table, and the four-dial summary under it */
-.stuffbox .kconv { margin-top: 22px; }
-.stuffbox .kconv .rollhd { margin-bottom: 6px; }
 /* The warm pass. Same layouts, same numbers */
 :root:not(._._._._._) { --ground: #f3f2ee; --surface: #fbfaf7; --surface-2: #edece7; --accent-wash: #efede8; --ink: #141414; --ink-2: #44423d; --muted: #7d7b74; --hair: #e4e2db; --line-soft: #e4e2db; --rule: #e4e2db; --frame: #e4e2db; --secrule: #e4e2db; --plate: #e4e2db; --stripe-line: transparent; --lift-line: 1px solid var(--hair); --lift-edge: 1px solid var(--hair); --accent: #141414; --accent-ink: #ffffff; --btn: #141414; --btn-ink: #ffffff; --btn-line: #e4e2db; --accent-2: #141414; --accent-2-ink: #141414; --accent-2-dim: #7d7b74; --accent-2-text: #141414; --band: #fbfaf7; --band-ink: #141414; --tab-ink: #141414; --svtext: #141414; --svrule: #e4e2db; --pctrack: #e6e4dd; }
 @media (prefers-color-scheme: dark) {

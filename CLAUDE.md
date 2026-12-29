@@ -342,7 +342,7 @@ one bucket), and the average is put per at-bat with strikeouts at the league's r
 (so windows and splits work); pitchers their GB / popup shares and `xb.air`; the Pitching+ side its expected mix. Worked out in the browser (`mixIso`, `mixIsoP`, `mixIsoOf`), and by
 `build_career.py`'s `mix_iso` for the season table. The build still writes `mixw` / `mixsum` / `mixn` (his October copy at `/xyz/` reads them).
 
-**Stuff+** (`add_stuff` / `stuff_grade` in `build_data.py`, `stuffFrom` in `app.js`; Sean, 26 Sep 2026): each pitch
+**(What Stuff+ is and how it is scored was replaced on 28 Dec 2026, last entries of §8; the models below still feed it.)** **Stuff+** (`add_stuff` / `stuff_grade` in `build_data.py`, `stuffFrom` in `app.js`; Sean, 26 Sep 2026): each pitch
 graded on its traits alone — velocity, spin rate and axis, induced vertical / horizontal break (lefties mirrored), release
 height and side, extension, arm angle, batter side, and velocity / break gaps to his primary fastball — plus, in the whiff
 model only, **arsenal depth**: this pitch's usage and how many pitch types he throws 5%+ of the time that season (`use`,
@@ -526,7 +526,7 @@ single outing in Game Logs keeps its raw rates (no pull), so a few outings' tota
 span of seasons added up is his seasons' own nERA and xnERA averaged by batters faced (`ofSeasons`), like his Career row. **The formula is written twice, in Python and in
 `app.js`: change both** (`window.__neraCheck()` compares them, and `tools/check_site.cjs` fails on a difference).
 
-**xnERA, xK%, xBB%** (`XN` / `xnParts` in `app.js` only; since 25 Dec 2026): nERA's shape with none of his results in it. xK% (the Stuff side's) = the league's K% + .63
+**(xnERA and the Stuff-side xK% are gone since 28 Dec 2026.)** **xnERA, xK%, xBB%** (`XN` / `xnParts` in `app.js` only; since 25 Dec 2026): nERA's shape with none of his results in it. xK% (the Stuff side's) = the league's K% + .63
 xWhiff% (with location) + .85 xFoul% of contact + .34 xGB% + .56 xPU% (those three off the pitch alone). xBB% (both sides') = the league's BB% − .53 Strike% − .165
 1st-pitch Strike% − .09 3-ball Strike%. xnERA's d = −.086 runs a point of xK%, +.086 a point of xBB%, −.0515 xGB% and −.13 xPU% (with location), +.0102 for each .001 of
 expected wOBA on contact (off the pitch alone), − .075 (which puts its average on nERA's), stretched by `ne.xs` (1.3; 1.95 Triple-A, 1.4 Single-A) and bent the same
@@ -582,7 +582,8 @@ Statcast's.
 | `tools/start_rescore.py` | starts a Daily update run that rebuilds the seasons named, waits for it and ends as it ended; repo only, run by the two retrain workflows |
 | `tools/check_numbers.py` | the numbers check before each publish (22 Dec 2026), everyone's count against MLB's own line and what a rebuilt season has lost among it (`--lines all` for every stored season, `--built aa-2026` for one just built); repo only, run by `cloud_daily.py` |
 | `tools/restate_nera.py` | works every stored season's nERA out again from the counts in its file, after a weight changes (`--check` writes nothing); repo only, run by hand (§8, "nERA and xnERA rebuilt") |
-| `tools/build_xngap.cjs` | the season table's xnERA for the season being built → `hist/xngap.js`, by the site's own code in headless Chrome; repo only, run by `cloud_daily.py` |
+| `tools/restate_stuff.py` | works every stored season's Stuff+ out again after one of its rules changes (`--check` writes nothing); repo only, run by hand (§8, "Stuff+ is whiffs only") |
+| `tools/models/stuff_slope.py` | fits Stuff+'s per-type factors (`STUFF_SLOPE`) after the whiff model is retrained; repo only, run by hand |
 | `tools/build_home.cjs`, `tools/headless.cjs` | home's day-file lists → `hist/home.js`, by the site's own code in headless Chrome; repo only, run by `cloud_daily.py` |
 | `tools/check_site.cjs` | the page check, every page at phone and desktop size; repo only, run on pull requests (`check.yml`) and before each cloud publish |
 | `tools/build_injuries.py` | today's injured list from every club's 40-man roster → `hist/injuries.js`; repo only, run by `cloud_daily.py` |
@@ -657,7 +658,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 **Standing rules** (each one's story is in the history):
 * Don't bring back a look, a stat or a page he had removed unless he asks. Mock up a visual redesign before building it.
 * Any later xwOBA change reports two lines beside the forecast r: Isaac Paredes by season, and the soft pull hitters' next-season bias.
-* xnERA stays pure stuff and expectations: no actual strikeouts, walks or ERA in it (22 Dec 2026).
+* xnERA is gone (28 Dec 2026). Stuff+ stays whiffs off the pitch alone: no location, no results in it.
 * **Double-check every piece of work before calling it done** (Sean, 24 Dec 2026: "something i want to add to every process you do is double checking ... to ensure accuracy and
   everything that is possible is done to achieve the intended goal"): work a number out a second way, compare what's stored with what the page shows, open the page at phone and
   desktop size, and say what couldn't be checked. For a change to a model he also wants several agents as harsh critics, before it's built and again on the finished site, each
@@ -1287,6 +1288,22 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **100+ mph gave some back**: four-seamers at 103+ whiff 41.7%, expected 36.4 before and 34.0 now (242 swings, ten men the old sets had met). Which group a man lands in moves his expected whiffs by about half a
     point, 2015-19 more; it costs no accuracy.
   - **Order**: merge first, then retrain: a file of lists under older code grades nobody. The new code reads the older files.
+
+* **Stuff+ is whiffs only, and xnERA and the Raw | Stuff button are gone (Sean, 28 Dec 2026: "eliminate the xnERA altogether and simply create a stuff+ model ... it compares each pitch to that pitches
+  league averages ... weights that grade based on the pitch mix", "make the xnERA tab purely a stuff+ page")**: Stuff+ takes xnERA's place in the header, season table, Leaderboard, bars, game log and home.
+  - **The number**: a pitch's expected whiffs per swing off what it is (the whiff model, no location, count or results) less the league's for its type, × `STUFF_SLOPE`; 100 + that as a % of the league's whiff rate;
+    his is his pitches' averaged by use. `STUFF_SLOPE`, `graded_as`, `stuff_score` in `build_data.py` = `consts.stuff.slope`, `gradedAs`, `pitchWhf`, `stuffScore` in `app.js`: change both, then
+    `tools/restate_stuff.py` and the files made from it. Day rows carry the sums `stgap` / `stxw` (they were `stbw` / `stbg`).
+  - **`STUFF_SLOPE`** (FF .92, SI .95, FC .97, SL .71, CH .81, CU / KC .52, FS .46, ST .41): how much of an expected gap showed up in real whiffs, 2020-26. Without it a 130 sweeper had earned 111. **Refit it after
+    any retrain** (`tools/models/stuff_slope.py`). A "sinker" with 14"+ of ride (Hader, Chapman) is held to four-seamers, and the tab says so; CS and EP go with CU, FO with FS, FA with FF.
+  - **Tests** (100+ batters, r with next season's Whiff% / K% / ERA, 2020-26, 1,983 pairs; slopes fitted without the season scored): plain .560 / .555 / .269 → **.576 / .572 / .277**. FanGraphs' Stuff+ .471 / .549 /
+    .401, PitchingBot .601 / .604 / .344; tjStuff+ (2021-25) .533 / .577 / .311 against .571 / .566 / .271; Pitcher List's PLV (which has location in it) .170 / .273 / .240 against .576 / .563 / .299. Those may have
+    seen the pitchers they grade. So: best but one on whiffs, level on strikeouts, behind on ERA, which it doesn't try to be. Against all pitches instead of by type it reads whiffs better (.644) and ERA worse (.234).
+  - **Known misses**: one-of-a-kind pitches (Duran's 100 mph four-seamer, Fernando Cruz's splitter) read low, since nobody is graded by a model that has seen him; 102+ mph still runs a few whiffs short.
+  - **Left for the next retrain**: smaller trees (31 leaves, rate .05, 400 a leaf), a little better; and dropping `use` / `depth`, which are habits and not pitch traits (next whiffs a touch worse, ERA a touch better).
+    Tried and worse: ratio or z scores, targets adjusted for batter / count / spot, season-average traits, arsenal and deception inputs.
+  - **Gone with it**: "All as SP" in Filters, As a starter, `hist/xngap.js` and its builder, and the Stuff-side xK%, xCalled Strike%, xFoul%, xGB%, xPU% and Mix columns. xWhiff% stays, slopes included. The other models
+    (batted ball, foul, damage, location, command) are still graded and stored; nothing shows them.
 
 ## 9. Things only Sean can do
 
