@@ -379,6 +379,11 @@ function minorsId() {
           for (const tr of rows) { const k = +tr.children[1].textContent; if (Number.isFinite(last(tr))) { n += k; s += k * last(tr); } }
           return [+q.querySelector(".rollname").textContent.split(" ").pop(), last(q.querySelector("tr.tot")), n >= 0.95 * +q.querySelector("tr.tot").children[1].textContent ? s / n : null, +[...document.querySelectorAll("#xboard .pbsum .cur .pbchip")].pop().textContent]; });
         if (!(r[0] > 20) || r[1] !== r[0] || r[3] !== r[0] || (r[2] != null && Math.abs(r[2] - r[0]) > 1.6)) throw new Error("Stuff+ (title, All pitches, his pitches averaged, header) reads " + r.join(", ")); }
+      // Stuff xK% under it (29 Dec 2026): the title, its All pitches row and the league's K% plus the three rows of points are one number
+      { await tabTo("Stuff+"); await count("#xboard .stuffkbox tr.tot", 3, 60000);
+        const r = await pg.evaluate(() => { const q = document.querySelector("#xboard .stuffkbox"), T = [...q.querySelectorAll("tr.tot")].map((tr) => [...tr.children].map((c) => parseFloat(c.textContent.replace("−", "-"))));
+          return [parseFloat(q.querySelector(".rollname").textContent.split(" ").pop()), T[0].find((x, i) => i === [...q.querySelectorAll("thead tr:last-child th")].findIndex((h) => h.textContent === "xK%")), T[1][3], T[2].slice(4).filter(Number.isFinite).reduce((a, b) => a + b, 0)]; });
+        if (!(r[0] > 5) || r[0] !== r[1] || Math.abs(r[2] + r[3] - r[0]) > 0.25) throw new Error("Stuff xK% (title, All pitches, league, points) reads " + r.join(", ")); }
       { await tabTo("Similar"); await count("#xboard .psimt tbody tr", 10, 60000); }
       await count("#xboard .pgctl .pgcell", 3);   // year, level, Filters: the Raw / Stuff button went with xnERA
       if (/xnERA/.test(await pg.evaluate(() => document.body.innerText))) throw new Error("xnERA is on the page");

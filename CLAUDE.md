@@ -659,7 +659,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 **Standing rules** (each one's story is in the history):
 * Don't bring back a look, a stat or a page he had removed unless he asks. Mock up a visual redesign before building it.
 * Any later xwOBA change reports two lines beside the forecast r: Isaac Paredes by season, and the soft pull hitters' next-season bias.
-* xnERA is gone (28 Dec 2026). Stuff+ stays whiffs off the pitch alone: no location, no results in it.
+* xnERA is gone (28 Dec 2026). Stuff+ stays whiffs off the pitch alone: no location, no results in it. Its context is Stuff xK% (29 Dec 2026), beside it.
 * **Double-check every piece of work before calling it done** (Sean, 24 Dec 2026: "something i want to add to every process you do is double checking ... to ensure accuracy and
   everything that is possible is done to achieve the intended goal"): work a number out a second way, compare what's stored with what the page shows, open the page at phone and
   desktop size, and say what couldn't be checked. For a change to a model he also wants several agents as harsh critics, before it's built and again on the finished site, each
@@ -1312,6 +1312,15 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   against an exact solver (within 2). A pitcher's own neighboring season comes out first 76% of the time, in the first ten 98%. Heaney's 2023 is 5th for Harrison's 2026 and 2nd for his 2024.
 * **A season file carries its own year-by-hand-and-venue rows** (`rows` in `hist/mlb-YYYY.js`), which spans of seasons and past seasons' splits add up: restating the day files alone had spans' Stuff+ at 220 (caught
   before it went out). `restate_stuff.py` does both.
+
+* **Stuff xK%, the context for Stuff+ (Sean, 29 Dec 2026, on Max Meyer, Imanaga and Cristopher Sánchez: the good pitches are "off speed which he throws out of the zone a lot" with a "low foul rate", so "his stuff + can be sort of
+  misleading"; "that was what I loved about xk% and xwhiff xcalled strikes x foul")**: the 28 December xK% back under a name of its own (xK% stays the one off his actual rates): league K% + .70 xWhiff% + .50 xCalled Strike% +
+  .54 xFoul% of contact, all where he threw them, each against the league's and moved to the season's level by pitch type (`stuffK`, `STK`, `STK_W`, `stkLevel` in `app.js` only; nothing new in the build).
+  - **Where**: a second table on the Stuff+ tab (each pitch's strike rate, the three rates actual and expected, the K% of a pitcher who threw only that pitch, and what each rate is worth in K% points), a bar under Stuff+ that opens
+    into the three, and four Leaderboard columns (`sxk sxw sxc sxf`; the old keys `xks`, `nfpc`, `ncstr` are stripped from saved lists on load, so don't reuse them).
+  - **Tested on the retrained models** (100+ batters, 2020-26): next season's K% r .62 against .55 for Stuff+; refitting the weights gained nothing. Among 207 pitchers with 300+ batters Meyer is 3rd in Stuff+ and 21st here, Sánchez 11th
+    and 108th (fouls −3.3 points), Imanaga 76th and 58th (called strikes −1.0). Meyer's own strike and foul rates are average: what holds him back is his fastballs and changeup. It is pulled toward the middle, so the best run past it
+    (Miller 47% against 34%).
 
 ## 9. Things only Sean can do
 
