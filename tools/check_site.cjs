@@ -379,6 +379,7 @@ function minorsId() {
           for (const tr of rows) { const k = +tr.children[1].textContent; if (Number.isFinite(last(tr))) { n += k; s += k * last(tr); } }
           return [+q.querySelector(".rollname").textContent.split(" ").pop(), last(q.querySelector("tr.tot")), n >= 0.95 * +q.querySelector("tr.tot").children[1].textContent ? s / n : null, +[...document.querySelectorAll("#xboard .pbsum .cur .pbchip")].pop().textContent]; });
         if (!(r[0] > 20) || r[1] !== r[0] || r[3] !== r[0] || (r[2] != null && Math.abs(r[2] - r[0]) > 1.6)) throw new Error("Stuff+ (title, All pitches, his pitches averaged, header) reads " + r.join(", ")); }
+      { await tabTo("Similar"); await count("#xboard .psimt tbody tr", 10, 60000); }
       await count("#xboard .pgctl .pgcell", 3);   // year, level, Filters: the Raw / Stuff button went with xnERA
       if (/xnERA/.test(await pg.evaluate(() => document.body.innerText))) throw new Error("xnERA is on the page");
       await tabTo("Stats"); });   // the next steps scroll this page: at desktop size the nERA tab has nothing to scroll, which failed the morning's --quick run and no other (25 Dec 2026)

@@ -6166,7 +6166,7 @@
     } else if (pick === "splits") {
       const one = el("div", "tbset"); one.append(renderSplitsTab(p, ref)); body.append(one);
     } else if (pick === "similar") {
-      body.append(renderSimilarTab(p));
+      const set = el("div", "tbset"), by = p.type === "P" ? renderPitchSim(p) : null; if (by) set.append(by); set.append(renderSimilarTab(p)); body.append(set);
     }
     const sec = el("section", "pbelow2"); sec.append(body);
     return { strip: bar, body: sec };
@@ -6884,9 +6884,39 @@
   // and on every stat (100 − the percentile gap), heat-filled; a name opens that season
   const SIM_LAB = { xiso: "xISO", xbabip: "xBABIP", xk: "xK%", xbb: "xBB%", gb: "GB%", pu: "PU%", osw: "Chase%", whf: "Whiff%", zone: "Zone%", swing: "Swing%", fbv: "FB velo", ext: "Ext", ld: "LD%", fb: "FB%", pullfb: "Pull FB%", zsw: "Z-Swing%", zcon: "Z-Contact%", ocon: "O-Contact%", evfb: "FB EV", evld: "LD EV", evgb: "GB EV", bs: "Bat speed", ev90: "EV90", spd: "Sprint",
     stuff: "Stuff+", strk: "Strike%", kbb: "K-BB%", nera: "nERA" };
+  // who throws like him (Sean, 28 Dec 2026: "comparing pitchers to other pitchers (pitcher and year) based on like their style of pitch characteristics arm angle velo IVB HVB extension"):
+  // hist/pitchsim.js (tools/build_pitchsim.py) has each pitcher-season's 15 nearest arsenals since 2020, no results in it. His own line first, then theirs; a man's pitch stands under
+  // the one of his it is nearest to in shape, whatever it's called
+  const PSIM = "hist/pitchsim.js", psimReady = () => !!window.DRAFT_PITCHSIM;
+  function renderPitchSim(p) {
+    if (DS.level !== "MLB" || DS.kind || DS.multi || DS.season < 2020) return null;
+    const box = el("div", "rollbox brbox simtab tbx"), hd = el("div", "rollhd"); hd.append(el("span", "rollname", "Most similar pitches")); box.append(hd);
+    if (!psimReady()) { if (failed.has(PSIM)) return null; ensureScript(PSIM, () => { if (psimReady()) drawSoon(); }); box.append(el("p", "note", "Loading every pitcher since 2020…")); return box; }
+    const R = window.DRAFT_PITCHSIM.rows, me = R.find((r) => r[0] === p.id && r[1] === DS.season); if (!me) return null;
+    const mine = me[9].slice(0, 3), n = mine.length;
+    const B = brTable([["", 4], ["Delivery", 3], ...mine.map((q) => [PITCH_NAME[q[0]] || q[0], 5])],
+      [["Rk", ""], ["Player", "l"], ["Tm", ""], ["Match", ""], ["Arm°", "", "arm angle: 90 is straight over the top, 0 sidearm"], ["Height", "", "release height, feet"], ["Ext", "", "extension, feet"],
+        ...mine.flatMap(() => [["Pitch", "l"], ["Use%", ""], ["Velo", ""], ["IVB", ""], ["HB", ""]])], "simt psimt");
+    const line = (r, rk, m) => {
+      const [id, yr, name, team] = r, tr = el("tr", rk ? null : "me"), nm = el("td", "l"), lab = `${name} '${String(yr).slice(2)}`;
+      if (rk) { const b = el("button", "linkbtn", lab); b.type = "button"; b.addEventListener("click", (e) => { e.stopPropagation(); state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" };
+        const ds = yr === DATA.meta.season ? CUR.key : `mlb-${yr}`; if (xPop) { simPop(id, "P", ds); return; }
+        state.pbtab = "none"; state.x = { id, type: "P", ds }; savePrefs(); location.hash = "#player/" + id; if (state.mode === "player") render(); }); nm.append(b); } else nm.append(el("b", null, lab));
+      tr.append(el("td", null, rk ? String(rk) : ""), nm, el("td", null, team), rk ? heatTd(el("td", null, String(m)), Math.max(0, Math.min(100, 2.5 * m - 125))) : el("td", null, ""),
+        el("td", null, String(Math.round(r[5]))), el("td", null, r[6].toFixed(1)), el("td", null, r[7].toFixed(1)));
+      const left = r[9].slice(), far = (a, b) => Math.hypot((a[2] - b[2]) / 2, (a[3] - b[3]) / 3, (a[4] - b[4]) / 3.5), got = new Array(n).fill(null);
+      if (!rk) mine.forEach((q, i) => { got[i] = q; });
+      else { const pairs = mine.flatMap((q, i) => left.map((w) => [far(q, w), i, w])).sort((a, b) => a[0] - b[0]), used = new Set();   // nearest pairs first, a pitch once; nothing within three units, a dash
+        for (const [d, i, w] of pairs) if (d <= 3 && !got[i] && !used.has(w)) { got[i] = w; used.add(w); } }
+      for (const q of got) if (q) tr.append(el("td", "l", PITCH_NAME[q[0]] || q[0]), el("td", null, String(q[1])), ...q.slice(2).map((v) => el("td", null, v.toFixed(1)))); else tr.append(el("td", "l", "–"), ...[0, 0, 0, 0].map(() => el("td", null, "–")));
+      B.tb.append(B.fin(tr)); };
+    line(me); me[10].forEach(([j, m], i) => line(R[j], i + 1, m));
+    box.append(B.wrap, el("p", "note", "Matched on velocity, ride (IVB), sweep (HB), how often each pitch is thrown, arm angle, release height and extension. No results in it. Same throwing hand, 150+ batters faced, 2020 on. Pitches are paired by shape, whatever they're called. The season's own numbers, whatever the filters say."));
+    return box;
+  }
   function renderSimilarTab(p) {
     const box = el("div", "rollbox brbox simtab tbx");
-    { const hd = el("div", "rollhd"); hd.append(el("span", "rollname", "Most similar player-seasons")); box.append(hd); }
+    { const hd = el("div", "rollhd"); hd.append(el("span", "rollname", p.type === "P" ? "Most similar by results and style" : "Most similar player-seasons")); box.append(hd); }
     const A = similarAcross(p, 15);
     if (A === "wait") { box.append(el("p", "note", "Loading every season 2015-now…")); ensureScript("hist/similar.js", () => { if (simReady()) render(); }); return box; }
     if (!A || !A.length) { box.append(el("p", "note", "Similar players are matched on a full MLB regular season of a qualified player. Clear the filters, or pick an MLB season, to see them.")); return box; }

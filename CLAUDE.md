@@ -582,6 +582,7 @@ Statcast's.
 | `tools/start_rescore.py` | starts a Daily update run that rebuilds the seasons named, waits for it and ends as it ended; repo only, run by the two retrain workflows |
 | `tools/check_numbers.py` | the numbers check before each publish (22 Dec 2026), everyone's count against MLB's own line and what a rebuilt season has lost among it (`--lines all` for every stored season, `--built aa-2026` for one just built); repo only, run by `cloud_daily.py` |
 | `tools/restate_nera.py` | works every stored season's nERA out again from the counts in its file, after a weight changes (`--check` writes nothing); repo only, run by hand (§8, "nERA and xnERA rebuilt") |
+| `tools/build_pitchsim.py` | the pitchers' "Most similar pitches" → `hist/pitchsim.js` (about a minute); repo only, run by `cloud_daily.py` |
 | `tools/restate_stuff.py` | works every stored season's Stuff+ out again after one of its rules changes (`--check` writes nothing); repo only, run by hand (§8, "Stuff+ is whiffs only") |
 | `tools/models/stuff_slope.py` | fits Stuff+'s per-type factors (`STUFF_SLOPE`) after the whiff model is retrained; repo only, run by hand |
 | `tools/build_home.cjs`, `tools/headless.cjs` | home's day-file lists → `hist/home.js`, by the site's own code in headless Chrome; repo only, run by `cloud_daily.py` |
@@ -1304,6 +1305,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     Tried and worse: ratio or z scores, targets adjusted for batter / count / spot, season-average traits, arsenal and deception inputs.
   - **Gone with it**: "All as SP" in Filters, As a starter, `hist/xngap.js` and its builder, and the Stuff-side xK%, xCalled Strike%, xFoul%, xGB%, xPU% and Mix columns. xWhiff% stays, slopes included. The other models
     (batted ball, foul, damage, location, command) are still graded and stored; nothing shows them.
+
+* **Most similar pitches (Sean, 28 Dec 2026: "comparing pitchers to other pitchers (pitcher and year) based on like their style of pitch characteristics arm angle velo IVB HVB extension", Harrison and Heaney)**:
+  the first table of a pitcher's Similar tab, over the results-and-style one. `tools/build_pitchsim.py`: how far the average pitch has to move (2 mph, 3" of ride or 3.5" of sweep a unit) to turn one arsenal into
+  the other, by use, whatever the pitches are called, plus half the gap in arm angle, release height and extension (Savant's arm-angle leaderboard, 2020 on); same hand; no results. Match = 100 less 10 a unit, checked
+  against an exact solver (within 2). A pitcher's own neighboring season comes out first 76% of the time, in the first ten 98%. Heaney's 2023 is 5th for Harrison's 2026 and 2nd for his 2024.
+* **A season file carries its own year-by-hand-and-venue rows** (`rows` in `hist/mlb-YYYY.js`), which spans of seasons and past seasons' splits add up: restating the day files alone had spans' Stuff+ at 220 (caught
+  before it went out). `restate_stuff.py` does both.
 
 ## 9. Things only Sean can do
 
