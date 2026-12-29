@@ -795,9 +795,8 @@ def prior_types(season: int | None) -> dict:
 
 def load_stuff_models(season: int | None = None):
     """The fixed models, if the file is there (the daily workflow downloads it from the models release).
-    Two folds since 13 Nov 2026 (Sean's review of the pitching models): one set trained on the even seasons, one on the odd ones, and a
-    season is scored by the set that never saw its parity — so every season's expected rates are out of sample, 2027's included. The
-    file's old shape (one set, trained through a year) still loads as it was."""
+    Split by pitcher since 29 Dec 2026 (train_stuff_models): each man is graded by the models that never saw him. The shapes before it still load: a set for
+    the even seasons and one for the odd (13 Nov 2026), and one set for everything."""
     if not STUFF_MODELS.exists():
         return None
     try:
@@ -809,17 +808,26 @@ def load_stuff_models(season: int | None = None):
             f = M["folds"]["odd" if season % 2 == 0 else "even"]      # the fold trained on the OTHER parity
             log(f"  stuff: {season} scored by the models trained on the {'odd' if season % 2 == 0 else 'even'} seasons ({t.get('at', '?')}, {t.get('seasons', '?')})")
             return f
-        log(f"  stuff: fixed models trained {t.get('at', '?')} on {t.get('seasons', '?')}")
+        log(f"  stuff: fixed models trained {t.get('at', '?')} on {t.get('seasons', '?')}" + (f", {M['sets']} groups of pitchers, each graded by the models that never saw it" if M.get("sets") else ""))
         return M
     except Exception as e:                                  # noqa: BLE001
         log(f"  stuff: {STUFF_MODELS.name} couldn't be loaded ({type(e).__name__}: {e}) — training instead")
         return None
 
 
-def train_stuff_models(train: pd.DataFrame) -> dict | None:
-    """The six models, from a frame of pitches (STUFF_TRAIN columns): whiff per swing, whiff per swing with location,
-    batted-ball type on contact, foul on contact, damage (wOBA) on a ball in play. Returns them with their input columns —
-    what train_stuff.py saves to model-workspace/stuff_models.joblib."""
+STUFF_SETS = 4                                     # how many groups the pitchers are split into
+
+
+def stuff_set(pitcher, n: int) -> np.ndarray:
+    """Which of n groups each pitcher is in, off his MLB number alone, so he is in the same one in every season and level, and a debutant has one too."""
+    return ((pd.to_numeric(pd.Series(pitcher), errors="coerce").fillna(0).to_numpy().astype("int64") * 2654435761 % 2**32) * n) >> 32
+
+
+def train_stuff_models(train: pd.DataFrame, sets: int = STUFF_SETS) -> dict | None:
+    """The models, from a frame of pitches (STUFF_TRAIN columns), with their input columns: what train_stuff.py saves to model-workspace/stuff_models.joblib.
+    Each is a list of `sets`, one for each group of pitchers (stuff_set), and the i-th learned from everyone but group i, which it grades. So nobody is graded by a model that has seen a pitch of his, in any season (Sean, 29 Dec 2026: "make sure no season
+    is built on something that has seen him already"). By season, as from 13 Nov 2026, each set had his seasons on either side: his expected whiffs
+    carried some of what he had really done, and xK% matched the next season's K% at r .679 where models that had never seen him make it .623."""
     from sklearn.ensemble import HistGradientBoostingClassifier, HistGradientBoostingRegressor
     t0 = time.time()
     ftr = stuff_features(train)
@@ -827,11 +835,16 @@ def train_stuff_models(train: pd.DataFrame) -> dict | None:
     desc = train["description"].to_numpy()
     sw = ok & np.isin(desc, list(SWING)) & ~np.isin(desc, list(STUFF_BUNT))
     bb = train["bb_type"].map(STUFF_BB)
+    bbi = bb.fillna(-1).to_numpy().astype(int)
     bip = ok & train["type"].eq("X").to_numpy() & bb.notna().to_numpy() & ~train["events"].fillna("").str.contains("bunt").to_numpy()
-    if sw.sum() < 5000 or bip.sum() < 2000:
+    if sw.sum() < 5000 * sets or bip.sum() < 2000 * sets:
         log(f"  stuff: too few tracked pitches ({sw.sum()} swings)"); return None
     kw = dict(max_iter=600, learning_rate=0.06, max_leaf_nodes=63, min_samples_leaf=200, l2_regularization=1.0,
               categorical_features=[0], early_stopping=True, validation_fraction=0.1, random_state=0)
+    grp = stuff_set(train["pitcher"], sets)
+    def fit(X, y, m, up=None, kind=HistGradientBoostingClassifier):           # X, y: every row; m: the rows it's about. One model a group, without that group's rows
+        kw1 = kw if up is None else dict(kw, monotonic_cst=up)
+        return [kind(**kw1).fit(X[k], y[k]) for k in (m & (grp != i) for i in range(sets))]
     # a trait no pitch in the training seasons has (spin axis and arm angle before 2020) is left out: an all-empty
     # column makes the fit fail outright (numpy's "window shape" error), which cost 2015-2019 every grade
     seen = lambda c, m: bool(np.isfinite(ftr[c].to_numpy(dtype=float)[m]).any())
@@ -840,25 +853,25 @@ def train_stuff_models(train: pd.DataFrame) -> dict | None:
     if len(wcols) < len(ftr.columns): log(f"  stuff: graded without {', '.join(c for c in ftr.columns if c not in wcols)}")
     ftr = ftr[wcols]; Xtr = ftr.to_numpy()
     up = lambda cols: [int(c in STUFF_UP) for c in cols]
-    wm = HistGradientBoostingClassifier(**kw, monotonic_cst=up(wcols)).fit(Xtr[sw], np.isin(desc[sw], list(WHIFF)))
-    bm = HistGradientBoostingClassifier(**kw).fit(ftr[bcols].to_numpy()[bip], bb.to_numpy()[bip].astype(int))
+    wm = fit(Xtr, np.isin(desc, list(WHIFF)), sw, up(wcols))
+    bm = fit(ftr[bcols].to_numpy(), bbi, bip)
     # foul: of the swings that made contact, the ones that stayed alive; damage: a ball in play's wOBA value
     con = sw & ~np.isin(desc, list(WHIFF))
-    fm = HistGradientBoostingClassifier(**kw).fit(Xtr[con], desc[con] == "foul")
+    fm = fit(Xtr, desc == "foul", con)
     wv = pd.to_numeric(train["woba_value"], errors="coerce").to_numpy() if "woba_value" in train else np.full(len(train), np.nan)
     wd = pd.to_numeric(train["woba_denom"], errors="coerce").fillna(0).to_numpy() if "woba_denom" in train else np.zeros(len(train))
     dmk = bip & (wd > 0) & np.isfinite(wv)
-    dm = HistGradientBoostingRegressor(**kw).fit(ftr[bcols].to_numpy()[dmk], wv[dmk]) if dmk.sum() >= 2000 else None
+    dm = fit(ftr[bcols].to_numpy(), wv, dmk, kind=HistGradientBoostingRegressor) if dmk.sum() >= 2000 * sets else None
     # whiff with location (3 Oct 2026): the same inputs plus where the pitch crossed the plate
     loc = pd.concat([location_features(train), seq_features(train)], axis=1); lcols = wcols + STUFF_LOC + STUFF_SEQ   # + the pitch before (7 Oct 2026)
     fl = pd.concat([ftr, loc], axis=1); lbcols = bcols + STUFF_LOC + STUFF_SEQ
-    lm = HistGradientBoostingClassifier(**kw, monotonic_cst=up(lcols)).fit(fl[lcols].to_numpy()[sw], np.isin(desc[sw], list(WHIFF))) if seen_loc(loc, sw) else None
-    lbm = HistGradientBoostingClassifier(**kw).fit(fl[lbcols].to_numpy()[bip], bb.to_numpy()[bip].astype(int)) if seen_loc(loc, bip) else None
+    lm = fit(fl[lcols].to_numpy(), np.isin(desc, list(WHIFF)), sw, up(lcols)) if seen_loc(loc, sw) else None
+    lbm = fit(fl[lbcols].to_numpy(), bbi, bip) if seen_loc(loc, bip) else None
     # foul with location (Sean, 4 Oct 2026: "factor in the sequencing location and count for expected foul balls"): where the
     # pitch crossed lifts the pitcher-level fit with foul-on-contact from r .69-.75 to .74-.79 (2025-26, models through 2024)
     # and next season's from .67 to .69; the count and the pitch before (type, velo change, spot moved, what it did, pitch
     # number) added nothing on top and were left out (scratch foulseq.py). The stuff-only foul model stays for Stuff+
-    flm = HistGradientBoostingClassifier(**kw).fit(fl[lcols].to_numpy()[con], desc[con] == "foul") if seen_loc(loc, con) else None
+    flm = fit(fl[lcols].to_numpy(), desc == "foul", con) if seen_loc(loc, con) else None
     # foul with location and the batter's swing (Sean, 4 Oct 2026): bat speed, swing length, attack angle / direction, path tilt and the
     # intercept point on the contacted pitch — trained on the contact that has bat tracking (2024 on). Backtest (scratch foulsw.py, each
     # season scored by models trained on the other two): pitcher-level r with foul-on-contact .741 / .773 / .734 (location) → .766 /
@@ -867,8 +880,8 @@ def train_stuff_models(train: pd.DataFrame) -> dict | None:
     # graded by the location model instead (_grade_stuff), so seasons before 2024 read the location number
     swf = swing_features(train); fwcols = lcols + STUFF_SWING; fwm = None
     cb = con & swf["bat_speed"].notna().to_numpy() if flm is not None else np.zeros(len(train), bool)
-    if cb.sum() >= 20000:
-        fwm = HistGradientBoostingClassifier(**kw).fit(pd.concat([fl, swf], axis=1)[fwcols].to_numpy()[cb], desc[cb] == "foul")
+    if cb.sum() >= 20000 * sets:
+        fwm = fit(pd.concat([fl, swf], axis=1)[fwcols].to_numpy(), desc == "foul", cb)
     else:
         log(f"  stuff: too little contact with bat tracking for the foul-with-swing model ({cb.sum():,})")
     # command (3 Oct 2026; Sean: "a pitchers command and ability to generate chases, stay in the zone and throw strikes and avoid
@@ -886,15 +899,15 @@ def train_stuff_models(train: pd.DataFrame) -> dict | None:
         cok = (ok & fin("lz") & fin("balls") & fin("strikes") & ~np.isin(desc, list(STUFF_BUNT)) & ~np.isin(desc, ["pitchout", "intent_ball"])
                & ~train["events"].fillna("").str.contains("bunt").to_numpy())
         tk = cok & np.isin(desc, ["called_strike", "ball", "blocked_ball"])
-        if cok.sum() >= 20000 and tk.sum() >= 10000:
+        if cok.sum() >= 20000 * sets and tk.sum() >= 10000 * sets:
             scols, ccols = wcols + STUFF_CMD, ["pt"] + STUFF_CMD + ["same", "lefty"]
-            sm = HistGradientBoostingClassifier(**kw).fit(fc[scols].to_numpy()[cok], np.isin(desc[cok], list(SWING)))
-            cm = HistGradientBoostingClassifier(**kw).fit(fc[ccols].to_numpy()[tk], desc[tk] == "called_strike")
+            sm = fit(fc[scols].to_numpy(), np.isin(desc, list(SWING)), cok)
+            cm = fit(fc[ccols].to_numpy(), desc == "called_strike", tk)
             ncmd = int(cok.sum())
         else:
             log(f"  stuff: too few pitches with a count and location for the command models ({cok.sum():,})")
-    log(f"  stuff: trained on {sw.sum():,} swings / {bip.sum():,} balls in play / {ncmd:,} pitches for command ({len(train):,} pitches, {time.time() - t0:.0f}s)")
-    return {"whiff": wm, "whiff_loc": lm, "bb": bm, "bb_loc": lbm, "foul": fm, "foul_loc": flm, "foul_sw": fwm, "dmg": dm, "swing": sm, "call": cm,
+    log(f"  stuff: trained on {sw.sum():,} swings / {bip.sum():,} balls in play / {ncmd:,} pitches for command ({len(train):,} pitches, {sets} groups of pitchers, {time.time() - t0:.0f}s)")
+    return {"sets": sets, "whiff": wm, "whiff_loc": lm, "bb": bm, "bb_loc": lbm, "foul": fm, "foul_loc": flm, "foul_sw": fwm, "dmg": dm, "swing": sm, "call": cm,
             "wcols": wcols, "bcols": bcols, "lcols": lcols, "lbcols": lbcols, "scols": scols, "ccols": ccols, "fwcols": fwcols,
             "trained": {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"), "pitches": int(len(train)), "swings": int(sw.sum())}}
 
@@ -911,22 +924,33 @@ def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None, prio
     wcols, bcols, lcols, lbcols = M["wcols"], M["bcols"], M.get("lcols", M["wcols"] + STUFF_LOC), M.get("lbcols", M["bcols"] + STUFF_LOC)
     def score(x):
         f = stuff_features(x); has = f.velo.notna().to_numpy()
+        grp = stuff_set(x["pitcher"], M.get("sets", 1))[has]
+        def ask(models, X):                                              # every pitch asks the model that never saw its pitcher; X: the graded pitches
+            if not isinstance(models, list): models = [models]           # a file from before 29 Dec 2026: one model for everybody
+            out = None
+            for i, mod in enumerate(models):
+                k = grp == i
+                if not k.any(): continue
+                p = mod.predict_proba(X[k]) if hasattr(mod, "predict_proba") else mod.predict(X[k])
+                if out is None: out = np.zeros((len(X),) + p.shape[1:])
+                out[k] = p
+            return out if out is not None else np.zeros((0, 3))
         for c in wcols:                                                  # a column the models know that this frame lacks (older data)
             if c not in f.columns: f[c] = np.nan
         X = f[wcols].to_numpy()[has]; Xb = f[bcols].to_numpy()[has]
-        out = {"w": wm.predict_proba(X)[:, 1], "b": bm.predict_proba(Xb), "f": fm.predict_proba(X)[:, 1],
-               "d": dm.predict(Xb) if dm is not None else np.full(has.sum(), np.nan)}
+        out = {"w": ask(wm, X)[:, 1], "b": ask(bm, Xb), "f": ask(fm, X)[:, 1],
+               "d": ask(dm, Xb) if dm is not None else np.full(has.sum(), np.nan)}
         fl = pd.concat([f, location_features(x), seq_features(x)], axis=1) if lm is not None or lbm is not None or flm is not None else None
-        out["wl"] = lm.predict_proba(fl[lcols].to_numpy()[has])[:, 1] if lm is not None else out["w"].copy()
-        out["bl"] = lbm.predict_proba(fl[lbcols].to_numpy()[has]) if lbm is not None else out["b"].copy()
-        out["fl"] = flm.predict_proba(fl[lcols].to_numpy()[has])[:, 1] if flm is not None else None   # None: a file trained before it, and the sums stay 0
+        out["wl"] = ask(lm, fl[lcols].to_numpy()[has])[:, 1] if lm is not None else out["w"].copy()
+        out["bl"] = ask(lbm, fl[lbcols].to_numpy()[has]) if lbm is not None else out["b"].copy()
+        out["fl"] = ask(flm, fl[lcols].to_numpy()[has])[:, 1] if flm is not None else None   # None: a file trained before it, and the sums stay 0
         out["fw"] = None
         if fwm is not None and out["fl"] is not None:                 # with the batter's swing where it was tracked, the location chance where not
             swf = swing_features(x); fw = pd.concat([fl, swf], axis=1)
             for c in M["fwcols"]:
                 if c not in fw.columns: fw[c] = np.nan
             hb = swf["bat_speed"].notna().to_numpy()[has]
-            out["fw"] = np.where(hb, fwm.predict_proba(fw[M["fwcols"]].to_numpy()[has])[:, 1] if hb.any() else 0.0, out["fl"])
+            out["fw"] = np.where(hb, ask(fwm, fw[M["fwcols"]].to_numpy()[has])[:, 1] if hb.any() else 0.0, out["fl"])
         # command (3 Oct 2026): the swing and called-strike chances on every graded pitch that has a spot and a count
         sm, cm = M.get("swing"), M.get("call")
         out["cn"] = None
@@ -937,8 +961,8 @@ def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None, prio
             cmask = (np.isfinite(cf.lz.to_numpy(dtype=float)) & np.isfinite(cf.balls.to_numpy(dtype=float)) & np.isfinite(cf.strikes.to_numpy(dtype=float)))[has]
             if cmask.any():
                 out["cn"] = cmask.astype(float)
-                out["ps"] = np.where(cmask, sm.predict_proba(fc[M["scols"]].to_numpy()[has])[:, 1], 0.0)
-                out["pc"] = np.where(cmask, cm.predict_proba(fc[M["ccols"]].to_numpy()[has])[:, 1], 0.0)
+                out["ps"] = np.where(cmask, ask(sm, fc[M["scols"]].to_numpy()[has])[:, 1], 0.0)
+                out["pc"] = np.where(cmask, ask(cm, fc[M["ccols"]].to_numpy()[has])[:, 1], 0.0)
         return has, out
     has, o = score(d)
     if o["cn"] is not None:
