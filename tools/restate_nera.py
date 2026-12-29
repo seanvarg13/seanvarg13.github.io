@@ -6,7 +6,7 @@ file stays byte for byte. A file as it was built changes nothing, which is also 
     python3 tools/restate_nera.py --check          # says what would change, writes nothing
     python3 tools/restate_nera.py                  # every stored season and level
 
-Then what's made from them: build_career.py (season_bb), build_similar.py, build_xngap.cjs 2015 … 2026, build_lg.cjs, build_home.cjs, build_topxw.cjs."""
+Then what's made from them: build_career.py (season_bb), build_similar.py, build_lg.cjs, build_home.cjs, build_topxw.cjs."""
 import json
 import re
 import sys

@@ -294,7 +294,7 @@ HITTER_SUB = {"woba": [("ba", "BA", True, 3, ""), ("slg", "SLG", True, 3, "")],
 PITCHER_DAY = ["day", "hand", "home", "pit", "sw", "whf", "strk", "bip", "gb", "bf", "k", "bb", "outs", "wnum", "wden", "gs",
                "cs", "zpit", "opit", "zsw", "osw", "zcon", "hr", "hbp", "fbt", "pu", "bbe", "brl", "hh", "evsum",
                "fbn", "fbv", "extn", "exts",
-               "ld", "wbip", "wgb", "wld", "wfb", "wpu", "evn", "h", "stn", "stw", "stg", "stp", "stbw", "stbg", "stbp",
+               "ld", "wbip", "wgb", "wld", "wfb", "wpu", "evn", "h", "stn", "stw", "stg", "stp", "stgap", "stxw", "stbp",   # stgap / stxw (28 Dec 2026): Stuff+'s gap to his types and the whiff chance it leaves, summed; stbw / stbg until then
                "stf", "std", "stbf", "stbd", "stnl", "stwl", "stws", "stbwl", "stbws",   # over the pitches swung at: whiff chance with location, stuff-only on the same swings, the types' means of each (Location+)
                "stnb", "stgl", "stpl", "stgs", "stps", "stbgl", "stbpl", "stbgs", "stbps",   # the same over the balls in play for the GB / PU chances (Pitching+)
                "stcn", "stcs", "stck",   # command (3 Oct 2026): graded pitches, their swing and strike chances (xCalled Strike%)
@@ -735,7 +735,7 @@ def load_prior_seasons(season: int) -> pd.DataFrame:
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame(columns=STUFF_TRAIN)
 
 
-STUFF_OUT = ["st_n", "st_w", "st_g", "st_p", "st_bw", "st_bg", "st_bp",   # st_b*: the league means for the pitch's own type
+STUFF_OUT = ["st_n", "st_w", "st_g", "st_p", "st_gap", "st_xw", "st_bw", "st_bg", "st_bp",   # st_b*: the league means for the pitch's own type
              "st_f", "st_d", "st_bf", "st_bd",                         # foul chance on contact, damage (wOBA on contact)
              "st_nl", "st_wl", "st_ws", "st_bwl", "st_bws",            # on the pitches swung at: whiff chance with location, the
                                                                       # stuff-only chance on the same swings, and the type's means of each (3 Oct 2026)
@@ -1030,6 +1030,10 @@ def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None, prio
         tm.loc[pt, ["w", "g", "p", "f", "d", "wl", "ws", "gl", "pl", "gs", "ps"]] = [x[1] / 100, x[2], x[3], x[4] / 100, x[5], x[6] / 100, x[7] / 100, *x[8:12]]
     for c in ("w", "g", "p", "f", "d"):
         d.loc[has, "st_b" + c] = pts.map(tm[c]).fillna(base[c] if base[c] is not None else 0.0).to_numpy()
+    # Stuff+: what's held against a pitch, by the type it's graded as (a sinker's ride is his season's average)
+    ride = pd.to_numeric(d["pfx_z"][has], errors="coerce").groupby([d["pitcher"][has], pts]).transform("mean") * 12
+    gy = pd.Series([graded_as(a, b) for a, b in zip(pts, ride)], index=pts.index); tb = gy.map(tm["w"]).fillna(base["w"]).to_numpy()
+    d.loc[has, "st_gap"] = gy.map(STUFF_SLOPE).fillna(STUFF_SLOPE[""]).to_numpy() * (pw - tb); d.loc[has, "st_xw"] = tb + d["st_gap"][has].to_numpy()
     for c in ("wl", "ws"):                                                # on his swung-at pitches only, so the sums line up with st_nl
         d.loc[has, "st_b" + c] = pts.map(tm[c]).fillna(base[c]).to_numpy() * swm
     for c in ("gl", "pl", "gs", "ps"):                                    # and on his balls in play, with st_nb
@@ -1043,7 +1047,7 @@ def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None, prio
                       oszx=d["description"][has].isin(SWING) & (d["st_co"][has] > 0),       # strikes, and swings at the ones out of the zone
                       fox=d["description"][has].eq("foul") & (d["st_nf"][has] > 0),           # fouls on the contacted pitches the foul models graded
                       csx=d["description"][has].eq("called_strike"))                            # called strikes (6 Oct 2026)
-    agg = dict(n=("st_n", "sum"), w=("st_w", "sum"), g=("st_g", "sum"), p=("st_p", "sum"), bw=("st_bw", "sum"), bg=("st_bg", "sum"), bp=("st_bp", "sum"),
+    agg = dict(n=("st_n", "sum"), w=("st_w", "sum"), g=("st_g", "sum"), p=("st_p", "sum"), gap=("st_gap", "sum"), bw=("st_bw", "sum"), bg=("st_bg", "sum"), bp=("st_bp", "sum"),
                f=("st_f", "sum"), dd=("st_d", "sum"), bf=("st_bf", "sum"), bd=("st_bd", "sum"),
                nl=("st_nl", "sum"), wl=("st_wl", "sum"), ws=("st_ws", "sum"), bwl=("st_bwl", "sum"), bws=("st_bws", "sum"),
                nb=("st_nb", "sum"), gl=("st_gl", "sum"), pl=("st_pl", "sum"), gs=("st_gs", "sum"), ps=("st_ps", "sum"),
@@ -1075,7 +1079,7 @@ def stuff_consts(pit: pd.DataFrame, bbw: dict, pa9: float) -> dict | None:
     vair = lg["la"] * bbw["ld"] + (1 - lg["la"]) * bbw["fb"]
     lgb = lg["g"] * bbw["gb"] + lg["p"] * bbw["pu"] + (1 - lg["g"] - lg["p"]) * vair
     bip_share = float(pit.nBIP.sum() / max(1, pit.BF.sum()))
-    out = {"lgW": round(100 * lg["w"], 3), "lgB": round(lgb, 4), "vair": round(vair, 4), "gb": bbw["gb"], "pu": bbw["pu"],
+    out = {"slope": STUFF_SLOPE, "lgW": round(100 * lg["w"], 3), "lgB": round(lgb, 4), "vair": round(vair, 4), "gb": bbw["gb"], "pu": bbw["pu"],
            "kW": round(0.00933 * lgb / WOBA_SCALE * pa9, 4), "kB": round(bip_share / WOBA_SCALE * pa9, 3)}
     # foul (2 Oct 2026): ERA per point of foul chance on contact = contact per pitch x the runs a foul saves x pitches per nine
     p9 = float(pit["Pitches"].sum() / max(1, pit["outs"].sum()) * 27) if "Pitches" in pit.columns and "outs" in pit.columns else 0.0
@@ -1165,6 +1169,26 @@ def command_row(x):
     cn, co = (x["cn"] if "cn" in x else 0), (x["co"] if "co" in x else 0)
     return [r1(100 * x.ck / cn) if cn >= 5 else None, r1(100 * x.stk / cn) if cn >= 5 else None,
             r1(100 * x.cso / co) if co >= 5 else None, r1(100 * x.osz / co) if co >= 5 else None]
+
+
+# Stuff+ (Sean, 28 Dec 2026: whiffs only, "compares each pitch to that pitches league averages ... weights that grade based on the pitch mix"). A pitch's gap = the whiffs per swing it should
+# get off what it is, less what the league's pitches of its type should, times STUFF_SLOPE: how much of such a gap has shown up in real whiffs for that type (every pitcher and pitch with
+# 20+ swings, 2020-26, each type pulled toward the .72 of all by 5,000 swings). The model tells fastballs apart about as well as it says, breaking balls and splitters half as well: without it
+# a 130 sweeper had earned 111. Refit it (docs in CLAUDE.md, 28 Dec 2026) whenever the whiff model is retrained. app.js reads the slopes off consts.stuff.slope; gradeAs there is graded_as here
+STUFF_SLOPE = {"FF": 0.92, "SI": 0.95, "FC": 0.97, "SL": 0.71, "CH": 0.81, "CU": 0.52, "KC": 0.52, "FS": 0.46, "ST": 0.41, "SV": 0.42, "KN": 1.0, "": 0.72}
+STUFF_RIDE = 14.0        # a "sinker" with this much ride over his season is a four-seamer in all but name (Hader, Chapman): graded as one; to a tenth, as the page has it
+
+
+def graded_as(pt, ivb=None):
+    """The type whose league average a pitch is held to: the rare ones (a slow curve, a forkball, an eephus, an unnamed fastball) go with their family"""
+    if pt == "SI" and ivb is not None and ivb == ivb and round(float(ivb), 1) >= STUFF_RIDE:
+        return "FF"
+    return {"CS": "CU", "EP": "CU", "FO": "FS", "FA": "FF"}.get(pt, pt)
+
+
+def stuff_score(n, gap, lgw):
+    """100 = an average pitch of its type, a point is 1% of the league's whiff rate (lgw, a share). gap: summed over his n pitches, so each counts by how often he throws it"""
+    return round(100 + 100 * gap / n / lgw, 1) if n and lgw else None
 
 
 def stuff_grade(n, w, g, p, sc: dict, lg_era: float, f=None, d=None):
@@ -1713,7 +1737,7 @@ def daily(d: pd.DataFrame, days: dict) -> tuple:
               fbn=("fbn", "sum"), fbv=("fbv", "sum"), extn=("extn", "sum"), exts=("exts", "sum"), evn=("evb", "sum"),
               fp=("fp", "sum"), fps=("fps", "sum"), b3=("b3", "sum"), b3s=("b3s", "sum"), s2=("s2", "sum"), s2sw=("s2sw", "sum"), s2wh=("s2wh", "sum"), s2z=("s2z", "sum"),
               **{c: (c, "sum") for c in ("evfbs", "evfbn", "evlds", "evldn", "evgbs", "evgbn") if c in d.columns},   # EV allowed by type (7 Oct 2026)
-              **{c: (s, "sum") for c, s in [("stn", "st_n"), ("stw", "st_w"), ("stg", "st_g"), ("stp", "st_p"), ("stbw", "st_bw"), ("stbg", "st_bg"), ("stbp", "st_bp"),
+              **{c: (s, "sum") for c, s in [("stn", "st_n"), ("stw", "st_w"), ("stg", "st_g"), ("stp", "st_p"), ("stgap", "st_gap"), ("stxw", "st_xw"), ("stbp", "st_bp"),
                                                  ("stf", "st_f"), ("std", "st_d"), ("stbf", "st_bf"), ("stbd", "st_bd"),
                                                  ("stnl", "st_nl"), ("stwl", "st_wl"), ("stws", "st_ws"), ("stbwl", "st_bwl"), ("stbws", "st_bws"),
                                                  ("stnb", "st_nb"), ("stgl", "st_gl"), ("stpl", "st_pl"), ("stgs", "st_gs"), ("stps", "st_ps"),
@@ -1728,7 +1752,7 @@ def daily(d: pd.DataFrame, days: dict) -> tuple:
                            hr=("is_hr", "sum"), hbp=("is_hbp", "sum"), h=("is_hit", "sum"),
                            ld=("t_ld", "sum"), wbip=("w_bip", "sum"), wgb=("w_gb", "sum"), wld=("w_ld", "sum"), wfb=("w_fb", "sum"), wpu=("w_pu", "sum"), wk=("w_k", "sum"))
     q = q.join(qp, how="left").fillna(0)
-    for c in ["stn", "stw", "stg", "stp", "stbw", "stbg", "stbp", "stf", "std", "stbf", "stbd", "stnl", "stwl", "stws", "stbwl", "stbws", "stnb", "stgl", "stpl", "stgs", "stps", "stbgl", "stbpl", "stbgs", "stbps",
+    for c in ["stn", "stw", "stg", "stp", "stgap", "stxw", "stbp", "stf", "std", "stbf", "stbd", "stnl", "stwl", "stws", "stbwl", "stbws", "stnb", "stgl", "stpl", "stgs", "stps", "stbgl", "stbpl", "stbgs", "stbps",
               "stcn", "stcs", "stck", "stco", "stcso", "stci", "stcsi", "stcwi", "stcw", "stnf", "stfl", "stfs", "stfw",
               "evfbs", "evfbn", "evlds", "evldn", "evgbs", "evgbn"]:
         if c not in q.columns:
@@ -1745,7 +1769,7 @@ def daily(d: pd.DataFrame, days: dict) -> tuple:
                     row.append(v)
                 else:
                     # xbsum / xssum are sums of per-ball probabilities: a day's bucket is well under 1, so int() would erase it
-                    row.append(round(float(v), 3) if f in ("pkh", "pkb", "pkx") else round(float(v), 2) if f in ("evsum", "wnum", "xnum", "dnum", "bssum", "fbv", "exts", "ss", "wbip", "wgb", "wld", "wfb", "wpu", "wk", "xbsum", "xssum", "dbsum", "dssum", "stw", "stg", "stp", "stbw", "stbg", "stbp", "stf", "std", "stbf", "stbd", "stwl", "stws", "stbwl", "stbws", "stgl", "stpl", "stgs", "stps", "stbgl", "stbpl", "stbgs", "stbps", "stcs", "stck", "stcso", "stcsi", "stcwi", "stcw", "stfl", "stfs", "stfw", "mixsum", "wbh", "evfbs", "evlds", "evgbs", "xhgb", "xhld", "xhfb", "xhpu", *VS_FLOAT) else int(v))
+                    row.append(round(float(v), 3) if f in ("pkh", "pkb", "pkx", "stgap", "stxw") else round(float(v), 2) if f in ("evsum", "wnum", "xnum", "dnum", "bssum", "fbv", "exts", "ss", "wbip", "wgb", "wld", "wfb", "wpu", "wk", "xbsum", "xssum", "dbsum", "dssum", "stw", "stg", "stp", "stbp", "stf", "std", "stbf", "stbd", "stwl", "stws", "stbwl", "stbws", "stgl", "stpl", "stgs", "stps", "stbgl", "stbpl", "stbgs", "stbps", "stcs", "stck", "stcso", "stcsi", "stcwi", "stcw", "stfl", "stfs", "stfw", "mixsum", "wbh", "evfbs", "evlds", "evgbs", "xhgb", "xhld", "xhfb", "xhpu", *VS_FLOAT) else int(v))
             out.setdefault(int(pid), []).append(row)
         return out
     return pack(h, HITTER_DAY), pack(q, PITCHER_DAY)
@@ -2268,8 +2292,9 @@ def build_pitchers(pit: pd.DataFrame, people: dict, days_p: dict, consts: dict) 
         m["xstrk"] = m["xswing"] = m["xosw"] = m["xzcon"] = m["xwhfa"] = None
         if sc and STUFF is not None and pid in STUFF["p"].index:
             s_ = STUFF["p"].loc[pid]
-            m["swhf"], m["sbb"], m["stuff"] = stuff_grade_type(s_.n, s_.w, s_.g, s_.p, s_.bw, s_.bg, s_.bp, sc, consts["lgERA"],
+            m["swhf"], m["sbb"], _ = stuff_grade_type(s_.n, s_.w, s_.g, s_.p, s_.bw, s_.bg, s_.bp, sc, consts["lgERA"],
                                                                s_.f, s_.dd, s_.bf, s_.bd)
+            m["stuff"] = stuff_score(s_.n, s_.gap, sc["lgW"] / 100)
             m["pwhf"], m["pbb"], m["pitch"], m["sloc"] = pitching_grade(m["swhf"], m["sbb"], s_, sc, consts["lgERA"])
             st_ = [int(s_.n)] + [round(float(s_[k]), 2) for k in ("w", "g", "p", "f")] + [round(float(s_.dd), 3), int(s_.nl), round(float(s_.wl), 2), int(s_.nb), round(float(s_.gl), 2), round(float(s_.pl), 2)]
             st_ += [int(s_.nf), round(float(s_.fl), 2)]     # contacted pitches and the location foul chance on them, so a season reads what its days add up to

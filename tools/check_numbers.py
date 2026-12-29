@@ -36,7 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 # what every qualified player must have: the headline numbers and what they're built from
 MUST_H = ["woba", "xwoba_dir", "k", "bb", "ev", "ev90", "brl", "hh", "whf", "osw", "zsw", "zcon", "gb", "fb", "ld", "pu", "ba", "slg", "dxba", "dxslg", "babip", "mixw", "strk", "ibbr", "fcon"]
-MUST_P = ["whf", "strk", "k", "bb", "kbb", "gb", "pu", "nera", "siera", "fip", "era", "zone", "osw", "zcon", "pitch", "pwhf", "pbb", "fbv"]
+MUST_P = ["whf", "strk", "k", "bb", "kbb", "gb", "pu", "nera", "siera", "fip", "era", "zone", "osw", "zcon", "stuff", "fbv"]
 RANGE = {"lgwOBA": (0.285, 0.350), "lgERA": (3.0, 5.6), "fipC": (2.3, 4.1), "wobaScale": (1.0, 1.5)}
 
 

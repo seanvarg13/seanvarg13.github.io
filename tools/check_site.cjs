@@ -369,20 +369,18 @@ function minorsId() {
           p.ctx.arsenal.reduce((n, a) => n + a[sw], 0) !== p.ctx.st[6]).map(p => p.id);
       });
       if (wrongSwings.length) throw new Error("Whiff and xWhiff swing counts differ for " + wrongSwings.slice(0, 5).join(", "));
-      // the season table reads xnERA off a stored file (hist/xngap.js, tools/build_xngap.cjs), which a changed formula leaves behind: a finished season's have to be the page's own to the
-      // digit, the season being played may be a morning old (25 Dec 2026)
-      for (const y of [null, ...(QUICK ? [] : [2015])]) { const [yr, n, mid, most, over] = await pg.evaluate(async (y) => { const m = window.DRAFT_DATA.meta, yr = y || m.season, now = await window.__xnGap(yr), G = window.DRAFT_XNGAP || {};
-          const d = Object.keys(now).filter((id) => now[id][0] != null).map((id) => (G[id] && G[id][yr] && G[id][yr][0] != null ? Math.abs(now[id][0] - G[id][yr][0]) : y || (m.games || {}).in >= 2430 ? 9 : 0)).sort((a, b) => a - b);
-          return [yr, d.length, d[d.length >> 1] || 0, d[d.length - 1] || 0, !!y || ((m.games || {}).in ?? 2430) >= 2430]; }, y);
-        if (over ? most > 0.011 : mid > 0.05) throw new Error(`the stored xnERAs of ${yr} (hist/xngap.js) are off the page's by ${mid.toFixed(2)} in the middle of ${n}, ${most.toFixed(2)} at most: run tools/build_xngap.cjs ${yr}`); }
-      for (const [tab, box] of [["xnERA", ".stuffbox"], ["nERA", ".luckbox"]]) { await tabTo(tab); await count(`#xboard ${box} .rollname`, 1, 60000);
-        const [want, end] = await pg.evaluate((q) => [document.querySelector(`#xboard ${q} .rollname`).textContent.split(" ").pop(), [...document.querySelectorAll("#xboard .kbuild tbody tr:not(.tot, .kkid, .knote) .krk")].map((x) => x.textContent).filter(Boolean).pop()], box);
-        if (!/^\d+\.\d\d$/.test(want) || want !== end) throw new Error(`${tab} reads ${want}, its build-up ends on ${end}`); }
-      // Raw / Stuff in the header's control row (2 Nov 2026): Stuff, then back to Raw
-      await count("#xboard .pgctl .pgcell", 4);
-      for (const k of ["Stuff", "Raw"]) { await pg.evaluate(() => document.querySelector("#xboard .pgctl .pgside").click()); await pg.waitForTimeout(300);
-        await pg.evaluate((k) => { const o = [...document.querySelectorAll(".ddmenu [role=option], .ddmenu button, .ddmenu li")].find((x) => x.textContent.trim() === k); if (o) o.click(); }, k);
-        await until((k) => (document.querySelector("#xboard .pgctl .pgside") || {}).textContent.startsWith(k), k, 20000); }
+      { await tabTo("nERA"); await count("#xboard .luckbox .rollname", 1, 60000);
+        const [want, end] = await pg.evaluate(() => [document.querySelector("#xboard .luckbox .rollname").textContent.split(" ").pop(), [...document.querySelectorAll("#xboard .kbuild tbody tr:not(.tot, .kkid, .knote) .krk")].map((x) => x.textContent).filter(Boolean).pop()]);
+        if (!/^\d+\.\d\d$/.test(want) || want !== end) throw new Error(`nERA reads ${want}, its build-up ends on ${end}`); }
+      // the Stuff+ tab (28 Dec 2026): the title, the bar, the All pitches row and the page's header are one number, and that row is the pitches' own grades averaged by use
+      const [sn, soff] = await pg.evaluate(() => window.__stuffCheck()); if (!sn || soff.length) throw new Error(`${soff.length} of ${sn} stored Stuff+ differ from the page's: ${JSON.stringify(soff.slice(0, 2))}`);
+      { await tabTo("Stuff+"); await count("#xboard .stuffbox tr.tot", 1, 60000);
+        const r = await pg.evaluate(() => { const q = document.querySelector("#xboard .stuffbox"), last = (tr) => +tr.lastElementChild.textContent, rows = [...q.querySelectorAll("tbody tr:not(.tot, .gap)")]; let n = 0, s = 0;
+          for (const tr of rows) { const k = +tr.children[1].textContent; if (Number.isFinite(last(tr))) { n += k; s += k * last(tr); } }
+          return [+q.querySelector(".rollname").textContent.split(" ").pop(), last(q.querySelector("tr.tot")), n >= 0.95 * +q.querySelector("tr.tot").children[1].textContent ? s / n : null, +[...document.querySelectorAll("#xboard .pbsum .cur .pbchip")].pop().textContent]; });
+        if (!(r[0] > 20) || r[1] !== r[0] || r[3] !== r[0] || (r[2] != null && Math.abs(r[2] - r[0]) > 1.6)) throw new Error("Stuff+ (title, All pitches, his pitches averaged, header) reads " + r.join(", ")); }
+      await count("#xboard .pgctl .pgcell", 3);   // year, level, Filters: the Raw / Stuff button went with xnERA
+      if (/xnERA/.test(await pg.evaluate(() => document.body.innerText))) throw new Error("xnERA is on the page");
       await tabTo("Stats"); });   // the next steps scroll this page: at desktop size the nERA tab has nothing to scroll, which failed the morning's --quick run and no other (25 Dec 2026)
     // a folded section is drawn when it's opened, with the page long back on this season: it still has to be the page's season, and must leave this season's numbers alone. Until 26 Dec 2026 a
     // 2024 page's build-ups were measured on 2026's league, and opening one put the 2024 numbers in the player's 2026 row
