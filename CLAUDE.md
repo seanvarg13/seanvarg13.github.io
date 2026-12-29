@@ -952,7 +952,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     to 45,000 batters faced: .03 and .05 from the first morning (.03 to .1 in the minors, from .26 to .62). Full seasons don't change.
   - **An exit velocity counts only where a twentieth of the level's balls are tracked** (`NERA_SEEN`): Double-A 2024 has 47, all from the game at Rickwood Field on 18 June. Read as the league's, they had moved
     807 of its 841 pitchers by more than .2 (caught comparing the rebuilt file with the old one, before it went out).
-  - **The pitch models remember**: they are trained on the other parity's seasons (even / odd), which hold the same pitcher the year before and after, so a pitcher whose nERA was a run better last season gets about a tenth of a run off this year's xnERA (stored against never-saw-him: sd .15 runs in 2026). xnERA's next-season score is flattered by it. The cure is folds by pitcher in `train_stuff.py` and a rescore of every season, which changes everyone's Stuff+: Sean's call, offered 25 Dec 2026.
+  - **The pitch models remembered** (cured 29 Dec 2026, end of §8): they are trained on the other parity's seasons (even / odd), which hold the same pitcher the year before and after, so a pitcher whose nERA was a run better last season gets about a tenth of a run off this year's xnERA (stored against never-saw-him: sd .15 runs in 2026). xnERA's next-season score is flattered by it. The cure is folds by pitcher in `train_stuff.py` and a rescore of every season, which changes everyone's Stuff+: Sean's call, offered 25 Dec 2026.
   - **xBB%** (his questions): for runs, overall Strike% does all the work (the other two move xnERA's score by .002 at most). For forecasting walks all three count: r two seasons on / the other half .418 / .439 on Strike% alone, .436 / .456 with the first pitch, .437 / .451 with three-ball counts, .452 / .467 with both. So xBB% keeps the three, at weights that are what carries over. Walking fewer than the strike rates say is partly a skill (r .46 year to year): .44 of the gap is there the next season at 600+ batters, .34 at 100+.
   - **Intentional walks**: their four balls sat in his Strike%, so xnERA charged a pitcher for being told to put a man on. nERA and xnERA leave them out; the xBB% bar keeps them (it forecasts BB% better with them in). Double-A, High-A and Single-A have one stand-in row a walk. Triple-A's stored counts are MLB's official ones, its older day files not having what the build counts them from. Both build-ups print the page's own K%, BB% and Strike%, with what his intentional walks give back on a row of its own (**IBB**).
   - **A part of a season** (dates, last N, one hand, home or away, his starts) is pulled toward his own whole season, not the league (`neSea`). Pulled to the league, 38 of 2026's 59 pitchers with a nERA under 3.25 had every month read worse than the season. It also says more about what he did next (12,494 windows of 30 days, 2015-26): r .318, against .294 pulled to the league, .266 as they were, .124 for his ERA in the window.
@@ -1278,6 +1278,15 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     Most of Misiorowski's gap isn't velocity: his 98s and 99s beat the models too.
   - Tried: a second velocity input for 98+ only (blank under it). A little closer at the top, but a pitch at 98.0 scored up to 2 points under one at 97.9. Don't use a blank as a threshold with a one-way rule: the rule
     doesn't cover blank against a number.
+
+* **Nobody is graded by a model that has seen him (Sean, 29 Dec 2026: "make sure no season is built on something that has seen him already")**: the pitch models had been split by season (even / odd), so a pitcher's
+  other seasons were in the set that graded him. Now they are split by pitcher: `stuff_set()` puts every pitcher in one of `STUFF_SETS` (4) groups by his MLB number, each model is a list of four (`fit` in
+  `train_stuff_models`), and the i-th learned from all the seasons without group i, which it grades (`ask` in `_grade_stuff`). The same in the majors, the minors and October. Two groups were tested and did worse everywhere.
+  - **What it costs, as it should**: part of the old forecasts was the models remembering him. xK% against the next season's K% (100+ BF, 2020-26) r .679 → .62; whiffs with location against the same season's .846 →
+    .834, the next season's .731 → .700. **Compare any later idea with these, never with a number from before this day.**
+  - **100+ mph gave some back**: four-seamers at 103+ whiff 41.7%, expected 36.4 before and 34.0 now (242 swings, ten men the old sets had met). Which group a man lands in moves his expected whiffs by about half a
+    point, 2015-19 more; it costs no accuracy.
+  - **Order**: merge first, then retrain: a file of lists under older code grades nobody. The new code reads the older files.
 
 ## 9. Things only Sean can do
 
