@@ -891,7 +891,7 @@ Same Wi-Fi only, no account needed: `python3 serve.py --phone` prints an address
 
 ## Second recommendations pass, 1 Oct 2026
 
-- **Type** (a hitter's tab): which of eight kinds of hitter he is by xISO, K%, xBABIP and BB%, the closest hitter seasons of that type since 2015 (a minor leaguer is matched with big leaguers), and how the type did the season after.
+- **Type** (a hitter's tab): his own row, then the 15 closest hitter seasons since 2015 by percentile on xISO, K%, xBABIP and BB%, and under them what his kind of hitter's xwOBA was the year after.
 - **Similar players** under each card's percentiles: the five closest profiles in the same pool.
 - **Call-up Watch**: MLB wOBA and MLB K% for hitters (translated by `MILB_EQ`); "–" for contact stats at untracked levels.
 - **Team search**: type a team code or name in the header search to see this season's roster.

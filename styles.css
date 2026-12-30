@@ -5101,3 +5101,11 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .typebar .tnx0 { background: #c8323c !important; color: #ffffff !important; } .typebar .tnx1 { background: #eeb0ab !important; } .typebar .tnx2 { background: #d5e3f0 !important; } .typebar .tnx3 { background: #3f74b5 !important; color: #ffffff !important; }
   :root:not([data-view="mobile"]) :is(#xboard, #modal) .typenx:not(#x):not(#y) { width: 420px !important; }
 }
+/* the Type tab: his own row, a space, then the similar hitters (Sean, 30 Dec 2026) */
+@layer now {
+  table.typet tr.spc > td:not(#x):not(#y):not(#z) { height: 14px !important; padding: 0 !important; background: var(--surface) !important; border: 0 !important; box-shadow: none !important; }
+  table.typet tr.spc > td:not(.gapc):not(#x):not(#y):not(#z) { box-shadow: inset 0 -1px 0 0 var(--xl, var(--line)) !important; }
+  table.typet tr:not(.spc) > :first-child:not(#x):not(#y):not(#z) { border-left: 1px solid var(--xl, var(--line)) !important; }
+  table.typet tr:not(.spc) > :last-child:not(#x):not(#y):not(#z) { border-right: 1px solid var(--xl, var(--line)) !important; }
+}
+@layer top { .typew:not(#x):not(#y):not(#z):not(#w):not(#v) { box-shadow: var(--sh) !important; } }   /* its outer lines are the cells' own, so the space is open at both sides */
