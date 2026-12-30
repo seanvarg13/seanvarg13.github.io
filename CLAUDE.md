@@ -1389,6 +1389,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     A bar's note lists the parts. No pills where there's no build-up (below Triple-A, several seasons added up): those keep the plain bars in the usual order.
   - The Skills bars are shorter to make room for the pills; every other section's are the length they were.
 
+* **Hitter types, a tab on the player's page (Sean, 30 Dec 2026: "group players into archetypes", then "just the section on the player page only (assuming its a tab)", "closest match first, you can add borderline too")**: **Type**, before Similar, hitters only. His type's
+  name, the ten closest hitters of it that season (Match = 100 less the average percentile gap on xISO, K%, xBABIP, BB%), and what the type's xwOBA was the next season. Eight types: Complete Sluggers, Power + Contact, Homers + Walks, On-Base, Slash Hitters, Raw Athletes,
+  Free Swingers, Contact Only (my names). A page of all eight and a Leaderboard filter were offered and not taken.
+  - **How**: k-means on the four skills' percentiles over 3,036 seasons of 300+ PA, 2015-26 less 2020. `HTYPES` in `app.js` holds the eight middles and next-season shares, `hitterType` takes the nearest: nothing in the build. Refit them if xISO or xBABIP is rebuilt.
+  - **On the border**: the two nearest middles within 15% of each other (23% of seasons; they kept their type the next year 40% of the time, the rest 53%). The page says so and lists the five closest of the second type.
+  - It follows dates and splits; the next-season bar shows on whole MLB seasons only (and counts only men with 300+ PA again). No type below Triple-A or for several seasons added up. A phone leaves out the club column.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
