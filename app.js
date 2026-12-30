@@ -4959,12 +4959,15 @@
           return [fw(m.woba), xc, o ? o.G : "–", o ? N(o.PA) : N(pv && pv.ctx && pv.ctx.PA), o ? N(o.HR) : "–", o ? N(o.R) : "–", o ? N(o.RBI) : "–", PCT(m.bb), PCT(m.k), avg != null && slg != null ? x3(slg - avg) : "–", x3(m.babip),
                   x3(avg), x3(obp), x3(slg), obp != null && slg != null ? x3(obp + slg) : "–"]; };
       } else {
-        heads = ["SIERA", "Stuff xK%", "Z-O", "IP/GS", "P/IP", "P/PA", "G", "GS", "IP", "K%", "BB%", "K-BB%", "PU%", "GB%", "Whiff%", "xBB%"];
-        groups = [["", 3], ["", 3], ["", 3], ["", 5], ["", 2]];
-        cellsOf = (r) => { const { pv, st } = viewOf(r), m = (pv && pv.m) || {}, gs = gamesOf(r), o = gs && gs.length ? fSum(gs, "P") : null, sg = gs && r.sp.hand === "all" ? gs.filter((x) => x.GS) : [], ips = sg.length ? sg.reduce((a, x) => a + (x.OUTS || 0), 0) / 3 / sg.length : null;
-          const zo = m.zcon != null && m.osw != null ? m.zcon - m.osw : null;
-          return [heat(el("td", null, d2(m.siera)), FS.siera, m.siera, true), heat(el("td", null, PCT(m.sxk)), FS.sxk, m.sxk), zo == null ? "–" : zo.toFixed(1), heat(el("td", null, ips != null ? ips.toFixed(1) : "–"), FS.ipgs, ips), heat(el("td", null, m.ppi == null ? "–" : m.ppi.toFixed(1)), FS.ppi, m.ppi, true), heat(el("td", null, m.ppa == null ? "–" : m.ppa.toFixed(2)), FS.ppa, m.ppa, true),
-                  o ? o.G : "–", o ? N(o.GS) : "–", o ? outsIP(o.OUTS) : "–", PCT(m.k), PCT(m.bb), heat(el("td", null, PCT(m.kbb)), FS.kbb, m.kbb), PCT(m.pu), PCT(m.gb), PCT(m.whf), PCT(m.xbbf)]; };
+        // the season table's own columns, blocks and heat (Sean, 31 Dec 2026: "make the standard table in splits update to the current player page standard pitching table")
+        heads = SB_P; groups = []; heads.forEach((h) => { if (!groups.length || SB_BRK.P.has(h)) groups.push(["", 0]); groups[groups.length - 1][1]++; });
+        const lgY = mlbF || (DS.level === "MLB" && !DS.kind && !DS.multi) ? +DS.season : null; if (lgY) ensureLg(lgY);
+        const LP = lgY ? sbPoolP(lgY) : {}, PK = { SIERA: "siera", "Stuff xK%": "sxk", "W-B": "wb", "Z-O": "zco", "K-BB%": "kbb", "PU%": "pu", "GB%": "gb" };
+        cellsOf = (r) => { const { pv } = viewOf(r), m = (pv && pv.m) || {}, gs = gamesOf(r), o = gs && gs.length ? fSum(gs, "P") : null;
+          const val = { IP: o ? String(outsIP(o.OUTS)).replace(/\.0$/, "") : pv && pv.ip != null ? fmtIP(pv.ip) : null, ERA: m.era != null ? m.era : o && o.OUTS && r.sp.hand === "all" ? eraEq(27 * o.ER / o.OUTS, K().lgERA) : null, SIERA: m.siera, "Stuff xK%": m.sxk, "W-B": m.wb,
+            "Z-O": m.zcon != null && m.osw != null ? m.zcon - m.osw : null, "K%": m.k, "BB%": m.bb, "K-BB%": m.kbb, "PU%": m.pu, "GB%": m.gb };
+          return heads.map((h) => { const v = val[h], td = el("td", null, sbFmt(h, v)); if (!PK[h] || v == null || isNaN(+v)) return td;
+            const A = LP[h] && LP[h].length >= 20 ? LP[h] : null; if (A) heatTd(td, insertPct(A, SB_LO_P.has(h) ? -v : +v)); else heat(td, FS[PK[h]], v, SB_LO_P.has(h)); return td; }); };
       }
     } else {
       const keys = grp === "H"
@@ -4977,7 +4980,7 @@
     // the group rules (a heavier line after each group)
     const ends = new Set(); { let i = 0; for (const [, n] of groups) { i += n; ends.add(i - 1); } }
     const lead = groups.some((g0) => g0[0]);   /* groups without names (Standard) draw no empty over-header row (21 Dec 2026) */
-    const H2 = [[by === "month" ? "Month" : "Split", lead ? "l f1" : "l f1 ge"], ...heads.map((h, i) => [grp === "H" ? h : h, ends.has(i) && i < heads.length - 1 ? "ge" : ""])];
+    const H2 = [[by === "month" ? "Month" : "Split", lead ? "l f1" : "l f1 ge"], ...heads.map((h, i) => [mode === "std" && grp === "P" ? sbHead(h) : h, ends.has(i) && i < heads.length - 1 ? "ge" : "", mode === "std" && grp === "P" ? SB_TIP[h] || "" : ""])];
     const { tb, fin, wrap } = brTable(lead ? [["", 1], ...groups] : null, H2); if (lead) wrap.querySelector("tr.over th").classList.add("f1");
     for (const r of rows) {
       const tr = el("tr", r.tot ? "tot first" : null), cs = cellsOf(r);
@@ -4987,7 +4990,7 @@
     }
     box.append(wrap);
     box.append(el("p", "note", mode === "fantasy" ? `Official game logs scored under ${pre.name}. A hand split shares each game's line out by that day's Statcast rows, so it's an estimate.`
-      : mode === "std" ? `Counts and the slash line from the official game logs (hand splits estimated from each day's Statcast rows); rates are the site's own for that split${grp === "H" ? ", xwOBA pulled toward the league on a small sample" : ""}. Colored against the season's qualifiers.`
+      : mode === "std" ? `${grp === "H" ? "Counts and the slash line" : "Innings"} from the official game logs (hand splits estimated from each day's Statcast rows); rates are the site's own for that split${grp === "H" ? ", xwOBA pulled toward the league on a small sample" : ""}. Colored against the season's qualifiers.`
       : "The site's own rates for each part of the season."));
     return box;
   }
@@ -7915,6 +7918,7 @@
   // ISO after HR/FB, in its group with BABIP (Sean, 24 Dec 2026: "put iso in the group with babip and hr to fb and put it after hr to fb"; it had been
   // behind OPS since 8 Oct); the 2027 projections and the Splits tab's Standard columns go in the same order
   const SB_H = ["wOBA", "xwOBA", "G", "PA", "HR", "R", "RBI", "BB%", "K%", "HR/FB", "ISO", "BABIP", "AVG", "OBP", "SLG", "OPS", "wRC+", "fWAR", "bWAR"];   // Sprint / SB moved to Baserunning (9 Oct 2026)
+  const sbHead = (h) => (h === "Stuff xK%" ? "Stuff" : h);   // short names in the season table and the Splits tab's, so their columns stay narrow; W-B is Whiffs & Strikes (Sean, 31 Dec 2026)
   const SB_BRK = { H: new Set(["G", "BB%", "HR/FB", "AVG", "fWAR", "Pos"]), P: new Set(["SIERA", "W-B", "K%", "PU%"]) };   /* ERA alone, SIERA and Stuff xK%, then W-B and Z-O */   // a heavier rule before each of these
   const SB_FG = ["fWAR", "bWAR", "wRC+", "Sprint", "HR/FB", "BsR"], SB_SAB = { "wRC+": 0, BsR: 1, fWAR: 4 };   // SB_FG: not in MLB's postseason lines
   const SB_HEAT = new Set(["xwOBA"]);   // filled in their percentile colour among that season's qualified hitters — wOBA plain (Sean, 9 Oct 2026: "only xwoba is heatmapped not woba"), Sprint plain too ("get rid of the heat map on sprint speed")
@@ -8308,7 +8312,7 @@
     const awd = post || !H ? null : awardsOf(p);   // Map(season → awards) once MLB's record is in; the column waits for it
     if (!post && H) ensureScript("hist/awards.js", () => !!window.DRAFT_VOTES);   // vote finishes; the column shows MLB's winners until it lands
     for (const h of ["Season", "Age", ...(lev ? ["Lev", "Team"] : ["Team"]), ...cols, ...(H ? ["Pos"] : []), ...(post || !H ? [] : ["Awards"])]) {
-      const th = el("th", ["Season", "Team", "Lev", "Pos", "Awards"].includes(h) ? "l" : null, h === "W-B" ? "W-O" : h === "Stuff xK%" ? "Stuff" : h);   /* short names in this table only, so its columns stay narrow (Sean, 31 Dec 2026); the stored files keep the keys */  if (h === "Awards") { th.classList.add("awd"); th.title = "Season awards from MLB's record, with MVP / Cy Young / Rookie of the Year vote finishes (MVP-8 = 8th in the voting; bold = won): MVP, Cy Young (CYA), Rookie of the Year, All-Star (AS), Gold / Platinum Glove (GG / PG), Silver Slugger (SS), Hank Aaron (HA), Reliever of the Year (REL), Comeback Player (CPOY), All-MLB first / second team (MLB1 / MLB2), World Series / LCS MVP, Roberto Clemente (RC)"; } if (h === "Season") th.classList.add("f1"); if (h === "Age") th.classList.add("f2"); if (h === (lev ? "Lev" : "Team")) th.classList.add("f3");
+      const th = el("th", ["Season", "Team", "Lev", "Pos", "Awards"].includes(h) ? "l" : null, H ? h : sbHead(h));  if (h === "Awards") { th.classList.add("awd"); th.title = "Season awards from MLB's record, with MVP / Cy Young / Rookie of the Year vote finishes (MVP-8 = 8th in the voting; bold = won): MVP, Cy Young (CYA), Rookie of the Year, All-Star (AS), Gold / Platinum Glove (GG / PG), Silver Slugger (SS), Hank Aaron (HA), Reliever of the Year (REL), Comeback Player (CPOY), All-MLB first / second team (MLB1 / MLB2), World Series / LCS MVP, Roberto Clemente (RC)"; } if (h === "Season") th.classList.add("f1"); if (h === "Age") th.classList.add("f2"); if (h === (lev ? "Lev" : "Team")) th.classList.add("f3");
       if (gEnd.has(h)) th.classList.add("ge"); if (!H && h === "Team") th.classList.add("ge", "gg"); if ((H || ["ERA", "SIERA", "Stuff xK%", "PU%", "W-B", "Z-O"].includes(h)) && (SB_TIP[h] || SBX_TIP[h])) th.title = SB_TIP[h] || SBX_TIP[h];
       tr.append(th);
     }
