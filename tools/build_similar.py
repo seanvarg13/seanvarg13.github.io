@@ -40,8 +40,8 @@ def dataset(path):
 
 
 def expected(ds):
-    """{hitter id: {xiso, xbabip, xk, xbb}} for one season: xISO (park-neutral, as the card's), the drivers' xBABIP, and the expected K% / BB%
-    before the card's half-and-half with his actual rates (the numbers on its xK% and xBB% bars)"""
+    """{hitter id: {xiso, xbabip, xk, xbb}} for one season: xISO (his parks in, as the card's), the drivers' xBABIP, and the expected K% / BB%
+    (the numbers on its xK% and xBB% bars)"""
     L = bc.talent_league(ds["players"], ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300)
     out = {}
     for p in ds["players"]:
@@ -53,7 +53,9 @@ def expected(ds):
         xk = L["k"]["k"] + c + sum(v * (m[k] - L["k"][k]) for k, v in w.items()) if all(m.get(k) is not None and L["k"].get(k) is not None for k in w) else None
         xb = bc.TW_XBB if all(m.get(k) is not None and L.get(k) is not None for k in ("ibbr", "fcon")) else bc.TW_XBB0
         xbb = L["bb"] + sum(v * (m[k] - L[k]) for k, v in xb.items() if m.get(k) is not None and L.get(k) is not None) if L.get("bb") is not None else None
-        xiso = bc.xiso_of(i, L)
+        xiso = bc.xiso_of(i, L, park=True)
+        if xiso is None:
+            xiso = bc.xiso_of(i, L)
         mx = i["mx"]
         tot = sum(x or 0 for x in mx) if mx else 0
         out[p["id"]] = {**{k: m.get(k) for t in TIERS[1:] for k in t[2]}, "pullfb": 100 * (mx[5] or 0) / tot if tot else None,
