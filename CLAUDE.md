@@ -1404,7 +1404,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **The Type tab is his row, a space, and the similar hitters (Sean, 30 Dec 2026: "I also dont need the commentary on description of them or the like archetype, just the table and next season average thing below")**: gone are the type's name, its
   description and rank, the notes, and the second type's table. The 15 closest are the closest of anyone now, not only of his own type (with no type named, leaving a nearer man out made no sense). The type still decides the next-season bar.
-  The space is a `tr.spc`; the table's outer lines are its cells' own (`.typew`) so it is open at both sides.
+  The space (10px, shaded like the blank columns: "clean like with the other tables") is a `tr.spc`; the table's outer lines are its cells' own (`.typew`) so it is open at both sides.
 
 * **xwOBA Splits, a group of bars on the hitter's page (Sean, 30 Dec 2026: "xwoba vs LHP and vs RHP, so it is easy to see if they are indeed a platoon")**: right under wOBA, each side with its PA. They are the Filters' own numbers for that split, ranked among
   hitters against the same side, on the page's dates and season (`handLive`, `handOf`); hidden under a hand filter and where nothing is tracked. A whole current season reads `hist/hand.js` (`tools/build_hand.cjs`, after `build_home.cjs` every morning, 14 KB), or
