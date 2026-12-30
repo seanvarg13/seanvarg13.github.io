@@ -1241,9 +1241,9 @@
                      vpt: f.indexOf("f9pit") < 0 ? null : VS_G.map(([q]) => [t[q + "pit"], t[q + "sw"], t[q + "whf"], t[q + "wnum"], t[q + "wden"], t[q + "dnum"]]) } };   /* vs pitch type sums per group (28 Oct 2026; null on a file built before them) */   // expected hits by batted-ball type (10 Oct 2026)   // [tracked balls, avg EV] by bucket, null on a file without evbk
       }
     }
-    // xBB% (Sean, 4 Oct 2026: "below bb% add xBB%"): the league's BB% moved by his Strike%, 1st-pitch and 3-ball strike rates (xBBOf). Null on a file without the
+    // xBB% (Sean, 4 Oct 2026: "below bb% add xBB%"): the league's BB% moved by his Strike%, 3-ball Strike% and Foul% of contact (xBBOf). Null on a file without the
     // count-state fields. Key xbbf — "xbb" was the command models' walk rate (removed 3 Oct 2026) and saved lists still drop that key on load
-    if (p.type === "P" && v.m && v.m.xbbf === undefined) v.m = Object.assign({}, v.m, { xbbf: xBBOf(v.m, lgFor(p)), mixiso: mixIsoOf(v), zco: v.m.zcon != null && v.m.osw != null ? Math.round(10 * (v.m.zcon - v.m.osw)) / 10 : null, ppi: v.ctx && v.ctx.Pitches && v.ip ? Math.round(10 * v.ctx.Pitches / v.ip) / 10 : null, ipgs: SPLIT.hand === "all" && v.ctx && v.ctx.GS > 0 && v.ctx.IPs != null ? Math.round(10 * v.ctx.IPs / v.ctx.GS) / 10 : null, ppa: v.ctx && v.ctx.Pitches && v.bf ? Math.round(100 * v.ctx.Pitches / v.bf) / 100 : null, fpc: foulPerContact(v.m), wb: wbOf(v.m), cstr: v.m.cstr != null ? v.m.cstr : v.m.csw != null && v.m.swstr != null ? Math.round(10 * (v.m.csw - v.m.swstr)) / 10 : null });   // called strikes per pitch on a file built before CStr_pct
+    if (p.type === "P" && v.m && v.m.xbbf === undefined) v.m = Object.assign({}, v.m, { xbbf: xBBOf(Object.assign({ fpc: foulPerContact(v.m) }, v.m), lgFor(p)), mixiso: mixIsoOf(v), zco: v.m.zcon != null && v.m.osw != null ? Math.round(10 * (v.m.zcon - v.m.osw)) / 10 : null, ppi: v.ctx && v.ctx.Pitches && v.ip ? Math.round(10 * v.ctx.Pitches / v.ip) / 10 : null, ipgs: SPLIT.hand === "all" && v.ctx && v.ctx.GS > 0 && v.ctx.IPs != null ? Math.round(10 * v.ctx.IPs / v.ctx.GS) / 10 : null, ppa: v.ctx && v.ctx.Pitches && v.bf ? Math.round(100 * v.ctx.Pitches / v.bf) / 100 : null, fpc: foulPerContact(v.m), wb: wbOf(v.m), cstr: v.m.cstr != null ? v.m.cstr : v.m.csw != null && v.m.swstr != null ? Math.round(10 * (v.m.csw - v.m.swstr)) / 10 : null });   // called strikes per pitch on a file built before CStr_pct
     if (p.type === "H" && v.m && v.m.xk === undefined) {
       const xk = xKFrom(v.m), m = v.m, pa = v.pa, bbe = v.ctx && v.ctx.BBE, wbb = (K() && K().wbb) || 0.7;
       // xwOBAcon: his xwOBA less the walks' share, over his batted balls
@@ -1525,8 +1525,10 @@
     }
     return null;
   }
-  // xBB%: the league's BB% moved by his Strike%, 1st-pitch Strike% and 3-ball Strike%, at what each carries over to the next season
-  const XB = { strk: -0.53, fstrk: -0.165, b3strk: -0.09 };
+  /* xBB% (Sean, 31 Dec 2026: "a formula that predicts it as accurately as possible"): the league's BB% moved by three of his own rates. Every 100+ BF pitcher-season 2015-26, BF-weighted, scored on
+     seasons it hadn't seen: .51 BB% points off at 300+ BF. Of every three out of ten rates these do best (all ten: .51); with 1st-pitch Strike% in Foul%'s place .68, and it barely counts beside Strike%.
+     A foul is a strike that can leave the count where it was, so of two men with the same Strike% the one fouled off more has walked more */
+  const XB = { strk: -0.636, fpc: 0.173, b3strk: -0.215 };
   /* the league the build-ups are measured against: every pitcher with 20+ batters faced, over the season, whatever the view. Spring and October take their regular season's, a line of an each-season
      span its own season's, a span added up the average of its seasons' */
   const nLgCache = new Map();
@@ -1537,7 +1539,7 @@
     const L = lgRatesP(), o = {}; let n = 0, s = 0;
     for (const q of DS.players) if (q.type === "P" && q.bf >= lgMin() && q.ctx && q.ctx.ne) { n += q.bf; s += 100 * q.ctx.ne[2]; }
     if (n) o.ibb = s / n;
-    for (const k of ["k", "bb", "strk", "fstrk", "b3strk"]) if (L[k] != null) o[k] = L[k];
+    for (const k of ["k", "bb", "strk", "fstrk", "b3strk"]) if (L[k] != null) o[k] = L[k]; o.fpc = fpcOf(L);
     if (!(DS.kind && !DS.multi)) nLgCache.set(key, o); return o;
   }
   // W-B: Whiff% less Ball% (Sean, 27 Dec 2026). The same sum is in tools/build_career.py for past seasons
@@ -1554,19 +1556,20 @@
     const r = n ? s / n : null; if (A) A[k] = r; return r;
   }
   // how far his strike rates put his walks from the league's, in BB% points. A start with no pitch thrown at three balls has no 3-ball rate: that part is the league's
-  const xbMove = (m, L) => (m.strk == null || L.bb == null || L.strk == null || L.fstrk == null || L.b3strk == null ? null
+  const xbMove = (m, L) => (m.strk == null || L.bb == null || L.strk == null || L.fpc == null || L.b3strk == null || m.fpc == null ? null
     : Object.keys(XB).reduce((a, k) => a + (m[k] == null ? 0 : XB[k] * (m[k] - L[k])), 0));
   const pct1 = (x) => (x == null ? null : Math.round(10 * Math.min(100, Math.max(0, x))) / 10);
   const xBBOf = (m, L) => { const d = xbMove(m, L); return d == null ? null : pct1(L.bb + d); };
   // runs over or under the league onto ERA's scale: a straight line over the league, bent under it so nobody goes below zero 
   const onERA = (d, x, lg) => (d < 0 ? lg * Math.exp(x * d / lg) : lg + x * d);
+  const fpcOf = (L) => (L.foul != null && L.swing && L.whf != null ? 100 * L.foul / (L.swing * (1 - L.whf / 100)) : null);   // the league's fouls per contact
   let xkL = null, xkLKey = null;
   const xKLeague = () => { const k = DS.key + ":" + viewKey(); if (xkLKey !== k) { xkL = Object.assign({}, lgRatesP());
-    if (xkL.foul != null && xkL.swing && xkL.whf != null) xkL.fpc = 100 * xkL.foul / (xkL.swing * (1 - xkL.whf / 100)); xkLKey = k; } return xkL; };
-  /* xK% on his actual rates (Sean, 5 Dec 2026): Whiff%, Called Strike%, Foul% of contact and BB%
-     against the league's, ridge fit over every 100+ BF pitcher-season 2020-25, season-centred, BF-weighted (K% error 1.34 points) */
-  const XKR = { w: { whf: 0.794, cstr: 0.857, fpc: 0.611, bb: -0.336 } };
-  const xKOf = (m, L = xKLeague()) => { if (L.k == null || m.whf == null || m.cstr == null || m.fpc == null || m.bb == null || L.whf == null || L.cstr == null || L.fpc == null || L.bb == null) return null; return Math.round(10 * (L.k + XKR.w.whf * (m.whf - L.whf) + XKR.w.cstr * (m.cstr - L.cstr) + XKR.w.fpc * (m.fpc - L.fpc) + XKR.w.bb * (m.bb - L.bb))) / 10; };
+    xkL.fpc = fpcOf(xkL); xkLKey = k; } return xkL; };
+  /* xK% (Sean, 31 Dec 2026: "simply what their expected k percentage is based on those three variables"): the league's K% moved by his Whiff%, Called Strike% and Foul% of contact, fitted the way
+     xBB% is: 1.03 K% points off at 300+ BF (r .96). Squares, products and a tree model did no better than .01. BB% was a fourth until then */
+  const XKR = { w: { whf: 0.767, cstr: 0.891, fpc: 0.580 } };
+  const xKOf = (m, L = xKLeague()) => (L.k == null || Object.keys(XKR.w).some((k) => m[k] == null || L[k] == null) ? null : pct1(Object.keys(XKR.w).reduce((a, k) => a + XKR.w[k] * (m[k] - L[k]), L.k)));
   // one price for a ball in the air, read by the expected fantasy points (Sean, 23 Oct 2026: "neutral to fb and line drive ratio ... all that changes is volume"; nERA read it until 25 Dec 2026): the league's
   // wOBA over its line drives and fly balls together (consts.bbw.air, built since 23 Oct 2026; the Stuff+ constants' vair is the same number on an older file); null on a file with neither
   function airValue(c) { return c && c.bbw && c.bbw.air != null ? c.bbw.air : c && c.stuff && c.stuff.vair != null ? c.stuff.vair : null; }
@@ -3654,10 +3657,10 @@
     cstr: "Called Strike%: called strikes per pitch — the strikes he gets without a swing. With SwStr% and Foul% it is one of the three ways to a strike. xK% reads it.",
     fpc: "Foul% of contact: of the pitches hitters touched, the share that went foul. A foul keeps the strikeout alive and a ball in play ends it, so this is what turns whiffs into strikeouts. League about 51%.",
     foul: "Foul%: the share of his pitches fouled off — the strikes that were neither called, swung through nor put in play. It is what turns whiffs and strikes into strikeouts: contact that goes foul keeps the plate appearance alive, a ball in play ends it. With it, K% is explained to within half a point; without it, pitchers like Skenes read as over-performers and Webb / Phillips as under-performers. Repeats year to year like Strike%.",
-    xkf: "xK%: the strikeout rate his rates say he should have, from four of his own: Whiff%, Called Strike%, Foul% of contact and BB%. Each counts for how far it sits from the league's, so the build-up adds up to the number exactly.",
+    xkf: "xK%: the strikeout rate his own Whiff%, Called Strike% and Foul% of contact predict, usually within a point of the real one. A K% over it means he got more strikeouts than those three usually bring.",
     wb: "W-B: Whiff% less Ball% (100 − Strike%), whiffs and strikes in one number. Higher is better.",
     zco: "Z-O: Z-Contact% minus O-Swing%, how often hitters hit his strikes less how often they chase. Lower is better for a pitcher.",
-    xbbf: "xBB%: the walk rate his Strike%, 1st-pitch Strike% and 3-ball Strike% say he should have, each weighted by what carries over to the next season. Usually within two points of the real one. A BB% over it means he walked more than his strikes call for.",
+    xbbf: "xBB%: the walk rate his own Strike%, 3-ball Strike% and Foul% of contact predict, usually within half a point of the real one over a full season. Fouls push it up: they count as strikes but can leave the count where it was. A BB% over it means he walked more than those three usually bring.",
     fstrk: "1st-pitch Strike%: the share of first pitches of a plate appearance that were strikes (called, swinging, foul or in play).",
     b3strk: "3-ball Strike%: the share of pitches with three balls that were strikes, the pitch a walk is decided on. Noisier year to year than Strike%.",
     zsw: "Z-Swing%: how often he swings at pitches inside the zone.",
@@ -6228,23 +6231,23 @@
   function renderXkFit(p, st) {
     const m = V(p).m, L = xKLeague(), xk = xKOf(m, L); if (xk == null) return null;
     const f1 = (x) => (x == null ? "\u2013" : x.toFixed(1)), sg1 = (x) => (Math.abs(x) < 0.05 ? "0.0" : (x > 0 ? "+" : "\u2212") + Math.abs(x).toFixed(1));
-    const b = buildUp("xK% build-up", "the league's K% moved by four of his actual rates", "K%", f1, sg1, 2.5, false);
+    const b = buildUp("xK% build-up", "the league's K% moved by three of his actual rates", "K%", f1, sg1, 2.5, false);
     const pc = st && st.pct ? st.pct : {};
-    const rows = [["Whiff%", m.whf, L.whf, XKR.w.whf, pc.whf, "whiffs per swing"], ["Called Strike%", m.cstr, L.cstr, XKR.w.cstr, pc.cstr, "called strikes per pitch"], ["Foul% of contact", m.fpc, L.fpc, XKR.w.fpc, pc.fpc, "the share of his contact that goes foul"], ["BB%", m.bb, L.bb, XKR.w.bb, pc.bb, "walks per batter faced (more walks, fewer strikeouts)"]];
+    const rows = [["Whiff%", m.whf, L.whf, XKR.w.whf, pc.whf, "whiffs per swing"], ["Called Strike%", m.cstr, L.cstr, XKR.w.cstr, pc.cstr, "called strikes per pitch"], ["Foul% of contact", m.fpc, L.fpc, XKR.w.fpc, pc.fpc, "the share of his contact that goes foul"]];
     let run = L.k; b.row("League", null, null, f1, null, "\u2192", L.k, "the league's K% (20+ BF pitchers)");
     rows.forEach(([lab, h, l, w, p0, tip], i) => { const d = w * (h - l); run += d; b.row(lab, h, l, f1, p0, Math.round(100 * d) / 100, run, `${tip}: weight ${w.toFixed(3)} K% per point × (his ${f1(h)} \u2212 the league's ${f1(l)})`); if (i === rows.length - 1) b.mark("xK%"); });
     return b.done();
   }
-  // The walk build-up (Sean, 9 Oct 2026: "below that could you have a table that is the same but is for walk rate"): the league's walk rate moved by the three strike
+  // The walk build-up (Sean, 9 Oct 2026: "below that could you have a table that is the same but is for walk rate"): the league's walk rate moved by the three
   // rates of xBB% (XB), one row each, landing on the xBB% the rest of the site shows
-  const XBROWS = [["Strike%", "strk", "strikes per pitch: most of a walk rate"], ["1st-pitch Strike%", "fstrk", "first pitches that are strikes"], ["3-ball Strike%", "b3strk", "strikes with three balls: the pitch a walk is decided on"]];
+  const XBROWS = [["Strike%", "strk", "strikes per pitch: most of a walk rate"], ["3-ball Strike%", "b3strk", "strikes with three balls: the pitch a walk is decided on"], ["Foul% of contact", "fpc", "a foul is a strike that can leave the count where it was: more of them, longer at-bats and more walks"]];
   function renderBBBuild(p, st) {
     const m = V(p).m, L = lgFor(p), xb = m.xbbf; if (xb == null) return null;
     const f1 = (x) => (x == null ? "\u2013" : x.toFixed(1)), sg1 = (x) => (Math.abs(x) < 0.05 ? "0.0" : (x > 0 ? "+" : "\u2212") + Math.abs(x).toFixed(1)), pct = (st && st.pct) || {};
-    const b = buildUp("xBB% build-up", "the league's walk rate moved by his three strike rates", "BB%", f1, sg1, 2.5, true);
+    const b = buildUp("xBB% build-up", "the league's walk rate moved by three of his actual rates", "BB%", f1, sg1, 2.5, true);
     let run = L.bb; b.row("League", null, null, f1, null, "\u2192", run, "the league's walk rate (20+ BF pitchers)");
     XBROWS.forEach(([lab, k, tip], i) => { const d = m[k] == null ? 0 : XB[k] * (m[k] - L[k]); run += d;
-      b.row(lab, m[k], L[k], f1, pct[k], Math.round(100 * d) / 100, i === XBROWS.length - 1 ? xb : run, `${tip}. ${Math.abs(XB[k])} fewer BB% a point, by what carries over to his next season`); });
+      b.row(lab, m[k], L[k], f1, pct[k], Math.round(100 * d) / 100, i === XBROWS.length - 1 ? xb : run, `${tip}. ${Math.abs(XB[k])} ${XB[k] < 0 ? "fewer" : "more"} BB% a point`); });
     b.mark("xBB%"); return b.done();
   }
   function brTable(groups, heads, cls) {
@@ -6734,8 +6737,9 @@
   // Results first (Sean, 4 Oct 2026: "add results section that goes up top that has the x(K-bb)% mix woba, and then his rating"): the Rating's
   // two inputs and the Rating itself. 9 rows left, 10 right
   // one page since 28 Dec 2026 (Sean: "we get rid of stuff vs raw button too"): his own rates, the ERA kind in Run Prevention, then Process (31 Dec 2026)
-  const PCT_COLS_P = [[["Run Prevention", ["nera", "siera", "fip", "kbb"]], ["Process", [{ k: "sxk", sub: ["sxw", "sxc", "sxf"] }, { k: "wb", sub: ["whf", "strk"] }, { k: "zco", sub: ["zcon", "osw"] }]], ["Swing & Miss", ["k", "whf", "cstr", "fpc"]]],
-                      [["Command", ["bb", "strk", "fstrk", "b3strk"]], ["Batted Ball", ["gb", "pu", "mixiso"]]]];
+  // Whiff% and Strike% alone up top (Sean, 31 Dec 2026)
+  const PCT_COLS_P = [[["Whiffs & Strikes", ["whf", "strk"]], ["Run Prevention", ["nera", "siera", "fip", "kbb"]], ["Process", [{ k: "sxk", sub: ["sxw", "sxc", "sxf"] }, { k: "wb", sub: ["whf", "strk"] }, { k: "zco", sub: ["zcon", "osw"] }]]],
+                      [["Swing & Miss", ["xkf", { k: "k", sub: ["whf", "cstr", "fpc"] }]], ["Command", ["xbbf", { k: "bb", sub: ["strk", "b3strk", "fpc"], flip: ["fpc"] }]], ["Batted Ball", ["gb", "pu", "mixiso"]]]];
   const OUTCOME_LABEL = { mixiso: "Mix xISO", mixbab: "Mix xBABIP", mixw: "Mix xwOBA", zsn: "Zone% seen", ibbr: "IBB%", fcon: "Foul/Contact", woba: "wOBA", xwd: "xwOBA", ev: "Avg EV", evfb: "EV on FB", evld: "EV on LD", evgb: "EV on GB", brfb: "Brl% on FB", brld: "Brl% on LD", brgb: "Brl% on GB", fb: "FB%", ld: "LD%", brl: "Barrel%", bs: "Bat Speed", hh: "Hard-Hit%", ev90: "90th% EV",
                           maxev: "Max EV", zsw: "Z-Swing%", osw: "O-Swing%", zmo: "Z−O Swing%", swing: "Swing%", bb: "BB%", zcon: "Z-Contact%", ocon: "O-Contact%",
                           whf: "Whiff%", k: "K%", air: "Air%", pu: "Popup%", gb: "GB%", pull: "Pull Air%",

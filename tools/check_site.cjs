@@ -372,6 +372,8 @@ function minorsId() {
       { await tabTo("nERA"); await count("#xboard .luckbox .rollname", 1, 60000);
         const [want, end] = await pg.evaluate(() => [document.querySelector("#xboard .luckbox .rollname").textContent.split(" ").pop(), [...document.querySelectorAll("#xboard .kbuild tbody tr:not(.tot, .kkid, .knote) .krk")].map((x) => x.textContent).filter(Boolean).pop()]);
         if (!/^\d+\.\d\d$/.test(want) || want !== end) throw new Error(`nERA reads ${want}, its build-up ends on ${end}`); }
+      // the bars: every section he picked, in his order, xK% and xBB% among them (31 Dec 2026: xBB% had dropped out without a word)
+      { await tabTo("Stats"); await count("#xboard .pctcols svg", 1, 60000); const T = await pg.evaluate(() => [...document.querySelectorAll("#xboard .pctcols svg text")].map((x) => x.textContent.trim())); for (const k of ["Whiffs & Strikes", "Run Prevention", "Process", "xK%", "K%", "xBB%", "BB%", "SIERA", "FIP"]) if (!T.includes(k)) throw new Error(`the ${k} bar is missing`); }
       // the Stuff xK% tab: the season table's stored numbers are the page's; the title, the All pitches row, the league's K% plus the three rows of points and the page's header are one number
       const [sn, soff] = await pg.evaluate(() => window.__stuffCheck()); if (!sn || soff.length) throw new Error(`${soff.length} of ${sn} stored Stuff xK% differ from the page's: ${JSON.stringify(soff.slice(0, 2))}`);
       { await tabTo("Stuff xK%"); await count("#xboard .stuffbox tr.tot", 3, 60000);
