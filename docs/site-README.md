@@ -122,8 +122,8 @@ Popup% / GB% under Air%) — all recomputed for the active date window (`evs` pe
 (`PITCHER_CARD` / `PITCHER_SUB` for pitchers); everything in either list stays available as a
 table column.
 
-**The player page's bars since 26 Dec 2026**: Results are wOBA, xwOBA, xISO, xBABIP, xK% and xBB% (xISO's and xBABIP's components drop down under them), and
-Barrel% is off Batted-Ball Quality. Similar hitters are matched on xISO, xBABIP, xK% and xBB%, equal parts.
+**The player page's bars since 26 Dec 2026**: Results are wOBA, xwOBA, xISO and xBABIP (xISO's and xBABIP's components drop down under them), and
+Barrel% is off Batted-Ball Quality. Similar hitters are matched on xISO, xBABIP, K% and BB% first, then in layers.
 
 **Pitcher cards** are grouped the same way — Whiffs and strikes, Swing & miss (K%, Whiff%, CSW%), Zone & chase
 (BB%, Strike% with Zone% / O-Swing% under it), Results (K-BB%, ERA), **Batted ball** (GB%, Popup%), **Process score**
@@ -930,8 +930,8 @@ kept the site as it is — "keep the current site design and format as is" — b
   Plate discipline** (pitchers add **Stuff**). A tab sets the same column list Filters ▸ Stats edits, so a hand-picked set reads
   as **Custom** (tap it to open Filters ▸ Stats) until a tab is picked again; a never-customised list opens on Standard. Sorting
   by a column the new tab doesn't carry falls back to the headline. Hitters — Standard: wOBA, BA, SLG, xBA, xSLG, K%, BB%;
-  Advanced: wOBA, xwOBA − wOBA, xwOBAcon, xK%, BABIP, xBABIP, BABIP luck, BIP reliance; Batted ball: EV, EV90, max EV, Brl%, HH%,
-  bat speed, Air%, Pull Air%, GB%, Popup%; Plate discipline: K%, xK%, BB%, Whiff%, O-Swing%, Z-Swing%, Z-Contact%, O-Contact%.
+  Advanced: wOBA, xwOBA − wOBA, xwOBAcon, BABIP, xBABIP, BABIP luck, BIP reliance; Batted ball: EV, EV90, max EV, Brl%, HH%,
+  bat speed, Air%, Pull Air%, GB%, Popup%; Plate discipline: K%, BB%, Whiff%, O-Swing%, Z-Swing%, Z-Contact%, O-Contact%.
   Pitchers — Standard: ERA, K%, BB%, Whiff%, Strike%, GB%, uERA, Stuff uERA; Advanced: ERA, SIERA, nERA, uERA, Stuff uERA,
   Pitching uERA, u(K-BB%), WSGP; Batted ball: GB%, Popup%, EV, HH%, Brl%; Plate discipline: Whiff%, Strike%, Zone%, Chase%,
   Swing%, Z-Contact%, CSW%, SwStr%; Stuff: Stuff+, Whiff+, Batted-ball+, Pitching+, Whiff+·loc, BB+·loc, Loc+, Command+, Arsenal Opt.,
@@ -1042,7 +1042,7 @@ tabs say so and ask for wider dates for their build-ups. A pitcher who faced bat
 
 xSLG is built from a hitter's skills the way xwOBA is, instead of the batted-ball model pricing each ball. It is total bases per at-bat from:
 
-- his K% and BB% (half his actual rate, half the expected one) and his HBP;
+- his own K%, BB% and HBP;
 - his fly balls × xHR/FB for the home runs;
 - the drivers' xBABIP for the other hits;
 - extra bases per hit that isn't a home run. Half of this comes from a skills fit (GB%, sprint speed, line-drive exit velocity, Pull%) and half from the batted-ball model.

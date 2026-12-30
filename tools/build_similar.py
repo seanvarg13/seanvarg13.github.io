@@ -20,9 +20,9 @@ OUT = HERE / "hist" / "similar.js"
 # SIERA stands in for it here
 # a hitter is matched in layers (Sean, 26 Dec 2026: "looks at those four metrics ... then goes further and looks at the makeup of their batted ball
 # distribution, then ... o swing and z swing, avg EVs by batted ball type and even if need be ... bat speed"): each layer's average percentile gap,
-# weighted. The four expected rates come from build_career.py's copy of the card's arithmetic. A layer with nothing to compare (bat speed before 2023)
+# weighted. xISO and xBABIP come from build_career.py's copy of the card's arithmetic. A layer with nothing to compare (bat speed before 2023)
 # drops out and the others share its weight
-TIERS = [["Expected", 55, ["xiso", "xbabip", "xk", "xbb"]],
+TIERS = [["Expected", 55, ["xiso", "xbabip", "k", "bb"]],
          ["Batted balls", 20, ["gb", "ld", "fb", "pu", "pullfb"]],
          ["Swing", 12, ["osw", "zsw", "zcon", "ocon"]],
          ["Exit velo", 8, ["evfb", "evld", "evgb"]],
@@ -30,7 +30,7 @@ TIERS = [["Expected", 55, ["xiso", "xbabip", "xk", "xbb"]],
 KEYS = {"H": {"style": [k for t in TIERS for k in t[2]], "skill": []},
         "P": {"style": ["gb", "pu", "zone", "osw", "swing", "fbv", "ext"],
               "skill": ["sxk", "whf", "strk", "kbb", "siera"]}}
-LOWER = {"xk"}                                     # hitters: lower is better (only the direction of the rank; a gap is a gap)
+LOWER = {"k"}                                      # hitters: lower is better (only the direction of the rank; a gap is a gap)
 LOWER_P = {"siera"}
 
 
@@ -40,8 +40,7 @@ def dataset(path):
 
 
 def expected(ds):
-    """{hitter id: {xiso, xbabip, xk, xbb}} for one season: xISO (his parks in, as the card's), the drivers' xBABIP, and the expected K% / BB%
-    before the card's half-and-half with his actual rates (the numbers on its xK% and xBB% bars)"""
+    """{hitter id: {xiso, xbabip, k, bb, …}} for one season: xISO (his parks in, as the card's), the drivers' xBABIP, his K% and BB%"""
     L = bc.talent_league(ds["players"], ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300)
     out = {}
     for p in ds["players"]:
@@ -49,17 +48,13 @@ def expected(ds):
             continue
         i = bc._tw_inputs(p)
         m = i["m"]
-        c, w = bc.TW_XK
-        xk = L["k"]["k"] + c + sum(v * (m[k] - L["k"][k]) for k, v in w.items()) if all(m.get(k) is not None and L["k"].get(k) is not None for k in w) else None
-        xb = bc.TW_XBB if all(m.get(k) is not None and L.get(k) is not None for k in ("ibbr", "fcon")) else bc.TW_XBB0
-        xbb = L["bb"] + sum(v * (m[k] - L[k]) for k, v in xb.items() if m.get(k) is not None and L.get(k) is not None) if L.get("bb") is not None else None
         xiso = bc.xiso_of(i, L, park=True)
         if xiso is None:
             xiso = bc.xiso_of(i, L)
         mx = i["mx"]
         tot = sum(x or 0 for x in mx) if mx else 0
         out[p["id"]] = {**{k: m.get(k) for t in TIERS[1:] for k in t[2]}, "pullfb": 100 * (mx[5] or 0) / tot if tot else None,
-                        "xiso": xiso, "xbabip": bc.xbab_drivers(i, L), "xk": xk, "xbb": xbb}
+                        "xiso": xiso, "xbabip": bc.xbab_drivers(i, L), "k": m.get("k"), "bb": m.get("bb")}
     return out
 
 
