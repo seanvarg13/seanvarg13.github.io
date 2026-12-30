@@ -1384,7 +1384,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Tested the same day and left alone at his word** (Nick Kurtz, 2025 wOBA .421 against xwOBA .375): K% in xBABIP (next season's xwOBA r .518 → .522, Paredes −2 to −4 points) and past seasons' BABIP gaps (.523, Paredes 0 to −6). Don't re-offer.
 
 * **Each skill's worth in his xwOBA, in pills beside the Skills bars (Sean, 30 Dec 2026, of four mockups: "lets do D but make the impact be like this instead of the box shape", a picture of the header's pills)**: xISO, xBABIP, K% and BB% each
-  carry a pill, "xwOBA impact", in points against the league's hitters, the biggest first either way; red helps, blue costs, deepest at 50. Under them, small: Average .327, skills, hit by pitch, parks = his xwOBA.
+  carry a pill, "xwOBA impact", in points against the league's hitters, always in the order xISO, xBABIP, K%, BB% (his ask the same day; biggest first at first); red helps, blue costs, deepest at 50. Under them, small: Average .327, skills, hit by pitch, parks = his xwOBA.
   - `skillPts` adds up the xwOBA tab's own rounded rows (`xwPieces`, now shared with `xwBuildUp`): xISO = fly balls + xHR/FB + extra power; xBABIP = xBABIP + GB%; BB% = BB% + IBB. So they always make the number shown (`check_site.cjs` fails if not).
     A bar's note lists the parts. No pills where there's no build-up (below Triple-A, several seasons added up): those keep the plain bars in the usual order.
   - The Skills bars are shorter to make room for the pills; every other section's are the length they were.
@@ -1395,6 +1395,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **How**: k-means on the four skills' percentiles over 3,036 seasons of 300+ PA, 2015-26 less 2020. `HTYPES` in `app.js` holds the eight middles and next-season shares, `hitterType` takes the nearest: nothing in the build. Refit them if xISO or xBABIP is rebuilt.
   - **On the border**: the two nearest middles within 15% of each other (23% of seasons; they kept their type the next year 40% of the time, the rest 53%). The page says so and lists the five closest of the second type.
   - It follows dates and splits; the next-season bar shows on whole MLB seasons only (and counts only men with 300+ PA again). No type below Triple-A or for several seasons added up. A phone leaves out the club column.
+
+* **A hitter's type is matched across every year; minor leaguers with big leaguers (Sean, 30 Dec 2026: "make it so it can match players from different years too", "for minor leaguers can we match them to only big leaguers based on percentiles too")**: the Type tab's 15
+  closest (5 of the second type) come from every full MLB season since 2015 (`hist/similar.js`, the Similar tab's file; a hitter's row ends with his xwOBA that season now, with parks and neutral, from `tools/build_similar.py`), each on its own season's percentiles. A
+  player as often as he matches, never himself. Under dates or a split, this season's hitters are on the same filter and other years are whole. A Triple-A hitter's percentiles are among his own level's hitters and his matches are all MLB seasons. A phone shortens a long
+  first name to its initial.
 
 ## 9. Things only Sean can do
 

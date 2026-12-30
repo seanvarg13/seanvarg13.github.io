@@ -122,7 +122,7 @@ Popup% / GB% under Air%) — all recomputed for the active date window (`evs` pe
 (`PITCHER_CARD` / `PITCHER_SUB` for pitchers); everything in either list stays available as a
 table column.
 
-**The player page's bars since 26 Dec 2026**: wOBA and xwOBA lead, then **Skills**: xISO, xBABIP, K% and BB% (xISO's and xBABIP's components drop down under them), each with a pill for what it is worth in his xwOBA (points against the league, biggest first), and
+**The player page's bars since 26 Dec 2026**: wOBA and xwOBA lead, then **Skills**: xISO, xBABIP, K% and BB% (xISO's and xBABIP's components drop down under them), each with a pill for what it is worth in his xwOBA (points against the league), and
 Barrel% is off Batted-Ball Quality. Similar hitters are matched on xISO, xBABIP, K% and BB% first, then in layers.
 
 **Pitcher cards** are grouped the same way — Whiffs and strikes, Swing & miss (K%, Whiff%, CSW%), Zone & chase
@@ -891,7 +891,7 @@ Same Wi-Fi only, no account needed: `python3 serve.py --phone` prints an address
 
 ## Second recommendations pass, 1 Oct 2026
 
-- **Type** (a hitter's tab): which of eight kinds of hitter he is by xISO, K%, xBABIP and BB%, the closest hitters of that type that season, and how the type did the season after.
+- **Type** (a hitter's tab): which of eight kinds of hitter he is by xISO, K%, xBABIP and BB%, the closest hitter seasons of that type since 2015 (a minor leaguer is matched with big leaguers), and how the type did the season after.
 - **Similar players** under each card's percentiles: the five closest profiles in the same pool.
 - **Call-up Watch**: MLB wOBA and MLB K% for hitters (translated by `MILB_EQ`); "–" for contact stats at untracked levels.
 - **Team search**: type a team code or name in the header search to see this season's roster.
