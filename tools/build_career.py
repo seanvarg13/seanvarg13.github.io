@@ -373,7 +373,6 @@ TW_XBAB = {"evld": 1.75, "spd": 6, "ld": 0.6, "pu": -3, "oppo": 1.1, "fb": -0.2,
 TW_XHRFB = [{"evfb": 0.345, "brfb": 0.394, "brld": 0.219, "pfb": 0.094}, {"evfb": 0.373, "brfb": 0.391, "brld": 0.217},
             {"evfb": 0.779, "brl": 0.738}, {"brl": 1.037, "ev90": 0.499}]
 TW_W = {"bb": 0.69, "hbp": 0.72, "s": 0.88, "d": 1.25, "hr": 2.03}
-TW_ACT = 0.5   # share of his actual K% / BB% in the talent pieces (app.js TW.act)
 TW_USE_EV = True   # since 14 Nov 2026 exit velocity alone is the HR piece again, as in app.js (barrels left the build); False puts the 16 Oct barrel fit (TW_XHRFB) back
 TW_PULL_EV = (0.06, -0.03)   # the pull weight at the league's EV90, and what it loses a mph over it (app.js PULL_EV, 22 Dec 2026)
 TW_HF = (0.096, {"evfb": 1.364, "ev90": 0.822, "pfb": 0.097})   # the HR piece on exit velocity alone (app.js TW_HF), fitted on park-neutral home runs since 15 Oct 2026; XHRFB the fallback
@@ -495,11 +494,7 @@ def _pieces(i, L):
     xk = L["k"]["k"] + c + sum(w[k] * (m[k] - L["k"][k]) for k in w)
     xb = TW_XBB if all(m.get(k) is not None and L.get(k) is not None for k in ("ibbr", "fcon")) else TW_XBB0
     xbb = L["bb"] + sum(v * (m[k] - L[k]) for k, v in xb.items() if m.get(k) is not None and L.get(k) is not None)
-    xkF, xbF = xk, xbb   # xwOBA reads the expected rates themselves (30 Dec 2026); xISO the blend below
-    # half his actual K% / BB%, half the expected rate (app.js TW.act): the blend forecast next season's K%, BB% and wOBA better than either alone
-    # — the actual halves park-neutral (15 Oct 2026, app.js talentCore): less his parks' effect on them (m.pkk / pkbb, build_data.py from hist/parks.js)
-    if m.get("k") is not None: xk = TW_ACT * (m["k"] - (m.get("pkk") or 0)) + (1 - TW_ACT) * xk
-    if m.get("bb") is not None: xbb = TW_ACT * (m["bb"] - (m.get("pkbb") or 0)) + (1 - TW_ACT) * xbb
+    # the expected rates themselves for xwOBA and xISO alike (30 Dec 2026; xISO had half his actual ones)
     hbp = (i["hbp"] or 0) / i["pa"]
     bx = {"evfb": m.get("evfb"), "brfb": m.get("brfb"), "brld": m.get("brld"), "pfb": i["pfb"], "brl": m.get("brl"), "ev90": m.get("ev90")}
     twh = L.get("twh") or {}
@@ -518,7 +513,7 @@ def _pieces(i, L):
     tphU = (m["dxslg"] * i["ab"] - 4 * xhr) / max(1.0, m["dxba"] * i["ab"] - xhr)
     tph = min(1.8, max(1.0, L["tphA"] + (tphU - L["tphU"]))) if L.get("tphU") is not None and L.get("tphA") is not None else min(1.7, max(1.0, tphU))
     ibb = m["ibbr"] if m.get("ibbr") is not None and L.get("ibbr") is not None else None
-    return dict(xk=xk, xbb=xbb, xkFit=xkF, xbbFit=xbF, ibb=ibb, hbp=hbp, xhf=xhf, xbab=xbab, tph=tph, tphU=tphU)
+    return dict(xk=xk, xbb=xbb, xkFit=xk, xbbFit=xbb, ibb=ibb, hbp=hbp, xhf=xhf, xbab=xbab, tph=tph, tphU=tphU)
 
 
 XWF = {"h": 0.88, "xb": 0.38, "hr": 0.315, "hr0": 0.0145, "sf": 0.007}   # app.js XWF (30 Dec 2026), with the why: change both; __xwCheck() compares them
