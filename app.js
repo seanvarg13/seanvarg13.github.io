@@ -4943,6 +4943,16 @@
     const full = (fn) => withWindow(NOWIN, () => withSplit(NONE, fn)), FS = full(() => pool(g).sorted || {});
     const heat = (td, arr, v, lo) => { if (v != null && arr && arr.length) heatTd(td, insertPct(arr, lo ? -v : v)); return td; };
     let groups, heads, cellsOf;
+    // a pitcher's cells under these heads, for Standard and Raw alike: the season table's pools where it has the stat, else this season's qualifiers
+    const pCells = (heads) => {
+      const lgY = mlbF || (DS.level === "MLB" && !DS.kind && !DS.multi) ? +DS.season : null; if (lgY) ensureLg(lgY);
+      const LP = lgY ? sbPoolP(lgY) : {}, PK = { SIERA: "siera", "Stuff xK%": "sxk", "W-B": "wb", "Z-O": "zco", "K-BB%": "kbb", "PU%": "pu", "GB%": "gb", "Whiff%": "whf", "Strike%": "strk", "3-ball Strike%": "b3strk" };
+      return (r) => { const { pv } = viewOf(r), m = (pv && pv.m) || {}, c = (pv && pv.ctx) || {}, gs = gamesOf(r), o = gs && gs.length ? fSum(gs, "P") : null;
+        const val = { PA: c.PAw ?? (pv && pv.bf), IP: o ? String(outsIP(o.OUTS)).replace(/\.0$/, "") : pv && pv.ip != null ? fmtIP(pv.ip) : null, ERA: m.era != null ? m.era : o && o.OUTS && r.sp.hand === "all" ? eraEq(27 * o.ER / o.OUTS, K().lgERA) : null, SIERA: m.siera, "Stuff xK%": m.sxk, "W-B": m.wb,
+          "Z-O": m.zcon != null && m.osw != null ? m.zcon - m.osw : null, "K%": m.k, "BB%": m.bb, "K-BB%": m.kbb, "PU%": m.pu, "GB%": m.gb, "Whiff%": m.whf, "Strike%": m.strk, "3-ball Strike%": m.b3strk };
+        return heads.map((h) => { const v = val[h], td = el("td", null, h === "PA" ? N(v) : h === "3-ball Strike%" ? PCT(v) : sbFmt(h, v)); if (!PK[h] || v == null || isNaN(+v)) return td;
+          const A = LP[h] && LP[h].length >= 20 ? LP[h] : null; if (A) heatTd(td, insertPct(A, SB_LO_P.has(h) ? -v : +v)); else heat(td, FS[PK[h]], v, SB_LO_P.has(h)); return td; }); };
+    };
     if (mode === "fantasy") {
       heads = grp === "H" ? ["G", "PA", "Pts", "Pts/G", "Pts/PA", "wOBA", "xwOBA", "HR", "R", "RBI", "SB"] : ["G", "GS", "IP", "Pts", "Pts/G", "Pts/GS", "Pts/IP", "K", "ER"];
       groups = [[`${y} · ${pre.name}`, heads.length]];
@@ -4961,26 +4971,22 @@
       } else {
         // the season table's own columns, blocks and heat (Sean, 31 Dec 2026: "make the standard table in splits update to the current player page standard pitching table")
         heads = SB_P; groups = []; heads.forEach((h) => { if (!groups.length || SB_BRK.P.has(h)) groups.push(["", 0]); groups[groups.length - 1][1]++; });
-        const lgY = mlbF || (DS.level === "MLB" && !DS.kind && !DS.multi) ? +DS.season : null; if (lgY) ensureLg(lgY);
-        const LP = lgY ? sbPoolP(lgY) : {}, PK = { SIERA: "siera", "Stuff xK%": "sxk", "W-B": "wb", "Z-O": "zco", "K-BB%": "kbb", "PU%": "pu", "GB%": "gb" };
-        cellsOf = (r) => { const { pv } = viewOf(r), m = (pv && pv.m) || {}, gs = gamesOf(r), o = gs && gs.length ? fSum(gs, "P") : null;
-          const val = { IP: o ? String(outsIP(o.OUTS)).replace(/\.0$/, "") : pv && pv.ip != null ? fmtIP(pv.ip) : null, ERA: m.era != null ? m.era : o && o.OUTS && r.sp.hand === "all" ? eraEq(27 * o.ER / o.OUTS, K().lgERA) : null, SIERA: m.siera, "Stuff xK%": m.sxk, "W-B": m.wb,
-            "Z-O": m.zcon != null && m.osw != null ? m.zcon - m.osw : null, "K%": m.k, "BB%": m.bb, "K-BB%": m.kbb, "PU%": m.pu, "GB%": m.gb };
-          return heads.map((h) => { const v = val[h], td = el("td", null, sbFmt(h, v)); if (!PK[h] || v == null || isNaN(+v)) return td;
-            const A = LP[h] && LP[h].length >= 20 ? LP[h] : null; if (A) heatTd(td, insertPct(A, SB_LO_P.has(h) ? -v : +v)); else heat(td, FS[PK[h]], v, SB_LO_P.has(h)); return td; }); };
+        cellsOf = pCells(heads);
       }
+    } else if (grp === "P") {
+      // Sean's own columns, blocks and heat (31 Dec 2026)
+      heads = ["PA", "IP", "ERA", "SIERA", "K-BB%", "K%", "BB%", "Whiff%", "Strike%", "3-ball Strike%", "PU%", "GB%"];
+      groups = [["", 2], ["", 2], ["", 3], ["", 3], ["", 2]]; cellsOf = pCells(heads);
     } else {
-      const keys = grp === "H"
-        ? [["PA", null], ["wOBA", "woba", 3], ["xwOBA", "xwd", 3], ["K%", "k", 1, "%"], ["BB%", "bb", 1, "%"], ["Whiff%", "whf", 1, "%"], ["Barrel%", "brl", 1, "%"], ["Avg EV", "ev", 1]]
-        : [["BF", null], ["SIERA", "siera", 2], ["K%", "k", 1, "%"], ["BB%", "bb", 1, "%"], ["K-BB%", "kbb", 1, "%"], ["Whiff%", "whf", 1, "%"], ["GB%", "gb", 1, "%"], ["Popup%", "pu", 1, "%"]];
+      const keys = [["PA", null], ["wOBA", "woba", 3], ["xwOBA", "xwd", 3], ["K%", "k", 1, "%"], ["BB%", "bb", 1, "%"], ["Whiff%", "whf", 1, "%"], ["Barrel%", "brl", 1, "%"], ["Avg EV", "ev", 1]];
       heads = keys.map((k) => k[0]); groups = [[`${DS.label || DS.season}`, heads.length]];
       cellsOf = (r) => { const { pv } = viewOf(r), m = (pv && pv.m) || {}, c = (pv && pv.ctx) || {};
-        return keys.map(([, k, dc, u]) => (k == null ? N(grp === "H" ? (c.PA ?? pv.pa) : (c.PAw ?? pv.bf)) : m[k] == null || Number.isNaN(m[k]) ? "–" : grp === "H" && WS_VAL.has(k) ? fw(m[k]) : (+m[k]).toFixed(dc) + (u || ""))); };
+        return keys.map(([, k, dc, u]) => (k == null ? N(c.PA ?? pv.pa) : m[k] == null || Number.isNaN(m[k]) ? "–" : WS_VAL.has(k) ? fw(m[k]) : (+m[k]).toFixed(dc) + (u || ""))); };
     }
     // the group rules (a heavier line after each group)
     const ends = new Set(); { let i = 0; for (const [, n] of groups) { i += n; ends.add(i - 1); } }
     const lead = groups.some((g0) => g0[0]);   /* groups without names (Standard) draw no empty over-header row (21 Dec 2026) */
-    const H2 = [[by === "month" ? "Month" : "Split", lead ? "l f1" : "l f1 ge"], ...heads.map((h, i) => [mode === "std" && grp === "P" ? sbHead(h) : h, ends.has(i) && i < heads.length - 1 ? "ge" : "", mode === "std" && grp === "P" ? SB_TIP[h] || "" : ""])];
+    const H2 = [[by === "month" ? "Month" : "Split", lead ? "l f1" : "l f1 ge"], ...heads.map((h, i) => [mode !== "fantasy" && grp === "P" ? (mode === "raw" && h === "PU%" ? "Popup%" : h === "3-ball Strike%" ? "3-ball Strk%" : sbHead(h)) : h, ends.has(i) && i < heads.length - 1 ? "ge" : "", mode !== "fantasy" && grp === "P" ? SB_TIP[h] || "" : ""])];
     const { tb, fin, wrap } = brTable(lead ? [["", 1], ...groups] : null, H2); if (lead) wrap.querySelector("tr.over th").classList.add("f1");
     for (const r of rows) {
       const tr = el("tr", r.tot ? "tot first" : null), cs = cellsOf(r);
@@ -4991,7 +4997,7 @@
     box.append(wrap);
     box.append(el("p", "note", mode === "fantasy" ? `Official game logs scored under ${pre.name}. A hand split shares each game's line out by that day's Statcast rows, so it's an estimate.`
       : mode === "std" ? `${grp === "H" ? "Counts and the slash line" : "Innings"} from the official game logs (hand splits estimated from each day's Statcast rows); rates are the site's own for that split${grp === "H" ? ", xwOBA pulled toward the league on a small sample" : ""}. Colored against the season's qualifiers.`
-      : "The site's own rates for each part of the season."));
+      : grp === "P" ? "The site's own rates for each part of the season, colored against the season's qualifiers." : "The site's own rates for each part of the season."));
     return box;
   }
   // By pitch (Sean, 28 Oct 2026, item 12 of the review's picks: "wOBA / xwOBA / Whiff% vs fastballs 95+, breaking and offspeed ... finds the hitters
