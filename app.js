@@ -5908,9 +5908,9 @@
     rows.sort((a, b) => b.xw - a.xw);
     const vals = rows.map((r) => r.xw).sort((a, b) => a - b), home = teamCode(p.team), was = p.team0 ? teamCode(p.team0) : null;
     hd.append(el("span", "rollsub", `${fw(now)} now · half his PA at each park, the rest neutral`));
-    const { tb, fin, wrap } = brTable([["", 2], ["The park, his side", 5], ["xwOBA", 2]],
-      [["Park", "l f1"], ["Tm"], ["HR/FB", "", "the park's effect on home runs per fly ball, in points, given the contact"], ["BABIP", "", "on non-HR hits per ball in play, in points"], ["XB/hit", "", "on bases per non-HR hit"], ["K%", "", "on strikeouts per plate appearance, points"], ["BB%", "", "on walks per plate appearance, points"],
-       ["There", "", "his xwOBA with half his plate appearances at that park and the rest at a neutral park — the same skills, the park's residuals on each piece at half weight"], ["vs now", "", "against his xwOBA as the site shows it now, in points"]]);
+    const { tb, fin, wrap } = brTable([["", 2], ["xwOBA", 2], ["The park, his side", 5]],
+      [["Park", "l f1"], ["Tm"], ["There", "", "his xwOBA with half his plate appearances at that park and the rest at a neutral park — the same skills, the park's residuals on each piece at half weight"], ["vs now", "", "against his xwOBA as the site shows it now, in points"],   // what it does to his xwOBA first, then why (Sean, 30 Dec 2026)
+       ["HR/FB", "", "the park's effect on home runs per fly ball, in points, given the contact"], ["BABIP", "", "on non-HR hits per ball in play, in points"], ["XB/hit", "", "on bases per non-HR hit"], ["K%", "", "on strikeouts per plate appearance, points"], ["BB%", "", "on walks per plate appearance, points"]]);
     wrap.querySelector("tr.over th").classList.add("f1");
     const sg = (x, d = 1) => (x == null ? "–" : (x > 0 ? "+" : x < 0 ? "−" : "") + Math.abs(x).toFixed(d));
     const signStyle = (d) => { const tt = Math.min(1, Math.abs(d) / 40), mix = (a, b) => a.map((x, i) => Math.round(x + (b[i] - x) * tt)); const c = mix([214, 212, 206], d > 0 ? [216, 33, 41] : [54, 97, 173]); return { bg: `rgb(${c.join(",")})`, fg: tt > (d > 0 ? 0.25 : 0.45) ? "#fff" : "var(--hk, rgb(21,24,26))" }; };
@@ -5918,7 +5918,7 @@
       const tr = el("tr", r.code === home ? "cur" : null), nm = el("td", "l f1", parkName(r.code, Y)), tag = r.code === home ? (was ? "new club" : "his park") : r.code === was ? "left" : "";
       if (tag) { const c = el("span", "pwtag", tag); nm.append(" ", c); }
       const d = Math.round(1000 * (r.xw - now)), dc = el("td", "c", sg(d, 0)); if (d) { const st = signStyle(d); dc.style.background = st.bg; dc.style.color = st.fg; dc.classList.add("heat"); }
-      tr.append(nm, el("td", "c", r.code), el("td", "c", sg(r.f[0])), el("td", "c", sg(r.f[1])), el("td", "c", sg(r.f[2], 2)), el("td", "c", sg(r.f[3])), el("td", "c", sg(r.f[4])), heatTd(el("td", "c", fw(r.xw)), insertPct(vals, r.xw)), dc);
+      tr.append(nm, el("td", "c", r.code), heatTd(el("td", "c", fw(r.xw)), insertPct(vals, r.xw)), dc, el("td", "c", sg(r.f[0])), el("td", "c", sg(r.f[1])), el("td", "c", sg(r.f[2], 2)), el("td", "c", sg(r.f[3])), el("td", "c", sg(r.f[4])));
       tb.append(fin(tr));
     }
     box.append(wrap, el("p", "note", `The park's residuals are what it does to a hitter from his side of the plate given the contact (hist/parks.js, the three-season pool ending this season): HR per fly ball and BABIP in points, bases per hit, K% and BB% per plate appearance. "There" puts half of them on his skills — half his games at home, the road a neutral park — so a move's effect reads at about half the park's own number${t.parkIn ? "; his xwOBA now already carries the parks he actually hit in" : "; his xwOBA now is park-neutral (the switch)"}.`));
