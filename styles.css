@@ -5079,3 +5079,5 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* the header's two ERA pills never wider than their columns (28 Dec 2026: their minimum width had them over each other on a narrower window) */
   :root:not([data-view="mobile"]) :is(body, #_#_#_) .pbsv .uchip.pbchip { min-width: 0 !important; width: calc(100% - 6px) !important; max-width: 4em !important; padding-left: 0 !important; padding-right: 0 !important; }
 }
+/* a pitcher's fantasy By season table: nine columns on one phone screen */
+@layer now { :root[data-view="mobile"] table.fantyrsp :is(th, td):not(.gapc) { padding-left: 4px !important; padding-right: 4px !important; } }
