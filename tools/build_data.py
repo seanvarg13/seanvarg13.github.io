@@ -325,7 +325,7 @@ PITCHER_CARD = [
     # what the ERA should be and what he's giving up: the expected / underlying marks beside contact quality
     ("Expected & contact",   [("uk", "uK%", True, 1, "%"), ("ubb", "uBB%", False, 1, "%"),   # the fitted process rates
                               ("ukb", "u(K-BB%)", True, 1, "%"),   # u(K-BB%) is derived in the app (expected K% − expected BB%)
-                              ("siera", "SIERA", False, 2, ""), ("fip", "FIP", False, 2, ""),
+                              ("siera", "SIERA", False, 2, ""),
                               ("ev", "Avg EV", False, 1, "mph"), ("hh", "Hard-Hit%", False, 1, "%"), ("brl", "Barrel%", False, 1, "%")]),
 ]
 PITCHER_CARD_LEFT = 3   # groups in the card's left column (the folded group below doesn't sit in either)
@@ -2127,15 +2127,14 @@ def build_hitters(hit: pd.DataFrame, sav: pd.DataFrame, people: dict, days_h: di
 
 
 def league_constants(pit: pd.DataFrame, people: dict) -> dict:
-    """FIP constant and SIERA shift so both average out to the league ERA (official ER over Statcast IP), plus the
+    """SIERA shift so it averages out to the league ERA (official ER over Statcast IP), plus the
     luck-neutral ERA inputs: league wOBA on each batted-ball type, league wOBA, and PA per nine innings."""
     ids = [i for i in pit.index if int(i) in people and people[int(i)]["er"] is not None]
     sub = pit.loc[ids]
     ip = sub.outs.sum() / 3
     lg_era = 9 * sum(people[int(i)]["er"] for i in ids) / ip
-    fip_c = lg_era - (13 * sub.HR.sum() + 3 * (sub.BBn.sum() + sub.HBP.sum()) - 2 * sub.Kn.sum()) / ip
     raw = siera_raw(sub.Kn.sum(), sub.BBn.sum(), sub.GBn.sum(), sub.FBn_bb.sum(), sub.PUn.sum(), sub.BF.sum())
-    out = {"lgERA": round(lg_era, 3), "fipC": round(float(fip_c), 3), "sieraShift": round(float(lg_era - raw), 3)}
+    out = {"lgERA": round(lg_era, 3), "sieraShift": round(float(lg_era - raw), 3)}
     if "wBIP" in pit.columns:                                     # whole population, not just the ER-matched pitchers
         typed = sum(int(pit[f"n{t.upper()}"].sum()) for t in BB_TYPES)
         bbw = {t: round(float(pit[f"w{t.upper()}"].sum() / max(1, pit[f"n{t.upper()}"].sum())), 4) for t in BB_TYPES}
@@ -2193,7 +2192,6 @@ def build_pitchers(pit: pd.DataFrame, people: dict, days_p: dict, consts: dict) 
         m["kbb"] = None if pd.isna(r.K_pct) or pd.isna(r.BB_pct) else round(float(r.K_pct - r.BB_pct), 1)
         m["era"] = info["era"]
         ip = r.outs / 3
-        m["fip"] = round((13 * r.HR + 3 * (r.BBn + r.HBP) - 2 * r.Kn) / ip + consts["fipC"], 2) if ip else None
         sr = siera_raw(r.Kn, r.BBn, r.GBn, r.FBn_bb, r.PUn, r.BF)
         m["siera"] = round(sr + consts["sieraShift"], 2) if sr is not None else None
         bbl = {t: [int(r[f"n{t.upper()}"]), round(float(r[f"w{t.upper()}"] / r[f"n{t.upper()}"]), 3) if r[f"n{t.upper()}"] else None]
@@ -2332,7 +2330,7 @@ def main():
     global CONST_MIN_BF
     CONST_MIN_BF = min(CONST_MIN_BF, ref_min_pa)              # ... and the league's rates come from everyone past it: only starters reach 20 batters in the first week
     consts = league_constants(pit[pit.BF >= CONST_MIN_BF], people)
-    log(f"  league ERA {consts['lgERA']}, FIP constant {consts['fipC']}, SIERA shift {consts['sieraShift']}")
+    log(f"  league ERA {consts['lgERA']}, SIERA shift {consts['sieraShift']}")
     pitchers = build_pitchers(pit, people, days_p, consts)
     meta = {
         "season": SEASON, "through": str(d.game_date.max())[:10],
@@ -2363,7 +2361,7 @@ def main():
         "pitcherCardFold": PITCHER_CARD_FOLD,
         "pitcherSub": {k: [{"key": kk, "label": l, "hib": h, "dec": dc, "unit": u} for kk, l, h, dc, u in v] for k, v in PITCHER_SUB.items()},
         "consts": consts,
-        "lgEras": league_eras(),   # each finished season's league ERA, to put a player's stored past-season ERA, FIP and SIERA on this season's scale
+        "lgEras": league_eras(),   # each finished season's league ERA, to put a player's stored past-season ERA and SIERA on this season's scale
         "arsenalFields": STUFF_ARSENAL, "arsDayFields": ARS_DAY,
         "scoreNote": {
             "H": "xwOBA (Statcast expected wOBA from exit velocity and launch angle); the full season uses Savant's "

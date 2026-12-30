@@ -656,7 +656,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 **Standing rules** (each one's story is in the history):
 * Don't bring back a look, a stat or a page he had removed unless he asks. Mock up a visual redesign before building it.
 * Any later xwOBA change reports two lines beside the forecast r: Isaac Paredes by season, and the soft pull hitters' next-season bias.
-* xnERA (28 Dec 2026), Stuff+ and nERA (both 31 Dec 2026) are gone; SIERA is the pitchers' headline. **Stuff xK%** is the one number for what a pitcher's pitches deserve: no results of his in it.
+* xnERA (28 Dec 2026), Stuff+, nERA and FIP (all 31 Dec 2026) are gone; SIERA is the pitchers' headline. **Stuff xK%** is the one number for what a pitcher's pitches deserve: no results of his in it.
 * **Double-check every piece of work before calling it done** (Sean, 24 Dec 2026: "something i want to add to every process you do is double checking ... to ensure accuracy and
   everything that is possible is done to achieve the intended goal"): work a number out a second way, compare what's stored with what the page shows, open the page at phone and
   desktop size, and say what couldn't be checked. For a change to a model he also wants several agents as harsh critics, before it's built and again on the finished site, each
@@ -1347,6 +1347,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     What SIERA gives up is credit for popups (.58).
   - For a high-strikeout pitcher SIERA hardly cares about grounders (its strikeout × grounder term), so the GB% row of his build-up can read 0.00.
   - `ctx.ne` stays in the files: its first three numbers are his strikeouts and walks, which SIERA reads. `m.nera` is still in the stored season files and nothing reads it. `restate_nera.py` is deleted.
+
+* **FIP is gone everywhere (Sean, 31 Dec 2026: "Let's get rid of every instance of FIP")**: its bar (Run Prevention is SIERA and K-BB%), the comparison list, the glossary, the build (`m.fip`, `consts.fipC`) and the checks. The career lines keep a blank where it
+  was, since they're read by position. The stored season files still carry it and nothing reads it. This ends the FIP parts of section 4 and of earlier entries; his October copy at `/xyz/` shows a dash there.
 
 ## 9. Things only Sean can do
 
