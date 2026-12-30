@@ -1356,7 +1356,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **A pitcher's Raw splits (Sean, 31 Dec 2026)**: PA, IP | ERA, SIERA | K-BB%, K%, BB% | Whiff%, Strike%, 3-ball Strike% | Popup%, GB%; heat on SIERA, K-BB% and the last five. Raw and Standard share `pCells` in
   `renderSplitsTab`: the season table's pools, 3-ball Strike% against the season's qualifiers. ERA is a dash by batter side (nobody records earned runs that way).
 
-* **A pitcher's fantasy By season table (Sean, 31 Dec 2026)**: Year, G, GS | IP, PA | Pts, Pts/G | Pts/IP, Pts/PA, the last two heat mapped against the fantasy season's qualified pitchers (as the hitters' Pts/PA is), the Total row filled across. Hitters' is unchanged, and so is the Splits tab's Fantasy table.
+* **A pitcher's fantasy By season table (Sean, 31 Dec 2026)**: Year, G, GS | IP, PA | Pts, Pts/G | Pts/IP, Pts/PA, the last two heat mapped against the fantasy season's qualified pitchers (as the hitters' Pts/PA is), the Total row filled across. Hitters' is unchanged.
+  - **His Fantasy splits** (the same day: "at the front of the fantasy splits I want to see points per PA and points per IP with heat maps ... in their own line breaked spot"): Pts/PA, Pts/IP | G, GS | IP, PA | Pts, Pts/G,
+    the same two heat mapped the same way. Pts/GS, K and ER left it.
 
 ## 9. Things only Sean can do
 
