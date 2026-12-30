@@ -360,8 +360,8 @@ function minorsId() {
       await tabTo("Stats"); await count("table.sbt tbody tr", 5);   // every tab, then back to Stats
       if (!QUICK) { await count(".sbviews .sbview", 5); await clickAll(".sbviews .sbview"); } });   // the five tables, a row of buttons on both layouts again (25 Oct 2026)
     await step("pitcher page", async () => { await hash("#player/694973"); await count("table.sbt tbody tr", 2, 60000); await topBox("Workload"); await clickAll("#xboard .btabs .btab", "tab");
-      // nERA is worked out in two places, the build and app.js: every stored one has to be the page's own (25 Dec 2026), and each build-up has to end on the number its tab is named for
-      const [n, off] = await pg.evaluate(() => window.__neraCheck()); if (!n || off.length) throw new Error(`${off.length} of ${n} stored nERAs differ from the page's: ${JSON.stringify(off.slice(0, 2))}`);
+      // SIERA is worked out in two places, the build and app.js: every stored one has to be the page's own (25 Dec 2026), and each build-up has to end on the number its tab is named for
+      const [n, off] = await pg.evaluate(() => window.__sieraCheck()); if (!n || off.length) throw new Error(`${off.length} of ${n} stored SIERAs differ from the page's: ${JSON.stringify(off.slice(0, 2))}`);
       // The arsenal excludes exactly the swings xWhiff excludes. Keep the headline Whiff% on its own sample.
       const wrongSwings = await pg.evaluate(() => {
         const d = window.DRAFT_DATA, sw = d.meta.arsenalFields.indexOf("sw");
@@ -369,9 +369,9 @@ function minorsId() {
           p.ctx.arsenal.reduce((n, a) => n + a[sw], 0) !== p.ctx.st[6]).map(p => p.id);
       });
       if (wrongSwings.length) throw new Error("Whiff and xWhiff swing counts differ for " + wrongSwings.slice(0, 5).join(", "));
-      { await tabTo("nERA"); await count("#xboard .luckbox .rollname", 1, 60000);
+      { await tabTo("SIERA"); await count("#xboard .luckbox .rollname", 1, 60000);
         const [want, end] = await pg.evaluate(() => [document.querySelector("#xboard .luckbox .rollname").textContent.split(" ").pop(), [...document.querySelectorAll("#xboard .kbuild tbody tr:not(.tot, .kkid, .knote) .krk")].map((x) => x.textContent).filter(Boolean).pop()]);
-        if (!/^\d+\.\d\d$/.test(want) || want !== end) throw new Error(`nERA reads ${want}, its build-up ends on ${end}`); }
+        if (!/^[-−]?\d+\.\d\d$/.test(want) || want !== end) throw new Error(`SIERA reads ${want}, its build-up ends on ${end}`); }
       // the bars: every section he picked, in his order, xK% and xBB% among them (31 Dec 2026: xBB% had dropped out without a word)
       { await tabTo("Stats"); await count("#xboard .pctcols svg", 1, 60000); const T = await pg.evaluate(() => [...document.querySelectorAll("#xboard .pctcols svg text")].map((x) => x.textContent.trim())); for (const k of ["Whiffs & Strikes", "Run Prevention", "Process", "xK%", "K%", "xBB%", "BB%", "SIERA", "FIP"]) if (!T.includes(k)) throw new Error(`the ${k} bar is missing`); }
       // the Stuff xK% tab: the season table's stored numbers are the page's; the title, the All pitches row, the league's K% plus the three rows of points and the page's header are one number
@@ -382,8 +382,8 @@ function minorsId() {
         if (!(r[0] > 5) || r[0] !== r[1] || r[4] !== r[0] || Math.abs(r[2] + r[3] - r[0]) > 0.25) throw new Error("Stuff xK% (title, All pitches, league, points, header) reads " + r.join(", ")); }
       { await tabTo("Similar"); await count("#xboard .psimt tbody tr", 10, 60000); }
       await count("#xboard .pgctl .pgcell", 3);   // year, level, Filters: the Raw / Stuff button went with xnERA
-      if (/xnERA|Stuff\+/.test(await pg.evaluate(() => document.body.innerText))) throw new Error("xnERA or Stuff+ is on the page");
-      await tabTo("Stats"); });   // the next steps scroll this page: at desktop size the nERA tab has nothing to scroll, which failed the morning's --quick run and no other (25 Dec 2026)
+      if (/nERA|Stuff\+/.test(await pg.evaluate(() => document.body.innerText))) throw new Error("nERA, xnERA or Stuff+ is on the page");
+      await tabTo("Stats"); });   // the next steps scroll this page: at desktop size the SIERA tab has nothing to scroll, which failed the morning's --quick run and no other (25 Dec 2026)
     // a folded section is drawn when it's opened, with the page long back on this season: it still has to be the page's season, and must leave this season's numbers alone. Until 26 Dec 2026 a
     // 2024 page's build-ups were measured on 2026's league, and opening one put the 2024 numbers in the player's 2026 row
     if (!QUICK) await step("a past season's sections", async () => {

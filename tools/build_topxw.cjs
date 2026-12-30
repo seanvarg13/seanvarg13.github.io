@@ -17,13 +17,13 @@ const top = (k) => all.filter((x) => x[k] != null).sort((a, b) => b[k] / lgW(b.y
 const PK = c.pkeys, iU = PK.indexOf("sxk"), pw = {};
 for (const p of window.DRAFT_INDEX.players) for (const s of p.s) if (s[0] === "mlb-" + s[1] && s[2] === "P") { const w = (pw[p.id] = pw[p.id] || { n: p.name, t: {}, ip: {} }); w.t[s[1]] = s[5]; w.ip[s[1]] = s[4]; }
 const D = window.DRAFT_DATA.meta, LG = Object.assign({ [D.season]: D.consts.lgERA }, D.lgEras);
-// best nERA seasons (Sean, 9 Dec 2026: "for best seasons can we add the same table but for pitchers too")
-const iNE = PK.indexOf("nera"), ne = [];
+// best SIERA seasons (Sean, 9 Dec 2026: "for best seasons can we add the same table but for pitchers too")
+const iS = PK.indexOf("siera"), si = [];
 for (const [id, ys] of Object.entries(c.pp || {})) for (const [y, r] of Object.entries(ys)) {
-  const w = pw[id], ip = w && w.ip[y]; if (!(ip >= (+y === 2020 ? 60 : 162)) || r[iNE] == null) continue;
-  if (LG[y]) ne.push([+id, w.n, +y, w.t[y] || "", ip, +(+r[iNE]).toFixed(3), r[iNE] / LG[y]]);   // ranked against that season's league
+  const w = pw[id], ip = w && w.ip[y]; if (!(ip >= (+y === 2020 ? 60 : 162)) || r[iS] == null) continue;
+  if (LG[y]) si.push([+id, w.n, +y, w.t[y] || "", ip, +(+r[iS]).toFixed(3), r[iS] / LG[y]]);   // ranked against that season's league
 }
-ne.sort((a, b) => a[6] - b[6]); ne.length = Math.min(ne.length, 25); ne.forEach((r) => r.pop());
+si.sort((a, b) => a[6] - b[6]); si.length = Math.min(si.length, 25); si.forEach((r) => r.pop());
 // best Stuff xK% seasons (31 Dec 2026)
 const st = [];
 for (const [id, ys] of Object.entries(c.pp || {})) for (const [y, r] of Object.entries(ys)) {
@@ -31,4 +31,4 @@ for (const [id, ys] of Object.entries(c.pp || {})) for (const [y, r] of Object.e
   st.push([+id, w.n, +y, w.t[y] || "", ip, r[iU]]);
 }
 st.sort((a, b) => b[5] - a[5]); st.length = Math.min(st.length, 25);
-fs.writeFileSync(R + "/hist/topxw.js", "window.DRAFT_TOPXW = " + JSON.stringify({ pk: top("pk"), n: top("n"), ne, st }) + ";\n");
+fs.writeFileSync(R + "/hist/topxw.js", "window.DRAFT_TOPXW = " + JSON.stringify({ pk: top("pk"), n: top("n"), si, st }) + ";\n");

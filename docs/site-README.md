@@ -1087,28 +1087,15 @@ league's pieces to his xISO one step at a time (strikeouts and walks, fly balls 
 bases), then the park, the luck and his ISO; under it, his ISO and xISO by season. It follows the card's dates and splits. xSLG is still on the
 Leaderboard and the card's Results bars.
 
-### nERA (28 Dec 2026)
+### SIERA (31 Dec 2026)
 
-The ERA a pitcher's strikeouts, walks, ground balls and popups are worth. His wOBA is rebuilt from those: a walk at its wOBA value, every ground ball and
-popup at the league's wOBA for that type, and the rest of his balls in play as fly balls and line drives at the league's mix, each at its own league wOBA.
-Everyone hits batters at the league's rate and intentional walks are out. That less the league's, turned into runs, moves the league's ERA. No exit velocity,
-strike rates, runs or hits go in.
+The pitchers' headline, in nERA's place: Matt Swartz's 2011 formula on strikeouts, walks and ground balls less fly balls (popups count as fly balls, line
+drives aren't counted), plus the shift that puts the season's league on its own ERA.
 
-- Nothing is pulled toward average: a date range, one hand or a single outing is read as it happened, so a few batters can read very high or low.
-- Several seasons added up show his seasons' nERAs averaged by batters faced, the same as his Career row.
-- The gaps are added up in runs, stretched to ERA's own spread and bent under the league, so nobody goes below zero.
-- The formula is in two places, `neutral_era` in `tools/build_data.py` and `NE` in `app.js`; the page check compares them for every pitcher.
-- The nERA tab walks from the league's ERA to his, one piece at a time, then the luck to his ERA.
-
-### xnERA, xK% and xBB% (28 Dec 2026)
-
-nERA's formula on what should have happened: none of his strikeouts, walks, whiffs, hits or runs are in it.
-
-- **xK%** (the Stuff side's): the league's K% moved by the called strikes, whiffs and fouls the pitch models expect of his pitches. No batted balls.
-- **xBB%** (both sides'): the league's BB% moved by his Strike%, 1st-pitch Strike% and 3-ball Strike%, each weighted by what carries over to the next
-  season.
-- **xnERA**: those two and his expected ground balls and popups, through nERA's arithmetic. The xnERA tab shows every step and ends there. nERA under it means
-  his results have beaten his stuff.
+- Nothing is pulled toward average: a date range, one hand or a single outing is read as it happened, so a few batters can read very high or below zero.
+- Several seasons added up show his seasons' SIERAs averaged by batters faced, the same as his Career row.
+- The formula is in two places, `siera_raw` in `tools/build_data.py` and `sieraRate` in `app.js`; the page check compares them for every pitcher.
+- The SIERA tab walks from the league's rates to his, one at a time, then the luck to his ERA.
 
 ### The season table's switch on a phone, and a pitcher's Raw / Stuff (25 Oct 2026)
 
