@@ -4595,24 +4595,27 @@
     if (L) for (const yy of Object.keys(L.years).sort().reverse()) { const a = L.years[yy][grp === "H" ? "hitters" : "pitchers"][p.id]; if (a) { const o = fLineObj(L, grp, a); if (o.G) rows.push([yy, o]); } }
     if (vw && vw.G) for (const r of rows) if (r[0] === y) r[1] = vw;
     if (!rows.length) { wrap.append(el("p", "note", L ? "No MLB seasons to show." : failed.has("hist/fantasy-lines.js") ? "Past seasons aren't built yet." : "Loading past seasons…")); return wrap; }
-    const heads = grp === "H" ? ["Season", "G", "PA", "PA/G", "Pts", "Pts/G", "Pts/PA"] : ["Season", "G", "GS", "IP", "Pts", "Pts/G"];   // PA/G behind PA (Sean, 2 Oct 2026)
-    const { tb, fin, gap, wrap: bw } = brTable(null, heads.map((h) => [h, h === "Season" ? "l" : ""]), "fantyrs");   // B-Ref's table (11 Oct 2026)
-    let tp = 0, tg = 0, tpa = 0;
+    const heads = grp === "H" ? ["Season", "G", "PA", "PA/G", "Pts", "Pts/G", "Pts/PA"] : ["Year", "G", "GS", "IP", "PA", "Pts", "Pts/G", "Pts/IP", "Pts/PA"];   // PA/G behind PA (Sean, 2 Oct 2026)
+    const brk = grp === "P" ? new Set([2, 4, 6]) : new Set(), ge = (tr) => { [...tr.children].forEach((td, i) => { if (brk.has(i)) td.classList.add("ge"); }); return tr; };   // a pitcher's columns and breaks are Sean's own (31 Dec 2026)
+    const { t: bt, tb, fin, gap, wrap: bw } = brTable(null, heads.map((h, i) => [h, i ? (brk.has(i) ? "ge" : "") : "l"]), "fantyrs" + (brk.size ? " fantyrsp" : "")); if (brk.size) gapWatch(bt);   // B-Ref's table (11 Oct 2026)
+    let tp = 0, tg = 0, tpa = 0, ts = 0, to = 0, tb0 = 0;
     const f3 = (x) => (x == null || !isFinite(x) ? "–" : x.toFixed(3));
     for (const [yy, o] of rows) {
-      const pts = fPts(w, o), r = el("tr", yy === y ? "cur" : null); tp += pts; tg += o.G; tpa += o.PA || 0;
+      const pts = fPts(w, o), r = el("tr", yy === y ? "cur" : null); tp += pts; tg += o.G; tpa += o.PA || 0; ts += o.GS || 0; to += o.OUTS || 0; tb0 += o.BF || 0;
       const yc = el("td", "l", yy); if (vw && vw.G && yy === y && vlab) yc.append(el("small", null, ` · ${vlab}`));
       r.append(yc, el("td", null, String(o.G)));
       if (grp === "H") r.append(el("td", null, String(o.PA)), el("td", null, f2(o.G ? o.PA / o.G : null)));
-      else r.append(el("td", null, String(o.GS)), el("td", null, outsIP(o.OUTS)));
+      else r.append(el("td", null, String(o.GS)), el("td", null, outsIP(o.OUTS)), el("td", null, String(Math.round(o.BF || 0))));
       r.append(el("td", "kd", f1(pts)), el("td", null, f2(pts / o.G)));
       if (grp === "H") { const v = o.PA ? pts / o.PA : null, pc = ppaPct && v != null ? ppaPct(v) : null; r.append(heatTd(el("td", null, f3(v)), pc)); }   // coloured against this season's qualified hitters
-      tb.append(fin(r));
+      else { const pi = o.OUTS ? 3 * pts / o.OUTS : null, pb = o.BF ? pts / o.BF : null, h = (f, v) => (f && v != null ? f(v) : null);   // heat on both, against this season's qualified pitchers
+        r.append(heatTd(el("td", null, f2(pi)), h(ppaPct && ppaPct.ip, pi)), heatTd(el("td", null, f3(pb)), h(ppaPct, pb))); }
+      tb.append(ge(fin(r)));
     }
     if (rows.length > 1) {
       const r = el("tr", "tot first"); r.append(el("td", "l", "Total"), el("td", null, String(tg)));
-      if (grp === "H") r.append(el("td", null, String(tpa)), el("td", null, f2(tg ? tpa / tg : null))); else r.append(el("td"), el("td"));
-      r.append(el("td", null, f1(tp)), el("td", null, f2(tp / tg))); if (grp === "H") r.append(el("td", null, f3(tpa ? tp / tpa : null))); tb.append(gap(), fin(r));
+      if (grp === "H") r.append(el("td", null, String(tpa)), el("td", null, f2(tg ? tpa / tg : null))); else r.append(el("td", null, String(ts)), el("td", null, outsIP(to)), el("td", null, String(Math.round(tb0))));
+      r.append(el("td", null, f1(tp)), el("td", null, f2(tp / tg))); if (grp === "H") r.append(el("td", null, f3(tpa ? tp / tpa : null))); else r.append(el("td", null, f2(to ? 3 * tp / to : null)), el("td", null, f3(tb0 ? tp / tb0 : null))); tb.append(gap(), ge(fin(r)));
     }
     wrap.append(bw);
     if (L && rows.some(([yy]) => yy !== cur)) wrap.append(el("p", "note", "Past seasons are scored from the official season line: cycles and game-winning RBI aren't in it, so they count zero there; per-start points need game logs, so they're this season only."));
@@ -4686,8 +4689,8 @@
     // points per PA beside per game, heat-coloured by where it sits among the fantasy page's qualified hitters (Sean, 29 Sep 2026)
     // coloured against this season's qualified hitters, whichever season the tab is showing
     const cq = fromLine || vw ? (fRows(now, grp, pre) || []).filter(fMinOK) : qual;
-    const ppaVals = grp === "H" ? cq.filter((r) => r.o.PA).map((r) => r.pts / r.o.PA) : [];
-    const ppaPct = (v) => (ppaVals.length && v != null ? Math.round(100 * ppaVals.filter((x) => x < v).length / ppaVals.length) : null);
+    const pk = grp === "H" ? "PA" : "BF", ppaVals = cq.filter((r) => r.o[pk]).map((r) => r.pts / r.o[pk]), pipVals = grp === "P" ? cq.filter((r) => r.o.OUTS).map((r) => 3 * r.pts / r.o.OUTS) : [];
+    const pctIn = (a) => (v) => (a.length && v != null ? Math.round(100 * a.filter((x) => x < v).length / a.length) : null), ppaPct = pctIn(ppaVals); ppaPct.ip = pctIn(pipVals);   // .ip: a pitcher's points per IP
     if (grp === "H" && o.PA) { tile((tot / o.PA).toFixed(3), "points per PA", qual.some((r) => r.p.id === p.id) ? rank(ppaVals, tot / o.PA) : "", rows && qual.some((r) => r.p.id === p.id) ? posRank(qual.filter((r) => r.o.PA), (r) => r.pts / r.o.PA, tot / o.PA) : "");
       const b = tiles.lastChild.querySelector("b"), pc = ppaPct(tot / o.PA); if (b && pc != null) { paint(b, pc); b.classList.add("ppachip"); } }
     if (grp === "H" && o.PA) tile((o.PA / o.G).toFixed(2), "PA per game", rows && qual.some((r) => r.p.id === p.id) ? rank(qual.filter((r) => r.o.PA).map((r) => r.o.PA / r.o.G), o.PA / o.G) : "", rows && qual.some((r) => r.p.id === p.id) ? posRank(qual.filter((r) => r.o.PA), (r) => r.o.PA / r.o.G, o.PA / o.G) : "");
