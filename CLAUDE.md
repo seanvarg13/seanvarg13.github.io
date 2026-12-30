@@ -1360,13 +1360,15 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **His Fantasy splits** (the same day: "at the front of the fantasy splits I want to see points per PA and points per IP with heat maps ... in their own line breaked spot"): Pts/PA, Pts/IP | G, GS | IP, PA | Pts, Pts/G,
     the same two heat mapped the same way. Pts/GS, K and ER left it.
 
-* **xwOBA is K%, BB%, xISO, xBABIP and HBP (Sean, 30 Dec 2026: "Could we make the xwoba build up be a factor of the components of xISO, xBABIP, xk, and xbb? And would we be able to keep its predictive nature identical?", then
-  "let's do it and put it live")**: `XWF` / `twRaw` / `isoOf` in `app.js` = `XWF` / `tw_raw` / `talent_of` in `tools/build_career.py`: **change both**; `window.__xwCheck()` compares them and `check_site.cjs` fails on a difference.
+* **xwOBA is xK%, xBB%, xISO, xBABIP and HBP (Sean, 30 Dec 2026: "Could we make the xwoba build up be a factor of the components of xISO, xBABIP, xk, and xbb?", then "let's do it and put it live" and "on the xwoba build
+  up it should also use xk and xbb and be +/- xwoba")**: `XWF` / `twRaw` / `isoOf` in `app.js` = `XWF` / `tw_raw` / `talent_of` in `tools/build_career.py`: **change both**; `window.__xwCheck()` compares them and `check_site.cjs`
+  fails on a difference.
   - **The number**: .69 walks + .72 HBP + .88 hits + .38 extra bases, times the season's scale. Extra bases = xISO × at-bats; homers = .315 × extra bases − .0145 a PA (never under 0), the line real seasons fall on; the other hits = xBABIP on what's
-    left. K% and BB% are half actual, half expected, as before (all expected forecast worse: .530, .420), so the rows aren't called xK% / xBB%. Intentional walks are out of BB% and the PA, as in wOBA (Yordan reads 10 points high with them in).
-    HBP was his fifth piece at my advice: without it Arozarena and Contreras lose about 15 points. Fly balls, xHR/FB and Extra power still make xISO; the GB% term is gone.
-  - **Scores**, old → new, r: next season's wOBA .538 → .535 (95% range of the difference −.008 to +.001), 100+ PA .481 → .483, first half → second half .426 → .429, same season .822 → .808. Regulars move 3 points on average, 15 at most.
-  - **Paredes** 2022-26 (park-neutral): .344 / .368 / .337 / .353 / .352 → .341 / .369 / .338 / .356 / .358. Next season's lean: soft pull hitters 0.6 under → 0.9 over, hard pull 6.2 → 6.8 over.
+    left. Intentional walks come out of xBB% and the PA in the arithmetic, as in wOBA (Yordan reads 10 points high with them in); the row shows the xBB% bar's own number. HBP was his fifth piece at my advice: without it Arozarena and Contreras
+    lose about 15 points. Fly balls, xHR/FB, Extra power and the half-actual K% / BB% still make xISO; the GB% term is gone.
+  - **Scores**, r (nine pieces before → half-actual K% / BB%, live for an hour → **xK% / xBB%, live**): next season's wOBA .538 → .535 → **.528**, 100+ PA .481 → .483 → **.479**, first half → second half .426 → .429 → **.422**, same season .822 →
+    .808 → **.781**. The last step's loss is proven (next season −.0125 to −.002) and told to him: his actual K% and BB% carry skill the expected rates miss (Harper, Larnach −12 points). To take it back: `xkFit` / `xbbFit` → `xk` / `xbb` in both files.
+  - **Paredes** 2022-26 (park-neutral): .344 / .368 / .337 / .353 / .352 → .345 / .372 / .338 / .359 / .359. Next season's lean: soft pull hitters 0.6 under → 1.2 over, hard pull 6.2 → 6.9 over.
   - **The xwOBA review of the same day** (nothing shipped from it): retuning the old pieces, opponents faced, smoothed batted-ball values and bat tracking gained nothing proven for next season; ridge on 113 stats .551, two prior seasons added .554.
   - Regenerated: `hist/career-bb.js`, `hist/c/*`, `hist/lg/*`, `hist/topxw.js`, `hist/home.js`.
 
