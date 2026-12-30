@@ -6872,9 +6872,8 @@
     const T = HTYPES[me.i], pl = pool(ref), by = new Map(pl.ref.map((q) => [q.type + q.id, q])), all = [], dk = DS.key, xw = (q) => V(q).m.txw;
     const mlb = DS.level === "MLB", acr = !DS.kind, Sm = window.DRAFT_SIMILAR;
     for (const [k, s] of pl.stats) { const q = by.get(k), t = q && hitterType(s.pct); if (t) all.push({ q, t, gap: t.v.reduce((a, x, j) => a + Math.abs(x - me.v[j]), 0) / 4 }); }
-    const mine = p.type + p.id, inT = (i) => all.filter((x) => x.t.i === i), grp = inT(me.i), here = grp.some((x) => x.q.type + x.q.id === mine), x0 = xw(p), rank = 1 + grp.filter((x) => xw(x.q) > x0).length;
-    hd.append(el("span", "rollname", T.n)); box.append(hd);
-    box.append(el("p", "note typed", `${T.d}${me.also != null ? ` On the border with ${HTYPES[me.also].n}.` : ""}${here ? ` ${ordinal(rank)} of ${grp.length} in xwOBA${acr ? ` in ${DS.season}${mlb ? "" : ` (${DS.level})`}` : ""}.` : ""}`));
+    const mine = p.type + p.id, here = all.some((x) => x.q.type + x.q.id === mine);
+    hd.append(el("span", "rollname", "Similar hitters")); box.append(hd);
     /* other years too (Sean, the same day: "make it so it can match players from different years too"): every full MLB season since 2015 out of the Similar tab's file, each on its own
        season's percentiles, so a type is read the same way in any year. The page's own season keeps the page's dates and split. A man as often as he matches, never himself.
        A minor leaguer is matched with big leaguers alone, this season's too, his percentiles being among his own level's hitters (Sean, the same day) */
@@ -6882,7 +6881,7 @@
     if (wait) ensureScript("hist/similar.js", () => { if (simReady()) drawSoon(); });
     if (acr && simReady()) { const ix = HT_KEYS.map((k) => Sm.keys.H.indexOf(k)); for (const r of Sm.H) { if ((mlb && r[1] === DS.season) || r[0] === p.id || !r[5]) continue; const pc = {}; HT_KEYS.forEach((k, j) => { const x = r[6][ix[j]]; pc[k] = x < 0 ? null : x; });
       const t = hitterType(pc); if (t) cand.push({ r, t, yr: r[1], gap: t.v.reduce((a, x, j) => a + Math.abs(x - me.v[j]), 0) / 4 }); } }
-    const table = (i, n, own) => {
+    const table = (n) => {
       const ph = mobileView(), B = brTable([["", ph ? 2 : 3], ["Percentile", 4], ["", 1]], [["Player", "l"], ...(ph ? [] : [["Tm", ""]]), ["Match", "", "100 less the average gap between their percentiles and his on the four"], ["xISO", ""], ["K%", ""], ["xBABIP", ""], ["BB%", ""], ["xwOBA", ""]], "typet");
       const row = (q, v, gap, yr, r) => { const key = r ? (yr === DATA.meta.season ? CUR.key : `mlb-${yr}`) : dk, id = r ? r[0] : q.id, nm0 = r ? r[2] : q.name, lab = (ph && acr && nm0.length > 14 ? nm0.replace(/^(\S)\S+ /, "$1. ") : nm0) + (acr ? ` '${String(yr).slice(2)}` : ""), team = r ? r[3] : q.team, tr = el("tr", gap == null ? "typeme" : null), nm = el("td", "l");
         if (gap == null) nm.append(el("b", null, lab)); else { const b = el("button", "linkbtn", lab); b.type = "button"; nm.append(b);
@@ -6890,17 +6889,15 @@
         tr.append(nm, ...(ph ? [] : [el("td", null, team || "")]), gap == null ? el("td", null, "–") : heatTd(el("td", null, String(Math.round(100 - gap))), Math.round(100 - gap)));
         for (const j of [0, 2, 1, 3]) { const x = Math.round(v[j]); tr.append(heatTd(el("td", null, String(x)), x)); }
         const x = r ? (r[7] || [])[XWN ? 1 : 0] : xw(q); tr.append(el("td", null, x == null ? "–" : r ? fw(Math.round(1000 * x) / 1000, key) : fw(x))); B.tb.append(B.fin(tr)); };
-      if (own) row(p, me.v, null, DS.season);
-      for (const x of cand.filter((x) => x.t.i === i && (x.r || x.q.type + x.q.id !== mine)).sort((a, b) => a.gap - b.gap).slice(0, n)) row(x.q, x.t.v, x.gap, x.yr, x.r);
+      row(p, me.v, null, DS.season); const sp = el("tr", "spc"); for (let i = ph ? 7 : 8; i--;) sp.append(el("td")); B.tb.append(B.fin(sp)); (B.wrap.matches(".brscroll") ? B.wrap : B.wrap.querySelector(".brscroll")).classList.add("typew");   /* his own line, a space, then theirs (Sean, 30 Dec 2026) */
+      for (const x of cand.filter((x) => x.r || x.q.type + x.q.id !== mine).sort((a, b) => a.gap - b.gap).slice(0, n)) row(x.q, x.t.v, x.gap, x.yr, x.r);
       return B.wrap; };
     if (wait) { box.append(el("p", "note", "Loading every season 2015-now…")); return set; }
-    box.append(table(me.i, 15, true));
-    if (acr && simReady()) box.append(el("p", "note", `Every MLB hitter season since 2015, ranked within its own year.${!mlb ? ` His percentiles are among ${DS.level} hitters, so a match stood out in the majors the way he does there. It doesn't say he would hit like that in the majors.` : winRequested() || splitActive() ? ` ${DS.season} hitters are on your filters, other years are full seasons.` : ""}`));
-    if (me.also != null) { const b2 = el("div", "rollbox brbox typetab tbx"), h2 = el("div", "rollhd"); h2.append(el("span", "rollname", `Closest ${HTYPES[me.also].n}`)); b2.append(h2, el("p", "note typed", HTYPES[me.also].d), table(me.also, 5)); set.append(b2); }
+    box.append(table(15));
     if (DS.level === "MLB" && !DS.kind && here && !winRequested() && !splitActive()) {   /* the seasons counted are whole MLB ones */
       const b3 = el("div", "rollbox typetab typenx tbx"), h3 = el("div", "rollhd"); h3.append(el("span", "rollname", "The next season")); const bar = el("div", "typebar");
-      T.nx.forEach((x, j) => { const c = el("div", "tnx" + j); c.style.flex = `${Math.max(x, 13)} 0 0`; c.append(el("b", null, x + "%"), el("span", null, [".360+", ".340–.359", ".315–.339", "under .315"][j])); bar.append(c); });
-      b3.append(h3, bar, el("p", "note", `xwOBA the year after for every ${T.n} season since 2015 (2020 left out), among those who got 300+ PA again.`)); set.append(b3); }
+      T.nx.forEach((x, j) => { const c = el("div", "tnx" + j); c.style.flex = `${Math.max(x, 13)} 0 0`; c.append(el("b", null, x + "%"), el("span", null, [".360+", ".340–.359", ".315–.339", "< .315"][j])); bar.append(c); });
+      b3.append(h3, bar, el("p", "note", "xwOBA the year after for his kind of hitter since 2015, 300+ PA both years.")); set.append(b3); }
     return set;
   }
   function similarRow(p, st, ref) {
