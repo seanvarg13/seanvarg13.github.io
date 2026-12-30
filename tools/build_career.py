@@ -349,8 +349,8 @@ SBX_KEYS = ["ev", "ev90", "maxev", "hh", "brl", "ss", "bs", "evfb", "evld", "evg
             "babip", "xbabip", "spd",   # the card's xBABIP tab by season: BABIP, the directional xBABIP, sprint speed (Sean, 9 Oct 2026)
             "sba",                      # steal attempts (SB + CS), the season table's Baserunning view (Sean, 9 Oct 2026)
             "txw",                      # talent xwOBA, the season table's column after xwOBA (Sean, 11 Oct 2026) — talent_season() below
-            "gbp",                      # GB Pull%: the share of his grounders pulled (ctx.gbdir), an xBABIP driver (11 Oct 2026)
-            "xbabd",                    # the nine drivers' xBABIP — the site's xBABIP since 15 Oct 2026 (xbab_drivers below; "xbabip" stays the model's)
+            "gbp",                      # GB Pull%: the share of his grounders pulled (ctx.gbdir) (an xBABIP driver until 30 Dec 2026; nothing shows it now)
+            "xbabd",                    # the drivers' xBABIP — the site's xBABIP since 15 Oct 2026 (xbab_drivers below; "xbabip" stays the model's)
             "pkhr", "pkbab",            # what his parks did to his HR/FB (points) and BABIP (points), ball by ball (build_data.py park_fields; 15 Oct 2026) — the HR / FB and BABIP by season tables' Park columns
             "pa",                       # his PA that season — xwOBA proj. weights his last two seasons' talent by it (app.js projFill; 16 Oct 2026); the file also carries "lg": {season: the talent league's wOBA}
             "txwpk",                    # xwOBA with his parks put back on each piece (Sean, 18 Oct 2026: the site's xwOBA includes the park; "txw" stays the park-neutral one) — talent_of(..., park=True)
@@ -360,7 +360,7 @@ SBX_KEYS = ["ev", "ev90", "maxev", "hh", "brl", "ss", "bs", "evfb", "evld", "evg
 
 # Talent xwOBA (Sean, 11 Oct 2026: "an xwoba based purely on their talent ... their batted ball mix, k rate, bb rate, xbabip minus luck and noise,
 # and xHR/fb rate"): wOBA rebuilt from expected rates only — xK% (the site's hitter fit), xBB% (chase, zone swing, contact rates, the share of
-# pitches he sees in the zone, EV90), his HBP, xHR/FB on his fly balls + popups, the eight-driver xBABIP on the rest (no Noise, no Luck) and
+# pitches he sees in the zone, EV90), his HBP, xHR/FB on his fly balls + popups, the drivers' xBABIP on the rest (no Noise, no Luck) and
 # the directional model's extra bases per hit — each season scaled so its 300+ PA hitters average their real wOBA. app.js's talentOf /
 # talentLeague are the same arithmetic on the card's view; keep the two in step. Fitted / tested 2015-26 (scratch twcore.js): next season's
 # wOBA r .536 (xwOBA .437, wOBA .479), year to year .663 (xwOBA .539)
@@ -368,10 +368,8 @@ TW_XK = (-0.08, {"whf": 0.989, "zsw": -0.212, "osw": -0.272, "strk": 0.523})
 # xBB% with intentional walks per 100 PA and fouls per contact (12 Oct 2026, app.js TW_XBB); TW_XBB0 without them for a file that lacks the two
 TW_XBB = {"osw": -0.413, "zsw": -0.067, "ocon": 0.017, "zcon": -0.047, "zsn": -0.446, "ev90": 0.011, "ibbr": 1.109, "fcon": 0.177}
 TW_XBB0 = {"osw": -0.448, "zsw": -0.030, "ocon": 0.034, "zcon": -0.113, "zsn": -0.539, "ev90": 0.056}
-# GB Pull% joined (11 Oct 2026): the share of his grounders pulled, × his grounders' share of his non-HR balls in play like Sprint (app.js XBAB)
-# and by batter side (11 Oct 2026; app.js XBAB_GBP): "gbp" is only the sign, TW_XBAB_GBP the weight for his side, a switch hitter 70% lefty
-TW_XBAB = {"ld": 2.24, "pu": -3.16, "evgb": 2.05, "gbp": -1, "evld": 1.24, "ldp": 0.29, "spd": 14 * 0.83, "oppo": 0.41, "fb": -0.72}
-TW_XBAB_GBP = {"R": -0.61, "L": -1.48, "S": 0.3 * -0.61 + 0.7 * -1.48}
+# the xBABIP drivers (Sean, 30 Dec 2026; app.js XBAB, change both): BABIP points a unit, fitted to the next season's BABIP
+TW_XBAB = {"evld": 1.75, "spd": 6, "ld": 0.6, "pu": -3, "oppo": 1.1, "fb": -0.2, "evgb": 0.45}
 TW_XHRFB = [{"evfb": 0.345, "brfb": 0.394, "brld": 0.219, "pfb": 0.094}, {"evfb": 0.373, "brfb": 0.391, "brld": 0.217},
             {"evfb": 0.779, "brl": 0.738}, {"brl": 1.037, "ev90": 0.499}]
 TW_W = {"bb": 0.69, "hbp": 0.72, "s": 0.88, "d": 1.25, "hr": 2.03}
@@ -394,12 +392,9 @@ def _tw_inputs(p):
     tot = sum(x or 0 for x in mx) if mx else 0
     fbn = (mx[1] or 0) + (mx[5] or 0) + (mx[6] or 0) + (mx[7] or 0) if mx else 0
     fb3 = (mx[5] or 0) + (mx[6] or 0) + (mx[7] or 0) if mx else 0
-    ld3 = (mx[2] or 0) + (mx[3] or 0) + (mx[4] or 0) if mx else 0
-    xbt = cx.get("xbt"); xn = sum(z[0] for z in xbt) if xbt else 0
-    gd = cx.get("gbdir"); gn = sum(gd) if gd else 0
     return {"m": m, "mx": mx, "fbn": fbn, "pa": p.get("pa") or 0, "ab": p.get("ab") or 0, "hbp": cx.get("HBP"), "hr": cx.get("HR"),
-            "pfb": 100 * mx[5] / fb3 if fb3 else None, "ldp": 100 * mx[2] / ld3 if ld3 else None,
-            "fbs": fbn / tot if tot else None, "gbs": 100 * xbt[0][0] / xn if xn else m.get("gb"), "gbp": 100 * gd[0] / gn if gn else None, "bats": p.get("bats")}
+            "pfb": 100 * mx[5] / fb3 if fb3 else None,
+            "fbs": fbn / tot if tot else None, "bats": p.get("bats")}
 
 
 def talent_league(players, ref_pa):
@@ -432,8 +427,6 @@ def talent_league(players, ref_pa):
         tb += m0["slg"] * i["ab"] - 4 * i["hr"] - (m0.get("pkxb") or 0) * h; h1 += h
     L["tphA"] = tb / h1 if h1 else None
     L["o"] = wavg(I, lambda i: None if i["m"].get("bb") is None else max(0.0, (i["pa"] - i["ab"]) / i["pa"] - i["m"]["bb"] / 100 - (i["hbp"] or 0) / i["pa"]), lambda i: i["pa"])
-    L["ldp"] = wavg(I, lambda i: i["ldp"], lambda i: i["pa"])
-    L["gbp"] = wavg(I, lambda i: i["gbp"], lambda i: i["pa"])
     F = [i for i in I if i["mx"] and i["hr"] is not None and i["fbn"]]
     hr, fb = sum(i["hr"] for i in F), sum(i["fbn"] for i in F)
     L["hr"] = {"hrfb": 100 * hr / fb if fb else None}
@@ -473,15 +466,12 @@ def talent_league(players, ref_pa):
 
 
 def xbab_drivers(i, L):
-    """the nine drivers' xBABIP (app.js xbabDrivers): the league's model xBABIP moved by each driver against the league, or None"""
+    """the drivers' xBABIP (app.js xbabDrivers): the league's BABIP moved by each driver against the league, or None"""
     if L.get("xbabip") is None: return None
     m, xbab, n = i["m"], L["xbabip"], 0
     for k, v in TW_XBAB.items():
-        his = i[k] if k in ("ldp", "gbp") else m.get(k)
-        lg = L.get(k); g = i["gbs"] if k in ("spd", "gbp") else 100
-        if his is None or lg is None or g is None: continue
-        if k == "gbp": v = TW_XBAB_GBP.get(i["bats"], -0.95)
-        xbab += v * (his - lg) * g / 100 / 1000; n += 1
+        if m.get(k) is None or L.get(k) is None: continue
+        xbab += v * (m[k] - L[k]) / 1000; n += 1
     return xbab if n else None
 
 
