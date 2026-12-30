@@ -4957,11 +4957,15 @@
           const A = LP[h] && LP[h].length >= 20 ? LP[h] : null; if (A) heatTd(td, insertPct(A, SB_LO_P.has(h) ? -v : +v)); else heat(td, FS[PK[h]], v, SB_LO_P.has(h)); return td; }); };
     };
     if (mode === "fantasy") {
-      heads = grp === "H" ? ["G", "PA", "Pts", "Pts/G", "Pts/PA", "wOBA", "xwOBA", "HR", "R", "RBI", "SB"] : ["G", "GS", "IP", "Pts", "Pts/G", "Pts/GS", "Pts/IP", "K", "ER"];
-      groups = [[`${y} · ${pre.name}`, heads.length]];
+      heads = grp === "H" ? ["G", "PA", "Pts", "Pts/G", "Pts/PA", "wOBA", "xwOBA", "HR", "R", "RBI", "SB"] : ["Pts/PA", "Pts/IP", "G", "GS", "IP", "PA", "Pts", "Pts/G"];
+      // a pitcher's (Sean, 31 Dec 2026): the two rates first in a block of their own, heat mapped against that season's qualified pitchers, then the By season table's columns
+      groups = grp === "H" ? [[`${y} · ${pre.name}`, heads.length]] : [["", 2], ["", 2], ["", 2], ["", 2]];
+      const fq = grp === "P" ? full(() => fRows(y, "P", pre) || []).filter(fMinOK) : [], srt = (f) => fq.map(f).filter((v) => v != null && isFinite(v)).sort((a, b) => a - b),
+            PB = srt((q) => (q.o.BF ? q.pts / q.o.BF : null)), PI = srt((q) => (q.o.OUTS ? 3 * q.pts / q.o.OUTS : null));
       cellsOf = (r) => { const gs = gamesOf(r); if (!gs || !gs.length) return null; const o = fSum(gs, grp), tot = fPts(w, o), pg = o.G ? tot / o.G : null;
         if (grp === "H") { const m = (viewOf(r).pv || {}).m || {}; return [o.G, Math.round(o.PA), f1(tot), f2(pg), o.PA ? (tot / o.PA).toFixed(3) : "–", heat(el("td", null, fw(m.woba)), FS.woba, m.woba), heat(el("td", null, fw(m.xwd)), FS.xwd, m.xwd), N(o.HR), N(o.R), N(o.RBI), N(o.SB)]; }
-        const st = gs.filter((x) => x.GS); return [o.G, N(o.GS), outsIP(o.OUTS), f1(tot), f2(pg), st.length ? f2(st.reduce((a, x) => a + fPts(w, fDerive(Object.assign({}, x), "P")), 0) / st.length) : "–", o.OUTS ? f2(tot / (o.OUTS / 3)) : "–", N(o.K), N(o.ER)]; };
+        const pb = o.BF ? tot / o.BF : null, pi = o.OUTS ? 3 * tot / o.OUTS : null;
+        return [heat(el("td", null, pb == null ? "–" : pb.toFixed(3)), PB, pb), heat(el("td", null, d2(pi)), PI, pi), o.G, N(o.GS), outsIP(o.OUTS), N(o.BF), f1(tot), f2(pg)]; };
     } else if (mode === "std") {
       if (grp === "H") {
         heads = ["wOBA", "xwOBA", "G", "PA", "HR", "R", "RBI", "BB%", "K%", "ISO", "BABIP", "AVG", "OBP", "SLG", "OPS"];
