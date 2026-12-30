@@ -1411,6 +1411,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   hitters against the same side, on the page's dates and season (`handLive`, `handOf`); hidden under a hand filter and where nothing is tracked. A whole current season reads `hist/hand.js` (`tools/build_hand.cjs`, after `build_home.cjs` every morning, 14 KB), or
   the page would have to fetch the day rows. **A change to the xwOBA formula needs it rebuilt.** Nothing is pulled toward average: 19 PA can read 100th.
 * **K% tops Contact and BB% tops Swing Decisions again (Sean, 30 Dec 2026)**, and both stay in Skills.
+* **Park what-if: xwOBA (There, vs now) stands before "The park, his side" (Sean, 30 Dec 2026)**.
 
 ## 9. Things only Sean can do
 
