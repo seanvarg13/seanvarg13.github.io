@@ -581,8 +581,8 @@ def _xs_parts(i, L, park=False):
 
 
 # a pitcher's season numbers for his season table (Sean, 9 Oct 2026: "ERA, FIP, nERA, and SIERA ... k%, bb%, popup%, gb% ... whiff% and xBB%"):
-# nERA, SIERA, Popup% and his strike rates, under "pkeys" / "pp" in the same file
-SBP_KEYS = ["nera", "siera", "pu", "strk", "fstrk", "b3strk", "zcon", "osw", "sxk", "ppi", "ppa", "ipgs", "wb"]   # ppi / ppa (pitches per inning / per PA, 19 Dec 2026) come from the season's pitch count, not p.m
+# SIERA, Popup% and his strike rates, under "pkeys" / "pp" in the same file
+SBP_KEYS = ["siera", "pu", "strk", "fstrk", "b3strk", "zcon", "osw", "sxk", "ppi", "ppa", "ipgs", "wb"]   # ppi / ppa (pitches per inning / per PA, 19 Dec 2026) come from the season's pitch count, not p.m
 
 
 MIX_ORDER = ["gb", "pu", "ld_p", "ld_c", "ld_o", "fb_p", "fb_c", "fb_o", "x"]      # build_data.MIX_COLS' order
@@ -664,7 +664,7 @@ def season_bb():
                       "ipgs": (cxp["IPs"] / cxp["GS"]) if cxp.get("GS") and cxp.get("IPs") is not None else None}   # innings in games he started only (Sean, 19 Dec 2026)
                 if pm.get("whf") is not None and pm.get("strk") is not None:
                     pv["wb"] = pm["whf"] - (100 - pm["strk"])   # W-B, app.js's wbOf
-                pout.setdefault(str(p["id"]), {})[str(y)] = [r(pv[k] if k in pv else pm.get(k), 2 if k in ("nera", "siera", "ppa") else 1) for k in SBP_KEYS]
+                pout.setdefault(str(p["id"]), {})[str(y)] = [r(pv[k] if k in pv else pm.get(k), 2 if k in ("siera", "ppa") else 1) for k in SBP_KEYS]
                 continue
             if p.get("type") != "H":
                 continue

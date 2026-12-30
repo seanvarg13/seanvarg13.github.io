@@ -36,7 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 # what every qualified player must have: the headline numbers and what they're built from
 MUST_H = ["woba", "xwoba_dir", "k", "bb", "ev", "ev90", "brl", "hh", "whf", "osw", "zsw", "zcon", "gb", "fb", "ld", "pu", "ba", "slg", "dxba", "dxslg", "babip", "mixw", "strk", "ibbr", "fcon"]
-MUST_P = ["whf", "strk", "k", "bb", "kbb", "gb", "pu", "nera", "siera", "fip", "era", "zone", "osw", "zcon", "pwhf", "fbv"]   # pwhf: the pitch models with location, which Stuff xK% is made of
+MUST_P = ["whf", "strk", "k", "bb", "kbb", "gb", "pu", "siera", "fip", "era", "zone", "osw", "zcon", "pwhf", "fbv"]   # pwhf: the pitch models with location, which Stuff xK% is made of
 RANGE = {"lgwOBA": (0.285, 0.350), "lgERA": (3.0, 5.6), "fipC": (2.3, 4.1), "wobaScale": (1.0, 1.5)}
 
 
@@ -72,31 +72,34 @@ def col(ps, k):
 def middle(x):
     """the average without the top and bottom tenth. Every morning of April and May 2025 and 2026 replayed (22 Dec 2026): the most it moved overnight was .32
     standard deviations in the first 200 games, .17 to 600 and .13 after, so the limits below are twice that; a median snapped between rounded values.
-    nERA is the exception (25 Dec 2026): a young season's sit close to the league's own ERA, which moves by tenths a night, and that alone stopped the update in every season
+    SIERA is the exception (25 Dec 2026): a young season's sit close to the league's own ERA, which moves by tenths a night, and that alone stopped the update in every season
     replayed, 2021-26. So it's taken less each build's league ERA (.62 of a deviation at most in the first 200 games, .23 to 600, .13 after), which leaves three things only
-    nera_league() and check() look at: its spread, the league ERA itself, and the league rates it's measured from"""
+    siera_league() and check() look at: its spread, the league ERA itself, and the league rates it's measured from"""
     s = sorted(x); lo = len(s) // 10
     return st.fmean(s[lo:len(s) - lo])
 
 
-def nera_league(new, old, games, nights):
-    """what nERA stands on. A count lost on the way reads 0 for everyone (the strikeouts gone: Misiorowski 2.11 to 3.27, and no middle moves), so each league rate is set against
+def siera_league(new, old, games, nights):
+    """what SIERA stands on. A count lost on the way reads 0 for everyone (the strikeouts gone: Misiorowski 2.11 to 3.27, and no middle moves), so each league rate is set against
     the last build's, which on a season's first morning is last season's. Good builds, 252 mornings of 2021-26 against each of the ten before: hit batters and popups .74 to 1.32
     times, the rest .74 to 1.39 in the first 200 games (or against last season) and .94 to 1.05 after. The league ERA moved .62 at most overnight in those 200 games, then .08,
     and .03 from 600; more after days without an update, so its limit grows with them. The narrowest good morning had .72 runs between its 10th and 90th pitcher"""
     bad = []; m, C = new["meta"], new["meta"].get("consts") or {}; m0 = old["meta"] if old else {}; C0 = m0.get("consts") or {}
-    L, L0 = ((c.get("ne") or {}).get("l") or {} for c in (C, C0))
+    def rates(d):                                            # each league rate, everyone's added up by batters faced
+        ps = [p for p in d["players"] if p["type"] == "P" and p.get("bf")] if d else []; n = sum(p["bf"] for p in ps)
+        return {k: round(sum((p["m"].get(k) or 0) * p["bf"] for p in ps) / n, 2) for k in ("k", "bb", "gb", "pu")} if n else {}
+    L, L0 = rates(new), rates(old)
     early = games < 200 or m0["season"] != m["season"] if old else True
-    for k, was in ((k, L0.get(k)) for k in ("k", "bb", "gb", "pu", "hbp")):
-        lo = (0.25 if early else 0.6) if k in ("hbp", "pu") else 0.6 if early else 0.85
+    for k, was in ((k, L0.get(k)) for k in ("k", "bb", "gb", "pu")):
+        lo = (0.25 if early else 0.6) if k == "pu" else 0.6 if early else 0.85
         if was and not lo <= (L.get(k) or 0) / was <= 1 / lo:
-            bad.append(f"nERA's league {k} went from {was} to {L.get(k)}")
+            bad.append(f"SIERA's league {k} went from {was} to {L.get(k)}")
     if m0.get("season") == m["season"] and C0.get("lgERA") and C.get("lgERA"):
         if abs(C["lgERA"] - C0["lgERA"]) > (1 if games < 200 else 0.2 if games < 600 else 0.1) * nights ** 0.5:
             bad.append(f"the league ERA went from {C0['lgERA']} to {C['lgERA']}")
-    v = col(side(new, "P"), "nera")
+    v = col(side(new, "P"), "siera")
     if len(v) >= 60 and (q := st.quantiles(v, n=10))[8] - q[0] < 0.5:
-        bad.append(f"nERA runs only {q[8] - q[0]:.2f} from its 10th pitcher in 100 to its 90th")
+        bad.append(f"SIERA runs only {q[8] - q[0]:.2f} from its 10th pitcher in 100 to its 90th")
     return bad
 
 
@@ -132,7 +135,7 @@ def check(new, old, days=None):
     same = old and old["meta"]["season"] == m["season"]
     # the nights since the build it's set against: after days without an update everything has moved further, and limits meant for one night would hold the site on the old morning for good
     nights = max(1, (date.fromisoformat(m["through"]) - date.fromisoformat(old["meta"]["through"])).days) if same else 1
-    bad += nera_league(new, old, games, nights)
+    bad += siera_league(new, old, games, nights)
     if same:
         om = old["meta"]
         if m["through"] < om["through"]:
@@ -151,23 +154,23 @@ def check(new, old, days=None):
             A, B = side(old, t), side(new, t)
             if len(A) < 60 or len(B) < 60:
                 continue
-            for k in sorted({k for p in A[:40] for k in p["m"]} - {"stuff"}):   # Stuff+ left the build (31 Dec 2026)
+            for k in sorted({k for p in A[:40] for k in p["m"]} - {"stuff", "nera"}):   # Stuff+ and nERA left the build (31 Dec 2026)
                 x, y = col(A, k), col(B, k)
                 if len(x) < 0.5 * len(A):
                     continue                              # a column that was mostly blank before says nothing
                 if len(y) < 0.9 * len(x) * len(B) / len(A):
                     bad.append(f"{k} was there for {len(x)} qualified {'hitters' if t == 'H' else 'pitchers'}, now {len(y)}")
                     continue
-                lim = (0.25 if games >= 600 else 0.4 if games >= 200 else 1.25 if k == "nera" else 0.8) * nights ** 0.5
-                if k == "nera":                             # less each build's league ERA (middle())
+                lim = (0.25 if games >= 600 else 0.4 if games >= 200 else 1.25 if k == "siera" else 0.8) * nights ** 0.5
+                if k == "siera":                             # less each build's league ERA (middle())
                     x, y = [[v - ((d.get("consts") or {}).get("lgERA") or 0) for v in z] for z, d in ((x, om), (y, m))]
                     a10, b10 = st.quantiles(x, n=10), st.quantiles(y, n=10); wide = (b10[8] - b10[0]) / max(a10[8] - a10[0], 1e-9)
                     if not (0.5 if games >= 200 else 0.3) < wide < (2 if games >= 200 else 3.3):
-                        bad.append(f"nera's spread is {wide:.2f} times what it was")
+                        bad.append(f"SIERA's spread is {wide:.2f} times what it was")
                 qs = st.quantiles(x, n=10); sd = max((qs[8] - qs[0]) / 2.56, 0.5 * st.pstdev(x), 1e-9)
                 was_mid, now_mid = middle(x), middle(y); jump = abs(now_mid - was_mid) / sd
                 if jump > lim and abs(now_mid - was_mid) > 1e-3:
-                    moved.append(f"{k}'s middle{', less the league ERA,' if k == 'nera' else ''} moved from {was_mid:.4g} to {now_mid:.4g} {'overnight' if nights == 1 else f'in {nights} nights'} ({jump:.2f} standard deviations)")
+                    moved.append(f"{k}'s middle{', less the league ERA,' if k == 'siera' else ''} moved from {was_mid:.4g} to {now_mid:.4g} {'overnight' if nights == 1 else f'in {nights} nights'} ({jump:.2f} standard deviations)")
     elif old:
         note.append(f"a new season ({m['season']}; the site has {old['meta']['season']}): checked on its own")
     if days:
@@ -339,7 +342,7 @@ def lost(keys):
             gone = [k for k in sorted({k for p in a for k in p["m"]}) if have(a, k) >= 20 and have(b, k) < have(a, k) / 2]
             if not key.startswith("mlb"):                  # a park's effect in the minors was Coors Field's on Columbus, and goes when the file is rebuilt
                 gone = [k for k in gone if k not in ("pkhr", "pkbab", "pkxb", "pkk", "pkbb")]
-            gone = [k for k in gone if k != "stuff"]       # Stuff+, off the site and out of the build (31 Dec 2026); files built before still carry it
+            gone = [k for k in gone if k not in ("stuff", "nera")]       # Stuff+ and nERA, off the site and out of the build (31 Dec 2026); files built before still carry it
             if first:                                      # Savant's own xwOBA is only fetched for the season being played
                 gone = [k for k in gone if k != "xwoba_sav"]
             if gone:

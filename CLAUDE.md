@@ -581,7 +581,6 @@ Statcast's.
 | `tools/whats_new.py` | the morning run's "anything new?" — MLB's schedule against each file's last game day; repo only, run by the workflow |
 | `tools/start_rescore.py` | starts a Daily update run that rebuilds the seasons named, waits for it and ends as it ended; repo only, run by the two retrain workflows |
 | `tools/check_numbers.py` | the numbers check before each publish (22 Dec 2026), everyone's count against MLB's own line and what a rebuilt season has lost among it (`--lines all` for every stored season, `--built aa-2026` for one just built); repo only, run by `cloud_daily.py` |
-| `tools/restate_nera.py` | works every stored season's nERA out again from the counts in its file, after a weight changes (`--check` writes nothing); repo only, run by hand (§8, "nERA and xnERA rebuilt") |
 | `tools/build_pitchsim.py` | the pitchers' "Most similar pitches" → `hist/pitchsim.js` (about a minute); repo only, run by `cloud_daily.py` |
 | `tools/build_home.cjs`, `tools/headless.cjs` | home's day-file lists → `hist/home.js`, by the site's own code in headless Chrome; repo only, run by `cloud_daily.py` |
 | `tools/check_site.cjs` | the page check, every page at phone and desktop size; repo only, run on pull requests (`check.yml`) and before each cloud publish |
@@ -657,7 +656,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 **Standing rules** (each one's story is in the history):
 * Don't bring back a look, a stat or a page he had removed unless he asks. Mock up a visual redesign before building it.
 * Any later xwOBA change reports two lines beside the forecast r: Isaac Paredes by season, and the soft pull hitters' next-season bias.
-* xnERA (28 Dec 2026) and Stuff+ (31 Dec 2026) are gone. **Stuff xK%** is the one number for what a pitcher's pitches deserve: no results of his in it.
+* xnERA (28 Dec 2026), Stuff+ and nERA (both 31 Dec 2026) are gone; SIERA is the pitchers' headline. **Stuff xK%** is the one number for what a pitcher's pitches deserve: no results of his in it.
 * **Double-check every piece of work before calling it done** (Sean, 24 Dec 2026: "something i want to add to every process you do is double checking ... to ensure accuracy and
   everything that is possible is done to achieve the intended goal"): work a number out a second way, compare what's stored with what the page shows, open the page at phone and
   desktop size, and say what couldn't be checked. For a change to a model he also wants several agents as harsh critics, before it's built and again on the finished site, each
@@ -1339,6 +1338,15 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **W-B is called Whiffs & Strikes (Sean, 31 Dec 2026: "let's call W-B "Whiffs & Strikes"")**: the bar, the season table, the Leaderboard and the glossary. The number is the same (Whiff% − Ball%), and so are its keys: `wb`, and `"W-B"` in the
   season table's code and `hist/lg/*`. The section of that name (Whiff% and Strike% alone at the top of the bars) was up for an evening and he took it off; both are still bars inside this one.
+
+* **nERA is gone, SIERA has its places (Sean, 31 Dec 2026: "let's get rid of nERA and just use SIERA and replace any instance of nERA with SIERA")**: the headline, header pill, season table, Leaderboard, home's lists, game log,
+  Similar, Bullpens, the build-up tab and the expected fantasy points (earned runs at his SIERA, never under zero). Run Prevention is SIERA, FIP, K-BB%. Section 4's and every later entry's nERA is history.
+  - **The number**: Swartz's 2011 formula on strikeouts, walks and grounders less flies (popups are flies, liners aren't counted) plus `sieraShift`. `siera_raw` in `build_data.py` = `sieraRate` in `app.js`: change both; `window.__sieraCheck()`
+    compares them and `check_site.cjs` fails on a difference. Every stored season already had it (31,000 pitcher-seasons, all within rounding), so none was rebuilt. Nothing is pulled toward average, and a dominant outing can read below zero.
+  - **Why** (told him): even with nERA on next season's ERA (r .360 to .359; 300+ batters .441 to .433). Year to year, grounders repeat at r .76, flies with popups .75, liners .19, homers per fly .08; nERA charged for liners, SIERA doesn't.
+    What SIERA gives up is credit for popups (.58).
+  - For a high-strikeout pitcher SIERA hardly cares about grounders (its strikeout × grounder term), so the GB% row of his build-up can read 0.00.
+  - `ctx.ne` stays in the files: its first three numbers are his strikeouts and walks, which SIERA reads. `m.nera` is still in the stored season files and nothing reads it. `restate_nera.py` is deleted.
 
 ## 9. Things only Sean can do
 

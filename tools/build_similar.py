@@ -17,7 +17,7 @@ import build_career as bc
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "hist" / "similar.js"
 # the stats behind each half of the match (app.js SIM reads them in this order); a pitcher's uERA lives in the browser, so the
-# luck-neutral ERA stands in for it here
+# SIERA stands in for it here
 # a hitter is matched in layers (Sean, 26 Dec 2026: "looks at those four metrics ... then goes further and looks at the makeup of their batted ball
 # distribution, then ... o swing and z swing, avg EVs by batted ball type and even if need be ... bat speed"): each layer's average percentile gap,
 # weighted. The four expected rates come from build_career.py's copy of the card's arithmetic. A layer with nothing to compare (bat speed before 2023)
@@ -29,9 +29,9 @@ TIERS = [["Expected", 55, ["xiso", "xbabip", "xk", "xbb"]],
          ["Speed", 5, ["bs", "ev90", "spd"]]]
 KEYS = {"H": {"style": [k for t in TIERS for k in t[2]], "skill": []},
         "P": {"style": ["gb", "pu", "zone", "osw", "swing", "fbv", "ext"],
-              "skill": ["sxk", "whf", "strk", "kbb", "nera"]}}
+              "skill": ["sxk", "whf", "strk", "kbb", "siera"]}}
 LOWER = {"xk"}                                     # hitters: lower is better (only the direction of the rank; a gap is a gap)
-LOWER_P = {"nera"}
+LOWER_P = {"siera"}
 
 
 def dataset(path):

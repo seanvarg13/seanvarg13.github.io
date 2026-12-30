@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The career files in buckets, so a player's page downloads his record and not everyone's (Sean, 28 Oct 2026, from the review: item 5).
 
-hist/career.js (every MLB player's season lines, ~4.8 MB), hist/career-bb.js (every hitter's Statcast seasons and every pitcher's nERA /
+hist/career.js (every MLB player's season lines, ~4.8 MB), hist/career-bb.js (every hitter's Statcast seasons and every pitcher's SIERA /
 SIERA / … seasons, ~2.2 MB) and hist/minors.js (every minor-league line, ~15 MB) are each cut into buckets by MLB id:
 
   hist/c/<id % 128>.js   window.DRAFT_CAREER_C["<b>"] = {keys, pkeys, lg, p: {id: record}, bb: {id: {season: [...]}}, pp: {id: {season: [...]}}}
