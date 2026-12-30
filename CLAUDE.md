@@ -1381,6 +1381,17 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Checked on hitters whose parks changed** (3,321 hitter-seasons; share of the park effect an expected rate moves with): xISO −.24 ± .14, xBB% .26 ± .26, xBABIP .24 ± .10, xK% .40 ± .14. So xK% keeps about .4 of the parks' effect on strikeouts
     (a quarter of a point typically, .7 at most), left in and told to him.
 
+* **xBABIP is weighed by what lasts (Sean, 30 Dec 2026: "Ok let's do the new xbabip")**: league BABIP + points for each of seven gaps from the league: LD EV 1.75 a mph, sprint 6 a ft/s (plain, no longer × ground-ball share),
+  LD% .6, Popup% −3, Oppo% 1.1, FB% −.2, GB EV .45. GB Pull% and LD Pull% are out. Fitted to the **next** season's BABIP. `XBAB` in `app.js` = `TW_XBAB` in `tools/build_career.py`: change both.
+  - **Scores**, r on hitters left out of the fit (before → now): next season's BABIP 300+ PA .427 → .458 (better in 11 of 11 seasons), 100+ .362 → .391, first half → second half .338 → .388. **Same season .631 → .575**, on purpose: it no longer
+    credits a line-drive year that won't repeat.
+  - **xwOBA doesn't gain**: next season .520 → .521 (without the 2020 pairs .566 → .560, neither proven), 100+ .486 → .485, same season .779 → .757 (a proven loss). xISO the same.
+  - **Paredes** 2022-26 (park-neutral xwOBA): .345 / .372 / .338 / .360 / .359 → .354 / .366 / .336 / .351 / .355. Next-season lean: soft pull 1.6 → 2.0 points over, hard pull 7.2 → 7.3; lefties who pull the most grounders 3.1 → 5.3 over, mostly from before the
+    2023 shift ban (a term for them gained nothing).
+  - Two critics before building. Kept though not proven: FB% and GB EV (five inputs do about as well). Also measured and not built: fouls in xK% (the bar misses by 1.7 points against 2.3, xwOBA no better, Paredes −7 to −10), xBB% on four inputs
+    (.722 against .719), more EV90 in xISO (.671 against .660, soft pull hitters 5 points under).
+  - The bar opens into all seven; the by-season table has FB% where GB Pull% was.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
