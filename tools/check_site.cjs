@@ -356,6 +356,10 @@ function minorsId() {
       // the year list opened while his files are still landing stays open (22 Dec 2026: every late file's redraw took it down)
       await pg.evaluate(() => [...document.querySelectorAll("#xboard .pgctl *")].filter((x) => /^20\d\d/.test(x.textContent.trim())).pop().click()); await count(".ddmenu", 1); await pg.waitForTimeout(1500);
       if (!(await pg.evaluate(() => !!document.querySelector(".ddmenu")))) throw new Error("a redraw closed the year list"); await pg.keyboard.press("Escape"); await until(() => !document.querySelector(".ddmenu"));
+      // the Type tab (30 Dec 2026): his own row, then his type's hitters, the closest first; on a phone the whole table fits
+      await tabTo("Type"); await count("#xboard .typet tbody tr", 11, 60000);
+      { const [M, wide] = await pg.evaluate(() => { const t = document.querySelector("#xboard .typet"), w = t.closest(".sbscroll"), c = [...t.querySelectorAll("thead tr:last-child th")].filter((x) => !x.classList.contains("gapc")).findIndex((x) => x.textContent === "Match"); return [[...t.querySelectorAll("tbody tr")].slice(1).map((r) => Number([...r.cells].filter((x) => !x.classList.contains("gapc"))[c].textContent)), w.scrollWidth - w.clientWidth]; });
+        if (M.some((v, i) => !(v > 0 && v <= 100) || (i && v > M[i - 1]))) throw new Error("the Type tab's matches read " + M.join(", ")); if (wide > 1) throw new Error(`the Type tab's table is ${wide} px too wide`); }
       await clickAll("#xboard .btabs .btab", "tab"); await tabTo("Splits"); await count("#xboard .splitsbox table tbody tr", 3);
       // what a split shows is one bar, By pitch the last of its choices (24 Dec 2026), and the bar stays put from one to the next
       const kinds = "#xboard .splitsbox > .sbviews:not(.spby) .sbview", sp = await pg.$$eval(kinds, (a) => a.map((x) => x.textContent.trim()).join(" · ")); if (sp !== "Standard · Fantasy · Raw · By pitch") throw new Error("the Splits bar reads " + sp);

@@ -5996,7 +5996,7 @@
     w.append(hrfbTable(p));
     return w;
   }
-  const BTABS_H = [["bio", "Bio"], ["proj", "Projections"], ["none", "Stats"], ["talent", "xwOBA"], ["bbq", "Batted balls"], ["splits", "Splits"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // xBABIP, xHR/FB, xK% / xBB% and xISO are folds inside xwOBA, Mix xwOBA is in Batted balls (17 Nov 2026)
+  const BTABS_H = [["bio", "Bio"], ["proj", "Projections"], ["none", "Stats"], ["talent", "xwOBA"], ["bbq", "Batted balls"], ["splits", "Splits"], ["type", "Type"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // xBABIP, xHR/FB, xK% / xBB% and xISO are folds inside xwOBA, Mix xwOBA is in Batted balls (17 Nov 2026)
   const BTABS_P = [["bio", "Bio"], ["proj", "Projections"], ["none", "Stats"], ["pitching", "Stuff xK%"], ["sierab", "SIERA"], ["pxkbb", "xK% / xBB%"], ["games", "Game Logs"], ["splits", "Splits"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // Workload is a fold inside Game Logs
   // The tabs right under his header (Sean, 22 Dec 2026, item 13: they started three screens down on a phone). Bio, then Projections, then Stats: his
   // Playing time (a pitcher's Workload), the season table and the percentile bars ("go back to having the percentile stuff on the same tab as the standard
@@ -6064,6 +6064,8 @@
       if (p.type === "P") body.append(fold("Workload", () => renderWorkTab(p)));
     } else if (pick === "splits") {
       const one = el("div", "tbset"); one.append(renderSplitsTab(p, ref)); body.append(one);
+    } else if (pick === "type") {
+      body.append(renderTypeTab(p, o.st, ref));
     } else if (pick === "similar") {
       const set = el("div", "tbset"), by = p.type === "P" ? renderPitchSim(p) : null; if (by) set.append(by); set.append(renderSimilarTab(p)); body.append(set);
     }
@@ -6845,6 +6847,53 @@
     });
     box.append(B.wrap, el("p", "note", `${HW ? "Hitters: Match is 100 less the gap between the two percentiles (each ranked within its own season), in layers: xISO, xBABIP, K% and BB% count 55%, batted-ball mix (GB, LD, FB, popups, pulled flies) 20%, swing habits (O-Swing, Z-Swing, contact) 12%, exit velocity on flies, liners and grounders 8%, bat speed, EV90 and sprint speed 5%. Bat speed starts in 2023." : "Match = 100 − the gap between the two percentiles (each ranked within its own season); Style and Skill average their stats, with the throwing hand, role and pitch mix on Style."} A player can appear for several seasons. Tap a stat for both percentiles.`));
     return box;
+  }
+  /* Type (Sean, 30 Dec 2026: "group players into archetypes like this", then "do option 2 just the section on the player page only (assuming its a tab)", "do the closest
+     match first, you can add borderline too"). Eight kinds of hitter, from every 300+ PA season 2015-26 (2020 left out, 3,036 of them) grouped by k-means on the four skills'
+     percentiles, each in its own season: c = a type's middle on xISO, xBABIP, K% and BB% (100 = good), a hitter's type is the nearest middle. nx = what its hitters' xwOBA was the season
+     after, those who got 300+ PA again: % at .360+, .340-.359, .315-.339, under .315 (each on 2026's scale). Refit by hand, with both sets of numbers, if xISO or xBABIP is rebuilt */
+  const HTYPES = [
+    { n: "Complete Sluggers", d: "Power, walks and hits on balls in play. Most of them strike out a lot.", c: [76.3, 78, 33.3, 76.3], nx: [34, 26, 32, 8] },
+    { n: "Power + Contact", d: "Power and walks without many strikeouts. Fewer hits on balls in play.", c: [75.2, 35.1, 75.8, 67.6], nx: [32, 23, 33, 12] },
+    { n: "Homers + Walks", d: "Power and walks, lots of strikeouts, few hits on balls in play.", c: [73, 19.8, 22.7, 79.3], nx: [10, 22, 38, 30] },
+    { n: "On-Base", d: "Walks and contact, little power.", c: [24.8, 59.4, 59.7, 73.5], nx: [7, 16, 41, 36] },
+    { n: "Slash Hitters", d: "Contact and hits on balls in play, few walks, little power.", c: [19.3, 76.6, 78.7, 24.1], nx: [2, 12, 38, 48] },
+    { n: "Raw Athletes", d: "Hits on balls in play and some power. Strikeouts and few walks.", c: [47.9, 75, 29, 28.2], nx: [6, 17, 39, 38] },
+    { n: "Free Swingers", d: "Some power, lots of strikeouts, few walks, few hits on balls in play.", c: [62.7, 27.3, 25.7, 27.8], nx: [2, 11, 42, 45] },
+    { n: "Contact Only", d: "Few strikeouts, and little else.", c: [27.7, 26.8, 75.3, 27], nx: [2, 9, 27, 62] }];
+  const HT_KEYS = ["xiso", "xbabip", "k", "bb"];
+  // his type, and the next nearest when he sits on the border of the two (its middle is under 1/.85 as far away: 23% of seasons, which kept their type the next year 40% of the time, the others 53%)
+  function hitterType(pct) {
+    const v = HT_KEYS.map((k) => pct && pct[k]); if (v.some((x) => x == null)) return null;
+    const d = HTYPES.map((t, i) => [Math.hypot(...t.c.map((c, j) => c - v[j])), i]).sort((a, b) => a[0] - b[0]);
+    return { i: d[0][1], also: d[0][0] > 0.85 * d[1][0] ? d[1][1] : null, v };
+  }
+  function renderTypeTab(p, st, ref) {
+    const set = el("div", "tbset"), box = el("div", "rollbox brbox typetab tbx"), hd = el("div", "rollhd"), me = st && !DS.multi ? hitterType(st.pct) : null; set.append(box);
+    if (!me) { hd.append(el("span", "rollname", "Hitter type")); box.append(hd, el("p", "note", DS.multi ? "A hitter's type is read one season at a time. Pick a season to see it." : "A hitter's type needs xISO and xBABIP, which this season or level doesn't have.")); return set; }
+    const T = HTYPES[me.i], pl = pool(ref), by = new Map(pl.ref.map((q) => [q.type + q.id, q])), all = [], dk = DS.key, xw = (q) => V(q).m.txw;
+    for (const [k, s] of pl.stats) { const q = by.get(k), t = q && hitterType(s.pct); if (t) all.push({ q, t, gap: t.v.reduce((a, x, j) => a + Math.abs(x - me.v[j]), 0) / 4 }); }
+    const mine = p.type + p.id, inT = (i) => all.filter((x) => x.t.i === i), grp = inT(me.i), here = grp.some((x) => x.q.type + x.q.id === mine), x0 = xw(p), rank = 1 + grp.filter((x) => xw(x.q) > x0).length;
+    hd.append(el("span", "rollname", T.n)); box.append(hd);
+    box.append(el("p", "note typed", `${T.d}${me.also != null ? ` On the border with ${HTYPES[me.also].n}.` : ""}${here ? ` ${ordinal(rank)} of ${grp.length} in xwOBA.` : ""}`));
+    const table = (i, n, own) => {
+      const ph = mobileView(), B = brTable([["", ph ? 2 : 3], ["Percentile", 4], ["", 1]], [["Player", "l"], ...(ph ? [] : [["Tm", ""]]), ["Match", "", "100 less the average gap between their percentiles and his on the four"], ["xISO", ""], ["K%", ""], ["xBABIP", ""], ["BB%", ""], ["xwOBA", ""]], "typet");
+      const row = (q, v, gap) => { const tr = el("tr", gap == null ? "typeme" : null), nm = el("td", "l");
+        if (gap == null) nm.append(el("b", null, q.name)); else { const b = el("button", "linkbtn", q.name); b.type = "button"; nm.append(b);
+          b.addEventListener("click", (e) => { e.stopPropagation(); if (xPop) { simPop(q.id, "H", dk); return; } state.pbtab = "none"; state.x = { id: q.id, type: "H", ds: dk }; savePrefs(); location.hash = "#player/" + q.id; if (state.mode === "player") render(); }); }
+        tr.append(nm, ...(ph ? [] : [el("td", null, q.team || "")]), gap == null ? el("td", null, "–") : heatTd(el("td", null, String(Math.round(100 - gap))), Math.round(100 - gap)));
+        for (const j of [0, 2, 1, 3]) { const x = Math.round(v[j]); tr.append(heatTd(el("td", null, String(x)), x)); }
+        const x = xw(q); tr.append(el("td", null, x == null ? "–" : fw(x))); B.tb.append(B.fin(tr)); };
+      if (own) row(p, me.v, null);
+      for (const x of inT(i).filter((x) => x.q.type + x.q.id !== mine).sort((a, b) => a.gap - b.gap).slice(0, n)) row(x.q, x.t.v, x.gap);
+      return B.wrap; };
+    box.append(table(me.i, 10, true));
+    if (me.also != null) { const b2 = el("div", "rollbox brbox typetab tbx"), h2 = el("div", "rollhd"); h2.append(el("span", "rollname", `Closest ${HTYPES[me.also].n}`)); b2.append(h2, el("p", "note typed", HTYPES[me.also].d), table(me.also, 5)); set.append(b2); }
+    if (DS.level === "MLB" && !DS.kind && here && !winRequested() && !splitActive()) {   /* the seasons counted are whole MLB ones */
+      const b3 = el("div", "rollbox typetab typenx tbx"), h3 = el("div", "rollhd"); h3.append(el("span", "rollname", "The next season")); const bar = el("div", "typebar");
+      T.nx.forEach((x, j) => { const c = el("div", "tnx" + j); c.style.flex = `${Math.max(x, 13)} 0 0`; c.append(el("b", null, x + "%"), el("span", null, [".360+", ".340–.359", ".315–.339", "under .315"][j])); bar.append(c); });
+      b3.append(h3, bar, el("p", "note", `xwOBA the year after for every ${T.n} season since 2015 (2020 left out), among those who got 300+ PA again.`)); set.append(b3); }
+    return set;
   }
   function similarRow(p, st, ref) {
     if (!st || !st.pct) return null;
