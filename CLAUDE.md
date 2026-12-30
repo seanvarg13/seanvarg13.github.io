@@ -1353,6 +1353,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **Short names in the pitcher's season table (Sean, 31 Dec 2026: "just so that the columns aren't extra wide")**: Stuff xK% heads its column as **Stuff** and Whiffs & Strikes as **W-B** (`sbHead`), there and in the Splits tab's Standard table only, which takes the season table's own columns, blocks and heat for a pitcher (`SB_P`: change that list and both follow); the full names are in the headers' tips and everywhere else.
 
+* **A pitcher's Raw splits (Sean, 31 Dec 2026)**: PA, IP | ERA, SIERA | K-BB%, K%, BB% | Whiff%, Strike%, 3-ball Strike% | Popup%, GB%; heat on SIERA, K-BB% and the last five. Raw and Standard share `pCells` in
+  `renderSplitsTab`: the season table's pools, 3-ball Strike% against the season's qualifiers. ERA is a dash by batter side (nobody records earned runs that way).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
