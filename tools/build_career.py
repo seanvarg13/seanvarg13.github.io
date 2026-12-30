@@ -359,7 +359,7 @@ SBX_KEYS = ["ev", "ev90", "maxev", "hh", "brl", "ss", "bs", "evfb", "evld", "evg
 
 
 # Talent xwOBA (Sean, 11 Oct 2026: "an xwoba based purely on their talent ... their batted ball mix, k rate, bb rate, xbabip minus luck and noise,
-# and xHR/fb rate"): wOBA rebuilt from his skills — his own K%, BB% and
+# and xHR/fb rate"): wOBA rebuilt from his skills — his K%, BB% (each half his own rate, half the expected one) and
 # HBP, xHR/FB on his fly balls + popups, the eight-driver xBABIP on the rest (no Noise, no Luck) and
 # the directional model's extra bases per hit — each season scaled so its 300+ PA hitters average their real wOBA. app.js's talentOf /
 # talentLeague are the same arithmetic on the card's view; keep the two in step. Fitted / tested 2015-26 (scratch twcore.js): next season's
@@ -370,6 +370,9 @@ TW_XBAB = {"ld": 2.24, "pu": -3.16, "evgb": 2.05, "gbp": -1, "evld": 1.24, "ldp"
 TW_XBAB_GBP = {"R": -0.61, "L": -1.48, "S": 0.3 * -0.61 + 0.7 * -1.48}
 TW_XHRFB = [{"evfb": 0.345, "brfb": 0.394, "brld": 0.219, "pfb": 0.094}, {"evfb": 0.373, "brfb": 0.391, "brld": 0.217},
             {"evfb": 0.779, "brl": 0.738}, {"brl": 1.037, "ev90": 0.499}]
+# his expected K% and BB% (app.js XH, change both): the league's (20+ PA) moved by whiffs, called strikes and fouls over contact / strikes seen, swings and fouls; TW_EXP their weight beside his own rates
+TW_XH = {"k": (-0.14, {"whf": 0.84, "cs": 0.65, "fcon": 0.51}), "bb": (-0.025, {"strk": -0.787, "swing": -0.076, "fcon": 0.150})}
+TW_EXP = 0.5
 TW_W = {"bb": 0.69, "hbp": 0.72, "s": 0.88, "d": 1.25, "hr": 2.03}
 TW_USE_EV = True   # since 14 Nov 2026 exit velocity alone is the HR piece again, as in app.js (barrels left the build); False puts the 16 Oct barrel fit (TW_XHRFB) back
 TW_PULL_EV = (0.06, -0.03)   # the pull weight at the league's EV90, and what it loses a mph over it (app.js PULL_EV, 22 Dec 2026)
@@ -411,7 +414,7 @@ def talent_league(players, ref_pa):
         return s / w if w else None
     L = {"k": {}}
     k20 = [q for q in H if (q.get("pa") or 0) >= min(20, ref_pa)]   # the K-rate league: 20+ PA, fewer in a season's first two weeks (lgMin in app.js)
-    for k in ("k", "whf", "zsw", "osw", "strk"):
+    for k in ("k", "bb", "whf", "swing", "strk", "fcon"):
         L["k"][k] = wavg(k20, lambda q: (q.get("m") or {}).get(k), lambda q: q["pa"])
     ref = [q for q in H if (q.get("pa") or 0) >= ref_pa]
     I = [_tw_inputs(q) for q in ref]
@@ -482,6 +485,13 @@ def xbab_drivers(i, L):
     return xbab if n else None
 
 
+def xh_of(m, L):
+    """his (xK%, xBB%) against L, the 20+ PA league's rates (app.js xHOf), or None without the swing data"""
+    if any(m.get(k) is None or L.get(k) is None for k in ("whf", "swing", "strk", "fcon")) or L.get("k") is None or L.get("bb") is None: return None
+    d = lambda k: (m["strk"] - m["swing"]) - (L["strk"] - L["swing"]) if k == "cs" else m[k] - L[k]
+    return tuple(max(0.0, L[k] + TW_XH[k][0] + sum(w * d(q) for q, w in TW_XH[k][1].items())) for k in ("k", "bb"))
+
+
 def talent_of(i, L, park=False, out=None):
     """his raw talent wOBA (times L['scale'] once that is set), or None; park=True puts his parks' residual back on every piece (app.js talentCore's
     rawPk — the site's xwOBA since 18 Oct 2026), None when the season carries no park numbers. out, a dict, gets the park-neutral pieces (xslg_of)"""
@@ -490,8 +500,10 @@ def talent_of(i, L, park=False, out=None):
             or L["hr"]["hrfb"] is None or L.get("scale") is None or i["fbs"] is None:
         return None
     if m.get("k") is None or m.get("bb") is None or L["k"].get("k") is None or L.get("bb") is None: return None
-    # his own K% and BB% (Sean, 30 Dec 2026; half expected rates until then), less his parks' effect on them (m.pkk / pkbb, build_data.py from hist/parks.js)
+    # half his own K% and BB%, half the expected ones (Sean, 30 Dec 2026), his own less his parks' effect on them (m.pkk / pkbb, build_data.py from hist/parks.js)
     xk, xbb = m["k"] - (m.get("pkk") or 0), m["bb"] - (m.get("pkbb") or 0)
+    e = xh_of(m, L["k"])
+    if e: xk, xbb = (1 - TW_EXP) * xk + TW_EXP * e[0], (1 - TW_EXP) * xbb + TW_EXP * e[1]
     hbp = (i["hbp"] or 0) / i["pa"]
     bx = {"evfb": m.get("evfb"), "brfb": m.get("brfb"), "brld": m.get("brld"), "pfb": i["pfb"], "brl": m.get("brl"), "ev90": m.get("ev90")}
     twh = L.get("twh") or {}

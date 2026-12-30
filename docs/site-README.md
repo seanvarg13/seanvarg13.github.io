@@ -122,7 +122,7 @@ Popup% / GB% under Air%) — all recomputed for the active date window (`evs` pe
 (`PITCHER_CARD` / `PITCHER_SUB` for pitchers); everything in either list stays available as a
 table column.
 
-**The player page's bars since 26 Dec 2026**: wOBA and xwOBA lead, then **Skills**: xISO, xBABIP, K% and BB% (xISO's and xBABIP's components drop down under them), each with a pill for what it is worth in his xwOBA (points against the league), and
+**The player page's bars since 26 Dec 2026**: wOBA and xwOBA lead, then **Skills**: xISO, xBABIP, K%, xK%, BB% and xBB% (all but K% and BB% drop down into their components), each with a pill for what it is worth in his xwOBA (points against the league), and
 Barrel% is off Batted-Ball Quality. Similar hitters are matched on xISO, xBABIP, K% and BB% first, then in layers.
 
 **Pitcher cards** are grouped the same way — Whiffs and strikes, Swing & miss (K%, Whiff%, CSW%), Zone & chase
