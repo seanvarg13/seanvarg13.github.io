@@ -379,11 +379,8 @@ TW_ACT = 0.5   # share of his actual K% / BB% in the talent pieces (app.js TW.ac
 TW_USE_EV = True   # since 14 Nov 2026 exit velocity alone is the HR piece again, as in app.js (barrels left the build); False puts the 16 Oct barrel fit (TW_XHRFB) back
 TW_PULL_EV = (0.06, -0.03)   # the pull weight at the league's EV90, and what it loses a mph over it (app.js PULL_EV, 22 Dec 2026)
 TW_HF = (0.096, {"evfb": 1.364, "ev90": 0.822, "pfb": 0.097})   # the HR piece on exit velocity alone (app.js TW_HF), fitted on park-neutral home runs since 15 Oct 2026; XHRFB the fallback
-# the xwOBA review's fixes (Sean, 12 Nov 2026: "ok do them all"; app.js TW_GB / twRaw / talentLeague — keep the two in step): intentional walks out
-# of the walks and the plate appearances as wOBA has them; the extra-bases piece ("Extra power") re-centred on the season's real bases per non-HR
-# hit (L["tphU"], the model's own PA-weighted mean, two passes); and +0.45 wOBA points a point of GB% against the season's 300+ PA hitters, added
-# after the scale (the most ground-ball-heavy hitters beat the pieces every season, and the next season too)
-TW_GB = {"gb": 0.45}   # app.js TW_GB: the 14 Nov EV90 and LD% corrections removed (17 Nov 2026)
+# intentional walks are out of the walks and the plate appearances as wOBA has them; the extra-bases piece is re-centred on the season's real bases per non-HR hit
+# (L["tphU"], the model's own PA-weighted mean, two passes)
 # xSLG from skills (Sean, 23 Oct 2026; app.js XSLG — keep the two in step): the talent pieces as total bases per at-bat, the extra bases half the
 # model's (tph re-centred on the league's real bases per non-HR hit) and half the skills fit below; tiers without sprint speed or LD EV follow
 TW_XSLG = (0.5, [{"gb": -0.00303, "spd": 0.01555, "evld": 0.00569, "pullp": 0.00199}, {"gb": -0.00261, "evld": 0.00484, "pullp": 0.0018},
@@ -443,22 +440,17 @@ def talent_league(players, ref_pa):
     for k in ("evfb", "brfb", "brld", "pfb", "brl", "ev90"):
         L["hr"][k] = wavg(F, lambda i: i[k] if k == "pfb" else i["m"].get(k), lambda i: i["fbn"])
     L["twh"] = {k: wavg(F, lambda i: i[k] if k == "pfb" else i["m"].get(k), lambda i: i["pa"]) for k in TW_HF[1]}
-    L["scale"] = 1.0; L["tphU"] = None
+    L["scale"] = 1.0; L["tphU"] = L["sslg"] = L["sba"] = None
     s0 = n0 = 0.0
     for i in I:
-        c = {}
-        if talent_of(i, L, out=c) is not None and c.get("tphU") is not None and c["tphU"] == c["tphU"]: s0 += c["tphU"] * i["pa"]; n0 += i["pa"]
+        c = _pieces(i, L)
+        if c is not None and c["tphU"] == c["tphU"]: s0 += c["tphU"] * i["pa"]; n0 += i["pa"]
     L["tphU"] = s0 / n0 if n0 else None
-    a = b = 0.0
-    for i in I:
-        c = {}
-        if talent_of(i, L, out=c) is not None and i["m"].get("woba") is not None: a += c["raw"] * i["pa"]; b += i["m"]["woba"] * i["pa"]
-    L["scale"] = b / a if a else None
     # the model's extra bases, PA-weighted (app.js L.tph), then xSLG's scale: its qualifiers' at-bat-weighted xSLG on their real SLG
     tw = tn = 0.0
     for i in I:
-        c = {}
-        if talent_of(i, L, out=c) is not None: tw += c["tph"] * i["pa"]; tn += i["pa"]
+        c = _pieces(i, L)
+        if c is not None: tw += c["tph"] * i["pa"]; tn += i["pa"]
     L["tph"] = tw / tn if tn else None
     a = b = 0.0
     for i in I:
@@ -471,6 +463,12 @@ def talent_league(players, ref_pa):
         x = _xs_parts(i, L)
         if x is not None and i["m"].get("ba") is not None: a += x[1] * i["ab"]; b += i["m"]["ba"] * i["ab"]
     L["sba"] = b / a if a else None
+    # xwOBA's scale last: it's built on the finished xISO (app.js L.scale)
+    a = b = 0.0
+    for i in I:
+        x = talent_of(i, L)
+        if x is not None and i["m"].get("woba") is not None: a += x * i["pa"]; b += i["m"]["woba"] * i["pa"]
+    L["scale"] = b / a if a else None
     return L
 
 
@@ -487,9 +485,17 @@ def xbab_drivers(i, L):
     return xbab if n else None
 
 
-def talent_of(i, L, park=False, out=None):
-    """his raw talent wOBA (times L['scale'] once that is set), or None; park=True puts his parks' residual back on every piece (app.js talentCore's
-    rawPk — the site's xwOBA since 18 Oct 2026), None when the season carries no park numbers. out, a dict, gets the park-neutral pieces (xslg_of)"""
+def talent_of(i, L, park=False):
+    """his xwOBA: the league's scale on tw_raw of his K%, BB%, xISO, xBABIP and HBP, or None; park=True puts his parks' residual back on every piece
+    (app.js talentCore's rawPk: the site's xwOBA since 18 Oct 2026), None when the season carries no park numbers"""
+    c = _pieces(i, L); iso = xiso_of(i, L, park) if c is not None else None
+    if iso is None or L.get("scale") is None: return None
+    g = (lambda k: i["m"].get(k) or 0) if park else (lambda k: 0)
+    return tw_raw(c["xk"] + g("pkk"), c["xbb"] + g("pkbb"), c["ibb"], c["hbp"], iso, c["xbab"] + g("pkbab") / 1000) * L["scale"]
+
+
+def _pieces(i, L):
+    """the park-neutral skills xwOBA and xISO are made of (app.js talentCore), or None"""
     m = i["m"]
     if not i["mx"] or not i["pa"] or not i["ab"] or m.get("dxba") is None or m.get("dxslg") is None or L.get("xbabip") is None \
             or L["hr"]["hrfb"] is None or L.get("scale") is None or i["fbs"] is None:
@@ -521,26 +527,17 @@ def talent_of(i, L, park=False, out=None):
     tphU = (m["dxslg"] * i["ab"] - 4 * xhr) / max(1.0, m["dxba"] * i["ab"] - xhr)
     tph = min(1.8, max(1.0, L["tphA"] + (tphU - L["tphU"]))) if L.get("tphU") is not None and L.get("tphA") is not None else min(1.7, max(1.0, tphU))
     ibb = m["ibbr"] if m.get("ibbr") is not None and L.get("ibbr") is not None else None
-    gba = sum(w * (m[k] - L[k]) / 1000 for k, w in TW_GB.items() if m.get(k) is not None and L.get(k) is not None)
-    raw = tw_raw(xk, xbb, ibb, hbp, xhf, i["fbs"], xbab, tph)
-    if out is not None: out.update(xk=xk, xbb=xbb, ibb=ibb, hbp=hbp, xhf=xhf, xbab=xbab, tph=tph, tphU=tphU, raw=raw, gba=gba)
-    if park:
-        # the same skills in the parks he hit in (Sean, 18 Oct 2026: "for Hunter Goodman and other say Rockies players I want to see their park
-        # factor included in their xwOBA since it does impact their production and will next year too"): K%, BB%, xHR/FB, xBABIP and bases per
-        # hit each moved by his parks' residual on it (m.pkk / pkbb / pkhr / pkbab / pkxb), the pieces put back together the same way
-        if all(m.get(k) is None for k in ("pkhr", "pkbab", "pkxb", "pkk", "pkbb")): return None
-        g = lambda k: m.get(k) or 0
-        raw = tw_raw(xk + g("pkk"), xbb + g("pkbb"), ibb, hbp, xhf + g("pkhr"), i["fbs"], xbab + g("pkbab") / 1000, tph + g("pkxb"))
-    return raw * L["scale"] + gba
+    return dict(xk=xk, xbb=xbb, ibb=ibb, hbp=hbp, xhf=xhf, xbab=xbab, tph=tph, tphU=tphU)
 
 
-def tw_raw(xk, xbb, ibb, hbp, xhf, fbs, xbab, tph):
-    """the talent pieces put together (app.js twRaw): walks at TW_W['bb'] less his intentional ones (ibb, per 100 PA, or None), HBP, and the balls in
-    play — fly balls × xHR/FB for the home runs, the rest at xBABIP and the extra bases — read on the plate appearances that weren't an intentional walk"""
-    i = ibb / 100 if ibb and ibb > 0 else 0.0
-    bip = max(0.0, 1 - xk / 100 - xbb / 100 - hbp); hrb = xhf / 100 * fbs
-    vh = TW_W["s"] + (tph - 1) * (TW_W["d"] - TW_W["s"])
-    return (TW_W["bb"] * max(0.0, xbb / 100 - i) + TW_W["hbp"] * hbp + bip * (hrb * TW_W["hr"] + (1 - hrb) * xbab * vh)) / (1 - i)
+XWF = {"h": 0.88, "xb": 0.38, "hr": 0.315, "hr0": 0.0145, "sf": 0.007}   # app.js XWF (30 Dec 2026), with the why: change both; __xwCheck() compares them
+def tw_raw(xk, xbb, ibb, hbp, iso, xbab):
+    """xwOBA from its components (app.js twRaw): walks less his intentional ones (ibb, per 100 PA, or None), HBP, his hits (xBABIP on the balls in play that
+    aren't the homers his xISO comes with) and his extra bases, read on the plate appearances that weren't an intentional walk"""
+    i = ibb / 100 if ibb and ibb > 0 else 0.0; bb = xbb / 100
+    XB = max(0.0, iso) * max(0.0, 1 - bb - hbp - XWF["sf"]); hr = max(0.0, XWF["hr"] * XB - XWF["hr0"])
+    H = hr + xbab * max(0.0, 1 - xk / 100 - bb - hbp - hr)
+    return (TW_W["bb"] * max(0.0, bb - i) + TW_W["hbp"] * hbp + XWF["h"] * H + XWF["xb"] * XB) / (1 - i)
 
 
 def xslg_of(i, L, park=False, scaled=True):
@@ -562,8 +559,8 @@ def xiso_of(i, L, park=False):
 
 def _xs_parts(i, L, park=False):
     """(total bases, hits) per at-bat from the talent pieces, unscaled (app.js slgRaw, baRaw), or None"""
-    m, c = i["m"], {}
-    if L.get("tph") is None or L.get("tphA") is None or talent_of(i, L, out=c) is None: return None
+    m, c = i["m"], _pieces(i, L)
+    if c is None or L.get("tph") is None or L.get("tphA") is None: return None
     tier = next((T for T in TW_XSLG[1] if all(m.get(k) is not None and L.get(k) is not None for k in T)), None)
     if tier is None: return None
     sk = L["tphA"] + sum(v * (m[k] - L[k]) for k, v in tier.items())

@@ -375,6 +375,8 @@ function minorsId() {
       // the bars: every section he picked, in his order, xK% and xBB% among them (31 Dec 2026: xBB% had dropped out without a word)
       { await tabTo("Stats"); await count("#xboard .pctcols svg", 1, 60000); const T = await pg.evaluate(() => [...document.querySelectorAll("#xboard .pctcols svg text")].map((x) => x.textContent.trim())); for (const k of ["Whiffs & Strikes", "Run Prevention", "Process", "xK%", "K%", "xBB%", "BB%", "SIERA"]) if (!T.includes(k)) throw new Error(`the ${k} bar is missing`); if (T.includes("FIP")) throw new Error("the FIP bar is back (off the site since 31 Dec 2026)"); }
       // the Stuff xK% tab: the season table's stored numbers are the page's; the title, the All pitches row, the league's K% plus the three rows of points and the page's header are one number
+      const [xn, xoff] = await pg.evaluate(async () => { if (!window.DRAFT_CAREER_BB) await new Promise((r) => { const x = document.createElement("script"); x.src = "hist/career-bb.js"; x.onload = x.onerror = r; document.head.append(x); }); return window.__xwCheck(); });
+      if (!xn || xoff.length) throw new Error(`${xoff.length} of ${xn} stored xwOBAs differ from the page's: ${JSON.stringify(xoff.slice(0, 2))}`);
       const [sn, soff] = await pg.evaluate(() => window.__stuffCheck()); if (!sn || soff.length) throw new Error(`${soff.length} of ${sn} stored Stuff xK% differ from the page's: ${JSON.stringify(soff.slice(0, 2))}`);
       { await tabTo("Stuff xK%"); await count("#xboard .stuffbox tr.tot", 3, 60000);
         const r = await pg.evaluate(() => { const q = document.querySelector("#xboard .stuffbox"), T = [...q.querySelectorAll("tr.tot")].map((tr) => [...tr.children].map((c) => parseFloat(c.textContent.replace("−", "-"))));
