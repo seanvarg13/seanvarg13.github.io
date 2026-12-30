@@ -486,12 +486,12 @@ def xbab_drivers(i, L):
 
 
 def talent_of(i, L, park=False):
-    """his xwOBA: the league's scale on tw_raw of his xK%, xBB%, xISO, xBABIP and HBP, or None; park=True puts his parks' residual back on every piece
+    """his xwOBA: the league's scale on tw_raw of his K%, BB% (half actual, half expected), xISO, xBABIP and HBP, or None; park=True puts his parks' residual back on every piece
     (app.js talentCore's rawPk: the site's xwOBA since 18 Oct 2026), None when the season carries no park numbers"""
     c = _pieces(i, L); iso = xiso_of(i, L, park) if c is not None else None
     if iso is None or L.get("scale") is None: return None
     g = (lambda k: i["m"].get(k) or 0) if park else (lambda k: 0)
-    return tw_raw(c["xkFit"] + g("pkk"), c["xbbFit"] + g("pkbb"), c["ibb"], c["hbp"], iso, c["xbab"] + g("pkbab") / 1000) * L["scale"]
+    return tw_raw(c["xk"] + g("pkk"), c["xbb"] + g("pkbb"), c["ibb"], c["hbp"], iso, c["xbab"] + g("pkbab") / 1000) * L["scale"]
 
 
 def _pieces(i, L):
@@ -505,7 +505,6 @@ def _pieces(i, L):
     xk = L["k"]["k"] + c + sum(w[k] * (m[k] - L["k"][k]) for k in w)
     xb = TW_XBB if all(m.get(k) is not None and L.get(k) is not None for k in ("ibbr", "fcon")) else TW_XBB0
     xbb = L["bb"] + sum(v * (m[k] - L[k]) for k, v in xb.items() if m.get(k) is not None and L.get(k) is not None)
-    xkF, xbF = xk, xbb   # xwOBA reads the expected rates themselves (30 Dec 2026); xISO the blend below
     # half his actual K% / BB%, half the expected rate (app.js TW.act): the blend forecast next season's K%, BB% and wOBA better than either alone
     # — the actual halves park-neutral (15 Oct 2026, app.js talentCore): less his parks' effect on them (m.pkk / pkbb, build_data.py from hist/parks.js)
     if m.get("k") is not None: xk = TW_ACT * (m["k"] - (m.get("pkk") or 0)) + (1 - TW_ACT) * xk
@@ -528,7 +527,7 @@ def _pieces(i, L):
     tphU = (m["dxslg"] * i["ab"] - 4 * xhr) / max(1.0, m["dxba"] * i["ab"] - xhr)
     tph = min(1.8, max(1.0, L["tphA"] + (tphU - L["tphU"]))) if L.get("tphU") is not None and L.get("tphA") is not None else min(1.7, max(1.0, tphU))
     ibb = m["ibbr"] if m.get("ibbr") is not None and L.get("ibbr") is not None else None
-    return dict(xk=xk, xbb=xbb, xkFit=xkF, xbbFit=xbF, ibb=ibb, hbp=hbp, xhf=xhf, xbab=xbab, tph=tph, tphU=tphU)
+    return dict(xk=xk, xbb=xbb, ibb=ibb, hbp=hbp, xhf=xhf, xbab=xbab, tph=tph, tphU=tphU)
 
 
 XWF = {"h": 0.88, "xb": 0.38, "hr": 0.315, "hr0": 0.0145, "sf": 0.007}   # app.js XWF (30 Dec 2026), with the why: change both; __xwCheck() compares them
