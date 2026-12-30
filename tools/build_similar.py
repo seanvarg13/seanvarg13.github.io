@@ -29,7 +29,7 @@ TIERS = [["Expected", 55, ["xiso", "xbabip", "xk", "xbb"]],
          ["Speed", 5, ["bs", "ev90", "spd"]]]
 KEYS = {"H": {"style": [k for t in TIERS for k in t[2]], "skill": []},
         "P": {"style": ["gb", "pu", "zone", "osw", "swing", "fbv", "ext"],
-              "skill": ["stuff", "whf", "strk", "kbb", "nera"]}}
+              "skill": ["sxk", "whf", "strk", "kbb", "nera"]}}
 LOWER = {"xk"}                                     # hitters: lower is better (only the direction of the rank; a gap is a gap)
 LOWER_P = {"nera"}
 
@@ -91,6 +91,7 @@ def main():
         ds = cur if src is None else dataset(src)
         short = year == 2020
         exp = expected(ds)
+        sk = bc.stuff_k(ds, cur["meta"]["arsenalFields"])
         for t in ("H", "P"):
             size, floor = ("pa", 110 if short else 300) if t == "H" else ("bf", 60 if short else 150)
             # qualifiers are the matches; a player under the line (100+ PA / 50+ BF) is ranked against them too, so his own card
@@ -102,7 +103,7 @@ def main():
             cols = []
             for k in keys:
                 lower = (k in LOWER) if t == "H" else (k in LOWER_P)
-                v = [exp.get(p["id"], {}).get(k) if t == "H" else p["m"].get(k) for p in ps]
+                v = [exp.get(p["id"], {}).get(k) if t == "H" else sk.get(p["id"]) if k == "sxk" else p["m"].get(k) for p in ps]
                 v = [None if x is None else (-x if lower else x) for x in v]
                 cols.append(ranks(v, [x for x, ok in zip(v, q) if ok]))
             for i, p in enumerate(ps):

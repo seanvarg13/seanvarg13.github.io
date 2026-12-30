@@ -14,7 +14,7 @@ require(R + "/data.js");
 const IL = (window.DRAFT_INDEX.lg) || {}, lgW = (y) => (+y === window.DRAFT_DATA.meta.season ? window.DRAFT_DATA.meta.consts.lgwOBA : IL["mlb-" + y]);
 for (const x of all) if (!(lgW(x.y) > 0)) throw new Error("no league wOBA for " + x.y);
 const top = (k) => all.filter((x) => x[k] != null).sort((a, b) => b[k] / lgW(b.y) - a[k] / lgW(a.y)).slice(0, 25).map((x) => [x.id, x.nm, x.y, x.tm, x.pa, +x[k].toFixed(4)]);
-const PK = c.pkeys, iU = PK.indexOf("stuff"), pw = {};
+const PK = c.pkeys, iU = PK.indexOf("sxk"), pw = {};
 for (const p of window.DRAFT_INDEX.players) for (const s of p.s) if (s[0] === "mlb-" + s[1] && s[2] === "P") { const w = (pw[p.id] = pw[p.id] || { n: p.name, t: {}, ip: {} }); w.t[s[1]] = s[5]; w.ip[s[1]] = s[4]; }
 const D = window.DRAFT_DATA.meta, LG = Object.assign({ [D.season]: D.consts.lgERA }, D.lgEras);
 // best nERA seasons (Sean, 9 Dec 2026: "for best seasons can we add the same table but for pitchers too")
@@ -24,7 +24,7 @@ for (const [id, ys] of Object.entries(c.pp || {})) for (const [y, r] of Object.e
   if (LG[y]) ne.push([+id, w.n, +y, w.t[y] || "", ip, +(+r[iNE]).toFixed(3), r[iNE] / LG[y]]);   // ranked against that season's league
 }
 ne.sort((a, b) => a[6] - b[6]); ne.length = Math.min(ne.length, 25); ne.forEach((r) => r.pop());
-// best Stuff+ seasons (28 Dec 2026), in xnERA's place
+// best Stuff xK% seasons (31 Dec 2026)
 const st = [];
 for (const [id, ys] of Object.entries(c.pp || {})) for (const [y, r] of Object.entries(ys)) {
   const w = pw[id], ip = w && w.ip[y]; if (!(ip >= (+y === 2020 ? 60 : 162)) || r[iU] == null) continue;

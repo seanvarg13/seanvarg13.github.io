@@ -583,8 +583,6 @@ Statcast's.
 | `tools/check_numbers.py` | the numbers check before each publish (22 Dec 2026), everyone's count against MLB's own line and what a rebuilt season has lost among it (`--lines all` for every stored season, `--built aa-2026` for one just built); repo only, run by `cloud_daily.py` |
 | `tools/restate_nera.py` | works every stored season's nERA out again from the counts in its file, after a weight changes (`--check` writes nothing); repo only, run by hand (§8, "nERA and xnERA rebuilt") |
 | `tools/build_pitchsim.py` | the pitchers' "Most similar pitches" → `hist/pitchsim.js` (about a minute); repo only, run by `cloud_daily.py` |
-| `tools/restate_stuff.py` | works every stored season's Stuff+ out again after one of its rules changes (`--check` writes nothing); repo only, run by hand (§8, "Stuff+ is whiffs only") |
-| `tools/models/stuff_slope.py` | fits Stuff+'s per-type factors (`STUFF_SLOPE`) after the whiff model is retrained; repo only, run by hand |
 | `tools/build_home.cjs`, `tools/headless.cjs` | home's day-file lists → `hist/home.js`, by the site's own code in headless Chrome; repo only, run by `cloud_daily.py` |
 | `tools/check_site.cjs` | the page check, every page at phone and desktop size; repo only, run on pull requests (`check.yml`) and before each cloud publish |
 | `tools/build_injuries.py` | today's injured list from every club's 40-man roster → `hist/injuries.js`; repo only, run by `cloud_daily.py` |
@@ -659,7 +657,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 **Standing rules** (each one's story is in the history):
 * Don't bring back a look, a stat or a page he had removed unless he asks. Mock up a visual redesign before building it.
 * Any later xwOBA change reports two lines beside the forecast r: Isaac Paredes by season, and the soft pull hitters' next-season bias.
-* xnERA is gone (28 Dec 2026). Stuff+ stays whiffs off the pitch alone: no location, no results in it. Its context is Stuff xK% (29 Dec 2026), beside it.
+* xnERA (28 Dec 2026) and Stuff+ (31 Dec 2026) are gone. **Stuff xK%** is the one number for what a pitcher's pitches deserve: no results of his in it.
 * **Double-check every piece of work before calling it done** (Sean, 24 Dec 2026: "something i want to add to every process you do is double checking ... to ensure accuracy and
   everything that is possible is done to achieve the intended goal"): work a number out a second way, compare what's stored with what the page shows, open the page at phone and
   desktop size, and say what couldn't be checked. For a change to a model he also wants several agents as harsh critics, before it's built and again on the finished site, each
@@ -1321,6 +1319,17 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Tested on the retrained models** (100+ batters, 2020-26): next season's K% r .62 against .55 for Stuff+; refitting the weights gained nothing. Among 207 pitchers with 300+ batters Meyer is 3rd in Stuff+ and 21st here, Sánchez 11th
     and 108th (fouls −3.3 points), Imanaga 76th and 58th (called strikes −1.0). Meyer's own strike and foul rates are average: what holds him back is his fastballs and changeup. It is pulled toward the middle, so the best run past it
     (Miller 47% against 34%).
+
+* **Stuff+ is gone, Stuff xK% has its places; Run Prevention and Process bars (Sean, 31 Dec 2026: "keep Stuff xK% and get rid of stuff+", "In the process section let's add SIERA FIP and K-BB% and rename it to Run Prevention",
+  "move W-b and Z-o to a process section and also put Stuff xK% there too")**: header pill, season table, Leaderboard, home's two lists, game log, Similar, the tab. Saved lists, orders and sorts move `stuff` → `sxk` and `nwhf` → `sxw` on load.
+  The 28 December entry on Stuff+ (slopes, type grades, `restate_stuff.py`, `stuff_slope.py`) is history.
+  - **The number** (`stuffK` and `STK` … in `app.js`; `stuff_k` in `build_career.py` for the season table, home's best seasons and Similar): the 29 December formula, unchanged. **Written twice: change both**; `window.__stuffCheck()` compares
+    them and `check_site.cjs` fails on a difference. Nothing stored in data.js or a season file: it's worked out from `ctx.arsenal`, so a weight change needs only `build_career.py bb`, `build_similar.py`, topxw, lg and home.
+  - **The tab** is one table: use, strikes, the pitch's own xK% (colored against its own type, since an average sinker is far under the league's K%), whiffs, called strikes and fouls beside what's expected, its shape.
+  - **Bars**: Run Prevention = nERA, SIERA, FIP, K-BB%; Process = Stuff xK%, W-B, Z-O, each opening as before. SIERA and FIP are bars only, not Leaderboard columns.
+  - A date range covering a whole season can read a few tenths off the season's number: the season leaves out a pitch type with under 5 swings.
+  - Season files and day rows built before still carry `m.stuff`, `stgap` and `stxw`; nothing reads them, and `check_numbers.py` lets them go.
+  - On a computer the season table started 58px in from the page's margin; it starts on it now.
 
 ## 9. Things only Sean can do
 

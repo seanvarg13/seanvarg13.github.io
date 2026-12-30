@@ -36,7 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 # what every qualified player must have: the headline numbers and what they're built from
 MUST_H = ["woba", "xwoba_dir", "k", "bb", "ev", "ev90", "brl", "hh", "whf", "osw", "zsw", "zcon", "gb", "fb", "ld", "pu", "ba", "slg", "dxba", "dxslg", "babip", "mixw", "strk", "ibbr", "fcon"]
-MUST_P = ["whf", "strk", "k", "bb", "kbb", "gb", "pu", "nera", "siera", "fip", "era", "zone", "osw", "zcon", "stuff", "fbv"]
+MUST_P = ["whf", "strk", "k", "bb", "kbb", "gb", "pu", "nera", "siera", "fip", "era", "zone", "osw", "zcon", "pwhf", "fbv"]   # pwhf: the pitch models with location, which Stuff xK% is made of
 RANGE = {"lgwOBA": (0.285, 0.350), "lgERA": (3.0, 5.6), "fipC": (2.3, 4.1), "wobaScale": (1.0, 1.5)}
 
 
@@ -151,7 +151,7 @@ def check(new, old, days=None):
             A, B = side(old, t), side(new, t)
             if len(A) < 60 or len(B) < 60:
                 continue
-            for k in sorted({k for p in A[:40] for k in p["m"]}):
+            for k in sorted({k for p in A[:40] for k in p["m"]} - {"stuff"}):   # Stuff+ left the build (31 Dec 2026)
                 x, y = col(A, k), col(B, k)
                 if len(x) < 0.5 * len(A):
                     continue                              # a column that was mostly blank before says nothing
@@ -312,7 +312,7 @@ def over_official(keys, going=None, had=None):
 
 
 def lost(keys):
-    """what a rebuilt season file has lost against the copy main has. A step that fails costs its own columns, never the build (Stuff+ when the majors' pitches or the
+    """what a rebuilt season file has lost against the copy main has. A step that fails costs its own columns, never the build (the pitch grades when the majors' pitches or the
     models can't be had), and a day Savant doesn't give is only a line in the log, so a rebuild could have wiped a finished season's grades or a day of its games without a word:
     a game, a column half gone, or one plate appearance in twenty. While a season is being played a lost column is only worth a line: the next morning's build fills it again.
     With the last day of each copy on the site, for over_official()"""
@@ -339,6 +339,7 @@ def lost(keys):
             gone = [k for k in sorted({k for p in a for k in p["m"]}) if have(a, k) >= 20 and have(b, k) < have(a, k) / 2]
             if not key.startswith("mlb"):                  # a park's effect in the minors was Coors Field's on Columbus, and goes when the file is rebuilt
                 gone = [k for k in gone if k not in ("pkhr", "pkbab", "pkxb", "pkk", "pkbb")]
+            gone = [k for k in gone if k != "stuff"]       # Stuff+, off the site and out of the build (31 Dec 2026); files built before still carry it
             if first:                                      # Savant's own xwOBA is only fetched for the season being played
                 gone = [k for k in gone if k != "xwoba_sav"]
             if gone:
