@@ -4,7 +4,7 @@
 (git show HEAD:data.js) and against itself:
 
   * every game MLB calls final is in it (meta.games, written by build_data.py), and no player, plate appearance or day has gone missing;
-  * the league's own constants are ones a season can have (wOBA, ERA, the FIP constant);
+  * the league's own constants are ones a season can have (wOBA, ERA);
   * the stats the site leads with are there for everyone who qualifies, and no column has emptied since the last build;
   * no column's middle has jumped: a day of games moves a season's median a hair, a broken input moves it a lot;
   * his day rows add up to his season;
@@ -36,8 +36,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.chdir(ROOT)
 # what every qualified player must have: the headline numbers and what they're built from
 MUST_H = ["woba", "xwoba_dir", "k", "bb", "ev", "ev90", "brl", "hh", "whf", "osw", "zsw", "zcon", "gb", "fb", "ld", "pu", "ba", "slg", "dxba", "dxslg", "babip", "mixw", "strk", "ibbr", "fcon"]
-MUST_P = ["whf", "strk", "k", "bb", "kbb", "gb", "pu", "siera", "fip", "era", "zone", "osw", "zcon", "pwhf", "fbv"]   # pwhf: the pitch models with location, which Stuff xK% is made of
-RANGE = {"lgwOBA": (0.285, 0.350), "lgERA": (3.0, 5.6), "fipC": (2.3, 4.1), "wobaScale": (1.0, 1.5)}
+MUST_P = ["whf", "strk", "k", "bb", "kbb", "gb", "pu", "siera", "era", "zone", "osw", "zcon", "pwhf", "fbv"]   # pwhf: the pitch models with location, which Stuff xK% is made of
+RANGE = {"lgwOBA": (0.285, 0.350), "lgERA": (3.0, 5.6), "wobaScale": (1.0, 1.5)}
 
 
 def parse(txt):
@@ -154,7 +154,7 @@ def check(new, old, days=None):
             A, B = side(old, t), side(new, t)
             if len(A) < 60 or len(B) < 60:
                 continue
-            for k in sorted({k for p in A[:40] for k in p["m"]} - {"stuff", "nera"}):   # Stuff+ and nERA left the build (31 Dec 2026)
+            for k in sorted({k for p in A[:40] for k in p["m"]} - {"stuff", "nera", "fip"}):   # Stuff+, nERA and FIP left the build (31 Dec 2026)
                 x, y = col(A, k), col(B, k)
                 if len(x) < 0.5 * len(A):
                     continue                              # a column that was mostly blank before says nothing
@@ -342,7 +342,7 @@ def lost(keys):
             gone = [k for k in sorted({k for p in a for k in p["m"]}) if have(a, k) >= 20 and have(b, k) < have(a, k) / 2]
             if not key.startswith("mlb"):                  # a park's effect in the minors was Coors Field's on Columbus, and goes when the file is rebuilt
                 gone = [k for k in gone if k not in ("pkhr", "pkbab", "pkxb", "pkk", "pkbb")]
-            gone = [k for k in gone if k not in ("stuff", "nera")]       # Stuff+ and nERA, off the site and out of the build (31 Dec 2026); files built before still carry it
+            gone = [k for k in gone if k not in ("stuff", "nera", "fip")]       # Stuff+, nERA and FIP, off the site and out of the build (31 Dec 2026); files built before still carry it
             if first:                                      # Savant's own xwOBA is only fetched for the season being played
                 gone = [k for k in gone if k != "xwoba_sav"]
             if gone:

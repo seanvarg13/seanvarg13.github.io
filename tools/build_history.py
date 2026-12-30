@@ -4,7 +4,7 @@ Usage:  python3 build_history.py [2015 2016 ...]      (default: 2015-2025; skips
         python3 build_history.py spring 2026 2025     -> hist/mlb-YYYY-spring.js (+ days-YYYY-spring.js): spring training
         python3 build_history.py post 2025 2024       -> hist/mlb-YYYY-post.js   (+ days-YYYY-post.js):   postseason
 
-Reuses build_data.py season by season: same metrics, same directional xwOBA model, same FIP / SIERA
+Reuses build_data.py season by season: same metrics, same directional xwOBA model, same SIERA
 constants (derived per season). Rows are per player x handedness x venue (no date dimension), so the
 card's vs-LHP/RHP and home/away splits work for past seasons; date windows do not.
 """

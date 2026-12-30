@@ -1,5 +1,5 @@
 """Build hist/career.js: season-by-season traditional stats + career totals for every player in the search
-index (MLB Stats API yearByYear + career), with our wOBA / xwOBA (hitters) and FIP / SIERA (pitchers) attached
+index (MLB Stats API yearByYear + career), with our wOBA / xwOBA (hitters) and SIERA (pitchers) attached
 where a season was built, and where a hitter played each season (every position, games each, from the API's
 fielding lines — the season table's Pos column, 8 Oct 2026), and a hitter's FanGraphs wRC+ / BsR / Off / Def / WAR / wOBA per
 season from MLB's sabermetrics stat (the season table's FanGraphs columns, 8 Oct 2026), and after those
@@ -580,7 +580,7 @@ def _xs_parts(i, L, park=False):
     return bip * (4 * hrb + (1 - hrb) * xbab * tx) / ab, bip * (hrb + (1 - hrb) * xbab) / ab
 
 
-# a pitcher's season numbers for his season table (Sean, 9 Oct 2026: "ERA, FIP, nERA, and SIERA ... k%, bb%, popup%, gb% ... whiff% and xBB%"):
+# a pitcher's season numbers for his season table (Sean, 9 Oct 2026: "ERA ... and SIERA ... k%, bb%, popup%, gb% ... whiff% and xBB%"):
 # SIERA, Popup% and his strike rates, under "pkeys" / "pp" in the same file
 SBP_KEYS = ["siera", "pu", "strk", "fstrk", "b3strk", "zcon", "osw", "sxk", "ppi", "ppa", "ipgs", "wb"]   # ppi / ppa (pitches per inning / per PA, 19 Dec 2026) come from the season's pitch count, not p.m
 
@@ -919,7 +919,7 @@ def main():
                     for r in rows:
                         m = ours.get((p["id"], r[0], t))
                         r.append(None if not m else ([m.get("woba"), xw_of(m, ("mlb", r[0]))] if t == "H"   # the site's xwOBA is the directional model (8 Oct 2026)
-                                                     else [m.get("fip"), m.get("siera"), m.get("k"), m.get("bb"), m.get("kbb"), m.get("whf"), m.get("strk"),
+                                                     else [None, m.get("siera"), m.get("k"), m.get("bb"), m.get("kbb"), m.get("whf"), m.get("strk"),
                                                            m.get("gb"), m.get("pu")]))   # appended: the card's simple season table shows GB% / Popup%
                         if t == "H":
                             r.append(pos_by.get(r[0], ""))     # then where he played — the app reads a row by fixed index (8 Oct 2026)
@@ -966,7 +966,7 @@ def main():
         out_rows = []
         for r in rows:
             m = ours_m.get((pid, r[0], t, r[1]))
-            adv = None if not m else ([m.get("woba"), xw_of(m, (r[1], r[0])), m.get("whf")] if t == "H" else [m.get("fip"), m.get("siera"), m.get("whf"), m.get("strk"),
+            adv = None if not m else ([m.get("woba"), xw_of(m, (r[1], r[0])), m.get("whf")] if t == "H" else [None, m.get("siera"), m.get("whf"), m.get("strk"),
                                                                                                       m.get("gb"), m.get("pu")])   # appended: GB% / Popup% for the minors' season table
             out_rows.append(list(r) + [adv] + ([pos.get("|".join(map(str, r[:3])), "")] if t == "H" else []))   # then where he played (a cache written before 8 Oct 2026 has none)
         return out_rows

@@ -128,7 +128,7 @@ Barrel% is off Batted-Ball Quality. Similar hitters are matched on xISO, xBABIP,
 **Pitcher cards** are grouped the same way — Whiffs and strikes, Swing & miss (K%, Whiff%, CSW%), Zone & chase
 (BB%, Strike% with Zone% / O-Swing% under it), Results (K-BB%, ERA), **Batted ball** (GB%, Popup%), **Process score**
 (WSGP) and Stuff (fastball velo, extension), with **Expected & contact** folded away below the card: u(K-BB%), uERA, luck-neutral
-ERA, SIERA, FIP, Avg EV, Hard-Hit% and Barrel%. Groups named in `meta.pitcherCardFold` ride below as a fold-out instead of in a column.
+ERA, SIERA, Avg EV, Hard-Hit% and Barrel%. Groups named in `meta.pitcherCardFold` ride below as a fold-out instead of in a column.
 
 **uK% and uBB%** are what his process rates say the strikeout and walk rates should be, and they are what uERA is
 built on. uK% (since 28 Sep 2026) is the strikeout rate pitchers with his process have historically had: the league's K% moved
@@ -756,7 +756,7 @@ shown over this season's actual rate pitch by pitch and for the whole arsenal. p
 BB% from everything his pitches did — whiffs, strikes, swings, Stuff+, Location+, the expected whiff rate, his mix and age — never his actual
 K% or BB%; two-strike rates were tested and left out as noise for next year. pERA puts those on the projected mix the way uERA does. Held out
 by season, pK% / pBB% beat his own rates at next year's (starters 2.5 vs 2.8 K% points, 1.3 vs 1.4 BB%), and pERA predicts next year's ERA
-better than ERA, FIP, SIERA or nERA (r .44 vs .27-.39). A pitcher under his pERA, or whose pK% sits over his K%, is one to expect more from;
+better than ERA, SIERA or nERA (r .44 vs .27-.39). A pitcher under his pERA, or whose pK% sits over his K%, is one to expect more from;
 the reverse, less — though the unlucky side is less reliable than the lucky one (lucky pitchers regress, unlucky ones only sometimes come
 back). uERA, Stuff uERA and Pitching uERA are this-season reads.
 
@@ -932,7 +932,7 @@ kept the site as it is — "keep the current site design and format as is" — b
   by a column the new tab doesn't carry falls back to the headline. Hitters — Standard: wOBA, BA, SLG, xBA, xSLG, K%, BB%;
   Advanced: wOBA, xwOBA − wOBA, xwOBAcon, xK%, BABIP, xBABIP, BABIP luck, BIP reliance; Batted ball: EV, EV90, max EV, Brl%, HH%,
   bat speed, Air%, Pull Air%, GB%, Popup%; Plate discipline: K%, xK%, BB%, Whiff%, O-Swing%, Z-Swing%, Z-Contact%, O-Contact%.
-  Pitchers — Standard: ERA, K%, BB%, Whiff%, Strike%, GB%, uERA, Stuff uERA; Advanced: ERA, FIP, SIERA, nERA, uERA, Stuff uERA,
+  Pitchers — Standard: ERA, K%, BB%, Whiff%, Strike%, GB%, uERA, Stuff uERA; Advanced: ERA, SIERA, nERA, uERA, Stuff uERA,
   Pitching uERA, u(K-BB%), WSGP; Batted ball: GB%, Popup%, EV, HH%, Brl%; Plate discipline: Whiff%, Strike%, Zone%, Chase%,
   Swing%, Z-Contact%, CSW%, SwStr%; Stuff: Stuff+, Whiff+, Batted-ball+, Pitching+, Whiff+·loc, BB+·loc, Loc+, Command+, Arsenal Opt.,
   FB velo, extension.
