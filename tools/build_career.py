@@ -359,15 +359,11 @@ SBX_KEYS = ["ev", "ev90", "maxev", "hh", "brl", "ss", "bs", "evfb", "evld", "evg
 
 
 # Talent xwOBA (Sean, 11 Oct 2026: "an xwoba based purely on their talent ... their batted ball mix, k rate, bb rate, xbabip minus luck and noise,
-# and xHR/fb rate"): wOBA rebuilt from expected rates only — xK% (the site's hitter fit), xBB% (chase, zone swing, contact rates, the share of
-# pitches he sees in the zone, EV90), his HBP, xHR/FB on his fly balls + popups, the eight-driver xBABIP on the rest (no Noise, no Luck) and
+# and xHR/fb rate"): wOBA rebuilt from his skills — his own K%, BB% and
+# HBP, xHR/FB on his fly balls + popups, the eight-driver xBABIP on the rest (no Noise, no Luck) and
 # the directional model's extra bases per hit — each season scaled so its 300+ PA hitters average their real wOBA. app.js's talentOf /
 # talentLeague are the same arithmetic on the card's view; keep the two in step. Fitted / tested 2015-26 (scratch twcore.js): next season's
 # wOBA r .536 (xwOBA .437, wOBA .479), year to year .663 (xwOBA .539)
-TW_XK = (-0.08, {"whf": 0.989, "zsw": -0.212, "osw": -0.272, "strk": 0.523})
-# xBB% with intentional walks per 100 PA and fouls per contact (12 Oct 2026, app.js TW_XBB); TW_XBB0 without them for a file that lacks the two
-TW_XBB = {"osw": -0.413, "zsw": -0.067, "ocon": 0.017, "zcon": -0.047, "zsn": -0.446, "ev90": 0.011, "ibbr": 1.109, "fcon": 0.177}
-TW_XBB0 = {"osw": -0.448, "zsw": -0.030, "ocon": 0.034, "zcon": -0.113, "zsn": -0.539, "ev90": 0.056}
 # GB Pull% joined (11 Oct 2026): the share of his grounders pulled, × his grounders' share of his non-HR balls in play like Sprint (app.js XBAB)
 # and by batter side (11 Oct 2026; app.js XBAB_GBP): "gbp" is only the sign, TW_XBAB_GBP the weight for his side, a switch hitter 70% lefty
 TW_XBAB = {"ld": 2.24, "pu": -3.16, "evgb": 2.05, "gbp": -1, "evld": 1.24, "ldp": 0.29, "spd": 14 * 0.83, "oppo": 0.41, "fb": -0.72}
@@ -375,7 +371,6 @@ TW_XBAB_GBP = {"R": -0.61, "L": -1.48, "S": 0.3 * -0.61 + 0.7 * -1.48}
 TW_XHRFB = [{"evfb": 0.345, "brfb": 0.394, "brld": 0.219, "pfb": 0.094}, {"evfb": 0.373, "brfb": 0.391, "brld": 0.217},
             {"evfb": 0.779, "brl": 0.738}, {"brl": 1.037, "ev90": 0.499}]
 TW_W = {"bb": 0.69, "hbp": 0.72, "s": 0.88, "d": 1.25, "hr": 2.03}
-TW_ACT = 0.5   # share of his actual K% / BB% in the talent pieces (app.js TW.act)
 TW_USE_EV = True   # since 14 Nov 2026 exit velocity alone is the HR piece again, as in app.js (barrels left the build); False puts the 16 Oct barrel fit (TW_XHRFB) back
 TW_PULL_EV = (0.06, -0.03)   # the pull weight at the league's EV90, and what it loses a mph over it (app.js PULL_EV, 22 Dec 2026)
 TW_HF = (0.096, {"evfb": 1.364, "ev90": 0.822, "pfb": 0.097})   # the HR piece on exit velocity alone (app.js TW_HF), fitted on park-neutral home runs since 15 Oct 2026; XHRFB the fallback
@@ -494,15 +489,9 @@ def talent_of(i, L, park=False, out=None):
     if not i["mx"] or not i["pa"] or not i["ab"] or m.get("dxba") is None or m.get("dxslg") is None or L.get("xbabip") is None \
             or L["hr"]["hrfb"] is None or L.get("scale") is None or i["fbs"] is None:
         return None
-    c, w = TW_XK
-    if any(m.get(k) is None or L["k"].get(k) is None for k in w) or L["k"].get("k") is None: return None
-    xk = L["k"]["k"] + c + sum(w[k] * (m[k] - L["k"][k]) for k in w)
-    xb = TW_XBB if all(m.get(k) is not None and L.get(k) is not None for k in ("ibbr", "fcon")) else TW_XBB0
-    xbb = L["bb"] + sum(v * (m[k] - L[k]) for k, v in xb.items() if m.get(k) is not None and L.get(k) is not None)
-    # half his actual K% / BB%, half the expected rate (app.js TW.act): the blend forecast next season's K%, BB% and wOBA better than either alone
-    # — the actual halves park-neutral (15 Oct 2026, app.js talentCore): less his parks' effect on them (m.pkk / pkbb, build_data.py from hist/parks.js)
-    if m.get("k") is not None: xk = TW_ACT * (m["k"] - (m.get("pkk") or 0)) + (1 - TW_ACT) * xk
-    if m.get("bb") is not None: xbb = TW_ACT * (m["bb"] - (m.get("pkbb") or 0)) + (1 - TW_ACT) * xbb
+    if m.get("k") is None or m.get("bb") is None or L["k"].get("k") is None or L.get("bb") is None: return None
+    # his own K% and BB% (Sean, 30 Dec 2026; half expected rates until then), less his parks' effect on them (m.pkk / pkbb, build_data.py from hist/parks.js)
+    xk, xbb = m["k"] - (m.get("pkk") or 0), m["bb"] - (m.get("pkbb") or 0)
     hbp = (i["hbp"] or 0) / i["pa"]
     bx = {"evfb": m.get("evfb"), "brfb": m.get("brfb"), "brld": m.get("brld"), "pfb": i["pfb"], "brl": m.get("brl"), "ev90": m.get("ev90")}
     twh = L.get("twh") or {}
@@ -569,7 +558,7 @@ def _xs_parts(i, L, park=False):
     sk = L["tphA"] + sum(v * (m[k] - L[k]) for k, v in tier.items())
     tm = min(1.8, max(1.0, L["tphA"] + c["tph"] - L["tph"]))   # a hit is a base at least
     tx = min(1.8, max(1.0, TW_XSLG[0] * tm + (1 - TW_XSLG[0]) * sk))
-    hbp = c["hbp"]; o = max(0.0, (i["pa"] - i["ab"]) / i["pa"] - (m["bb"] / 100 if m.get("bb") is not None else c["xbb"] / 100) - hbp)
+    hbp = c["hbp"]; o = max(0.0, (i["pa"] - i["ab"]) / i["pa"] - m["bb"] / 100 - hbp)
     xk, xbb, xhf, xbab = c["xk"], c["xbb"], c["xhf"], c["xbab"]
     if park:
         if all(m.get(k) is None for k in ("pkhr", "pkbab", "pkxb", "pkk", "pkbb")): return None

@@ -1374,6 +1374,12 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   under its old stamp, gets the new contents, and `sw.js` keeps them; when a revert brings the old stamp back, that copy is used (reproduced: header .355, season table .372). `vsrc` adds `-2` to every stamp, so nothing kept before is used again;
   a file asked for more than 30 seconds after the last look checks `build.json` first and reloads if a publish came in (`buildLook`; not on the Mock draft page or while typing). **After reverting `hist/` files, raise that suffix by one.**
 
+* **xwOBA on his own K% and BB%; hitters' xK% and xBB% are gone (Sean, 30 Dec 2026: "use raw k and bb in xwoba and get rid of xk and xbb altogether")**: the nine pieces stay, K% and BB% are his actual rates less his parks' effect (`talentCore` in `app.js` =
+  `talent_of` in `build_career.py`: change both); xISO and xSLG read the same two. Off the site: the xK% / xBB% bars and their drop-downs (Expected Stats is xISO and xBABIP), the xwOBA tab's "Strikeouts and walks" section, the Leaderboard columns, the glossary lines, the two
+  fits (`XKH`, `TW_XBB`). Similar hitters' first layer is xISO, xBABIP, K%, BB%. **Pitchers keep xK%, xBB% and Stuff xK%.** This ends the parts of earlier entries that put xK% / xBB% on a hitter's page.
+  - **Scores** (park-neutral, 2015-26, half expected → raw): next season's wOBA r .528 → .518 (95% range −.017 to −.004), 100+ PA .472 → .460, first half → second half .439 → .430, all proven losses, told to him; same season .812 → .815. xISO .659 → .658 next season.
+  - **Paredes** 2022-26: .344 / .368 / .336 / .353 / .352 → .340 / .363 / .336 / .348 / .352. Next-season lean: soft pull hitters .3 → .8 points under, hard pull 6.5 → 6.4 over. No critics were run: it was his call on a known trade.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
