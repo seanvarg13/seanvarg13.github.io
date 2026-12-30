@@ -1412,6 +1412,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   the page would have to fetch the day rows. **A change to the xwOBA formula needs it rebuilt.** Nothing is pulled toward average: 19 PA can read 100th.
 * **K% tops Contact and BB% tops Swing Decisions again (Sean, 30 Dec 2026)**, and both stay in Skills.
 * **Park what-if: xwOBA (There, vs now) stands before "The park, his side" (Sean, 30 Dec 2026)**.
+* **Type tab: All time | his season (Sean, 30 Dec 2026)**: a bar over Similar hitters (`state.htOne`, all time by default, remembered). His season alone keeps the page's dates and split; a minor leaguer gets that year's big leaguers.
 
 ## 9. Things only Sean can do
 
