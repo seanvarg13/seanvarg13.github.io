@@ -1335,7 +1335,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   thing for BB% and xBB%")**: `XKR` = Whiff% .767, Called Strike% .891, Foul% of contact .580; `XB` = Strike% −.636, Foul% of contact +.173, 3-ball Strike% −.215; each against the league's, over every 100+ BF pitcher-season 2015-26.
   - On seasons left out of the fit, 300+ BF: xK% misses by 1.03 points (r .96; it had BB% in it as a fourth), xBB% by .51 (r .95; it was .88 on weights for next season's walks). **Foul% took 1st-pitch Strike%'s place**: with that
     one xBB% misses by .68, and of all 120 sets of three out of ten rates this is the best. Squares and trees added nothing worth having. This describes the season; for next year's walks the old weights were the ones fitted.
-  - **Pitcher bars**: Whiffs & Strikes (Whiff%, Strike%) leads, then Run Prevention, Process; the right column is Swing & Miss (xK%, K%), Command (xBB%, BB%), Batted Ball. K% and BB% open into their three. 1st-pitch Strike% is a Leaderboard column only.
+  - **Pitcher bars**: Run Prevention, then Process; the right column is Swing & Miss (xK%, K%), Command (xBB%, BB%), Batted Ball. K% and BB% open into their three. 1st-pitch Strike% is a Leaderboard column only.
+
+* **W-B is called Whiffs & Strikes (Sean, 31 Dec 2026: "let's call W-B "Whiffs & Strikes"")**: the bar, the season table, the Leaderboard and the glossary. The number is the same (Whiff% − Ball%), and so are its keys: `wb`, and `"W-B"` in the
+  season table's code and `hist/lg/*`. The section of that name (Whiff% and Strike% alone at the top of the bars) was up for an evening and he took it off; both are still bars inside this one.
 
 ## 9. Things only Sean can do
 
