@@ -1370,6 +1370,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Tested, nothing gained**: retuned pieces, opponents faced, smoothed batted-ball values, bat tracking, fouls in xK%, more EV90 in xISO. Ridge on 113 stats .551, two prior seasons added .554. Savant's xwOBA forecasts worse than any of them (.491).
   - **Kept**: `window.__xwCheck()`, the season table's xwOBA against the page's (the formula is written twice, `app.js` and `tools/build_career.py`); `check_site.cjs` fails on a difference.
 
+* **A revert showed old and new numbers on one page (Sean, 30 Dec 2026: "updated in some areas and not others on the player card")**: the live files were right; his app had kept a file of the version between. An app left open through a publish asks for a file
+  under its old stamp, gets the new contents, and `sw.js` keeps them; when a revert brings the old stamp back, that copy is used (reproduced: header .355, season table .372). `vsrc` adds `-2` to every stamp, so nothing kept before is used again;
+  a file asked for more than 30 seconds after the last look checks `build.json` first and reloads if a publish came in (`buildLook`; not on the Mock draft page or while typing). **After reverting `hist/` files, raise that suffix by one.**
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

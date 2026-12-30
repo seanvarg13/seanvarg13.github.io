@@ -807,25 +807,31 @@
   const sideOf = (g) => (isPitcherGroup(g) ? "P" : "H");
   // the hosted copy versions every file it serves (window.DRAFT_BUILD), so a changed file is fetched at once
   // instead of being served from the phone's cache; anywhere else the map is absent and the plain name is used
-  const vsrc = (src) => { const B = window.DRAFT_BUILD, v = B && (B[src] || B[src.slice(0, src.lastIndexOf("/") + 1)]); return v ? src + "?v=" + v : src; };   // a bucket (hist/c/7.js) carries its folder's version (hist/c/)
+  // "-2" (30 Dec 2026): an app left open through a publish asked for a new file under its old stamp and sw.js kept it; a revert brought the old stamps back,
+  // and the page read .355 in its header and .372 in the season table. The suffix leaves every copy kept before it behind
+  const vsrc = (src) => { const B = window.DRAFT_BUILD, v = B && (B[src] || B[src.slice(0, src.lastIndexOf("/") + 1)]); return v ? src + "?v=" + v + "-2" : src; };   // a bucket (hist/c/7.js) carries its folder's version (hist/c/)
   // A home-screen app can keep serving the page it saved days ago, so the hosted copy carries a build id and a
   // build.json beside it: on load, and whenever the app comes back to the front, we ask the server which build is
   // current and reload once if it has moved on. Reloading through a fresh URL is what gets past the saved copy.
   let buildP; const buildInfo = () => buildP || (buildP = (window.fetch && location.protocol !== "file:" ? fetch("build.json?t=" + Date.now(), { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null)));
+  let buildCheck = null, buildAt = 0;
+  // a file asked for later than the last look: look again, so an app left open doesn't mix two builds. Not on the Mock draft page or while he types
+  const buildLook = () => { if (buildCheck && Date.now() - buildAt > 30000 && state.mode !== "mock" && !/^(?:INPUT|TEXTAREA|SELECT)$/.test((document.activeElement || {}).tagName || "")) buildCheck(); };
   function watchBuild() {
     const id = window.DRAFT_BUILD_ID;
     if (!id || !window.fetch || location.protocol === "file:") return;
-    const check = () => fetch("build.json?t=" + Date.now(), { cache: "no-store" })
+    const check = buildCheck = () => (buildAt = Date.now(), fetch("build.json?t=" + Date.now(), { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
         if (!j || !j.build || j.build === id) return;
-        let seen = null;
-        try { seen = sessionStorage.getItem("draft2027.build"); } catch {}
-        if (seen === j.build) return;                       // already reloaded for this one: never loop
-        try { sessionStorage.setItem("draft2027.build", j.build); } catch {}
+        let seen = [];
+        try { seen = (sessionStorage.getItem("draft2027.build") || "").split("|"); } catch {}
+        const n = seen[0] === j.build ? +seen[1] || 1 : 0;
+        if (n >= 3 || (n && Date.now() - (+seen[2] || 0) < 60000)) return;   // reloaded for this one a moment ago, or three times: never loop (a second try gets past a server still handing out the old page)
+        try { sessionStorage.setItem("draft2027.build", [j.build, n + 1, Date.now()].join("|")); if (xPop) sessionStorage.setItem("draft2027.pop", "1"); } catch {}   // an open popup comes back after the reload
         location.replace(location.pathname + "?b=" + j.build + location.hash);
       })
-      .catch(() => {});
+      .catch(() => {}));
     check();
     document.addEventListener("visibilitychange", () => { if (!document.hidden) check(); });
   }
@@ -960,7 +966,7 @@
   }
   function ensureScript(src, isReady) {
     if (isReady() || loading.has(src) || failed.has(src)) return;
-    loading.add(src);
+    loading.add(src); buildLook();
     // only a file that carries values (day rows, a season or level, an arsenal file, fantasy lines) empties the value and pool caches —
     // the search index, career tables, Similar, trends and the draft lists don't, and each arrival used to throw the pool away and
     // recompute it (~1.2 s on a desktop, 3-4 s on a phone), which read as a list that drew, froze and drew again (Sean, 5 Oct 2026)
@@ -10907,5 +10913,7 @@
     return { LIST, get, set, sync, preview: art };   /* preview: a look's background on its own (the Appearance tiles) */
   })();
   // no credit line under the pages any more: it's at the end of the Stat glossary (minimal pass 5)
-  readTokens(); readMode(); ensureSortValid(); render(); setTb(); watchBuild(); registerSW(); lockPortrait(); HDR.sync();
+  readTokens(); readMode(); ensureSortValid();
+  try { if (sessionStorage.getItem("draft2027.pop")) { sessionStorage.removeItem("draft2027.pop"); if (POP_MODES.includes(state.mode) && state.mode !== "mock" && state.x && state.x.id) xPop = xPopNew = true; } } catch {}
+  render(); setTb(); watchBuild(); registerSW(); lockPortrait(); HDR.sync();
 })();
