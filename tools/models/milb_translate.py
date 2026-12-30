@@ -96,8 +96,8 @@ def main():
 # a level doesn't carry (exit velocity below Triple-A) breaks the chain there, so that level has no shift for it.
 CARD = {"H": ["woba", "xwoba_dir", "dxba", "dxslg", "ba", "slg", "ev", "brl", "hh", "ev90", "maxev", "zsw", "osw", "bb", "zcon", "ocon", "whf",
               "k", "air", "pu", "gb", "pull", "mixw"],
-        "P": ["whf", "strk", "k", "bb", "kbb", "era", "zone", "osw", "swing", "zcon", "gb", "pu", "stuff", "swhf", "sbb", "fbv", "ext"]}
-UNTRACKED = {"xwoba_dir", "dxba", "dxslg", "ev", "brl", "hh", "ev90", "maxev", "stuff", "swhf", "sbb", "fbv", "ext"}   # only real where tracked
+        "P": ["whf", "strk", "k", "bb", "kbb", "era", "zone", "osw", "swing", "zcon", "gb", "pu", "swhf", "sbb", "fbv", "ext"]}
+UNTRACKED = {"xwoba_dir", "dxba", "dxslg", "ev", "brl", "hh", "ev90", "maxev", "swhf", "sbb", "fbv", "ext"}   # only real where tracked
 
 
 def card_shifts():

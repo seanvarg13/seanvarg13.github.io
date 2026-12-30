@@ -372,21 +372,15 @@ function minorsId() {
       { await tabTo("nERA"); await count("#xboard .luckbox .rollname", 1, 60000);
         const [want, end] = await pg.evaluate(() => [document.querySelector("#xboard .luckbox .rollname").textContent.split(" ").pop(), [...document.querySelectorAll("#xboard .kbuild tbody tr:not(.tot, .kkid, .knote) .krk")].map((x) => x.textContent).filter(Boolean).pop()]);
         if (!/^\d+\.\d\d$/.test(want) || want !== end) throw new Error(`nERA reads ${want}, its build-up ends on ${end}`); }
-      // the Stuff+ tab (28 Dec 2026): the title, the bar, the All pitches row and the page's header are one number, and that row is the pitches' own grades averaged by use
-      const [sn, soff] = await pg.evaluate(() => window.__stuffCheck()); if (!sn || soff.length) throw new Error(`${soff.length} of ${sn} stored Stuff+ differ from the page's: ${JSON.stringify(soff.slice(0, 2))}`);
-      { await tabTo("Stuff+"); await count("#xboard .stuffbox tr.tot", 1, 60000);
-        const r = await pg.evaluate(() => { const q = document.querySelector("#xboard .stuffbox"), last = (tr) => +tr.lastElementChild.textContent, rows = [...q.querySelectorAll("tbody tr:not(.tot, .gap)")]; let n = 0, s = 0;
-          for (const tr of rows) { const k = +tr.children[1].textContent; if (Number.isFinite(last(tr))) { n += k; s += k * last(tr); } }
-          return [+q.querySelector(".rollname").textContent.split(" ").pop(), last(q.querySelector("tr.tot")), n >= 0.95 * +q.querySelector("tr.tot").children[1].textContent ? s / n : null, +[...document.querySelectorAll("#xboard .pbsum .cur .pbchip")].pop().textContent]; });
-        if (!(r[0] > 20) || r[1] !== r[0] || r[3] !== r[0] || (r[2] != null && Math.abs(r[2] - r[0]) > 1.6)) throw new Error("Stuff+ (title, All pitches, his pitches averaged, header) reads " + r.join(", ")); }
-      // Stuff xK% under it (29 Dec 2026): the title, its All pitches row and the league's K% plus the three rows of points are one number
-      { await tabTo("Stuff+"); await count("#xboard .stuffkbox tr.tot", 3, 60000);
-        const r = await pg.evaluate(() => { const q = document.querySelector("#xboard .stuffkbox"), T = [...q.querySelectorAll("tr.tot")].map((tr) => [...tr.children].map((c) => parseFloat(c.textContent.replace("−", "-"))));
-          return [parseFloat(q.querySelector(".rollname").textContent.split(" ").pop()), T[0].find((x, i) => i === [...q.querySelectorAll("thead tr:last-child th")].findIndex((h) => h.textContent === "xK%")), T[1][3], T[2].slice(4).filter(Number.isFinite).reduce((a, b) => a + b, 0)]; });
-        if (!(r[0] > 5) || r[0] !== r[1] || Math.abs(r[2] + r[3] - r[0]) > 0.25) throw new Error("Stuff xK% (title, All pitches, league, points) reads " + r.join(", ")); }
+      // the Stuff xK% tab: the season table's stored numbers are the page's; the title, the All pitches row, the league's K% plus the three rows of points and the page's header are one number
+      const [sn, soff] = await pg.evaluate(() => window.__stuffCheck()); if (!sn || soff.length) throw new Error(`${soff.length} of ${sn} stored Stuff xK% differ from the page's: ${JSON.stringify(soff.slice(0, 2))}`);
+      { await tabTo("Stuff xK%"); await count("#xboard .stuffbox tr.tot", 3, 60000);
+        const r = await pg.evaluate(() => { const q = document.querySelector("#xboard .stuffbox"), T = [...q.querySelectorAll("tr.tot")].map((tr) => [...tr.children].map((c) => parseFloat(c.textContent.replace("−", "-"))));
+          return [parseFloat(q.querySelector(".rollname").textContent.split(" ").pop()), T[0][5], T[1][5], T[2].slice(6).filter(Number.isFinite).reduce((a, b) => a + b, 0), +[...document.querySelectorAll("#xboard .pbsum .cur .pbchip")].pop().textContent]; });
+        if (!(r[0] > 5) || r[0] !== r[1] || r[4] !== r[0] || Math.abs(r[2] + r[3] - r[0]) > 0.25) throw new Error("Stuff xK% (title, All pitches, league, points, header) reads " + r.join(", ")); }
       { await tabTo("Similar"); await count("#xboard .psimt tbody tr", 10, 60000); }
       await count("#xboard .pgctl .pgcell", 3);   // year, level, Filters: the Raw / Stuff button went with xnERA
-      if (/xnERA/.test(await pg.evaluate(() => document.body.innerText))) throw new Error("xnERA is on the page");
+      if (/xnERA|Stuff\+/.test(await pg.evaluate(() => document.body.innerText))) throw new Error("xnERA or Stuff+ is on the page");
       await tabTo("Stats"); });   // the next steps scroll this page: at desktop size the nERA tab has nothing to scroll, which failed the morning's --quick run and no other (25 Dec 2026)
     // a folded section is drawn when it's opened, with the page long back on this season: it still has to be the page's season, and must leave this season's numbers alone. Until 26 Dec 2026 a
     // 2024 page's build-ups were measured on 2026's league, and opening one put the 2024 numbers in the player's 2026 row

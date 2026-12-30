@@ -582,7 +582,7 @@ def _xs_parts(i, L, park=False):
 
 # a pitcher's season numbers for his season table (Sean, 9 Oct 2026: "ERA, FIP, nERA, and SIERA ... k%, bb%, popup%, gb% ... whiff% and xBB%"):
 # nERA, SIERA, Popup% and his strike rates, under "pkeys" / "pp" in the same file
-SBP_KEYS = ["nera", "siera", "pu", "strk", "fstrk", "b3strk", "zcon", "osw", "stuff", "ppi", "ppa", "ipgs", "wb"]   # ppi / ppa (pitches per inning / per PA, 19 Dec 2026) come from the season's pitch count, not p.m
+SBP_KEYS = ["nera", "siera", "pu", "strk", "fstrk", "b3strk", "zcon", "osw", "sxk", "ppi", "ppa", "ipgs", "wb"]   # ppi / ppa (pitches per inning / per PA, 19 Dec 2026) come from the season's pitch count, not p.m
 
 
 MIX_ORDER = ["gb", "pu", "ld_p", "ld_c", "ld_o", "fb_p", "fb_c", "fb_o", "x"]      # build_data.MIX_COLS' order
@@ -600,9 +600,50 @@ def mix_iso(mx, c):
     return k * s / n if n else None
 
 
+STK_W = {"w": 0.70, "c": 0.50, "f": 0.54}
+def dataset_fields():
+    """an arsenal row's fields, from data.js: the finished seasons' files don't name theirs"""
+    return json.loads(re.search(r'"arsenalFields":\s*(\[[^\]]*\])', (HERE / "data.js").read_text()).group(1))
+
+
+def stuff_k(ds, F):
+    """{pitcher id: Stuff xK%} for one season: the strikeout rate the pitch models expect of his pitches where he threw them. app.js's stkLevel / stkSums / stkOf are the same sums, with the why;
+    keep the two in step (tools/check_site.cjs compares them)."""
+    lo = min(20, ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300); T, P, kn, kd = {}, [], 0.0, 0.0
+    for p in ds["players"]:
+        if p.get("type") != "P":
+            continue
+        lg = (p.get("bf") or 0) >= lo; z = []
+        if lg and p["m"].get("k") is not None:
+            kn += p["bf"] * p["m"]["k"]; kd += p["bf"]
+        for r in (dict(zip(F, a)) for a in (p.get("ctx") or {}).get("arsenal") or []):
+            sw = r.get("sw") or 0
+            for k, a, x, n in (("w", "whf", "xwhfl", sw), ("c", "cstr", "xcstr", r["n"]), ("f", "foul", "xfoull", sw * (1 - (r.get("whf") or 0) / 100))):
+                if r.get(x) is None or not n > 0:
+                    continue
+                z.append((k, r["pt"], n, r[x]))
+                if lg and r.get(a) is not None:
+                    for t in ("", r["pt"]):
+                        o = T.setdefault((t, k), [0.0, 0.0, 0.0]); o[0] += n; o[1] += n * r[a]; o[2] += n * r[x]
+        P.append((p["id"], z))
+    if not kd or any(("", k) not in T for k in STK_W):
+        return {}
+    al = {k: (T["", k][1] - T["", k][2]) / T["", k][0] if T["", k][0] >= 2000 else 0.0 for k in STK_W}; L = {k: T["", k][2] / T["", k][0] + al[k] for k in STK_W}
+    def sh(t, k):
+        o = T.get((t, k)); return (o[1] - o[2]) / o[0] if o and o[0] >= 2000 else al[k]
+    out = {}
+    for i, z in P:
+        S = {k: [0.0, 0.0] for k in STK_W}
+        for k, t, n, x in z:
+            S[k][0] += n; S[k][1] += n * (x + sh(t, k))
+        if all(S[k][0] for k in STK_W):
+            out[i] = min(100.0, max(0.0, kn / kd + sum(w * (S[k][1] / S[k][0] - L[k]) for k, w in STK_W.items())))
+    return out
+
+
 def season_bb():
     out, pout, lgs = {}, {}, {}
-    files = [HERE / "data.js"] + sorted((HERE / "hist").glob("mlb-*.js"))
+    files = [HERE / "data.js"] + sorted((HERE / "hist").glob("mlb-*.js")); arsF = dataset_fields()
     for f in files:
         raw = f.read_text(); ds = json.loads(raw[raw.index("= {") + 2:].rstrip().rstrip(";"))
         if ds.get("kind"):
@@ -613,12 +654,13 @@ def season_bb():
         C = (ds.get("meta") or ds).get("consts")
         TL = talent_league(ds["players"], ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300)
         if TL.get("woba") is not None: lgs[str(y)] = round(TL["woba"], 4)   # the season's talent league (its 300+ PA hitters' wOBA), what each season's talent is measured against
+        SK = stuff_k(ds, (ds.get("meta") or {}).get("arsenalFields") or arsF)
         for p in ds["players"]:
             r = lambda v, d=1: None if v is None or v != v else round(float(v), d)
             if p.get("type") == "P":
                 pm = p.get("m") or {}
                 cxp = p.get("ctx") or {}; pit = cxp.get("Pitches")
-                pv = {"ppi": (pit / p["ip"]) if pit and p.get("ip") else None, "ppa": (pit / p["bf"]) if pit and p.get("bf") else None,
+                pv = {"sxk": SK.get(p["id"]), "ppi": (pit / p["ip"]) if pit and p.get("ip") else None, "ppa": (pit / p["bf"]) if pit and p.get("bf") else None,
                       "ipgs": (cxp["IPs"] / cxp["GS"]) if cxp.get("GS") and cxp.get("IPs") is not None else None}   # innings in games he started only (Sean, 19 Dec 2026)
                 if pm.get("whf") is not None and pm.get("strk") is not None:
                     pv["wb"] = pm["whf"] - (100 - pm["strk"])   # W-B, app.js's wbOf
