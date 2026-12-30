@@ -1416,13 +1416,14 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **A new xK% and xBB% for hitters, in Skills and in his xwOBA (Sean, 30 Dec 2026: "review xK% with a bunch of ... critics", then "add that to the skills and make that used in xwoba and same for xbb% and lets put them both next to bb% and k%")**:
   this ends the parts of that morning's entry that took them off. `XH` / `lgRatesH` / `xHOf` in `app.js` = `TW_XH` / `xh_of` in `build_career.py`: **change both**.
-  - **xK%** = the league's K% + .84 Whiff% + .65 Called Strike% (strikes seen less swings) + .51 fouls over contact − .14. **xBB%** = the league's BB% − .787 Strike% seen − .076 Swing% + .150 fouls over contact. League = hitters with 20+ PA.
-  - **Tests** (seasons held out, 300+ PA, 2015-26; September's fits → these): K% miss 1.71 → 1.24, next season's K% r .802 → .822 (his own .828); BB% miss .98 → .91, next season's BB% .738 → .742 (his own .719).
+  - **xK%** = the league's K% + .84 Whiff% + .65 Called Strike% (strikes seen less swings) + .51 fouls over contact − .14. **xBB%** = the league's BB% − .665 Strike% seen − .126 Swing% + .161 fouls over contact − .02, plus his intentional walks
+    as they are (without them, men walked on purpose a lot read 1.2 points low and Alvarez's xwOBA .410 for .423). League = hitters with 20+ PA.
+  - **Tests** (seasons held out, 300+ PA, 2015-26; September's fits → these): K% miss 1.71 → 1.24, next season's K% r .802 → .822 (his own .828); BB% miss .98 → .90, next season's BB% .738 → .739 (his own .719).
   - **The three critics (xK%)**: best of all 286 trios; a fourth rate gains .03. About a point of the miss is luck. Two-strike rates get to .63 only by being K% itself (r .99). About half a K% gap repeats; below expected, ~30% of it comes back the
     next season. It reads about a point high on the hitters who walk most.
-  - **xwOBA takes half his own rate, half the expected one** (`TW.exp` / `TW_EXP`). r with next season's wOBA, own / half / all expected: 300+ PA .562 / .562 / .550, 100+ PA .488 / .494 / .488; the same season .819 / .811 / .785. All expected was the worse one at both.
-    Paredes 2022-26 (park-neutral) .340 / .363 / .336 / .348 / .352 → .341 / .360 / .326 / .346 / .346; soft pull hitters' next season 1.1 → .9 points under their xwOBA, hard pull 11.6 → 11.4 (as measured in this test, on thirds of the pairs).
-  - **Page**: Skills = xISO, xBABIP, K%, xK%, BB%, xBB%, each with its pill (K% and xK% are half of the strikeout piece each, and they are two rows in the xwOBA and xISO build-ups); xK% and xBB% open into their three. Also under K% in Contact and BB% in Swing
+  - **xwOBA takes the expected ones whole** (his call: "no dont do the blend, do the full xk and xbb"; half and half was live for a few minutes). r with next season's wOBA, his own rates / half / whole: 300+ PA .562 / .562 / .555, 100+ PA .488 / .494 /
+    .493; the same season .819 / .811 / .789. Paredes 2022-26 (park-neutral) .340 / .363 / .336 / .348 / .352 → .340 / .356 / .317 / .343 / .339; soft pull hitters' next season 1.1 → .4 points under their xwOBA, hard pull 11.6 → 11.5 (thirds of the pairs).
+  - **Page**: Skills = xISO, xBABIP, K%, xK%, BB%, xBB%, a pill on every one but K% and BB%, which xwOBA no longer reads (nor xISO); xK% and xBB% open into what they are made of. Also under K% in Contact and BB% in Swing
     Decisions, and Leaderboard columns. Similar and Type still match on his real K% and BB%.
 
 ## 9. Things only Sean can do
