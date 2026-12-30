@@ -5023,6 +5023,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
     .xpopx, .pop-close, .pop, #pop, .ddmenu, .ddlist, .addlist, #glist, .statpop, .textmodal, .infobody, .phwin, .tflist, #gsearch, .psize select, .phthru, .phmark > img,
     .mkpill, .mknum, .mksel, .mkbpl > input, .mkpk, .mkfbtn, .mkfsearch, .mkpzb, .mkhubx) { box-shadow: var(--sh) !important; }
   :is(.tftabs, .popfoot) .segbtn, .tflist .btn { box-shadow: var(--sh) !important; }
+  .pgctl .segbtn:not(#x) { box-shadow: none !important; }   /* the year / MLB / Filters bar has one shadow, its own: Filters' second one fell across MLB's edge (Sean, 30 Dec 2026) */
   /* tables: the ring each one is framed with, then the shadow */
   #bscroll { box-shadow: 0 0 0 var(--xlw, 1px) var(--xlt, var(--xl)), var(--sh) !important; }
   .sbscroll { box-shadow: 0 0 0 1px var(--xl, #13294b), var(--sh) !important; }

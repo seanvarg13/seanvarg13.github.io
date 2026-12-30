@@ -1423,7 +1423,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     next season. It reads about a point high on the hitters who walk most.
   - **xwOBA takes the expected ones whole** (his call: "no dont do the blend, do the full xk and xbb"; half and half was live for a few minutes). r with next season's wOBA, his own rates / half / whole: 300+ PA .562 / .562 / .555, 100+ PA .488 / .494 /
     .493; the same season .819 / .811 / .789. Paredes 2022-26 (park-neutral) .340 / .363 / .336 / .348 / .352 → .340 / .356 / .317 / .343 / .339; soft pull hitters' next season 1.1 → .4 points under their xwOBA, hard pull 11.6 → 11.5 (thirds of the pairs).
-  - **Page**: Skills = xISO, xBABIP, K%, xK%, BB%, xBB%, a pill on every one but K% and BB%, which xwOBA no longer reads (nor xISO); xK% and xBB% open into what they are made of. Also under K% in Contact and BB% in Swing
+  - **Page**: Skills = xISO, xBABIP, xK%, xBB%, each with its pill ("show only xk and xbb in the skills"); xwOBA no longer reads his real K% and BB% (nor does xISO); xK% and xBB% open into what they are made of. K% and xK% are the last two bars of Contact, BB% and xBB% of Swing
     Decisions, and Leaderboard columns. Similar and Type still match on his real K% and BB%.
 
 ## 9. Things only Sean can do
