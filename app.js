@@ -6590,10 +6590,9 @@
   // EXPW / EXPB / EXPS are the directional model's xwOBA, xBA and xSLG, as everywhere.
   // Sean, 26 Dec 2026: Results holds the four expected rates with xwOBA (xBA and xSLG off the bars), xK% and xBB% beside xISO and xBABIP until 30 Dec 2026 ("get rid of xk and xbb altogether"),
   // the Expected group is gone, the two Mix numbers lead the distribution, and Barrel% is off Batted-Ball Quality
-  const PCT_COLS_H = [[["wOBA", ["woba", "EXPW"]], ["Expected Stats", [{ k: "xiso", sub: ["mixiso", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }]],
-                     ["Batted-Ball Quality", ["bs", "evfb", "evld", "evgb"]],
-                    ["Contact", ["zcon", "ocon", "whf", "k"]]],
-                    [["Swing Decisions", ["zsw", "osw", "bb"]], ["Batted-Ball Distribution", [{ k: "mixiso", sub: ["gb", "fb", "pullfb", "pu"] }, { k: "mixbab", sub: ["gb", "ld", "pu"], flip: ["gb"] }, { k: "mixw", sub: ["gb", "ld", "fb", "pu", "pullfb"] }]]]];
+  const PCT_COLS_H = [[["wOBA", ["woba", "EXPW"]], ["Skills", [{ k: "xiso", sub: ["mixiso", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }, "k", "bb"]],   // Skills (Sean, 30 Dec 2026): K% and BB% from Contact and Swing Decisions
+                     ["Batted-Ball Quality", ["bs", "evfb", "evld", "evgb"]]],
+                    [["Contact", ["zcon", "ocon", "whf"]], ["Swing Decisions", ["zsw", "osw"]], ["Batted-Ball Distribution", [{ k: "mixiso", sub: ["gb", "fb", "pullfb", "pu"] }, { k: "mixbab", sub: ["gb", "ld", "pu"], flip: ["gb"] }, { k: "mixw", sub: ["gb", "ld", "fb", "pu", "pullfb"] }]]]];
   // a pitcher's two columns: what he owns before contact on the left, what comes of it on the right
   // Skills first (Sean, 4 Oct 2026: "make the first section called Skills and then add in gb% and popup% and mix woba"): the four rates the
   // Rating weighs plus Mix wOBA; Stuff is the one Pitching+ grade and its parts (Stuff+ no longer shown apart from it)
@@ -6700,7 +6699,7 @@
   // wise"): two percentile distances, averaged — style is how he gets there (a hitter's batted-ball shape and approach, and his side
   // of the plate; a pitcher's pitch mix, velo / extension, zone and chase, ground balls and popups, and his hand), skill is how good
   // it is (contact quality and xwOBA; Stuff xK%, whiffs, strikes, K-BB and uERA). Same pool, view and split as the card
-  const SIM = { H: { tiers: [["Expected", 55, ["xiso", "xbabip", "k", "bb"]], ["Batted balls", 20, ["gb", "ld", "fb", "pu", "pullfb"]], ["Swing", 12, ["osw", "zsw", "zcon", "ocon"]], ["Exit velo", 8, ["evfb", "evld", "evgb"]], ["Speed", 5, ["bs", "ev90", "spd"]]] },   /* hitters, in layers (Sean, 26 Dec 2026), xISO, xBABIP, K% and BB% first: tools/build_similar.py's TIERS */
+  const SIM = { H: { tiers: [["Skills", 55, ["xiso", "xbabip", "k", "bb"]], ["Batted balls", 20, ["gb", "ld", "fb", "pu", "pullfb"]], ["Swing", 12, ["osw", "zsw", "zcon", "ocon"]], ["Exit velo", 8, ["evfb", "evld", "evgb"]], ["Speed", 5, ["bs", "ev90", "spd"]]] },   /* hitters, in layers (Sean, 26 Dec 2026), xISO, xBABIP, K% and BB% first: tools/build_similar.py's TIERS */
                 P: { style: ["gb", "pu", "zone", "osw", "swing", "fbv", "ext"], skill: ["sxk", "whf", "strk", "kbb", "siera"] } };
   const pitchMix = (q) => { const a = q.ctx && q.ctx.arsenal; if (!a || !a.length) return null; const t = a.reduce((x, r) => x + (r[1] || 0), 0); if (!t) return null; const m = {}; for (const r of a) m[r[0]] = 100 * (r[1] || 0) / t; return m; };
   // across seasons (Sean, 1 Oct 2026: "player and year ... it doesn't have to be a player from that same year"): hist/similar.js
@@ -6796,7 +6795,7 @@
     const mine = S[t].find((r) => r[0] === p.id && r[1] === DS.season), mv = mine[vi];
     const HW = t === "H", ord = HW ? S.tiers[0][2] : keys, deep = HW ? S.tiers.slice(1) : [], ov = HW ? [] : ["Style", "Skill"];
     const heads = [["Rk", ""], ["Player", "l"], ["Tm", ""], ["Match", ""], ...ov.map((g) => [g, ""]), ...ord.map((k) => [SIM_LAB[k] || k, ""]), ...deep.map((t) => [t[0], ""])];
-    const B = brTable([["", 3], ["Overall", 1 + ov.length], ...(HW ? [["Expected", ord.length], ["Deeper", deep.length]] : [["Style", ns], ["Skill", keys.length - ns]])], heads, "simt");
+    const B = brTable([["", 3], ["Overall", 1 + ov.length], ...(HW ? [["Skills", ord.length], ["Deeper", deep.length]] : [["Style", ns], ["Skill", keys.length - ns]])], heads, "simt");
     const sc = (v) => Math.max(0, Math.round(100 - v));
     A.forEach(([all, r, style, skill], i) => {
       const [id, yr, name, team] = r, tr = el("tr"), nm = el("td", "l"), b = el("button", "linkbtn", `${name} '${String(yr).slice(2)}`);
