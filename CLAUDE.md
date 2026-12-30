@@ -1374,6 +1374,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **The xwOBA review of the same day** (nothing shipped from it): retuning the old pieces, opponents faced, smoothed batted-ball values and bat tracking gained nothing proven for next season; ridge on 113 stats .551, two prior seasons added .554.
   - Regenerated: `hist/career-bb.js`, `hist/c/*`, `hist/lg/*`, `hist/topxw.js`, `hist/home.js`.
 
+* **Park Adjustment in Expected Stats; xISO is park-neutral (Sean, 30 Dec 2026: "make sure the xiso xbabip xk and xbb are all stadium or park neutral and then in the expected stats section we have park adjustment ... its drop down shows the
+  impact to each of the four aspects with all five getting percentile bar'd")**: `pka` = xwOBA in his parks less park-neutral xwOBA, the build-up's Park factor row; under it what his parks did to xISO, xBABIP, xK% and xBB% (`pkaiso pkabab pkak
+  pkabb`, `parkAdj` in `app.js`), + = the parks raised it. All five are Leaderboard columns too ("More from the card"). Blank in the minors.
+  - **xISO had carried his parks**; it is read at a neutral park everywhere now (bar, columns, season tables and their pools, build-up, Similar), whatever the xwOBA switch says. The other three already were. The xwOBA bar still carries his parks.
+  - **Checked on hitters whose parks changed** (3,321 hitter-seasons; share of the park effect an expected rate moves with): xISO −.24 ± .14, xBB% .26 ± .26, xBABIP .24 ± .10, xK% .40 ± .14. So xK% keeps about .4 of the parks' effect on strikeouts
+    (a quarter of a point typically, .7 at most), left in and told to him.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
