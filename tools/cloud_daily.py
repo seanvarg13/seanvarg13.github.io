@@ -421,7 +421,7 @@ def main():
         # hist/home.js (20 Oct 2026): home's
         # day-file lists, computed by the site's own code on the new files — without it home loads the day rows and computes them itself
         ok = (run("build_data.py", "--end", end) and (run("build_similar.py") or True) and (_run("tools/build_pitchsim.py") or True)
-              and (node("tools/build_home.cjs") or True) and (_run("tools/build_injuries.py") or True) and (_run("tools/build_lineups.py") or True) and (_run("tools/build_alerts.py") or True))
+              and (node("tools/build_home.cjs") or True) and (node("tools/build_hand.cjs") or True) and (_run("tools/build_injuries.py") or True) and (_run("tools/build_lineups.py") or True) and (_run("tools/build_alerts.py") or True))
         # a new season's first morning: Bullpens, the Fantasy tab and the search list read these two, which would hold the old season until the second publish. The
         # career files can wait for it (half an hour of old box scores when GitHub has dropped the cache). If they can't be had the numbers go out all the same
         early = ok and moving and official(fantasy=True, index=True)
