@@ -41,7 +41,7 @@ def dataset(path):
 
 def expected(ds):
     """{hitter id: {xiso, xbabip, xk, xbb}} for one season: xISO (his parks in, as the card's), the drivers' xBABIP, and the expected K% / BB%
-    (the numbers on its xK% and xBB% bars)"""
+    before the card's half-and-half with his actual rates (the numbers on its xK% and xBB% bars)"""
     L = bc.talent_league(ds["players"], ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300)
     out = {}
     for p in ds["players"]:

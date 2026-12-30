@@ -1360,38 +1360,15 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **His Fantasy splits** (the same day: "at the front of the fantasy splits I want to see points per PA and points per IP with heat maps ... in their own line breaked spot"): Pts/PA, Pts/IP | G, GS | IP, PA | Pts, Pts/G,
     the same two heat mapped the same way. Pts/GS, K and ER left it.
 
-* **xwOBA is xK%, xBB%, xISO, xBABIP and HBP (Sean, 30 Dec 2026: "Could we make the xwoba build up be a factor of the components of xISO, xBABIP, xk, and xbb?", then "let's do it and put it live" and "on the xwoba build
-  up it should also use xk and xbb and be +/- xwoba"; told the cost, "let's keep actual k and bb", then "No nevermind let's keep xk and xbb")**: `XWF` / `twRaw` / `isoOf` in `app.js` = `XWF` / `tw_raw` / `talent_of` in `tools/build_career.py`: **change both**; `window.__xwCheck()` compares them and `check_site.cjs`
-  fails on a difference.
-  - **The number**: .69 walks + .72 HBP + .88 hits + .38 extra bases, times the season's scale. Extra bases = xISO × at-bats; homers = .315 × extra bases − .0145 a PA (never under 0), the line real seasons fall on; the other hits = xBABIP on what's
-    left. Intentional walks come out of xBB% and the PA in the arithmetic, as in wOBA (Yordan reads 10 points high with them in); the row shows the xBB% bar's own number. HBP was his fifth piece at my advice: without it Arozarena and Contreras
-    lose about 15 points. Fly balls, xHR/FB, Extra power and the half-actual K% / BB% still make xISO; the GB% term is gone.
-  - **Scores**, r (nine pieces before → half-actual K% / BB%, live twice that day for a few minutes → **xK% / xBB%, live**): next season's wOBA .538 → .535 → **.528**, 100+ PA .481 → .483 → **.479**, first half → second half .426 → .429 → **.422**, same season .822 →
-    .808 → **.781**. The last step's loss is proven (next season −.0125 to −.002) and told to him: his actual K% and BB% carry skill the expected rates miss (Harper, Larnach −12 points). He weighed it and kept the pure rates, so don't raise it again unasked. To take it back: `xkFit` / `xbbFit` → `xk` / `xbb` in both files.
-  - **Paredes** 2022-26 (park-neutral): .344 / .368 / .337 / .353 / .352 → .345 / .372 / .338 / .359 / .359. Next season's lean: soft pull hitters 0.6 under → 1.2 over, hard pull 6.2 → 6.9 over.
-  - **Against Savant's xwOBA** (he asked; its published numbers, 2015-26, r with next season's real wOBA, 300+ / 100+ PA): Savant .491 / .437, this one .520 / .470 (95% range of the gap +.008 to +.052 / +.017 to +.051; better in 9 and 10 of 11
-    seasons), wOBA itself .433 / .368. Savant's describes the same season better (.833 against .788). The formula was fitted on these seasons, so expect a slightly smaller gap going forward.
-  - **The xwOBA review of the same day** (nothing shipped from it): retuning the old pieces, opponents faced, smoothed batted-ball values and bat tracking gained nothing proven for next season; ridge on 113 stats .551, two prior seasons added .554.
-  - Regenerated: `hist/career-bb.js`, `hist/c/*`, `hist/lg/*`, `hist/topxw.js`, `hist/home.js`.
-
-* **Park Adjustment built and taken back the same day (Sean, 30 Dec 2026: "take the park adjustment stuff and revert that change from this morning")**: the bar, its drop-down and its five columns are gone, and xISO follows the xwOBA switch again
-  (his parks in it unless the switch says park-neutral). Don't bring it back unasked.
-  - Measured then, still true: on 3,321 hitter-seasons where the parks changed, xK% moves with .40 ± .14 of the parks' effect on strikeouts (a quarter of a point typically), xBABIP .24 ± .10, xBB% .26 ± .26, xISO −.24 ± .14.
-
-* **xISO reads xK% and xBB% alone (Sean, 30 Dec 2026: "For xISO use fully expected k and bb")**: half his actual rates before (`TW.act` / `TW_ACT`, gone from both files). Next season's ISO r .654 → .653 (300+ PA), .600 → .601 (100+), second half
-  .606 → .605, same season .910 → .908. xwOBA loses a little through it, proven and told to him: next season .520 → .516, 100+ .471 → .468, second half .440 → .437, same season .749 → .741 (park-neutral, 2015-26).
-  - **Paredes** 2022-26 (park-neutral xwOBA): .354 / .366 / .336 / .351 / .355 → .355 / .367 / .336 / .352 / .354. Next-season lean: soft pull 2.1 → 2.2 points over, hard pull 7.3 both. xISO moves 2 points on average, 7 at most in 2026 (Raleigh +7, Soto −7).
-
-* **xBABIP is weighed by what lasts (Sean, 30 Dec 2026: "Ok let's do the new xbabip")**: league BABIP + points for each of seven gaps from the league: LD EV 1.75 a mph, sprint 6 a ft/s (plain, no longer × ground-ball share),
-  LD% .6, Popup% −3, Oppo% 1.1, FB% −.2, GB EV .45. GB Pull% and LD Pull% are out. Fitted to the **next** season's BABIP. `XBAB` in `app.js` = `TW_XBAB` in `tools/build_career.py`: change both.
-  - **Scores**, r on hitters left out of the fit (before → now): next season's BABIP 300+ PA .427 → .458 (better in 11 of 11 seasons), 100+ .362 → .391, first half → second half .338 → .388. **Same season .631 → .575**, on purpose: it no longer
-    credits a line-drive year that won't repeat.
-  - **xwOBA doesn't gain**: next season .520 → .521 (without the 2020 pairs .566 → .560, neither proven), 100+ .486 → .485, same season .779 → .757 (a proven loss). xISO the same.
-  - **Paredes** 2022-26 (park-neutral xwOBA): .345 / .372 / .338 / .360 / .359 → .354 / .366 / .336 / .351 / .355. Next-season lean: soft pull 1.6 → 2.0 points over, hard pull 7.2 → 7.3; lefties who pull the most grounders 3.1 → 5.3 over, mostly from before the
-    2023 shift ban (a term for them gained nothing).
-  - Two critics before building. Kept though not proven: FB% and GB EV (five inputs do about as well). Also measured and not built: fouls in xK% (the bar misses by 1.7 points against 2.3, xwOBA no better, Paredes −7 to −10), xBB% on four inputs
-    (.722 against .719), more EV90 in xISO (.671 against .660, soft pull hitters 5 points under).
-  - The bar opens into all seven; the by-season table has FB% where GB Pull% was.
+* **A day of xwOBA changes, all taken back (Sean, 30 Dec 2026: "let's revert every change we made today then to xwoba", after Wilyer Abreu's 2026 went .355 → .372 against a real .334)**: xwOBA, xISO, xBABIP, their build-ups and every stored
+  number are the files of that morning (commit fc44da51), so the entries before this one hold: nine pieces, K% and BB% half actual, the GB% term, `XBAB` / `TW_XBAB` with nine drivers. **Don't bring any of these back unasked.** r with next season's wOBA (300+ PA) unless said:
+  - **xwOBA from xK%, xBB%, xISO, xBABIP and HBP**: .538 → .535 with K% / BB% half actual, .528 on the expected ones alone; same season .822 → .808 / .781.
+  - **xBABIP fitted to the next season** (seven drivers): next season's BABIP .427 → .458, same season .631 → .575, xwOBA no better.
+  - **xISO on xK% / xBB% alone**: next season's ISO .654 → .653, and xwOBA a proven .004 worse.
+  - **Park Adjustment**, a bar of its own: gone the same morning. His parks' effect carries over only in part when he changes parks: xK% .40 ± .14 of it, xBABIP .24 ± .10, xBB% .26 ± .26, xISO −.24 ± .14.
+  - **Paredes** 2022-26 (park-neutral): back to .344 / .368 / .337 / .353 / .352 (.355 / .367 / .336 / .352 / .354 at the end of the day). Next season's lean: soft pull hitters .6 points under (2.2 over), hard pull 6.2 over (7.3).
+  - **Tested, nothing gained**: retuned pieces, opponents faced, smoothed batted-ball values, bat tracking, fouls in xK%, more EV90 in xISO. Ridge on 113 stats .551, two prior seasons added .554. Savant's xwOBA forecasts worse than any of them (.491).
+  - **Kept**: `window.__xwCheck()`, the season table's xwOBA against the page's (the formula is written twice, `app.js` and `tools/build_career.py`); `check_site.cjs` fails on a difference.
 
 ## 9. Things only Sean can do
 
