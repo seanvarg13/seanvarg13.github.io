@@ -968,7 +968,7 @@
     // only a file that carries values (day rows, a season or level, an arsenal file, fantasy lines) empties the value and pool caches —
     // the search index, career tables, Similar, trends and the draft lists don't, and each arrival used to throw the pool away and
     // recompute it (~1.2 s on a desktop, 3-4 s on a phone), which read as a list that drew, froze and drew again (Sean, 5 Oct 2026)
-    const arrived = () => { loading.delete(src); if (/\/parks\.js/.test(src)) dropProvisional(); else if (!/\/(?:index|career|career-bb|awards|similar|minors|trends|home|topxw|injuries|adp-\d+|proj-\d+|fgproj-\d+|fantasy-lines|lineups(?:-\d+)?|moves|teamcolors|ids|c\/\d+|m\/\d+|lg\/\d+)\.js/.test(src)) { valCache.clear(); poolCache.clear(); rankCache.clear(); dropViews(); } drawSoon(!/\/(?:lg\/\d+|lineups(?:-\d+)?|similar|awards|xngap|injuries|moves|teamcolors|fgproj-\d+|topxw)\.js/.test(src)); };   /* the park table only changes what a window computed (its exposure) */
+    const arrived = () => { loading.delete(src); if (/\/parks\.js/.test(src)) dropProvisional(); else if (!/\/(?:index|career|career-bb|awards|similar|minors|trends|home|hand|topxw|injuries|adp-\d+|proj-\d+|fgproj-\d+|fantasy-lines|lineups(?:-\d+)?|moves|teamcolors|ids|c\/\d+|m\/\d+|lg\/\d+)\.js/.test(src)) { valCache.clear(); poolCache.clear(); rankCache.clear(); dropViews(); } drawSoon(!/\/(?:lg\/\d+|lineups(?:-\d+)?|similar|awards|xngap|injuries|moves|teamcolors|fgproj-\d+|topxw|hand)\.js/.test(src)); };   /* the park table only changes what a window computed (its exposure) */
     // a failed download (a phone on a weak signal, a publish mid-deploy) is tried twice more before it's given up on — career.js once failed
     // for the whole visit and the season table said it hadn't been built (Sean's phone, 9 Oct 2026)
     const fail = (sc) => { loading.delete(src); if (sc) sc.remove(); const n = (tries.get(src) || 0) + 1; tries.set(src, n);
@@ -6612,9 +6612,9 @@
   // EXPW / EXPB / EXPS are the directional model's xwOBA, xBA and xSLG, as everywhere.
   // Sean, 26 Dec 2026: Results holds the four expected rates with xwOBA (xBA and xSLG off the bars), xK% and xBB% beside xISO and xBABIP until 30 Dec 2026 ("get rid of xk and xbb altogether"),
   // the Expected group is gone, the two Mix numbers lead the distribution, and Barrel% is off Batted-Ball Quality
-  const PCT_COLS_H = [[["wOBA", ["woba", "EXPW"]], ["Skills", [{ k: "xiso", sub: ["mixiso", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }, "k", "bb"]],   // Skills (Sean, 30 Dec 2026): K% and BB% from Contact and Swing Decisions
+  const PCT_COLS_H = [[["wOBA", ["woba", "EXPW"]], ["xwOBA Splits", []], ["Skills", [{ k: "xiso", sub: ["mixiso", "evld", "evfb"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] }, "k", "bb"]],   // Skills (Sean, 30 Dec 2026): K% and BB% here and, since that evening, back at the top of Contact and Swing Decisions too
                      ["Batted-Ball Quality", ["bs", "evfb", "evld", "evgb"]]],
-                    [["Contact", ["zcon", "ocon", "whf"]], ["Swing Decisions", ["zsw", "osw"]], ["Batted-Ball Distribution", [{ k: "mixiso", sub: ["gb", "fb", "pullfb", "pu"] }, { k: "mixbab", sub: ["gb", "ld", "pu"], flip: ["gb"] }, { k: "mixw", sub: ["gb", "ld", "fb", "pu", "pullfb"] }]]]];
+                    [["Contact", ["k", "zcon", "ocon", "whf"]], ["Swing Decisions", ["bb", "zsw", "osw"]], ["Batted-Ball Distribution", [{ k: "mixiso", sub: ["gb", "fb", "pullfb", "pu"] }, { k: "mixbab", sub: ["gb", "ld", "pu"], flip: ["gb"] }, { k: "mixw", sub: ["gb", "ld", "fb", "pu", "pullfb"] }]]]];
   // a pitcher's two columns: what he owns before contact on the left, what comes of it on the right
   // Skills first (Sean, 4 Oct 2026: "make the first section called Skills and then add in gb% and popup% and mix woba"): the four rates the
   // Rating weighs plus Mix wOBA; Stuff is the one Pitching+ grade and its parts (Stuff+ no longer shown apart from it)
@@ -6717,12 +6717,39 @@
             s.tip = `${s.label}: ${s.value} · ${s.pct == null ? "n/a" : ordinal(s.pct) + " pctl"}${s.hib === false ? " (lower is better)" : " (higher is better)"}`; return s; }).filter(Boolean);
           return [r, ...subs];
         });
-        const groups = sections.map(([title, keys]) => ({ title, rows: rowsOf(keys) })).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return p.type === "H" && g.title === "Skills" ? impactOf(g) : g; }).filter((x) => x.rows.some((r) => !r.gap));
+        const groups = sections.map(([title, keys]) => (title === "xwOBA Splits" ? handGroup(p, title) : { title, rows: rowsOf(keys) })).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return p.type === "H" && g.title === "Skills" ? impactOf(g) : g; }).filter((x) => x.rows.some((r) => !r.gap));
         if (groups.length) sets.push(groups);
       }
       sets.forEach((gs, i) => cols.append(pctChart(gs, i, false)));   // no Poor / Average / Great row (Sean, 6 Oct 2026); Savant's charts again (Sean, 6 Oct 2026, from a screenshot: "go back to these percentile bars"); pctRows below is the plain-rows alternative
       return cols;
     }
+  }
+  /* his xwOBA against each side, with the PA behind it (Sean, 30 Dec 2026: "a splits section ... xwoba vs LHP and vs RHP, so it is easy to see if they are indeed a platoon"): the
+     Filters' own numbers for that split, ranked among the hitters against the same side. A whole current season reads hist/hand.js (tools/build_hand.cjs, made by handLive every
+     morning), so the page needn't fetch the 21 MB of day rows; a past season's file has its rows by side, and with a filter on the day rows are in already */
+  const HAND = "hist/hand.js", HSIDE = [["L", "vs LHP"], ["R", "vs RHP"]];
+  const handLive = (p) => { const o = {}; for (const [h] of HSIDE) withSplit(Object.assign({}, SPLIT, { hand: h }), () => { const pv = V(p), pa = Math.round((pv.ctx && pv.ctx.PA) ?? pv.pa ?? 0), v = pv.m && pv.m.xwd; if (!pa || v == null) return;
+    const s = rankIn("H", p); o[h] = [v, s && s.pct && s.pct.xwd != null ? s.pct.xwd : null, pa]; }); return o; };
+  function handOf(p) {   // {L, R}: [xwOBA, percentile, PA]; "wait" while its file is on the way; null where there's nothing to show
+    if (SPLIT.hand !== "all" || (DS.tracked != null && DS.tracked < 0.05) || (V(p).m || {}).xwd == null) return null;
+    if (DS.ready("H")) return handLive(p);
+    if (DS !== CUR || needsDays()) return null;
+    const F = window.DRAFT_HAND;
+    if (!F) { if (failed.has(HAND) || (window.DRAFT_BUILD && !window.DRAFT_BUILD[HAND])) return null; ensureScript(HAND, () => !!window.DRAFT_HAND); return "wait"; }
+    if (F.built !== DATA.meta.built) return null;
+    const r = F.p[p.id]; return r ? { L: r[XWN ? 2 : 0], R: r[XWN ? 3 : 1] } : null;
+  }
+  window.__handData = () => new Promise((res, rej) => {
+    ensureDays("H"); const t0 = Date.now(), was = XWN;
+    (function wait() { if (!daysReady("H")) return state.daysFailed || Date.now() - t0 > 240000 ? rej(new Error("the day rows didn't load")) : setTimeout(wait, 250);
+      try { const o = {}; for (const n of [false, true]) { XWN = n; for (const p of DATA.players) if (p.type === "H") { const h = handLive(p); (o[p.id] = o[p.id] || []).push(h.L || null, h.R || null); } }
+        for (const k in o) if (!o[k].some(Boolean)) delete o[k]; res({ built: DATA.meta.built, p: o }); } catch (e) { rej(e); } finally { XWN = was; } })();
+  });
+  function handGroup(p, title) {
+    const h = handOf(p); if (!h) return { title, rows: [] };
+    return { title, side: "PA", rows: HSIDE.map(([k, label]) => { const r = h === "wait" ? null : h[k], v = r ? r[0] : null;
+      return { m: { key: "xwd", label, hib: true, dec: 3, unit: "" }, v, k: "hand" + k, label, value: v == null ? "–" : fw(v), pct: r ? r[1] : null, side: r ? String(r[2]) : h === "wait" ? "" : "0", who: p.type + p.id, hib: true, gloss: "",
+               note: v == null ? "" : `${fw(v)} in ${r[2]} PA${r[1] == null ? "" : `, ${ordinal(r[1])} percentile among hitters ${label}`}`, tip: `xwOBA ${label}: ${v == null ? "–" : `${fw(v)} · ${r[2]} PA`}` }; }) };
   }
   // the five qualifiers most like him in style and in skill both (Sean, 1 Oct 2026: "similar players both stylistically and skill
   // wise"): two percentile distances, averaged — style is how he gets there (a hitter's batted-ball shape and approach, and his side
@@ -7007,7 +7034,7 @@
     const host = row.closest(".svchart"); if (!host) return;
     const old = host.querySelector(".statpop"), same = old && old.dataset.k === row.dataset.k; state.statPopKey = null; if (old) old.remove(); if (same) return;
     const d = el("div", "statpop"); d.dataset.k = state.statPopKey = row.dataset.k;   // open: a late file's redraw takes the note down and pctSvg puts it back (22 Dec 2026)
-    const top = el("div", "sphd"); top.append(el("b", null, r.label), el("span", null, `${fmt(r.v, r.m)}${r.pct != null ? " · " + ordinal(r.pct) + " percentile" : ""}`)); d.append(top);
+    const top = el("div", "sphd"); top.append(el("b", null, r.label), el("span", null, r.note != null ? r.note : `${fmt(r.v, r.m)}${r.pct != null ? " · " + ordinal(r.pct) + " percentile" : ""}`)); d.append(top);
     if (r.gloss) d.append(el("p", null, r.gloss));
     if (r.impTip) d.append(el("p", null, r.impTip + "."));
     const facts = [r.lg != null ? `League middle: ${r.lg}` : "", r.hib === false ? "Lower is better" : "",
@@ -7060,11 +7087,12 @@
     }
     const bar0 = bar;
     groups.forEach((g, gi) => {
-      const PW = 46, bar = g.imp ? r6 - PW - 10 - VW - 85 - IND : bar0, x = (p, w = bar) => 10 + (w - 10) * Math.max(0, Math.min(100, p)) / 100;   // Skills gives the pills' width up from its bars
+      const PW = 46, bar = g.imp || g.side ? r6 - PW - 10 - VW - 85 - IND : bar0, x = (p, w = bar) => 10 + (w - 10) * Math.max(0, Math.min(100, p)) / 100;   // Skills gives the pills' width up from its bars
       const first = gi === 0 && scale, G = mk("g", { class: "svgrp", transform: `translate(0,${y})` });
       G.append(mk("rect", { class: "svsecrule", x: 0, y: 34, width: r6, height: 2 }));
       G.append(mk("text", { class: "svsecname", x: 0, y: 28 }, g.title));
       if (g.imp) G.append(mk("text", { class: "svlbl svimph", x: r6 - 1, y: 24, "text-anchor": "end" }, "xwOBA impact"));
+      if (g.side) G.append(mk("text", { class: "svlbl", x: r6 - 1 - PW / 2, y: 24, "text-anchor": "middle" }, g.side));
       if (first) {                                               // POOR / AVERAGE / GREAT, each arrow over its tick
         const S = mk("g", { transform: `translate(${IND + 85},54)` });
         const tri = (cx) => `M${cx},2L${cx - 3},8L${cx + 3},8Z`;
@@ -7111,6 +7139,7 @@
           M.append(chev);
         }
         M.append(mk("text", { class: "svlbl svvl" + (r.sub ? " svsub" : ""), x: 85 + bar + VW, y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
+        if (r.side != null) M.append(mk("text", { class: "svlbl svvl", x: r6 - PW / 2 - 1 - IND, y: 10, "text-anchor": "middle" }, r.side));
         if (r.imp != null) {   // red helps and blue costs, on the percentiles' colors: 50 points either way is as deep as they go, and even a small gain is pink, a small cost pale blue
           const px = r6 - PW - 1 - IND;
           M.append(mk("rect", { class: "svimp", x: px, y: 0.5, width: PW, height: 19, rx: 9.5, fill: savantStyle(!Math.round(1000 * r.imp) ? 50 : 50 + Math.sign(r.imp) * (20 + 30 * Math.min(1, Math.abs(r.imp) / 0.05))).bg, filter: `url(#${pillSh()})` }),
