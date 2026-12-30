@@ -1009,7 +1009,7 @@ and Phillips low) come most of the way in. Pitches without a tracked swing, and 
 
 ### xwOBA carries his parks (18 Oct 2026)
 
-The site's xwOBA puts his parks back on every piece of the build: K%, BB%, xHR/FB, xBABIP and bases per hit each move by what the parks he
+The site's xwOBA puts his parks back on every piece of the build: K%, BB%, xISO and xBABIP each move by what the parks he
 hit in did to them. The skills underneath are still measured at a neutral park. On the xwOBA tab the build-up ends with a **Park factor** row:
 the step before it is his park-neutral xwOBA (light blue), and the park row lands on his xwOBA (gold). Hunter Goodman 2026 reads .335 at a
 neutral park and .354 with Coors.
