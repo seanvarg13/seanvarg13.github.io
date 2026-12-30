@@ -1380,6 +1380,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Scores** (park-neutral, 2015-26, half expected → raw): next season's wOBA r .528 → .518 (95% range −.017 to −.004), 100+ PA .472 → .460, first half → second half .439 → .430, all proven losses, told to him; same season .812 → .815. xISO .659 → .658 next season.
   - **Paredes** 2022-26: .344 / .368 / .336 / .353 / .352 → .340 / .363 / .336 / .348 / .352. Next-season lean: soft pull hitters .3 → .8 points under, hard pull 6.5 → 6.4 over. No critics were run: it was his call on a known trade.
 
+* **The hitters' "Expected Stats" bars are "Skills": xISO, xBABIP, K%, BB% (Sean, 30 Dec 2026)**: K% and BB% moved there from Contact and Swing Decisions (each bar once), and Contact tops a computer's right column. The Similar tab's column group is Skills too.
+  - **Tested the same day and left alone at his word** (Nick Kurtz, 2025 wOBA .421 against xwOBA .375): K% in xBABIP (next season's xwOBA r .518 → .522, Paredes −2 to −4 points) and past seasons' BABIP gaps (.523, Paredes 0 to −6). Don't re-offer.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
