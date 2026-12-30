@@ -54,7 +54,7 @@ def expected(ds):
         mx = i["mx"]
         tot = sum(x or 0 for x in mx) if mx else 0
         out[p["id"]] = {**{k: m.get(k) for t in TIERS[1:] for k in t[2]}, "pullfb": 100 * (mx[5] or 0) / tot if tot else None,
-                        "xiso": xiso, "xbabip": bc.xbab_drivers(i, L), "k": m.get("k"), "bb": m.get("bb")}
+                        "xiso": xiso, "xbabip": bc.xbab_drivers(i, L), "k": m.get("k"), "bb": m.get("bb"), "xw": [None if x is None else int(1000 * x + 0.5) / 1000 for x in (bc.talent_of(i, L, park=True), bc.talent_of(i, L))]}
     return out
 
 
@@ -112,6 +112,8 @@ def main():
                     tot = sum(r[1] or 0 for r in ars)
                     row.append({r[0]: round(100 * (r[1] or 0) / tot) for r in ars if tot and 100 * (r[1] or 0) / tot >= 3})
                 row.append([-1 if c[i] is None else c[i] for c in cols])
+                if t == "H":                                   # his xwOBA that season, with his parks and park-neutral: the Type tab prints it (30 Dec 2026)
+                    row.append((exp.get(p["id"]) or {}).get("xw"))
                 out[t].append(row)
     OUT.write_text("window.DRAFT_SIMILAR = " + json.dumps(out, separators=(",", ":"), ensure_ascii=False) + ";\n")
     print(f"hist/similar.js: {len(out['H'])} hitter-seasons, {len(out['P'])} pitcher-seasons, {OUT.stat().st_size / 1e3:.0f} KB")

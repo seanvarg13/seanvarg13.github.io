@@ -6694,13 +6694,11 @@
     }
     {
       const cols = el("div", "pctcols"), sets = [];
-      // a hitter's Skills: what each is worth in his xwOBA, in a pill like the header's, the biggest first (Sean, 30 Dec 2026: "do D but make the impact be like this instead of the box")
+      // a hitter's Skills: what each is worth in his xwOBA, in a pill like the header's (Sean, 30 Dec 2026: "do D but make the impact be like this instead of the box"). In PCT_COLS_H's order on every card (the same day: "make sure theyre always the same order"; biggest first for a few hours)
       const impactOf = (g) => {
         const I = skillPts(p); if (!I) return g;
-        const sets = []; for (const r of g.rows) if (r.sub) sets[sets.length - 1].push(r); else sets.push([r]);   // a skill's open components travel with it
-        for (const [r] of sets) if (I.pts[r.k] != null) { r.imp = I.pts[r.k]; const n = I.parts[r.k];
+        for (const r of g.rows) if (!r.sub && I.pts[r.k] != null) { r.imp = I.pts[r.k]; const n = I.parts[r.k];
           r.impTip = `Impact: ${wsD(r.imp)} points of xwOBA against an average hitter${n.length > 1 ? ` (${n.join(", ")})` : ""}`; r.tip += ` · ${r.impTip}`; }
-        g.rows = sets.sort((a, b) => Math.abs(b[0].imp || 0) - Math.abs(a[0].imp || 0)).flat();
         g.imp = true; g.foot = [`Average ${fw(I.from)}, skills, ${I.rest.map(([n, d]) => `${n} ${wsD(d)}`).join(", ")} = ${fw(I.to)} xwOBA`]; return g;
       };
       for (const sections of spec) {
@@ -6872,22 +6870,32 @@
     const set = el("div", "tbset"), box = el("div", "rollbox brbox typetab tbx"), hd = el("div", "rollhd"), me = st && !DS.multi ? hitterType(st.pct) : null; set.append(box);
     if (!me) { hd.append(el("span", "rollname", "Hitter type")); box.append(hd, el("p", "note", DS.multi ? "A hitter's type is read one season at a time. Pick a season to see it." : "A hitter's type needs xISO and xBABIP, which this season or level doesn't have.")); return set; }
     const T = HTYPES[me.i], pl = pool(ref), by = new Map(pl.ref.map((q) => [q.type + q.id, q])), all = [], dk = DS.key, xw = (q) => V(q).m.txw;
+    const mlb = DS.level === "MLB", acr = !DS.kind, Sm = window.DRAFT_SIMILAR;
     for (const [k, s] of pl.stats) { const q = by.get(k), t = q && hitterType(s.pct); if (t) all.push({ q, t, gap: t.v.reduce((a, x, j) => a + Math.abs(x - me.v[j]), 0) / 4 }); }
     const mine = p.type + p.id, inT = (i) => all.filter((x) => x.t.i === i), grp = inT(me.i), here = grp.some((x) => x.q.type + x.q.id === mine), x0 = xw(p), rank = 1 + grp.filter((x) => xw(x.q) > x0).length;
     hd.append(el("span", "rollname", T.n)); box.append(hd);
-    box.append(el("p", "note typed", `${T.d}${me.also != null ? ` On the border with ${HTYPES[me.also].n}.` : ""}${here ? ` ${ordinal(rank)} of ${grp.length} in xwOBA.` : ""}`));
+    box.append(el("p", "note typed", `${T.d}${me.also != null ? ` On the border with ${HTYPES[me.also].n}.` : ""}${here ? ` ${ordinal(rank)} of ${grp.length} in xwOBA${acr ? ` in ${DS.season}${mlb ? "" : ` (${DS.level})`}` : ""}.` : ""}`));
+    /* other years too (Sean, the same day: "make it so it can match players from different years too"): every full MLB season since 2015 out of the Similar tab's file, each on its own
+       season's percentiles, so a type is read the same way in any year. The page's own season keeps the page's dates and split. A man as often as he matches, never himself.
+       A minor leaguer is matched with big leaguers alone, this season's too, his percentiles being among his own level's hitters (Sean, the same day) */
+    const wait = acr && !simReady() && !failed.has("hist/similar.js"), cand = acr && !mlb ? [] : all.map((x) => ({ ...x, yr: DS.season }));
+    if (wait) ensureScript("hist/similar.js", () => { if (simReady()) drawSoon(); });
+    if (acr && simReady()) { const ix = HT_KEYS.map((k) => Sm.keys.H.indexOf(k)); for (const r of Sm.H) { if ((mlb && r[1] === DS.season) || r[0] === p.id || !r[5]) continue; const pc = {}; HT_KEYS.forEach((k, j) => { const x = r[6][ix[j]]; pc[k] = x < 0 ? null : x; });
+      const t = hitterType(pc); if (t) cand.push({ r, t, yr: r[1], gap: t.v.reduce((a, x, j) => a + Math.abs(x - me.v[j]), 0) / 4 }); } }
     const table = (i, n, own) => {
       const ph = mobileView(), B = brTable([["", ph ? 2 : 3], ["Percentile", 4], ["", 1]], [["Player", "l"], ...(ph ? [] : [["Tm", ""]]), ["Match", "", "100 less the average gap between their percentiles and his on the four"], ["xISO", ""], ["K%", ""], ["xBABIP", ""], ["BB%", ""], ["xwOBA", ""]], "typet");
-      const row = (q, v, gap) => { const tr = el("tr", gap == null ? "typeme" : null), nm = el("td", "l");
-        if (gap == null) nm.append(el("b", null, q.name)); else { const b = el("button", "linkbtn", q.name); b.type = "button"; nm.append(b);
-          b.addEventListener("click", (e) => { e.stopPropagation(); if (xPop) { simPop(q.id, "H", dk); return; } state.pbtab = "none"; state.x = { id: q.id, type: "H", ds: dk }; savePrefs(); location.hash = "#player/" + q.id; if (state.mode === "player") render(); }); }
-        tr.append(nm, ...(ph ? [] : [el("td", null, q.team || "")]), gap == null ? el("td", null, "–") : heatTd(el("td", null, String(Math.round(100 - gap))), Math.round(100 - gap)));
+      const row = (q, v, gap, yr, r) => { const key = r ? (yr === DATA.meta.season ? CUR.key : `mlb-${yr}`) : dk, id = r ? r[0] : q.id, nm0 = r ? r[2] : q.name, lab = (ph && acr && nm0.length > 14 ? nm0.replace(/^(\S)\S+ /, "$1. ") : nm0) + (acr ? ` '${String(yr).slice(2)}` : ""), team = r ? r[3] : q.team, tr = el("tr", gap == null ? "typeme" : null), nm = el("td", "l");
+        if (gap == null) nm.append(el("b", null, lab)); else { const b = el("button", "linkbtn", lab); b.type = "button"; nm.append(b);
+          b.addEventListener("click", (e) => { e.stopPropagation(); if (r) { state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" }; } if (xPop) { simPop(id, "H", key); return; } state.pbtab = "none"; state.x = { id, type: "H", ds: key }; savePrefs(); location.hash = "#player/" + id; if (state.mode === "player") render(); }); }
+        tr.append(nm, ...(ph ? [] : [el("td", null, team || "")]), gap == null ? el("td", null, "–") : heatTd(el("td", null, String(Math.round(100 - gap))), Math.round(100 - gap)));
         for (const j of [0, 2, 1, 3]) { const x = Math.round(v[j]); tr.append(heatTd(el("td", null, String(x)), x)); }
-        const x = xw(q); tr.append(el("td", null, x == null ? "–" : fw(x))); B.tb.append(B.fin(tr)); };
-      if (own) row(p, me.v, null);
-      for (const x of inT(i).filter((x) => x.q.type + x.q.id !== mine).sort((a, b) => a.gap - b.gap).slice(0, n)) row(x.q, x.t.v, x.gap);
+        const x = r ? (r[7] || [])[XWN ? 1 : 0] : xw(q); tr.append(el("td", null, x == null ? "–" : r ? fw(Math.round(1000 * x) / 1000, key) : fw(x))); B.tb.append(B.fin(tr)); };
+      if (own) row(p, me.v, null, DS.season);
+      for (const x of cand.filter((x) => x.t.i === i && (x.r || x.q.type + x.q.id !== mine)).sort((a, b) => a.gap - b.gap).slice(0, n)) row(x.q, x.t.v, x.gap, x.yr, x.r);
       return B.wrap; };
-    box.append(table(me.i, 10, true));
+    if (wait) { box.append(el("p", "note", "Loading every season 2015-now…")); return set; }
+    box.append(table(me.i, 15, true));
+    if (acr && simReady()) box.append(el("p", "note", `Every MLB hitter season since 2015, ranked within its own year.${!mlb ? ` His percentiles are among ${DS.level} hitters, so a match stood out in the majors the way he does there. It doesn't say he would hit like that in the majors.` : winRequested() || splitActive() ? ` ${DS.season} hitters are on your filters, other years are full seasons.` : ""}`));
     if (me.also != null) { const b2 = el("div", "rollbox brbox typetab tbx"), h2 = el("div", "rollhd"); h2.append(el("span", "rollname", `Closest ${HTYPES[me.also].n}`)); b2.append(h2, el("p", "note typed", HTYPES[me.also].d), table(me.also, 5)); set.append(b2); }
     if (DS.level === "MLB" && !DS.kind && here && !winRequested() && !splitActive()) {   /* the seasons counted are whole MLB ones */
       const b3 = el("div", "rollbox typetab typenx tbx"), h3 = el("div", "rollhd"); h3.append(el("span", "rollname", "The next season")); const bar = el("div", "typebar");

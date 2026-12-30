@@ -5093,6 +5093,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root .typetab p.note.typed:not(#x):not(#y):not(#z) { margin: 0 0 10px !important; padding: 0 !important; }
   :root .typet tr.typeme b:not(#x) { font-weight: 700 !important; }
   :root[data-view="mobile"] .btabbody table.typet:not(#x):not(#y):not(#z) :is(th, td):not(.gapc) { padding-left: 4px !important; padding-right: 4px !important; }
+  :root[data-view="mobile"] .btabbody table.typet:not(#x):not(#y):not(#z) td.l { max-width: 136px !important; white-space: normal !important; }
   .typebar { display: flex !important; width: 100% !important; border: 1px solid var(--xl, var(--line)) !important; margin: 6px 0 4px !important; }
   .typebar > div { display: flex !important; flex-direction: column !important; align-items: center !important; justify-content: center !important; min-width: 0 !important; height: 44px !important; color: #13294b !important; line-height: 1.15 !important; }
   .typebar > div + div { border-left: 1px solid var(--xl, var(--line)) !important; }

@@ -348,18 +348,19 @@ function minorsId() {
       await step("settings", async () => { for (const t of ["glossary", "appearance", "key", "how"]) { await hash("#settings/" + t); await count(".stabs .btab", 3); await foot(t); } });
     }
     await step("hitter page", async () => { await hash("#player/592450"); await count("table.sbt tbody tr", 5, 60000);
-      // the Skills pills (30 Dec 2026): four of them, the biggest first, and with the line under them they make the xwOBA bar's number
-      { await count("#xboard .svimpt", 4, 60000); const [P, foot, xw] = await pg.evaluate(() => { const T = (q) => [...document.querySelectorAll("#xboard .pctcols " + q)].map((x) => x.textContent), r = [...document.querySelectorAll("#xboard .svrow")].find((g) => g.querySelector(".svlbl").textContent === "xwOBA"); return [T(".svimpt"), T(".svfoot").join(" "), r && r.querySelector(".svvl").textContent]; });
+      // the Skills pills (30 Dec 2026): four of them, always in the same order, and with the line under them they make the xwOBA bar's number
+      { await count("#xboard .svimpt", 4, 60000); const order = await pg.evaluate(() => { const L = [...document.querySelectorAll("#xboard .pctcols .svrow")].map((g) => (g.querySelector(".svlbl") || {}).textContent || ""), n = (t) => t.replace(/^[^A-Za-z]+/, ""); return L.map(n).filter((t) => ["xISO", "xBABIP", "K%", "BB%"].includes(t)).join(" "); });
+        const [P, foot, xw] = await pg.evaluate(() => { const T = (q) => [...document.querySelectorAll("#xboard .pctcols " + q)].map((x) => x.textContent), r = [...document.querySelectorAll("#xboard .svrow")].find((g) => g.querySelector(".svlbl").textContent === "xwOBA"); return [T(".svimpt"), T(".svfoot").join(" "), r && r.querySelector(".svvl").textContent]; });
         const N = (t) => Number(t.replace("−", "-")), pts = P.map(N), rest = (foot.match(/[+−]\d+/g) || []).map(N), from = 1000 * Number((foot.match(/Average (\.\d+)/) || [])[1]);
-        if (pts.length !== 4 || pts.some((v, i) => i && Math.abs(v) > Math.abs(pts[i - 1])) || Math.abs(from + [...pts, ...rest].reduce((a, v) => a + v, 0) - 1000 * Number(xw)) > 0.5) throw new Error(`the Skills pills (${P.join(" ")}, "${foot}") don't make his xwOBA, ${xw}`); }
+        if (pts.length !== 4 || order !== "xISO xBABIP K% BB%" || Math.abs(from + [...pts, ...rest].reduce((a, v) => a + v, 0) - 1000 * Number(xw)) > 0.5) throw new Error(`the Skills pills (${P.join(" ")}, "${foot}") don't make his xwOBA, ${xw}`); }
      
       // the year list opened while his files are still landing stays open (22 Dec 2026: every late file's redraw took it down)
       await pg.evaluate(() => [...document.querySelectorAll("#xboard .pgctl *")].filter((x) => /^20\d\d/.test(x.textContent.trim())).pop().click()); await count(".ddmenu", 1); await pg.waitForTimeout(1500);
       if (!(await pg.evaluate(() => !!document.querySelector(".ddmenu")))) throw new Error("a redraw closed the year list"); await pg.keyboard.press("Escape"); await until(() => !document.querySelector(".ddmenu"));
       // the Type tab (30 Dec 2026): his own row, then his type's hitters, the closest first; on a phone the whole table fits
-      await tabTo("Type"); await count("#xboard .typet tbody tr", 11, 60000);
+      await tabTo("Type"); await count("#xboard .typet tbody tr", 16, 60000);
       { const [M, wide] = await pg.evaluate(() => { const t = document.querySelector("#xboard .typet"), w = t.closest(".sbscroll"), c = [...t.querySelectorAll("thead tr:last-child th")].filter((x) => !x.classList.contains("gapc")).findIndex((x) => x.textContent === "Match"); return [[...t.querySelectorAll("tbody tr")].slice(1).map((r) => Number([...r.cells].filter((x) => !x.classList.contains("gapc"))[c].textContent)), w.scrollWidth - w.clientWidth]; });
-        if (M.some((v, i) => !(v > 0 && v <= 100) || (i && v > M[i - 1]))) throw new Error("the Type tab's matches read " + M.join(", ")); if (wide > 1) throw new Error(`the Type tab's table is ${wide} px too wide`); }
+        if (M.some((v, i) => !(v > 0 && v <= 100) || (i && v > M[i - 1]))) throw new Error("the Type tab's matches read " + M.join(", ")); if (wide > 1) throw new Error(`the Type tab's table is ${wide} px too wide`); const yrs = await pg.evaluate(() => new Set([...document.querySelectorAll("#xboard .typet")][0].textContent.match(/'\d\d/g)).size); if (yrs < 3) throw new Error("the Type tab lists " + yrs + " seasons"); }
       await clickAll("#xboard .btabs .btab", "tab"); await tabTo("Splits"); await count("#xboard .splitsbox table tbody tr", 3);
       // what a split shows is one bar, By pitch the last of its choices (24 Dec 2026), and the bar stays put from one to the next
       const kinds = "#xboard .splitsbox > .sbviews:not(.spby) .sbview", sp = await pg.$$eval(kinds, (a) => a.map((x) => x.textContent.trim()).join(" · ")); if (sp !== "Standard · Fantasy · Raw · By pitch") throw new Error("the Splits bar reads " + sp);
