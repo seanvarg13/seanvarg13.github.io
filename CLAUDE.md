@@ -1351,6 +1351,8 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **FIP is gone everywhere (Sean, 31 Dec 2026: "Let's get rid of every instance of FIP")**: its bar (Run Prevention is SIERA and K-BB%), the comparison list, the glossary, the build (`m.fip`, `consts.fipC`) and the checks. The career lines keep a blank where it
   was, since they're read by position. The stored season files still carry it and nothing reads it. This ends the FIP parts of section 4 and of earlier entries; his October copy at `/xyz/` shows a dash there.
 
+* **Short names in the pitcher's season table (Sean, 31 Dec 2026: "just so that the columns aren't extra wide")**: Stuff xK% heads its column as **Stuff** and Whiffs & Strikes as **W-O**, there only; the full names are in the headers' tips and everywhere else.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
