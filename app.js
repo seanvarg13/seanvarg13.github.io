@@ -641,6 +641,7 @@
     lbDs: prefs.lbDs || null,                      // Leaderboard: the season / level shown (null = the current season)
     lbTo: prefs.lbTo || null,                      // Leaderboard: the last year of a span (null = one season)
     lbEach: !!prefs.lbEach,
+    htOne: !!prefs.htOne,                         // the Type tab: his own season's hitters only
     no2020: prefs.no2020 !== false,                // leave the 60-game 2020 out of a span of seasons (Sean, 28 Dec 2026)                        // span: every player-season on its own line (else one combined line per player)
     pre: Object.assign({ year: true, age: false }, prefs.pre || {}),
     teamF: prefs.teamF || null,                    // {kind: "lg" | "div" | "team", v} — only that league, division or team                        // filters tucked away behind a slim bar (it stays pinned, so they can come back from anywhere)   // Year / Age columns right after the name ("auto": Year when the list spans seasons)
@@ -703,7 +704,7 @@
     if (oldRoles) { for (const [id, r] of Object.entries(oldRoles)) { const l = state.extraPos[id] || (state.extraPos[id] = []); if (!l.includes(r)) l.push(r); } changed = true; }
     if (changed) { save(LS.extraPos, state.extraPos); try { localStorage.removeItem(LS.extra); localStorage.removeItem(LS.roles); } catch {} }
   })();
-  function savePrefs() { save(LS.prefs, { v: 2, pos: state.pos, posAlso: state.posAlso, sort: state.sort, dir: state.dir, min: state.min, x: state.x, open: state.open, panelTab: state.panelTab, lb: state.lb, lbDs: state.lbDs, lbTo: state.lbTo, lbEach: state.lbEach, no2020: state.no2020, pre: state.pre, teamF: state.teamF, pbtab: state.pbtab, pageSize: state.pageSize, cols: state.cols, cardTools: state.cardTools, tbl: state.tbl}); }
+  function savePrefs() { save(LS.prefs, { v: 2, pos: state.pos, posAlso: state.posAlso, sort: state.sort, dir: state.dir, min: state.min, x: state.x, open: state.open, panelTab: state.panelTab, lb: state.lb, lbDs: state.lbDs, lbTo: state.lbTo, lbEach: state.lbEach, no2020: state.no2020, htOne: state.htOne, pre: state.pre, teamF: state.teamF, pbtab: state.pbtab, pageSize: state.pageSize, cols: state.cols, cardTools: state.cardTools, tbl: state.tbl}); }
   // Expected stats are one model, the directional one: xwOBA over exit velocity, launch angle, spray and pull angle and
   // the batter's sprint speed, summed from the same day-by-day rows so it follows any window or split, and xBA / xSLG
   // from the same recipe (a season not yet rescored for those two shows Statcast's until it is). Statcast's own xwOBA
@@ -6901,12 +6902,15 @@
     for (const [k, s] of pl.stats) { const q = by.get(k), t = q && hitterType(s.pct); if (t) all.push({ q, t, gap: t.v.reduce((a, x, j) => a + Math.abs(x - me.v[j]), 0) / 4 }); }
     const mine = p.type + p.id, here = all.some((x) => x.q.type + x.q.id === mine);
     hd.append(el("span", "rollname", "Similar hitters")); box.append(hd);
+    /* all time or his season alone (Sean, 30 Dec 2026: "a filter to that page to be either just that season or all time") */
+    const one = acr && state.htOne;
+    if (acr) box.append(viewBar([["all", "All time"], ["one", String(DS.season)]], one ? "one" : "all", (k) => { state.htOne = k === "one"; savePrefs(); render(); }));
     /* other years too (Sean, the same day: "make it so it can match players from different years too"): every full MLB season since 2015 out of the Similar tab's file, each on its own
        season's percentiles, so a type is read the same way in any year. The page's own season keeps the page's dates and split. A man as often as he matches, never himself.
        A minor leaguer is matched with big leaguers alone, this season's too, his percentiles being among his own level's hitters (Sean, the same day) */
-    const wait = acr && !simReady() && !failed.has("hist/similar.js"), cand = acr && !mlb ? [] : all.map((x) => ({ ...x, yr: DS.season }));
+    const wait = acr && !(one && mlb) && !simReady() && !failed.has("hist/similar.js"), cand = acr && !mlb ? [] : all.map((x) => ({ ...x, yr: DS.season }));
     if (wait) ensureScript("hist/similar.js", () => { if (simReady()) drawSoon(); });
-    if (acr && simReady()) { const ix = HT_KEYS.map((k) => Sm.keys.H.indexOf(k)); for (const r of Sm.H) { if ((mlb && r[1] === DS.season) || r[0] === p.id || !r[5]) continue; const pc = {}; HT_KEYS.forEach((k, j) => { const x = r[6][ix[j]]; pc[k] = x < 0 ? null : x; });
+    if (acr && !(one && mlb) && simReady()) { const ix = HT_KEYS.map((k) => Sm.keys.H.indexOf(k)); for (const r of Sm.H) { if ((one && r[1] !== DS.season) || (mlb && r[1] === DS.season) || r[0] === p.id || !r[5]) continue; const pc = {}; HT_KEYS.forEach((k, j) => { const x = r[6][ix[j]]; pc[k] = x < 0 ? null : x; });
       const t = hitterType(pc); if (t) cand.push({ r, t, yr: r[1], gap: t.v.reduce((a, x, j) => a + Math.abs(x - me.v[j]), 0) / 4 }); } }
     const table = (n) => {
       const ph = mobileView(), B = brTable([["", ph ? 2 : 3], ["Percentile", 4], ["", 1]], [["Player", "l"], ...(ph ? [] : [["Tm", ""]]), ["Match", "", "100 less the average gap between their percentiles and his on the four"], ["xISO", ""], ["K%", ""], ["xBABIP", ""], ["BB%", ""], ["xwOBA", ""]], "typet");
