@@ -5642,6 +5642,28 @@
     for (const k in arr) arr[k].sort((a, b) => a - b);
     const res = { lg, arr }; HFV.set(key, res); return res;
   }
+  // the build-up's pieces, his and the league's, and each one's share of the gap between them (shapley): the xwOBA tab's table and the Skills pills both read this
+  function xwPieces(t) {
+    const L = t.L, lg = twLeague(L), ib = t.ibb != null && L.ibbr != null; if (!ib) lg.ibb = null;
+    const his = { xk: t.xk, xbb: t.xbb, ibb: ib ? t.ibb : null, hbp: t.hbp, fbs: t.fbs, xhf: t.xhf, tph: t.tph, xbab: t.xbab, gba: 0 };
+    const keys = ["xk", "xbb", ...(ib ? ["ibb"] : []), "hbp", "fbs", "xhf", "tph", "xbab"];
+    return { lg, his, keys, S: shapley(keys, lg, his, (c) => twVal(c, L)) };
+  }
+  // what each of the four skills is worth in his xwOBA against the league's hitters (Sean, 30 Dec 2026: "which of these skills accounts for the majority of their xwoba"): the xwOBA
+  // tab's own rows, rounded as it rounds them, added up by skill, so the four and the rest (HBP, his parks) make his xwOBA. Null where there's no build-up (below Triple-A, seasons added up)
+  function skillPts(p) {
+    const v = V(p), t = v.tal, m = v.m; if (!t || !t.L) return null;
+    const { keys, S } = xwPieces(t), R3 = (x) => Math.round(x * 1000) / 1000, d = {}; let run = S.__from, prev = R3(run); const from = prev;
+    const step = (k, to) => { const c = R3(to); d[k] = c - prev; prev = c; };
+    for (const k of keys) { run += S[k]; step(k, run); }
+    if (t.gba) { run += t.gba; step("gba", run); }
+    if (t.wd != null) { run = t.txwN; step("wd", run); }
+    if (m.xwpk != null && t.pk && !XWN) step("park", m.xwpk);
+    const part = (...ks) => ks.filter((k) => d[k] != null).reduce((a, k) => a + d[k], 0);
+    const G = { xiso: [["fly balls", "fbs"], ["xHR/FB", "xhf"], ["extra power", "tph"]], xbabip: [["hits on balls in play", "xbab"], ["ground balls", "gba"]], k: [["strikeouts", "xk"]], bb: [["walks", "xbb"], ["intentional walks", "ibb"]] };
+    const pts = {}, parts = {}; for (const k in G) { pts[k] = part(...G[k].map((g) => g[1])); parts[k] = G[k].filter((g) => d[g[1]] != null).map(([n, g]) => `${n} ${wsD(d[g])}`); }
+    return { pts, parts, from, to: prev, rest: [["hit by pitch", d.hbp], ["sample size", d.wd], ["parks", d.park]].filter((x) => x[1] != null) };
+  }
   // Talent tab (Sean, 11 Oct 2026: "add it to the leaderboard and add a build tab for it"): talent xwOBA built up from the league's, one piece at
   // a time — each step swaps a league piece for his expected one and shows what it moves (in wOBA points), landing on his talent xwOBA, then the
   // next-season projection; under it, each piece beside what actually happened, which is the luck and noise the number leaves out
@@ -5649,15 +5671,13 @@
   // (marked) → In his parks, on the view's V(p).tal; null without a talent build
   function xwBuildUp(p, v, title) {
     const t = v.tal, m = v.m; if (!t) return null;
-    const L = t.L, val = (c) => twVal(c, L);
+    const L = t.L;
     const f3 = (x) => fmtX(x), pct1 = (x) => x.toFixed(1) + "%", pts = (x) => (x > 0 ? "+" : x < 0 ? "−" : "") + Math.round(Math.abs(x) * 1000), sg1 = (z) => (z > 0 ? "+" : z < 0 ? "−" : "") + Math.abs(z).toFixed(1);
     // one baseline and order-free shares (the review's item 4, 12 Nov 2026): the League row is the league's own pieces (twLeague — the wOBA
     // build-up below opens on the same row), and each piece's ± is its Shapley value: the change it makes averaged over every order of swapping
     // the pieces in, so no piece gets more or less for where it sits in the table. A piece the view doesn't carry (the IBB rate on a level
     // without it) stays the league's on both sides
-    const lg = twLeague(L), ib = t.ibb != null && L.ibbr != null; if (!ib) lg.ibb = null;
-    const his = { xk: t.xk, xbb: t.xbb, ibb: ib ? t.ibb : null, hbp: t.hbp, fbs: t.fbs, xhf: t.xhf, tph: t.tph, xbab: t.xbab, gba: 0 };
-    const keys = ["xk", "xbb", ...(ib ? ["ibb"] : []), "hbp", "fbs", "xhf", "tph", "xbab"], S = shapley(keys, lg, his, val);
+    const { lg, his, keys, S } = xwPieces(t);
     const vl = viewLabel("H");
     const fwv = (x) => fw(x), ptsW = (x) => wsD(x);   /* the running column and the ± on this year's scale */
     const b = buildUp(title || `xwOBA build-up · ${DS.season}${DS.level && DS.level !== "MLB" ? " " + (DS.levelName || DS.level) : ""}`, `${vl && vl !== "full season" ? vl + " · " : ""}${v.pa} PA · ± in wOBA points, against 300+ PA hitters`, "wOBA", fwv, ptsW, 0.020);
@@ -6672,6 +6692,15 @@
     }
     {
       const cols = el("div", "pctcols"), sets = [];
+      // a hitter's Skills: what each is worth in his xwOBA, in a pill like the header's, the biggest first (Sean, 30 Dec 2026: "do D but make the impact be like this instead of the box")
+      const impactOf = (g) => {
+        const I = skillPts(p); if (!I) return g;
+        const sets = []; for (const r of g.rows) if (r.sub) sets[sets.length - 1].push(r); else sets.push([r]);   // a skill's open components travel with it
+        for (const [r] of sets) if (I.pts[r.k] != null) { r.imp = I.pts[r.k]; const n = I.parts[r.k];
+          r.impTip = `Impact: ${wsD(r.imp)} points of xwOBA against an average hitter${n.length > 1 ? ` (${n.join(", ")})` : ""}`; r.tip += ` · ${r.impTip}`; }
+        g.rows = sets.sort((a, b) => Math.abs(b[0].imp || 0) - Math.abs(a[0].imp || 0)).flat();
+        g.imp = true; g.foot = [`Average ${fw(I.from)}, skills, ${I.rest.map(([n, d]) => `${n} ${wsD(d)}`).join(", ")} = ${fw(I.to)} xwOBA`]; return g;
+      };
       for (const sections of spec) {
         const LAB = p.type === "P" ? OUTCOME_LABEL_P : OUTCOME_LABEL;
         // a fold-out under a bar (Sean, 5 Oct 2026: "below Whiff rate have a drop down with ... 2 strike whiff rate, foul%, and called strike
@@ -6688,7 +6717,7 @@
             s.tip = `${s.label}: ${s.value} · ${s.pct == null ? "n/a" : ordinal(s.pct) + " pctl"}${s.hib === false ? " (lower is better)" : " (higher is better)"}`; return s; }).filter(Boolean);
           return [r, ...subs];
         });
-        const groups = sections.map(([title, keys]) => ({ title, rows: rowsOf(keys) })).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return g; }).filter((x) => x.rows.some((r) => !r.gap));
+        const groups = sections.map(([title, keys]) => ({ title, rows: rowsOf(keys) })).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return p.type === "H" && g.title === "Skills" ? impactOf(g) : g; }).filter((x) => x.rows.some((r) => !r.gap));
         if (groups.length) sets.push(groups);
       }
       sets.forEach((gs, i) => cols.append(pctChart(gs, i, false)));   // no Poor / Average / Great row (Sean, 6 Oct 2026); Savant's charts again (Sean, 6 Oct 2026, from a screenshot: "go back to these percentile bars"); pctRows below is the plain-rows alternative
@@ -6926,6 +6955,7 @@
     const d = el("div", "statpop"); d.dataset.k = state.statPopKey = row.dataset.k;   // open: a late file's redraw takes the note down and pctSvg puts it back (22 Dec 2026)
     const top = el("div", "sphd"); top.append(el("b", null, r.label), el("span", null, `${fmt(r.v, r.m)}${r.pct != null ? " · " + ordinal(r.pct) + " percentile" : ""}`)); d.append(top);
     if (r.gloss) d.append(el("p", null, r.gloss));
+    if (r.impTip) d.append(el("p", null, r.impTip + "."));
     const facts = [r.lg != null ? `League middle: ${r.lg}` : "", r.hib === false ? "Lower is better" : "",
                    r.prev ? `${r.prevYear}: ${r.prev.value}${r.prev.pct != null ? " (" + ordinal(r.prev.pct) + ")" : ""}` : ""].filter(Boolean);
     // last season's file (~6 MB gzipped) used to load with every full-season card for this one line; now it loads on the first tap
@@ -6964,6 +6994,8 @@
     // title's size and −12 sliced the tops off "Results" / "Contact" (Sean, 1 Oct 2026)
     const top = !(smp && smp.length) ? -2 : 10;
     const root = mk("g", { transform: `translate(20,${top})` });
+    let shId = null; const pillSh = () => { if (!shId) { shId = "svsh" + (++svShadows); const f = mk("filter", { id: shId, x: "-15%", y: "-20%", width: "130%", height: "170%" });
+      f.append(mk("feDropShadow", { dx: 0, dy: 1.5, stdDeviation: 1.5, "flood-color": "#13294b", "flood-opacity": 0.3 })); root.append(f); } return shId; };   // the pills' soft shadow, one filter a chart
     let y = 0;
     if (smp && smp.length) {                                     // the playing time behind every bar below, labelled as such
       const t = mk("text", { class: "svsample", x: 0, y: 14 });
@@ -6972,10 +7004,13 @@
       root.append(t);
       y = 24;
     }
+    const bar0 = bar;
     groups.forEach((g, gi) => {
+      const PW = 46, bar = g.imp ? r6 - PW - 10 - VW - 85 - IND : bar0, x = (p, w = bar) => 10 + (w - 10) * Math.max(0, Math.min(100, p)) / 100;   // Skills gives the pills' width up from its bars
       const first = gi === 0 && scale, G = mk("g", { class: "svgrp", transform: `translate(0,${y})` });
       G.append(mk("rect", { class: "svsecrule", x: 0, y: 34, width: r6, height: 2 }));
       G.append(mk("text", { class: "svsecname", x: 0, y: 28 }, g.title));
+      if (g.imp) G.append(mk("text", { class: "svlbl svimph", x: r6 - 1, y: 24, "text-anchor": "end" }, "xwOBA impact"));
       if (first) {                                               // POOR / AVERAGE / GREAT, each arrow over its tick
         const S = mk("g", { transform: `translate(${IND + 85},54)` });
         const tri = (cx) => `M${cx},2L${cx - 3},8L${cx + 3},8Z`;
@@ -7022,6 +7057,11 @@
           M.append(chev);
         }
         M.append(mk("text", { class: "svlbl svvl" + (r.sub ? " svsub" : ""), x: 85 + bar + VW, y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
+        if (r.imp != null) {   // red helps and blue costs, on the percentiles' colors: 50 points either way is as deep as they go, and even a small gain is pink, a small cost pale blue
+          const px = r6 - PW - 1 - IND;
+          M.append(mk("rect", { class: "svimp", x: px, y: 0.5, width: PW, height: 19, rx: 9.5, fill: savantStyle(!Math.round(1000 * r.imp) ? 50 : 50 + Math.sign(r.imp) * (20 + 30 * Math.min(1, Math.abs(r.imp) / 0.05))).bg, filter: `url(#${pillSh()})` }),
+            mk("text", { class: "svimpt", x: px + PW / 2, y: 9.5, "text-anchor": "middle" }, wsD(r.imp)));
+        }
         // a fold-out parent: tapping the name opens / closes its rows; the bar still opens the note
         M.addEventListener("click", (e) => { e.stopPropagation(); if (r.fold && (e.target === L || chev.contains(e.target))) { state.open[r.fold.key] = !r.fold.open; savePrefs(); render(); return; } statPop(M, r); });
         M.dataset.k = r.who + ":" + g.title + ":" + r.k; if (state.statPopKey === M.dataset.k) setTimeout(() => { if (M.isConnected && state.statPopKey === M.dataset.k) statPop(M, r); }, 0);   // his note was open: open again
@@ -7035,6 +7075,7 @@
         R.append(M);
       });
       if ((g.rows[g.rows.length - 1] || {}).sub) ry += 15;
+      for (const t of g.foot || []) { R.append(mk("text", { class: "svfoot", x: -IND, y: ry + 10 }, t)); ry += 18; }
       G.append(R);
       root.append(G);
       y += ry + 34 + 10 + (first ? 20 : 0);

@@ -348,6 +348,11 @@ function minorsId() {
       await step("settings", async () => { for (const t of ["glossary", "appearance", "key", "how"]) { await hash("#settings/" + t); await count(".stabs .btab", 3); await foot(t); } });
     }
     await step("hitter page", async () => { await hash("#player/592450"); await count("table.sbt tbody tr", 5, 60000);
+      // the Skills pills (30 Dec 2026): four of them, the biggest first, and with the line under them they make the xwOBA bar's number
+      { await count("#xboard .svimpt", 4, 60000); const [P, foot, xw] = await pg.evaluate(() => { const T = (q) => [...document.querySelectorAll("#xboard .pctcols " + q)].map((x) => x.textContent), r = [...document.querySelectorAll("#xboard .svrow")].find((g) => g.querySelector(".svlbl").textContent === "xwOBA"); return [T(".svimpt"), T(".svfoot").join(" "), r && r.querySelector(".svvl").textContent]; });
+        const N = (t) => Number(t.replace("−", "-")), pts = P.map(N), rest = (foot.match(/[+−]\d+/g) || []).map(N), from = 1000 * Number((foot.match(/Average (\.\d+)/) || [])[1]);
+        if (pts.length !== 4 || pts.some((v, i) => i && Math.abs(v) > Math.abs(pts[i - 1])) || Math.abs(from + [...pts, ...rest].reduce((a, v) => a + v, 0) - 1000 * Number(xw)) > 0.5) throw new Error(`the Skills pills (${P.join(" ")}, "${foot}") don't make his xwOBA, ${xw}`); }
+     
       // the year list opened while his files are still landing stays open (22 Dec 2026: every late file's redraw took it down)
       await pg.evaluate(() => [...document.querySelectorAll("#xboard .pgctl *")].filter((x) => /^20\d\d/.test(x.textContent.trim())).pop().click()); await count(".ddmenu", 1); await pg.waitForTimeout(1500);
       if (!(await pg.evaluate(() => !!document.querySelector(".ddmenu")))) throw new Error("a redraw closed the year list"); await pg.keyboard.press("Escape"); await until(() => !document.querySelector(".ddmenu"));
