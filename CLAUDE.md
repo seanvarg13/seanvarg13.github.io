@@ -1383,6 +1383,12 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **The hitters' "Expected Stats" bars are "Skills": xISO, xBABIP, K%, BB% (Sean, 30 Dec 2026)**: K% and BB% moved there from Contact and Swing Decisions (each bar once), and Contact tops a computer's right column. The Similar tab's column group is Skills too.
   - **Tested the same day and left alone at his word** (Nick Kurtz, 2025 wOBA .421 against xwOBA .375): K% in xBABIP (next season's xwOBA r .518 → .522, Paredes −2 to −4 points) and past seasons' BABIP gaps (.523, Paredes 0 to −6). Don't re-offer.
 
+* **Each skill's worth in his xwOBA, in pills beside the Skills bars (Sean, 30 Dec 2026, of four mockups: "lets do D but make the impact be like this instead of the box shape", a picture of the header's pills)**: xISO, xBABIP, K% and BB% each
+  carry a pill, "xwOBA impact", in points against the league's hitters, the biggest first either way; red helps, blue costs, deepest at 50. Under them, small: Average .327, skills, hit by pitch, parks = his xwOBA.
+  - `skillPts` adds up the xwOBA tab's own rounded rows (`xwPieces`, now shared with `xwBuildUp`): xISO = fly balls + xHR/FB + extra power; xBABIP = xBABIP + GB%; BB% = BB% + IBB. So they always make the number shown (`check_site.cjs` fails if not).
+    A bar's note lists the parts. No pills where there's no build-up (below Triple-A, several seasons added up): those keep the plain bars in the usual order.
+  - The Skills bars are shorter to make room for the pills; every other section's are the length they were.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
