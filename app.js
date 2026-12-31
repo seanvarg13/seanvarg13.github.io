@@ -3795,7 +3795,7 @@
     setCardTop(); sizeModal(); renderToolButtons(); placePop(); sizePPage(); ddSync();
     if (state.mode !== "leaderboard") seatFilters(null);   // Filters back on its toolbar off the Leaderboard / Trending
     if (ddOpen && !ddOpen.trig.isConnected) ddClose();   // a list whose opener was redrawn away
-    keep();
+    keep(); trailScroll();
     // the list under the popup stays where it was while the popup redraws: Bullpens rebuilds its table on every render, which started its box over
     if (xPop && listAt && listAt.mode === state.mode) listScrollers().forEach((e, i) => { const v = listAt.s[i]; if (v && (e.scrollTop !== v[0] || e.scrollLeft !== v[1])) { e.scrollTop = v[0]; e.scrollLeft = v[1]; } });
     // put the list back under a card the moment it opens too, not only when it closes (Sean, 7 Oct 2026: the list behind the card "jumps back
@@ -6622,9 +6622,7 @@
         ...mine.flatMap(() => [["Pitch", "l"], ["Use%", ""], ["Velo", ""], ["IVB", ""], ["HB", ""]])], "simt psimt");
     const line = (r, rk, m) => {
       const [id, yr, name, team] = r, tr = el("tr", rk ? null : "me"), nm = el("td", "l"), lab = `${name} '${String(yr).slice(2)}`;
-      if (rk) { const b = el("button", "linkbtn", lab); b.type = "button"; b.addEventListener("click", (e) => { e.stopPropagation(); state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" };
-        const ds = yr === DATA.meta.season ? CUR.key : `mlb-${yr}`; if (xPop) { simPop(id, "P", ds); return; }
-        state.pbtab = "none"; state.x = { id, type: "P", ds }; savePrefs(); location.hash = "#player/" + id; if (state.mode === "player") render(); }); nm.append(b); } else nm.append(el("b", null, lab));
+      if (rk) { const b = el("button", "linkbtn", lab); b.type = "button"; b.addEventListener("click", (e) => { e.stopPropagation(); simTo(id, "P", yr === DATA.meta.season ? CUR.key : `mlb-${yr}`); }); nm.append(b); } else nm.append(el("b", null, lab));
       tr.append(el("td", null, rk ? String(rk) : ""), nm, el("td", null, team), rk ? heatTd(el("td", null, String(m)), Math.max(0, Math.min(100, 2.5 * m - 125))) : el("td", null, ""),
         el("td", null, String(Math.round(r[5]))), el("td", null, r[6].toFixed(1)), el("td", null, r[7].toFixed(1)));
       const left = r[9].slice(), far = (a, b) => Math.hypot((a[2] - b[2]) / 2, (a[3] - b[3]) / 3, (a[4] - b[4]) / 3.5), got = new Array(n).fill(null);
@@ -6651,9 +6649,7 @@
     const sc = (v) => Math.max(0, Math.round(100 - v));
     A.forEach(([all, r, style, skill], i) => {
       const [id, yr, name, team] = r, tr = el("tr"), nm = el("td", "l"), b = el("button", "linkbtn", `${name} '${String(yr).slice(2)}`);
-      b.type = "button"; b.addEventListener("click", (e) => { e.stopPropagation(); state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" };
-        const ds = yr === DATA.meta.season ? CUR.key : `mlb-${yr}`; if (xPop) { simPop(id, p.type, ds); return; }
-        state.pbtab = "none"; state.x = { id, type: p.type, ds }; savePrefs(); location.hash = "#player/" + id; if (state.mode === "player") render(); });
+      b.type = "button"; b.addEventListener("click", (e) => { e.stopPropagation(); simTo(id, p.type, yr === DATA.meta.season ? CUR.key : `mlb-${yr}`); });
       nm.append(b); tr.append(el("td", null, String(i + 1)), nm, el("td", null, team));
       for (const v of [all, ...(HW ? [] : [style, skill])]) { if (v == null) { tr.append(el("td", null, "–")); continue; } const m = sc(v); tr.append(heatTd(el("td", null, String(m)), m)); }
       const v = r[vi];
@@ -6711,7 +6707,7 @@
       const ph = mobileView(), B = brTable([["", ph ? 2 : 3], ["Percentile", 4], ["", 1]], [["Player", "l"], ...(ph ? [] : [["Tm", ""]]), ["Match", "", "100 less the average gap between their percentiles and his on the four"], ["xISO", ""], ["K%", ""], ["xBABIP", ""], ["BB%", ""], ["xwOBA", ""]], "typet");
       const row = (q, v, gap, yr, r) => { const key = r ? (yr === DATA.meta.season ? CUR.key : `mlb-${yr}`) : dk, id = r ? r[0] : q.id, nm0 = r ? r[2] : q.name, lab = (ph && acr && nm0.length > 14 ? nm0.replace(/^(\S)\S+ /, "$1. ") : nm0) + (acr ? ` '${String(yr).slice(2)}` : ""), team = r ? r[3] : q.team, tr = el("tr", gap == null ? "typeme" : null), nm = el("td", "l");
         if (gap == null) nm.append(el("b", null, lab)); else { const b = el("button", "linkbtn", lab); b.type = "button"; nm.append(b);
-          b.addEventListener("click", (e) => { e.stopPropagation(); if (r) { state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" }; } if (xPop) { simPop(id, "H", key); return; } state.pbtab = "none"; state.x = { id, type: "H", ds: key }; savePrefs(); location.hash = "#player/" + id; if (state.mode === "player") render(); }); }
+          b.addEventListener("click", (e) => { e.stopPropagation(); simTo(id, "H", key, !r); }); }
         tr.append(nm, ...(ph ? [] : [el("td", null, team || "")]), gap == null ? el("td", null, "–") : heatTd(el("td", null, String(Math.round(100 - gap))), Math.round(100 - gap)));
         for (const j of [0, 2, 1, 3]) { const x = Math.round(v[j]); tr.append(heatTd(el("td", null, String(x)), x)); }
         const x = r ? (r[7] || [])[XWN ? 1 : 0] : xw(q); tr.append(el("td", null, x == null ? "–" : r ? fw(Math.round(1000 * x) / 1000, key) : fw(x))); B.tb.append(B.fin(tr)); };
@@ -6737,11 +6733,7 @@
         b.title = Array.isArray(style) ? `${name} · ${yr} ${team} — ` + SIM.H.tiers.map(([n], i) => `${n} ${style[i] == null ? "–" : Math.round(100 - style[i])}`).join(", ") : `${name} · ${yr} ${team} — style match ${Math.round(100 - style)}, skill match ${Math.round(100 - skill)}`;
         b.addEventListener("click", (e) => {
           e.stopPropagation();
-          state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" };
-          const ds = yr === DATA.meta.season ? CUR.key : `mlb-${yr}`;
-          if (xPop) { simPop(id, p.type, ds); return; }   // in the Leaderboard's popup: his page in the popup, the × still back to the list
-          state.pbtab = "none"; state.x = { id, type: p.type, ds };
-          savePrefs(); location.hash = "#player/" + id; if (state.mode === "player") render();
+          simTo(id, p.type, yr === DATA.meta.season ? CUR.key : `mlb-${yr}`);
         });
         row.append(b);
       }
@@ -6772,9 +6764,7 @@
       // recording, 21 Oct 2026, under "last 100 PA")
       b.addEventListener("click", (e) => {
         e.stopPropagation();
-        if (xPop) simPop(q.id, q.type, dk);
-        else if (state.mode === "player") { state.pbtab = "none"; state.x = { id: q.id, type: q.type, ds: dk }; savePrefs(); location.hash = "#player/" + q.id; render(); }
-
+        simTo(q.id, q.type, dk, true);
       });
       row.append(b);
     }
@@ -7208,6 +7198,8 @@ if (g.sum) {   // a line, the sum's rows, a line, his total: names on the left, 
   function openPlayer(p, o = {}) {
     const id = p.pid != null ? p.pid : p.id;
     const pop = POP_MODES.includes(state.mode);
+    if (!pageNow()) trail = []; else if (!state.x || state.x.id !== id) markTrail();   // a name on his page, or the first page from a list
+    trailTop = null;
     if (pop) { noteList(); if (!xPop) xPopList = listAt; } else markBack();   // the list as it was when the first popup opened, put back on close
     state.cardWin = o.win ? { from: o.win.from || "", to: o.win.to || "", last: o.win.last || "" } : { from: "", to: "", last: "" };
     state.split = o.split ? Object.assign({ hand: "all", venue: "all" }, o.split) : { hand: "all", venue: "all" };
@@ -7218,11 +7210,47 @@ if (g.sum) {   // a line, the sum's rows, a line, his total: names on the left, 
     pageOpened = true;
     if (location.hash === "#player/" + id) render(); else location.hash = "#player/" + id;   // the hashchange handler renders
   }
-  function closeXPop() { if (!xPop) return; xPop = false; backRestore = xPopList; xPopList = null; render(); }
+  function closeXPop(fresh) { if (!xPop) return; xPop = false; trail = []; trailTop = null; backRestore = fresh ? null : xPopList; xPopList = null; render(); }
   // a Similar name in the popup (Sean, 21 Oct 2026: "when I select a similar player it no longer gives me the x at the top right to be able
   // to go back to the leaderboard easily"): his page in the popup's place, from its top, and the × still closes back to the list as it was
   // left. It used to go to his full page, which has neither a × nor a Back
-  function simPop(id, type, ds) { state.pbtab = "none"; state.x = { id, type, ds }; xPopNew = true; savePrefs(); render(); }
+  // from the popup or his full page alike; keep: the dates and split go along. The page he leaves goes on the trail, and an arrow beside the ×
+  // goes back to it: same season, tab, filters and place on the page (Sean, 31 Dec 2026: "a back arrow that allows me to go back to the prior
+  // player card"), one page per tap. The trail is dropped when the popup closes or he goes anywhere else
+  let trail = [], trailTop = null;
+  const pageTop = () => (xPop ? $("xboard").scrollTop : window.scrollY);
+  function markTrail() { trail.push({ x: Object.assign({}, state.x), tab: state.pbtab, win: Object.assign({}, state.cardWin), split: Object.assign({}, state.split), top: pageTop(), name: (document.querySelector("#xboard .pgbname") || {}).textContent || "" }); if (trail.length > 30) trail.shift(); }
+  function simTo(id, type, ds, keep) {
+    markTrail(); trailTop = null;
+    if (!keep) { state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" }; }
+    state.pbtab = "none"; showPage({ id, type, ds });
+  }
+  function showPage(x) {
+    state.x = x; savePrefs();
+    if (xPop) { xPopNew = true; render(); return; }
+    const h = "#player/" + x.id; if (location.hash !== h) location.hash = h;   // the hashchange that follows finds him already here
+    render();
+  }
+  function goPrev() {
+    const b = trail.pop(); if (!b) return;
+    state.cardWin = b.win; state.split = b.split; state.pbtab = b.tab; trailTop = { y: b.top, at: Date.now() };
+    if (!xPop) pageKey = b.x.type + b.x.id;   // not a new page: don't start it at the top
+    showPage(b.x);
+  }
+  // his place on the page he goes back to, again after each redraw until its files are in and it is tall enough; a scroll of his own ends it
+  function trailScroll() {
+    if (!trailTop) return;
+    if (xPop) $("xboard").scrollTop = trailTop.y; else window.scrollTo(0, trailTop.y);
+    if (Date.now() - trailTop.at > 10000) trailTop = null;
+  }
+  for (const ev of ["wheel", "touchstart", "mousedown", "keydown"]) window.addEventListener(ev, () => { trailTop = null; }, { capture: true, passive: true });
+  // the header's links and the phone's bottom bar with his page open over the page they lead to: the address doesn't change, so nothing happened
+  // (Sean, 31 Dec 2026: "if i click the home button it doesnt work"). They close his page, and the page under it starts at its top as from any link
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("header.top a[href^='#'], .pbar a[href^='#']");
+    if (!a || !xPop || e.metaKey || e.ctrlKey || e.shiftKey || a.getAttribute("href") !== (location.hash || "#home")) return;
+    e.preventDefault(); const room = state.mode === "mock" && mkRoom; closeXPop(true); if (!room) window.scrollTo(0, 0);
+  });
   function goBack() {
     const b = backAt; backAt = null;
     if (!b) { location.hash = "#home"; return; }
@@ -7421,7 +7449,10 @@ if (g.sum) {   // a line, the sum's rows, a line, his total: names on the left, 
     // there is the x and when there isn't so essentially just shift all of it down to make room for the x") — the bar gets class xbar and the × is
     // placed at its top right (bleedBar lines it up with the bar's right padding)
     if (xPop) { const x = el("button", "xpopx", "×"); x.type = "button"; x.setAttribute("aria-label", "Close"); x.addEventListener("click", (e) => { e.stopPropagation(); closeXPop(); });
-      x.classList.add("pgx"); bar.append(x); }   /* where Filters was (2 Nov 2026), not on a strip of its own */
+      x.classList.add("pgx"); bar.append(x); }
+    if (trail.length) { const t = trail[trail.length - 1], x = el("button", "pgx pgback"); x.type = "button"; x.title = "Back" + (t.name ? " to " + t.name : ""); x.setAttribute("aria-label", x.title);
+      x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H5M11.5 5 4.5 12l7 7"></path></svg>'; x.addEventListener("click", (e) => { e.stopPropagation(); goPrev(); });
+      const c = bar.querySelector(":scope > .xpopx"); if (c) c.before(x); else bar.append(x); }   /* where Filters was (2 Nov 2026), not on a strip of its own */
     bar.append(el("div", "pgbrk"), crow);   /* the row always on a line of its own */
     // the filter chips (last 100 PA ×, vs LHP ×) ride on that top strip too, left of the × — or alone at its right on the full page — so they never
     // push the headshot, name or bio around (Sean, 13 Oct 2026: "make it go on the same row as the X. And even in cases where there is no X have
@@ -8698,7 +8729,7 @@ if (g.sum) {   // a line, the sum's rows, a line, his total: names on the left, 
   function renderGlobalSearch() {
     renderSearchList($("glist"), state.gq, (e) => {
       const t = primaryType(e), first = e.s.find((sv) => sv[2] === t);
-      backAt = null;   // a searched player's page has no Back button (Sean, 8 Oct 2026)
+      backAt = null; trail = []; trailTop = null;   // a searched player's page has no Back button (Sean, 8 Oct 2026)
       state.pbtab = "none"; state.x = { id: e.id, type: t, ds: first[0] }; state.gq = ""; $("gq").value = ""; $("gq").blur();
       state.cardWin = { from: "", to: "", last: "" }; state.split = { hand: "all", venue: "all" };   // a searched player always opens on his full season
       renderSearchList($("glist"), "", () => {});                      // close the list of hits
@@ -10570,7 +10601,7 @@ if (g.sum) {   // a line, the sum's rows, a line, his total: names on the left, 
       if (SET_TABS.some(([k]) => k === v)) state.setTab = v; return; }
     state.mode = h === "depth" ? "bullpens" : ["home", "leaderboard", "mock", "bullpens"].includes(h) ? h : ["pitches", "trending", "movers", "flaws"].includes(h) ? "leaderboard" : h === "explore" ? "player" : "home";   // pages that are gone, Movers since 24 Dec 2026: the Leaderboard   // #eligibility / #planner / #claude land on home (16 Oct 2026)
   }
-  window.addEventListener("hashchange", () => { readMode(); xPop = false; mkRoom = false; state.statPopKey = null; if (POPPED.has(state.panel)) { state.panel = null; $("pop").hidden = true; parkControls(); } render(); });   // a toolbar dropdown doesn't follow you to another page
+  window.addEventListener("hashchange", () => { const was = state.x && state.x.id; readMode(); xPop = false; if (state.mode !== "player" || state.x.id !== was) { trail = []; trailTop = null; } mkRoom = false; state.statPopKey = null; if (POPPED.has(state.panel)) { state.panel = null; $("pop").hidden = true; parkControls(); } render(); });   // a toolbar dropdown doesn't follow you to another page
   $("search").addEventListener("input", (e) => { state.q = e.target.value; renderRows(); });
   $("sort").addEventListener("change", (e) => { state.sort = e.target.value; state.dir = state.sort === "name" ? "asc" : "desc"; savePrefs(); render(); });
   let minTimer;
