@@ -1435,6 +1435,12 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - The weights are what each skill's real rate is worth in a real wOBA. Fitted to the expected rates instead (k −1.9, bb 4.0, bab 694, iso 456, hbp 5.9; seasons held out) next season's r is .560 at 300+ PA and .494 at 100+: not a clear gain, left alone.
   - **Page**: the xwOBA and wOBA build-ups are the same rows (ISO, BABIP, K%, BB%, Hit by pitch, Parks), the pills beside Skills are those rows, and the xISO build-up is Fly balls, xHR/FB, Extra bases, Everything else, Parks. xISO's drop-down has EV90 in place of EV on FB.
 
+* **xwOBA on his real K% and BB%; hitters' xK% and xBB% are gone again (Sean, 30 Dec 2026: "lets simply just forget the xk and xbb and just use the actuals")**: the five-skill sum above stands, with his own K% and BB% (less his parks' effect) in
+  place of the expected ones, in xISO too. Off the site for hitters: the bars and their drop-downs, the Leaderboard columns, the glossary lines, `XH` / `TW_XH`. Skills = xISO, xBABIP, K%, BB% with the pills; K% also closes Contact and BB% Swing
+  Decisions. **Pitchers keep xK%, xBB% and Stuff xK%.** He has gone back and forth on this three times in a day: don't re-offer either way.
+  - **Scores** (expected → real): next season's wOBA r .555 → .563 (300+ PA), .495 → .492 (100+); the same season .762 → .796.
+  - **Paredes** 2022-26 (park-neutral): .339 / .345 / .317 / .348 / .341 → .339 / .353 / .338 / .354 / .355. Next season's lean: soft pull hitters 1.0 → 2.0 points over, hard pull 11.9 → 12.2 over. No critics were run.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

@@ -122,7 +122,7 @@ Popup% / GB% under Air%) — all recomputed for the active date window (`evs` pe
 (`PITCHER_CARD` / `PITCHER_SUB` for pitchers); everything in either list stays available as a
 table column.
 
-**The player page's bars since 26 Dec 2026**: wOBA and xwOBA lead, then **Skills**: xISO, xBABIP, xK% and xBB% (each drops down into its components; K% / xK% close Contact and BB% / xBB% close Swing Decisions), each with a pill for what it is worth in his xwOBA (points against the league), and
+**The player page's bars since 26 Dec 2026**: wOBA and xwOBA lead, then **Skills**: xISO and xBABIP (each drops down into its components), K% and BB% (K% also closes Contact and BB% Swing Decisions), each with a pill for what it is worth in his xwOBA (points against the league), and
 Barrel% is off Batted-Ball Quality. Similar hitters are matched on xISO, xBABIP, K% and BB% first, then in layers.
 
 **Pitcher cards** are grouped the same way — Whiffs and strikes, Swing & miss (K%, Whiff%, CSW%), Zone & chase
@@ -1011,7 +1011,7 @@ and Phillips low) come most of the way in. Pitches without a tracked swing, and 
 
 ### xwOBA is a sum of five skills (30 Dec 2026)
 
-The league's wOBA, moved by xISO (4.9 points for every 10), xBABIP (5.5 for every 10), xK% (−2.5 a point), xBB% without intentional walks (+3.5 a point) and hit by pitch (+3.7 a
+The league's wOBA, moved by xISO (4.9 points for every 10), xBABIP (5.5 for every 10), K% (−2.5 a point), BB% without intentional walks (+3.5 a point) and hit by pitch (+3.7 a
 point), each against the season's 300+ PA hitters, then his parks. The xwOBA tab's build-up is those rows, and so are the pills beside the Skills bars. This replaces the older descriptions below.
 
 ### xwOBA carries his parks (18 Oct 2026)
