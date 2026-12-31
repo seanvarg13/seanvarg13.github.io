@@ -6399,7 +6399,7 @@
                     [["Contact", ["zcon", "ocon", "whf", "k"]], ["Batted-Ball Distribution", [{ k: "mixiso", sub: ["gb", "fb", "pullfb", "pu"] }, { k: "mixbab", sub: ["gb", "ld", "pu"], flip: ["gb"] }, { k: "mixw", sub: ["gb", "ld", "fb", "pu", "pullfb"] }]]]];
   // the xwOBA tab's build-up: the four skills it is made of with what each is worth, each opening into what's behind it. More swings at strikes
   // mean fewer walks, so under BB% that bar reads from the other end
-  const PCT_SKILLS = [[["Skills", [{ k: "xiso", sub: ["mixiso", "ev90", "evld"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] },
+  const PCT_SKILLS = [[["xwOBA", [{ k: "xiso", sub: ["mixiso", "ev90", "evld"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] },
                                    { k: "k", sub: ["zcon", "ocon", "whf"] }, { k: "bb", sub: ["zsw", "osw"], flip: ["zsw"] }]]]];
   const PCT_HAND = [[["xwOBA Splits", []]]];
   // one group of bars on a tab of its own, a Stats column wide; null where there's nothing to show
@@ -6508,7 +6508,7 @@
             s.tip = `${s.label}: ${s.value} · ${s.pct == null ? "n/a" : ordinal(s.pct) + " pctl"}${s.hib === false ? " (lower is better)" : " (higher is better)"}`; return s; }).filter(Boolean);
           return [r, ...subs];
         });
-        const groups = sections.map(([title, keys]) => (title === "xwOBA Splits" ? handGroup(p, title) : { title, rows: rowsOf(keys) })).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return p.type === "H" && g.title === "Skills" ? impactOf(g) : g; }).filter((x) => x.rows.some((r) => !r.gap));
+        const groups = sections.map(([title, keys]) => (title === "xwOBA Splits" ? handGroup(p, title) : { title, rows: rowsOf(keys) })).map((g) => { while (g.rows.length && g.rows[g.rows.length - 1].gap) g.rows.pop(); while (g.rows.length && g.rows[0].gap) g.rows.shift(); return spec === PCT_SKILLS ? impactOf(g) : g; }).filter((x) => x.rows.some((r) => !r.gap));
         if (groups.length) sets.push(groups);
       }
       sets.forEach((gs, i) => cols.append(pctChart(Object.assign(gs, { flush: opts.flush }), i, false)));   // no Poor / Average / Great row (Sean, 6 Oct 2026); Savant's charts again (Sean, 6 Oct 2026, from a screenshot: "go back to these percentile bars"); pctRows below is the plain-rows alternative
