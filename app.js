@@ -512,9 +512,9 @@
   const vw = (p) => (needsRows() ? V(p) : p);   // his counts and rates on the view: V() works out every other column too, which a span of seasons asked for twelve times a pitcher
   /* Stuff xK% (Sean, 29 Dec 2026, on Max Meyer, Imanaga and Cristopher Sánchez: a high Stuff+ on pitches "he throws out of the zone a lot" that get few fouls, "i want like context for stuff like this
      ... that was what I loved about xk% and xwhiff xcalled strikes x foul"; then, 31 Dec 2026: "keep Stuff xK% and get rid of stuff+"): the league's K% moved by what the pitch models expect of his pitches where he threw them. w = whiffs per swing, c = called
-     strikes per pitch, f = the share of contact that goes foul, each less the league's. The weights are what carries over to the next season's K% (100+ batters, 2020-26, r .62; the whiffs-only Stuff+ it replaced .55). tools/build_career.py (stuff_k) has the same sums for the season table: change both.
+     strikes per pitch, f = the share of contact that goes foul, each less the league's. The weights are what carries over to the next season's K% (100+ batters, 2020-26; the scores are in CLAUDE.md, 31 Dec 2026). tools/build_career.py (stuff_k) has the same sums for the season table: change both.
      STK's lists: an arsenal row's actual rate, its expected one, and how many of what it is a share of */
-  const STK_W = { w: 0.70, c: 0.50, f: 0.54 };
+  const STK_W = { w: 0.70, c: 0.40, f: 0.35 }, STK_X = { fbv: 0.20, ext: 1.1 };
   const STK = { w: ["whf", "xwhfl", (r) => r.sw || 0], c: ["cstr", "xcstr", (r) => r.n], f: ["foul", "xfoull", (r) => (r.sw || 0) * (1 - (r.whf || 0) / 100)] };
   const arsObj = (r) => { const o = {}; for (const k of ["pt", "n", "sw", "whf", "xwhfl", "cstr", "xcstr", "foul", "xfoull"]) o[k] = r[arsI[k]]; return o; };
   // the season's level (the models have no season in them, so a whole season can read hot or cold): each expected rate goes up or down by what the league's pitches of its type did over what was expected of them. lg: the league's three rates on that footing
@@ -522,12 +522,14 @@
   function stkLevel() {
     const R = regularOf(DS); if (R) return withDataset(R, stkLevel);
     if (stkCache.has(DS.key)) return stkCache.get(DS.key);
-    const T = {}, out = { all: {}, pt: {}, lg: {} };
+    const T = {}, X = {}, out = { all: {}, pt: {}, lg: {}, x: {} };
     if (arsI.xcstr != null) for (const q of DS.players) { if (q.type !== "P" || !(q.bf >= lgMin()) || !q.ctx || !q.ctx.arsenal) continue;
+      for (const k in STK_X) if (q.m[k] != null) { const o = X[k] || (X[k] = [0, 0]); o[0] += q.bf; o[1] += q.bf * q.m[k]; }
       for (const r0 of q.ctx.arsenal) { const r = arsObj(r0); for (const k in STK) { const [a, x, n] = STK[k], c = n(r); if (r[a] == null || r[x] == null || !(c > 0)) continue;
         for (const t of ["", r.pt]) { const o = (T[t] || (T[t] = {}))[k] || (T[t][k] = [0, 0, 0]); o[0] += c; o[1] += c * r[a]; o[2] += c * r[x]; } } } }
     for (const k in STK) { const A = T[""] && T[""][k]; out.all[k] = A && A[0] >= 2000 ? (A[1] - A[2]) / A[0] : 0; out.lg[k] = A ? A[2] / A[0] + out.all[k] : null;
       for (const t in T) if (t) { const o = T[t][k]; (out.pt[t] || (out.pt[t] = {}))[k] = o && o[0] >= 2000 ? (o[1] - o[2]) / o[0] : out.all[k]; } }
+    for (const k in X) out.x[k] = X[k][1] / X[k][0];
     stkCache.set(DS.key, out); return out;
   }
   const stkShift = (pt, k) => { const L = stkLevel(); return L.pt[pt] ? L.pt[pt][k] : L.all[k]; };
@@ -539,19 +541,21 @@
     for (const r0 of (p.ctx && p.ctx.arsenal) || []) { const r = arsObj(r0); for (const k in STK) { const [, x, n] = STK[k], c = n(r); if (r[x] == null || !(c > 0)) continue; o[k][0] += c; o[k][1] += c * r[x]; o[k][2] += c * stkShift(r.pt, k); } }
     if (!(DS.kind && !DS.multi && !regularOf(DS))) stkSea.set(p, o); return o;
   }
-  const stkOf = (R, lg, k0) => { let d = 0; for (const k in STK_W) { if (R[k] == null || lg[k] == null) return null; d += STK_W[k] * (R[k] - lg[k]); } return Math.min(100, Math.max(0, k0 + d)); };
+  const stkOf = (R, lg, k0, x = 0) => { let d = x; for (const k in STK_W) { if (R[k] == null || lg[k] == null) return null; d += STK_W[k] * (R[k] - lg[k]); } return Math.min(100, Math.max(0, k0 + d)); };
+  // the credit for his fastball's speed and his extension, in K% points: hitters miss a little more, the season after too, than pitch by pitch is expected. Nothing where one isn't measured
+  const stkExtra = (p, m) => { const L = stkLevel().x; let d = 0; for (const k in STK_X) { const v = m[k] ?? p.m[k]; if (v != null && L[k] != null) d += STK_X[k] * (v - L[k]); } return d; };
   // {R: his three expected rates, L: the league's, k: his Stuff xK%, lk: the league's K%} on the view. Seasons added up: his seasons' own, by batters faced
   function stuffK(p, m = null) {   // m: his numbers on the view, when V() is the one asking
     if (p.src) return withDataset(p.src, () => stuffK(p.real));
     if (p.parts) { const S = {}, add = (k, n, v) => { if (v != null) { const o = S[k] || (S[k] = [0, 0]); o[0] += n; o[1] += n * v; } };
-      for (const [d, q] of p.parts) withDataset(d, () => { const n = vw(q).bf, x = n > 0 ? stuffK(q) : null; if (x) { add("k", n, x.k); add("lk", n, x.lk); for (const k in STK) { add("R" + k, n, x.R[k]); add("L" + k, n, x.L[k]); } } });
-      const g = (k) => (S[k] ? S[k][1] / S[k][0] : null), t = (c) => Object.fromEntries(Object.keys(STK).map((k) => [k, g(c + k)])); return S.k ? { R: t("R"), L: t("L"), k: g("k"), lk: g("lk") } : null; }
+      for (const [d, q] of p.parts) withDataset(d, () => { const n = vw(q).bf, x = n > 0 ? stuffK(q) : null; if (x) { add("k", n, x.k); add("lk", n, x.lk); add("x", n, x.x); for (const k in STK) { add("R" + k, n, x.R[k]); add("L" + k, n, x.L[k]); } } });
+      const g = (k) => (S[k] ? S[k][1] / S[k][0] : null), t = (c) => Object.fromEntries(Object.keys(STK).map((k) => [k, g(c + k)])); return S.k ? { R: t("R"), L: t("L"), k: g("k"), lk: g("lk"), x: g("x") } : null; }
     m = m || vw(p).m; const L = stkLevel().lg, lk = lgRatesP0().k; if (L.w == null || lk == null) return null;
     const s = stkSums(p), R = {}, day = { w: ["_stwl", "_stnl"], c: [null, "_stcn"], f: ["_stfl", "_stnf"] };
     for (const k in STK) { const [n, v, l] = s[k];
       if ("_stn" in m) { const [x, d] = day[k], c = m[d], y = k === "c" ? m._stck - m._stcs : m[x]; R[k] = c > 0 && Number.isFinite(y) ? 100 * y / c + (n ? l / n : stkLevel().all[k]) : null; }   // a window's day sums, on his season's shift
       else R[k] = n ? (v + l) / n : null; }
-    const k = stkOf(R, L, lk); return k == null ? null : { R, L, k, lk };
+    const x = stkExtra(p, m), k = stkOf(R, L, lk, x); return k == null ? null : { R, L, k, lk, x };
   }
   const lgRatesP0 = () => { const R = regularOf(DS); return R ? withDataset(R, lgRatesP) : lgRatesP(); };
   // babip_stats() in build_data.py, from summed day rows: xBABIP is the directional xBA's hits less his home runs over his
@@ -3637,7 +3641,7 @@
     s2whf: "2-strike Whiff%: whiffs per swing with two strikes — the whiffs that end a plate appearance.",
     s2sw: "2-strike Swing%: how often batters swing with two strikes against him.",
     s2zone: "2-strike Zone%: the share of his two-strike pitches in the zone.",
-    sxk: "Stuff xK%: the strikeout rate his pitches should earn. It starts at the league's K% and moves by three rates the pitch models expect from each pitch's speed, movement, spin, release and where he throws it: whiffs, called strikes and fouls. None of his results are in it, so set it beside his K%: over it, his pitches deserve more than he got. It keeps closer to the middle than real strikeout rates do.",
+    sxk: "Stuff xK%: the strikeout rate his pitches should earn. It starts at the league's K% and moves by three rates the pitch models expect from each pitch's speed, movement, spin, release and where he throws it: whiffs, called strikes and fouls, whatever the count and whoever was batting. Then a little is added or taken off for his fastball's speed and his extension. None of his results are in it, so set it beside his K%: over it, his pitches deserve more than he got. It keeps closer to the middle than real strikeout rates do.",
     sxw: "xWhiff%: the misses per swing his pitches should get off what they do and where he throws them.",
     sxc: "xCalled Strike%: how often his pitches should be taken for a strike, off what they do, where he throws them and the count.",
     sxf: "xFoul% of contact: how much of the contact on his pitches should go foul. A foul is a strike until there are two, so more is better for strikeouts. Four-seamers draw the most, sinkers and changeups the fewest.",
@@ -5999,7 +6003,7 @@
   function renderStuffTab(p, st) {
     const box = el("div", "rollbox uerabox stuffbox brbox tbx"), rows = arsenalRows(p) || [], m = V(p).m, X = stuffK(p), pct = (x) => (x == null ? "–" : x.toFixed(1) + "%"), pc = X && st && st.pct ? st.pct.sxk : null;
     const vl = viewLabel(p.type) && viewLabel(p.type) !== "full season" ? viewLabel(p.type) : "", hd = el("div", "rollhd");
-    hd.append(el("span", "rollname", `Stuff xK% ${X ? pct(X.k) : "–"}`), el("span", "rollsub", [pc == null ? "" : `${ordinal(Math.round(pc))} percentile`, !X || m.k == null ? "" : `his K% is ${pct(m.k)}`, X ? "the strikeouts his pitches should earn where he throws them: whiffs, called strikes and fouls" : "", vl].filter(Boolean).join(" · ")));
+    hd.append(el("span", "rollname", `Stuff xK% ${X ? pct(X.k) : "–"}`), el("span", "rollsub", [pc == null ? "" : `${ordinal(Math.round(pc))} percentile`, !X || m.k == null ? "" : `his K% is ${pct(m.k)}`, X ? "the strikeouts his pitches should earn where he throws them: whiffs, called strikes and fouls, and a little for his fastball's speed and his extension" : "", vl].filter(Boolean).join(" · ")));
     box.append(hd);
     if (!rows.length) { box.append(el("p", "note", DS.level && DS.level !== "MLB" ? "No pitch tracking at this level, so there are no pitches to grade." : "His pitches come with the next build of this season's data.")); return box; }
     const av = arsenalView(p), filtered = Array.isArray(av);
@@ -6023,6 +6027,7 @@
     const line = (cls, lab, c) => { const tr = el("tr", cls); tr.append(el("td", "l f1", lab), ...[...c, "", "", "", ""].map((x) => el("td", null, x))); tb.append(fin(tr)); }, pts = (k) => { const d = STK_W[k] * (X.R[k] - X.L[k]); return (Math.abs(d) < 0.05 ? "" : d > 0 ? "+" : "−") + Math.abs(d).toFixed(1); };
     tb.append(gap()); line("tot first", "All pitches", [String(tot), "", pct(m.strk), pct(X.k), pct(m.whf), pct(X.R.w), pct(m.cstr), pct(X.R.c), pct(m.fpc), pct(X.R.f)]);
     line("tot", "League", ["", "", pct(lgRatesP0().strk), pct(X.lk), "", pct(X.L.w), "", pct(X.L.c), "", pct(X.L.f)]);
+    line("tot", "Speed, extension", ["", "", "", (X.x < 0 ? "−" : "+") + Math.abs(X.x).toFixed(1), "", "", "", "", "", ""]);   // his own fastball and release, not a pitch's
     line("tot", "K% points", ["", "", "", (X.k - X.lk < 0 ? "−" : "+") + Math.abs(X.k - X.lk).toFixed(1), "", pts("w"), "", pts("c"), "", pts("f")]);
     box.append(wrap); return box;
   }
@@ -6428,7 +6433,7 @@
   // Results first (Sean, 4 Oct 2026: "add results section that goes up top that has the x(K-bb)% mix woba, and then his rating"): the Rating's
   // two inputs and the Rating itself. 9 rows left, 10 right
   // one page since 28 Dec 2026 (Sean: "we get rid of stuff vs raw button too"): his own rates, the ERA kind in Run Prevention, then Process (31 Dec 2026)
-  const PCT_COLS_P = [[["Run Prevention", ["siera", "kbb"]], ["Process", [{ k: "sxk", sub: ["sxw", "sxc", "sxf"] }, { k: "wb", sub: ["whf", "strk"] }, { k: "zco", sub: ["zcon", "osw"] }]]],
+  const PCT_COLS_P = [[["Run Prevention", ["siera", "kbb"]], ["Process", [{ k: "sxk", sub: ["sxw", "sxc", "sxf", "fbv", "ext"] }, { k: "wb", sub: ["whf", "strk"] }, { k: "zco", sub: ["zcon", "osw"] }]]],
                       [["Swing & Miss", ["xkf", { k: "k", sub: ["whf", "cstr", "fpc"] }]], ["Command", ["xbbf", { k: "bb", sub: ["strk", "b3strk", "fpc"], flip: ["fpc"] }]], ["Batted Ball", ["gb", "pu", "mixiso"]]]];
   const OUTCOME_LABEL = { mixiso: "Mix xISO", mixbab: "Mix xBABIP", mixw: "Mix xwOBA", zsn: "Zone% seen", ibbr: "IBB%", fcon: "Foul/Contact", woba: "wOBA", xwd: "xwOBA", ev: "Avg EV", evfb: "EV on FB", evld: "EV on LD", evgb: "EV on GB", brfb: "Brl% on FB", brld: "Brl% on LD", brgb: "Brl% on GB", fb: "FB%", ld: "LD%", brl: "Barrel%", bs: "Bat Speed", hh: "Hard-Hit%", ev90: "90th% EV",
                           maxev: "Max EV", zsw: "Z-Swing%", osw: "O-Swing%", zmo: "Z−O Swing%", swing: "Swing%", bb: "BB%", zcon: "Z-Contact%", ocon: "O-Contact%",

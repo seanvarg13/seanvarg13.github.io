@@ -691,7 +691,7 @@ STUFF_WHIFF_ONLY = ["use", "depth"]                # inputs the batted-ball mode
 
 
 # what a prior season keeps for training (the rest of its columns are dropped as it loads, to keep memory down)
-STUFF_TRAIN = ["game_date", "game_type", "pitcher", "stand", "p_throws", "description", "type", "events", "bb_type", "pitch_type",
+STUFF_TRAIN = ["game_date", "game_type", "pitcher", "batter", "stand", "p_throws", "description", "type", "events", "bb_type", "pitch_type",
                "game_pk", "at_bat_number", "pitch_number",      # the pitch before in the plate appearance: seq_features (7 Oct 2026)
                "release_speed", "release_extension", "home_team", "woba_value", "woba_denom",      # home_team: the park adjustment;
                "plate_x", "plate_z", "vx0", "vy0", "vz0", "ax", "ay", "az", "sz_top", "sz_bot",
@@ -877,6 +877,19 @@ def train_stuff_models(train: pd.DataFrame, sets: int = STUFF_SETS) -> dict | No
     # .787 / .762, and the spread of expected rates widens toward the real one (sd 2.6-2.8 → 2.9-3.1 against 3.5). Skenes 2026: 54.1 →
     # 55.1 (actual 56.9); Sasaki 2025 52.0 → 47.2 (44.8); Mason Miller 2025 57.2 → 60.5 (61.2). A pitch without a tracked swing is
     # graded by the location model instead (_grade_stuff), so seasons before 2024 read the location number
+    # the nets behind Stuff xK%, off the same groups; the two tree models above say what was expected of each hitter's swings
+    nets = {}
+    if lm is not None and flm is not None and {"batter", "balls", "strikes"} <= set(train.columns):
+        nb, ns = (pd.to_numeric(train[c], errors="coerce").to_numpy(dtype=float) for c in ("balls", "strikes")); yr = pd.to_datetime(train["game_date"]).dt.year.to_numpy()
+        for nm, m0, y in (("whiff", sw, np.isin(desc, list(WHIFF))), ("foul", con, desc == "foul")):
+            m = np.flatnonzero(m0 & np.isfinite(nb) & np.isfinite(ns)); Xt = fl[lcols].to_numpy()[m]; ex = np.zeros(len(m)); g = grp[m]
+            for i, mod in enumerate(lm if nm == "whiff" else flm):
+                if (g == i).any(): ex[g == i] = mod.predict_proba(Xt[g == i])[:, 1]
+            bat = batter_lean(train["batter"].to_numpy()[m], train["pitcher"].to_numpy()[m], yr[m], y[m] - ex)
+            for tag, more in (("", []), ("_arm", NET_ARM)):
+                q = fl["arm"].notna().to_numpy()[m] if tag else np.ones(len(m), bool)
+                nets[nm + tag] = train_nets(fl[["pt"] + NET_COLS + more].to_numpy()[m[q]], y[m[q]], g[q], nb[m[q]], ns[m[q]], bat[q], NET_SIZE[nm], sets)
+            log(f"  stuff: {nm} nets on {len(m):,} ({time.time() - t0:.0f}s)")
     swf = swing_features(train); fwcols = lcols + STUFF_SWING; fwm = None
     cb = con & swf["bat_speed"].notna().to_numpy() if flm is not None else np.zeros(len(train), bool)
     if cb.sum() >= 20000 * sets:
@@ -906,9 +919,82 @@ def train_stuff_models(train: pd.DataFrame, sets: int = STUFF_SETS) -> dict | No
         else:
             log(f"  stuff: too few pitches with a count and location for the command models ({cok.sum():,})")
     log(f"  stuff: trained on {sw.sum():,} swings / {bip.sum():,} balls in play / {ncmd:,} pitches for command ({len(train):,} pitches, {sets} groups of pitchers, {time.time() - t0:.0f}s)")
-    return {"sets": sets, "whiff": wm, "whiff_loc": lm, "bb": bm, "bb_loc": lbm, "foul": fm, "foul_loc": flm, "foul_sw": fwm, "dmg": dm, "swing": sm, "call": cm,
+    return {"sets": sets, "whiff": wm, "whiff_loc": lm, "bb": bm, "bb_loc": lbm, "foul": fm, "foul_loc": flm, "foul_sw": fwm, "dmg": dm, "swing": sm, "call": cm, "nets": nets,
             "wcols": wcols, "bcols": bcols, "lcols": lcols, "lbcols": lbcols, "scols": scols, "ccols": ccols, "fwcols": fwcols,
             "trained": {"at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M"), "pitches": int(len(train)), "swings": int(sw.sum())}}
+
+
+# The two nets behind Stuff xK% (Sean, 31 Dec 2026): the whiff chance of a swing and the foul chance of contact, where the pitch crossed. They took over
+# from the tree models (whiff_loc, foul_loc) because those did worse on pitchers they had never met. What else they do that the trees didn't:
+#  - the count is an input, then averaged out over the league's counts: with two strikes a hitter protects, and a pitcher whose curveballs come then read worse than they were
+#  - who was swinging is an input (his whiffs or fouls over expected against everybody else), then set to an average hitter
+#  - two sets: one with the arm angle and spin axis, one without for the pitches they weren't measured on (2015-19, some minor-league parks). The first leans on them,
+#    and with them blank it did worse than the trees on those seasons (next season's K% r .57 against .62; .63 without)
+#  - fastballs over 97 and over 100 have a slope of their own, and count again in training from 99 up: there are few of them, and 103 mph read as 100
+# Every input is held to the range all but one pitch in a thousand is in: past it a net runs on in a straight line. Kept as plain arrays, no class or package version
+NET_ARM = ["arm", "ax_s", "ax_c"]
+NET_COLS = ["velo", "spin", "ivb", "hb", "relx", "relz", "ext", "same", "lefty", "vaa", "haa", "dvelo", "divb", "dhb"] + STUFF_LOC + STUFF_SEQ
+NET_HOT, NET_OVER = (97.0, 100.0), (99.0, 100.0, 101.0, 101.0, 102.0, 102.0)
+NET_SIZE = {"whiff": [((128, 64), 1024), ((128, 64), 1024)], "foul": [((64, 64), 1024), ((128, 64), 1024)]}
+NET_EPOCHS, NET_ALPHA, NET_LR = 8, 0.001, 0.002
+
+
+def net_inputs(X, N: dict, balls, strikes, bat=0.0) -> np.ndarray:
+    """X: pitch type code, then NET_COLS. balls / strikes: a column each, or one count for every pitch."""
+    pt, Z = X[:, 0], X[:, 1:]; n = len(X); at = NET_COLS.index   # the arm set has three more columns, at the end
+    z = np.clip(Z, N["lo"], N["hi"]); lx, lz = z[:, at("lx")], z[:, at("lz")]; col = lambda v: np.broadcast_to(np.asarray(v, "float32"), (n,))
+    o = [((z - N["mu"]) / N["sd"])] + [c[:, None] for c in [pt == k for k in range(12)] + [
+        np.isnan(Z[:, at("pv_same")]), np.maximum(np.abs(lx) - .83, 0) * 2, np.maximum(-lz, 0) * 2, np.maximum(lz - 1, 0) * 2, np.abs(lx)]
+        + [np.where(pt <= 2, np.maximum(z[:, 0] - h, 0) / 2, 0) for h in NET_HOT] + [col(balls) - 1, col(strikes) == 1, col(strikes) == 2, col(bat) * 12]]
+    return np.clip(np.nan_to_num(np.concatenate(o, 1).astype("float32")), -5, 5)
+
+
+def net_run(nets: list, E: np.ndarray) -> np.ndarray:
+    out = 0
+    for W, B in nets:
+        a = E
+        for i, (w, b) in enumerate(zip(W, B)):
+            a = a @ w + b
+            if i < len(W) - 1: np.maximum(a, 0, out=a)
+        out = out + 1 / (1 + np.exp(-a[:, 0].astype(float)))
+    return out / len(nets)
+
+
+def net_chance(N: dict, X: np.ndarray, grp: np.ndarray, step: int = 200_000) -> np.ndarray:
+    """Every pitch, by the nets that never saw its pitcher, at the league's mix of counts and against an average hitter."""
+    out = np.zeros(len(X))
+    for i, nets in enumerate(N["nets"]):
+        idx = np.flatnonzero(grp == i)
+        for a in range(0, len(idx), step):
+            j = idx[a:a + step]; x = X[j]
+            for b, s, w in N["counts"]: out[j] += w * net_run(nets, net_inputs(x, N, b, s))
+    return out
+
+
+def batter_lean(batter, pitcher, year, over, k: int = 80) -> np.ndarray:
+    """How far a hitter's rate sat over what was expected that season, without this pitcher's pitches. over: actual less expected, a row a swing."""
+    b = pd.factorize(pd.MultiIndex.from_arrays([batter, year]))[0]; j = pd.factorize(pd.MultiIndex.from_arrays([batter, year, pitcher]))[0]
+    return ((np.bincount(b, over)[b] - np.bincount(j, over)[j]) / (np.bincount(b)[b] - np.bincount(j)[j] + k)).astype("float32")
+
+
+def train_nets(X, y, grp, balls, strikes, bat, sizes, sets: int = STUFF_SETS) -> dict:
+    """One group of nets for each group of pitchers, without that group. Rows: the swings (or the contact) only."""
+    from sklearn.neural_network import MLPClassifier
+    X = np.asarray(X, "float32"); q = np.nanquantile(X[:, 1:], [.001, .999], axis=0); z = np.clip(X[:, 1:], *q)
+    N = {"lo": q[0].astype("float32"), "hi": q[1].astype("float32"), "mu": np.nanmean(z, 0).astype("float32"), "sd": (np.nanstd(z, 0) + 1e-6).astype("float32"), "nets": []}
+    N["counts"] = [(b, s, float(((balls == b) & (strikes == s)).mean())) for b in range(4) for s in range(3)]; t = sum(c[2] for c in N["counts"]); N["counts"] = [(b, s, w / t) for b, s, w in N["counts"]]
+    # the top of the range is where the fastest pitches are: speed is held to 70-105, as the features are
+    N["hi"][0] = 105.0; E = net_inputs(X, N, balls, strikes, bat); fast = X[:, 0] <= 2
+    for i in range(sets):
+        mine = np.flatnonzero(grp != i); idx = np.concatenate([mine] + [mine[fast[mine] & (X[mine, 1] >= v)] for v in NET_OVER]); nets = []
+        for n, (hid, bs) in enumerate(sizes):
+            r = np.random.default_rng(i + 17 * n); m = MLPClassifier(hidden_layer_sizes=hid, alpha=NET_ALPHA, batch_size=bs, learning_rate_init=NET_LR, max_iter=1, random_state=i + 17 * n)
+            for e in range(NET_EPOCHS):
+                if e: m._optimizer.learning_rate_init = m._optimizer.learning_rate = NET_LR * (1 - e / NET_EPOCHS) + NET_LR / 20
+                j = r.permutation(idx); m.partial_fit(E[j], y[j], classes=[False, True])
+            nets.append(([w.astype("float32") for w in m.coefs_], [b.astype("float32") for b in m.intercepts_]))
+        N["nets"].append(nets)
+    return N
 
 
 def seen_loc(loc: pd.DataFrame, m) -> bool:
@@ -943,6 +1029,11 @@ def _grade_stuff(M: dict, d: pd.DataFrame, ref: pd.DataFrame | None = None, prio
         out["wl"] = ask(lm, fl[lcols].to_numpy()[has])[:, 1] if lm is not None else out["w"].copy()
         out["bl"] = ask(lbm, fl[lbcols].to_numpy()[has]) if lbm is not None else out["b"].copy()
         out["fl"] = ask(flm, fl[lcols].to_numpy()[has])[:, 1] if flm is not None else None   # None: a file trained before it, and the sums stay 0
+        NT = M.get("nets") or {}                                          # Stuff xK%'s whiffs and fouls; a file without them keeps the trees'
+        if NT and fl is not None:
+            Xn = fl[["pt"] + NET_COLS + NET_ARM].to_numpy(dtype="float32")[has]; arm = fl[NET_ARM].notna().all(axis=1).to_numpy()[has]; k = 1 + len(NET_COLS)
+            for c, nm in (("wl", "whiff"), ("fl", "foul")):
+                v = np.zeros(len(Xn)); v[arm] = net_chance(NT[nm + "_arm"], Xn[arm], grp[arm]); v[~arm] = net_chance(NT[nm], Xn[~arm][:, :k], grp[~arm]); out[c] = v
         out["fw"] = None
         if fwm is not None and out["fl"] is not None:                 # with the batter's swing where it was tracked, the location chance where not
             swf = swing_features(x); fw = pd.concat([fl, swf], axis=1)

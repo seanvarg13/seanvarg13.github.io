@@ -394,14 +394,14 @@ function minorsId() {
         if (!/^[-−]?\d+\.\d\d$/.test(want) || want !== end) throw new Error(`SIERA reads ${want}, its build-up ends on ${end}`); }
       // the bars: every section he picked, in his order, xK% and xBB% among them (31 Dec 2026: xBB% had dropped out without a word)
       { await tabTo("Stats"); await count("#xboard .pctcols svg", 1, 60000); const T = await pg.evaluate(() => [...document.querySelectorAll("#xboard .pctcols svg text")].map((x) => x.textContent.trim())); for (const k of ["Whiffs & Strikes", "Run Prevention", "Process", "xK%", "K%", "xBB%", "BB%", "SIERA"]) if (!T.includes(k)) throw new Error(`the ${k} bar is missing`); if (T.includes("FIP")) throw new Error("the FIP bar is back (off the site since 31 Dec 2026)"); }
-      // the Stuff xK% tab: the season table's stored numbers are the page's; the title, the All pitches row, the league's K% plus the three rows of points and the page's header are one number
+      // the Stuff xK% tab: the season table's stored numbers are the page's; the title, the All pitches row, the league's K% plus the points of speed and extension and of the three rates and the page's header are one number
       const [xn, xoff] = await pg.evaluate(async () => { if (!window.DRAFT_CAREER_BB) await new Promise((r) => { const x = document.createElement("script"); x.src = "hist/career-bb.js"; x.onload = x.onerror = r; document.head.append(x); }); return window.__xwCheck(); });
       if (!xn || xoff.length) throw new Error(`${xoff.length} of ${xn} stored xwOBAs differ from the page's: ${JSON.stringify(xoff.slice(0, 2))}`);
       const [sn, soff] = await pg.evaluate(() => window.__stuffCheck()); if (!sn || soff.length) throw new Error(`${soff.length} of ${sn} stored Stuff xK% differ from the page's: ${JSON.stringify(soff.slice(0, 2))}`);
-      { await tabTo("Stuff xK%"); await count("#xboard .stuffbox tr.tot", 3, 60000);
+      { await tabTo("Stuff xK%"); await count("#xboard .stuffbox tr.tot", 4, 60000);
         const r = await pg.evaluate(() => { const q = document.querySelector("#xboard .stuffbox"), T = [...q.querySelectorAll("tr.tot")].map((tr) => [...tr.children].map((c) => parseFloat(c.textContent.replace("−", "-"))));
-          return [parseFloat(q.querySelector(".rollname").textContent.split(" ").pop()), T[0][5], T[1][5], T[2].slice(6).filter(Number.isFinite).reduce((a, b) => a + b, 0), +[...document.querySelectorAll("#xboard .pbsum .cur .pbchip")].pop().textContent]; });
-        if (!(r[0] > 5) || r[0] !== r[1] || r[4] !== r[0] || Math.abs(r[2] + r[3] - r[0]) > 0.25) throw new Error("Stuff xK% (title, All pitches, league, points, header) reads " + r.join(", ")); }
+          return [parseFloat(q.querySelector(".rollname").textContent.split(" ").pop()), T[0][5], T[1][5], [T[2][5], ...T[3].slice(6)].filter(Number.isFinite).reduce((a, b) => a + b, 0), +[...document.querySelectorAll("#xboard .pbsum .cur .pbchip")].pop().textContent]; });
+        if (!(r[0] > 5) || r[0] !== r[1] || r[4] !== r[0] || Math.abs(r[2] + r[3] - r[0]) > 0.3) throw new Error("Stuff xK% (title, All pitches, league, points, header) reads " + r.join(", ")); }
       { await tabTo("Similar"); await count("#xboard .psimt tbody tr", 10, 60000); }
       await count("#xboard .pgctl .pgcell", 3);   // year, level, Filters: the Raw / Stuff button went with xnERA
       if (/nERA|Stuff\+/.test(await pg.evaluate(() => document.body.innerText))) throw new Error("nERA, xnERA or Stuff+ is on the page");
