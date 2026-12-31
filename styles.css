@@ -4640,7 +4640,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
     :root:not([data-view="mobile"]) #xboard#xboard .tbpair > .bbqtab > .pctcols { grid-template-columns: minmax(0, 1fr) !important; }
     /* the xwOBA tab: the two build-ups down the left, the parks beside them */
     :root:not([data-view="mobile"]) #xboard#xboard .xwtab { grid-template-rows: auto 1fr !important; }
-    :root:not([data-view="mobile"]) #xboard#xboard .xwtab > .kbox { grid-column: 1 !important; }
+    :root:not([data-view="mobile"]) #xboard#xboard .xwtab > :is(.kbox, .pctone) { grid-column: 1 !important; }
     :root:not([data-view="mobile"]) #xboard#xboard .xwtab > .pwbox { grid-column: 2 !important; grid-row: 1 / span 2 !important; }
   }
   /* Year over year's line, with its tables under it; Fantasy's boxes */
@@ -5112,3 +5112,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 /* the space between his row and theirs carries the block's shadow above it, straight across, the way the blank columns do sideways (Sean, 30 Dec 2026: "clean like with the other tables") */
 @layer top { table.typet tr.spc > td:not(#x):not(#y):not(#z) { background: linear-gradient(to bottom, rgba(19, 41, 75, .24), rgba(19, 41, 75, .07) 55%, rgba(19, 41, 75, 0) 75%, rgba(19, 41, 75, .09)) !important; } }
 @layer top { .typew:not(#x):not(#y):not(#z):not(#w):not(#v) { box-shadow: var(--sh) !important; } }   /* its outer lines are the cells' own, so the space is open at both sides */
+/* one group of percentile bars on a tab of its own: the Skills on xwOBA, the two sides on Splits (Sean, 31 Dec 2026) */
+@layer now {
+  #xboard#xboard .pctone { min-width: 0 !important; max-width: 540px !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  #xboard#xboard .pctone > .pctcols { grid-template-columns: minmax(0, 1fr) !important; margin: 0 !important; padding: 0 !important; }
+}

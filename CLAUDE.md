@@ -1441,6 +1441,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Scores** (expected → real): next season's wOBA r .555 → .563 (300+ PA), .495 → .492 (100+); the same season .762 → .796.
   - **Paredes** 2022-26 (park-neutral): .339 / .345 / .317 / .348 / .341 → .339 / .353 / .338 / .354 / .355. Next season's lean: soft pull hitters 1.0 → 2.0 points over, hard pull 11.9 → 12.2 over. No critics were run.
 
+* **Skills are the xwOBA tab's build-up, and xwOBA Splits is on the Splits tab (Sean, 31 Dec 2026)**: both groups of bars left the Stats tab (now wOBA, Batted-Ball Quality, Swing Decisions | Contact, Batted-Ball Distribution). The Skills bars
+  and their pills replace the xwOBA build-up table; the wOBA build-up table stays beside them. K% opens into Z-Contact%, O-Contact%, Whiff%, and BB% into Z-Swing% (read from the other end: more swings at strikes, fewer walks) and O-Swing%; all
+  four stand open until he folds one (`PCT_SKILLS`, keys `skill:…`). `pctAlone` draws one group of bars on a tab of its own, flush with the tables. No numbers changed.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
