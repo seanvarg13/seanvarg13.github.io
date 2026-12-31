@@ -1455,6 +1455,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **100+ mph four-seamers** (actual / before / after whiffs): 101-102 33.8 / 31.6 / 33.3, 103+ 42.0 / 33.2 / 35.7 on 250 swings, so the very top still reads low; Duran's 33.6 / 24.8 / 24.9 isn't fixed.
   - Two critics. Also tried: 63 / 31 / 15-leaf trees, stopping on unseen pitchers, no release point, the previous pitch left out, a strikeout-value model, arsenal traits: no better, or picked on the data that scored them.
 
+* **A Mac-shaped icon for the installed app (Sean, 31 Dec 2026)**: Chrome on a Mac shows the manifest's icon as it is, and it was a solid square, red to the corners. The manifest has `icons/app-192.png` / `app-512.png` now: the same drawing cut to a rounded shape with an even
+  red ring, on Apple's grid (824 of 1024, clear outside). No `maskable` icon, on purpose. The iPhone reads `icon-180.png` (`apple-touch-icon`), still a full square, since iOS rounds it itself. An installed Mac app needs removing and installing again.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
