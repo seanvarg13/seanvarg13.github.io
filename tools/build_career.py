@@ -359,7 +359,7 @@ SBX_KEYS = ["ev", "ev90", "maxev", "hh", "brl", "ss", "bs", "evfb", "evld", "evg
 
 
 # xwOBA (Sean, 30 Dec 2026: simplify it, "a siera for hitters"): the league's wOBA moved by five skills against the season's 300+ PA hitters, TW_SUM wOBA
-# points each: xK%, xBB% less his intentional walks, xBABIP, xISO and hit by pitch. The weights are what each is worth in a real wOBA (every 300+ PA season
+# points each: K%, BB% less his intentional walks, xBABIP, xISO and hit by pitch. The weights are what each is worth in a real wOBA (every 300+ PA season
 # 2015-26). app.js's TW_SUM / talentOf / talentLeague are the same arithmetic on the page's view; keep the two in step (window.__xwCheck compares them)
 TW_SUM = {"k": -2.5, "bb": 3.5, "bab": 550, "iso": 490, "hbp": 3.7}   # a point of K%, BB%, HBP%; 1.000 of BABIP and ISO
 # xBABIP's six drivers, BABIP points a point (app.js XBAB). GB Pull% counts through his grounders, by batter side ("gbp" is only the sign), as Sprint does
@@ -367,8 +367,6 @@ TW_XBAB = {"ld": 2.24, "pu": -3.16, "evgb": 2.05, "gbp": -1, "evld": 1.24, "spd"
 TW_XBAB_GBP = {"R": -0.61, "L": -1.48, "S": 0.3 * -0.61 + 0.7 * -1.48}
 TW_XHRFB = [{"evfb": 0.345, "brfb": 0.394, "brld": 0.219, "pfb": 0.094}, {"evfb": 0.373, "brfb": 0.391, "brld": 0.217},
             {"evfb": 0.779, "brl": 0.738}, {"brl": 1.037, "ev90": 0.499}]
-# his expected K% and BB% (app.js XH, change both): the league's (20+ PA) moved by whiffs, called strikes and fouls over contact / strikes seen, swings and fouls; his intentional walks go in as they are
-TW_XH = {"k": (-0.14, {"whf": 0.84, "cs": 0.65, "fcon": 0.51}), "bb": (-0.02, {"strk": -0.665, "swing": -0.126, "fcon": 0.161, "ibbr": 1.0})}
 TW_PULL_EV = (0.06, -0.03)   # the pull weight at the league's EV90, and what it loses a mph over it (app.js PULL_EV, 22 Dec 2026)
 TW_HF = (0.096, {"ev90": 2.0, "pfb": 0.097})   # xHR/FB: EV90 and Pull FB% (app.js TW_HF; average fly-ball EV left it on 30 Dec 2026); TW_XHRFB the fallback
 # xSLG from skills (Sean, 23 Oct 2026; app.js XSLG — keep the two in step): the talent pieces as total bases per at-bat, the extra bases half the
@@ -477,13 +475,6 @@ def xbab_drivers(i, L):
     return xbab if n else None
 
 
-def xh_of(m, L):
-    """his (xK%, xBB%) against L, the 20+ PA league's rates (app.js xHOf), or None without the swing data"""
-    if any(m.get(k) is None or L.get(k) is None for k in ("whf", "swing", "strk", "fcon")) or L.get("k") is None or L.get("bb") is None: return None
-    d = lambda k: (m["strk"] - m["swing"]) - (L["strk"] - L["swing"]) if k == "cs" else 0.0 if m.get(k) is None or L.get(k) is None else m[k] - L[k]
-    return tuple(max(0.0, L[k] + TW_XH[k][0] + sum(w * d(q) for q, w in TW_XH[k][1].items())) for k in ("k", "bb"))
-
-
 def talent_pieces(i, L):
     """what xwOBA and xISO are made of at a neutral park (app.js talentCore), or None: xk, xbb, ibb, hbp, xhf (xHR/FB), xbab, tph (Extra power)"""
     m = i["m"]
@@ -491,10 +482,8 @@ def talent_pieces(i, L):
             or L["hr"]["hrfb"] is None or i["fbs"] is None:
         return None
     if m.get("k") is None or m.get("bb") is None or L["k"].get("k") is None or L.get("bb") is None: return None
-    # his expected K% and BB% (Sean, 30 Dec 2026); his own where there is no swing data, less his parks' effect on them (m.pkk / pkbb, build_data.py from hist/parks.js)
+    # his own K% and BB% (Sean, 30 Dec 2026), less his parks' effect on them (m.pkk / pkbb, build_data.py from hist/parks.js)
     xk, xbb = m["k"] - (m.get("pkk") or 0), m["bb"] - (m.get("pkbb") or 0)
-    e = xh_of(m, L["k"])
-    if e: xk, xbb = e
     hbp = (i["hbp"] or 0) / i["pa"]
     bx = {"evfb": m.get("evfb"), "brfb": m.get("brfb"), "brld": m.get("brld"), "pfb": i["pfb"], "brl": m.get("brl"), "ev90": m.get("ev90")}
     twh = L.get("twh") or {}
