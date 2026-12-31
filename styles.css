@@ -5024,6 +5024,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
     .mkpill, .mknum, .mksel, .mkbpl > input, .mkpk, .mkfbtn, .mkfsearch, .mkpzb, .mkhubx) { box-shadow: var(--sh) !important; }
   :is(.tftabs, .popfoot) .segbtn, .tflist .btn { box-shadow: var(--sh) !important; }
   .pgctl .segbtn:not(#x) { box-shadow: none !important; }   /* the year / MLB / Filters bar has one shadow, its own: Filters' second one fell across MLB's edge (Sean, 30 Dec 2026) */
+  /* his club's logo where there's no photo of him: whole, with room round it in the circle (Sean, 31 Dec 2026) */
+  #xboard .pgbar .pgbmug .mug.clublogo { object-fit: contain !important; object-position: center !important; padding: 10% !important; box-sizing: border-box !important; }
   /* the arrow back to the player he came from, the ×'s twin on its left (Sean, 31 Dec 2026) */
   #xboard .pgbar .pgback { flex: 0 0 auto !important; align-self: flex-start !important; width: 36px !important; height: 36px !important; padding: 0 !important; margin: 0 0 0 auto !important; border-radius: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; cursor: pointer; }
   #xboard .pgbar .pgback + .xpopx { margin-left: 0 !important; }

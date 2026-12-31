@@ -1467,6 +1467,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **The league average is the first row of the xwOBA build-up (Sean, 31 Dec 2026)**: league average, a line, the four skills, a line, the four skills' sum, hit by pitch, his parks, a line, his xwOBA (`g.sum` in `pctSvg`).
 
+* **His new club without the note, and the club's logo where MLB has no photo (Sean, 31 Dec 2026)**: the bio line's "Signed by … · Dec 1" is gone; the club itself was already the new one (`applyMoves`), and a man without a club reads Free Agent. In the lockout MLB serves one
+  home-plate card for everybody on a 40-man roster; `mugBlank` spots it (the file Judge and Ohtani share, or the one a player who doesn't exist gets, by ETag) and `headshot` puts the club's cap logo in the circle (a free agent's last club, a minor leaguer's own club). Real photos
+  come back by themselves. The moves come from the twice-monthly check, so a signing can be up to two weeks old.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
