@@ -1461,6 +1461,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **The logo is just the ball (Sean, 31 Dec 2026: "actually lets just do option e instead, just the ball")**: a white baseball with navy stitches on the jersey's blue, drawn by `tools/build_icons.cjs` (run by hand; it writes every file in `icons/`). It replaces the batter and ball,
   and section 11's icon notes for this site are history. Passed over: the batter with the checkered bars, the ball with them, his initials, percentile bars.
 
+* **A back arrow beside the ×, and the page buttons close a player's popup (Sean, 31 Dec 2026)**: a Similar, Type or similar-pitches name (`simTo`, the one way from a player to another) puts the page he leaves on `trail`; the arrow (`.pgback`, the ×'s size, on its left)
+  goes back one player at a time to the same season, tab, filters and place on the page. On a page opened from the search, which has no ×, it stands alone. The × still closes everything. Home with a player open over home did nothing, since the address didn't change; now a
+  header or bottom-bar link to the page under the popup closes it and starts that page at its top.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

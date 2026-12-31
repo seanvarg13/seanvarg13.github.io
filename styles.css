@@ -5020,10 +5020,15 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 @layer top {
   :root { --sh: 0 3px 10px rgba(19, 41, 75, .34); }
   :is(.btn, .btab, .ptab, .pill.ddbox, .spick .pill, .segbtn, .hdropt, .fontcard, .czpick, .czhex, .syncrow > input, .gitem, .sbviews, .pbinfo, .fanttile, .hub section.hc, .pgctl,
-    .xpopx, .pop-close, .pop, #pop, .ddmenu, .ddlist, .addlist, #glist, .statpop, .textmodal, .infobody, .phwin, .tflist, #gsearch, .psize select, .phthru, .phmark > img,
+    .xpopx, .pgback, .pop-close, .pop, #pop, .ddmenu, .ddlist, .addlist, #glist, .statpop, .textmodal, .infobody, .phwin, .tflist, #gsearch, .psize select, .phthru, .phmark > img,
     .mkpill, .mknum, .mksel, .mkbpl > input, .mkpk, .mkfbtn, .mkfsearch, .mkpzb, .mkhubx) { box-shadow: var(--sh) !important; }
   :is(.tftabs, .popfoot) .segbtn, .tflist .btn { box-shadow: var(--sh) !important; }
   .pgctl .segbtn:not(#x) { box-shadow: none !important; }   /* the year / MLB / Filters bar has one shadow, its own: Filters' second one fell across MLB's edge (Sean, 30 Dec 2026) */
+  /* the arrow back to the player he came from, the ×'s twin on its left (Sean, 31 Dec 2026) */
+  #xboard .pgbar .pgback { flex: 0 0 auto !important; align-self: flex-start !important; width: 36px !important; height: 36px !important; padding: 0 !important; margin: 0 0 0 auto !important; border-radius: 0 !important; display: inline-flex !important; align-items: center; justify-content: center; cursor: pointer; }
+  #xboard .pgbar .pgback + .xpopx { margin-left: 0 !important; }
+  .pgback svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3.4; }
+  :root[data-view="mobile"] #xboard .pgbar .pgback { width: 32px !important; height: 32px !important; }
   /* tables: the ring each one is framed with, then the shadow */
   #bscroll { box-shadow: 0 0 0 var(--xlw, 1px) var(--xlt, var(--xl)), var(--sh) !important; }
   .sbscroll { box-shadow: 0 0 0 1px var(--xl, #13294b), var(--sh) !important; }

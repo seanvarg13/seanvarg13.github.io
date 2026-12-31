@@ -231,6 +231,19 @@ function minorsId() {
         await until(([t, k]) => document.querySelector('#pitchboard .lbviews .sbview[data-pick="team"]')?.getAttribute("aria-label") === "Team: " + t && document.querySelectorAll(".bppage table tbody tr").length >= k, [tm === "All teams" ? "All teams" : tm, n], 60000);
         if (tm === "NYY") { await pg.evaluate(() => document.querySelector(".bppage table tbody tr .pbname").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
           await until(() => location.hash === "#bullpens" && !!document.querySelector("#xboard.xpop .xpopx")); await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); } } });
+    // a Similar name, the arrow back to who he came from (his tab and place), and the page's own link in the header or bottom bar closing the popup (31 Dec 2026)
+    await step("back and home", async () => { await hash("#home"); await count("#hub .pbname", 5, 60000); await pg.evaluate(() => document.querySelector("#hub .pbname").click());
+      const nm = () => pg.evaluate(() => document.querySelector("#xboard.xpop .pgbname").textContent); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
+      const first = await nm(); if (await pg.$("#xboard .pgback")) throw new Error("a back arrow with nobody to go back to");
+      await tabTo("Similar"); const names = "#xboard.xpop .btabbody .linkbtn"; await count(names, 3, 60000);
+      const top = await pg.evaluate(() => { const x = document.getElementById("xboard"); x.scrollTop = 60; return x.scrollTop; });
+      await pg.evaluate((q) => [...document.querySelectorAll(q)].find((b) => !document.querySelector("#xboard .pgbname").textContent.includes(b.textContent.replace(/ '\d\d$/, ""))).click(), names);
+      await until((f) => document.querySelector("#xboard.xpop .pgbname")?.textContent !== f && !!document.querySelector("#xboard .pgback"), first, 90000);
+      const g = await pg.evaluate(() => [".pgback", ".xpopx"].map((q) => { const r = document.querySelector("#xboard " + q).getBoundingClientRect(); return [r.width, r.height, r.top, r.left, r.right]; }));
+      if ([0, 1, 2].some((i) => Math.abs(g[0][i] - g[1][i]) > .6) || g[0][4] > g[1][3] || g[1][3] - g[0][4] > 20) throw new Error("the back arrow isn't the ×'s twin: " + JSON.stringify(g));
+      await press("#xboard .pgback"); await until((f) => document.querySelector("#xboard.xpop .pgbname")?.textContent === f && !document.querySelector("#xboard .pgback"), first, 60000);
+      await until((t) => document.querySelector("#xboard .ptabs [aria-selected='true'], #xboard .ptabs [aria-pressed='true']")?.textContent === "Similar" && Math.abs(document.getElementById("xboard").scrollTop - t) < 3, top, 30000);
+      await press(name === "phone" ? '.pbar a[data-mode="home"]' : '.modes a[data-mode="home"]'); await until(() => !document.querySelector("#xboard.xpop") && document.body.dataset.mode === "home" && !document.getElementById("hub").hidden, null, 15000); });
     await step("phone bar", async () => {   // the bottom bar on a phone (29 Oct 2026): Home · Leaders · Fantasy · League · Settings since 11 Nov 2026; three tabs on 30 Oct (Search and Settings moved to the top bar) — every tab a plain link, no sheets — and the search from the bar; hidden on a desktop
       const shown = await pg.evaluate(() => { const b = document.querySelector(".pbar"); return b ? getComputedStyle(b).display !== "none" : null; });
       if (shown === null) throw new Error("no .pbar");
@@ -347,7 +360,7 @@ function minorsId() {
         await pg.evaluate(() => { localStorage.removeItem("draft2027.mockdraft"); localStorage.removeItem("draft2027.mocklast"); }); await pg.reload(); });
       await step("settings", async () => { for (const t of ["glossary", "appearance", "key", "how"]) { await hash("#settings/" + t); await count(".stabs .btab", 3); await foot(t); } });
     }
-    await step("hitter page", async () => { await hash("#player/592450"); await count("table.sbt tbody tr", 5, 60000);
+    await step("hitter page", async () => { await hash("#player/592450"); await count("#xboard .ptabs .btab", 5, 60000); await tabTo("Stats"); await count("#xboard .sblock table.sbt tbody tr", 5, 60000); await count("#xboard .svrow .svvl", 5, 60000);
       // the Skills pills (30 Dec 2026): four of them, on xISO, xBABIP, K% and BB%, always in the same order, and with the line under them they make the xwOBA bar's number
       { const xw = await pg.evaluate(() => { const r = [...document.querySelectorAll("#xboard .svrow")].find((g) => g.querySelector(".svlbl").textContent === "xwOBA"); return r && r.querySelector(".svvl").textContent; });
         if (await pg.evaluate(() => [...document.querySelectorAll("#xboard .svsecname")].some((x) => /^(Skills|xwOBA Splits)$/.test(x.textContent)))) throw new Error("Skills or xwOBA Splits is back on the Stats tab");
