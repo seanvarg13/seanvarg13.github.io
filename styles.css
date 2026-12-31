@@ -5087,7 +5087,9 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .svpct .svimp { rx: 9.5px !important; ry: 9.5px !important; stroke: #17191c !important; stroke-width: 1px !important; }
   .svpct .svimpt { fill: #ffffff !important; stroke: #17191c !important; stroke-width: .16em !important; paint-order: stroke fill !important; stroke-linejoin: round !important; font-family: var(--lett, var(--display)) !important; font-weight: 700 !important; font-size: 14.5px !important; dominant-baseline: central !important; }
   .svpct .svimph { font-size: 12px !important; dominant-baseline: auto !important; }
-  .svpct .svfoot { font-size: 11.5px !important; fill: var(--muted) !important; dominant-baseline: auto !important; }
+  .svpct .svsum text { font-size: 13px !important; font-weight: 600 !important; fill: var(--ink) !important; dominant-baseline: auto !important; }
+  .svpct .svsum.svtot text { font-size: 16px !important; font-weight: 700 !important; }
+  .svpct .svsumrule { fill: var(--xl, var(--line)) !important; }
 }
 /* the hitters' Type tab (Sean, 30 Dec 2026): his own row first, then the closest of his type; what the type did the season after as one bar */
 @layer now {
@@ -5115,5 +5117,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 /* one group of percentile bars on a tab of its own: the Skills on xwOBA, the two sides on Splits (Sean, 31 Dec 2026) */
 @layer now {
   #xboard#xboard .pctone { min-width: 0 !important; max-width: 540px !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
+  :root:not([data-view="mobile"]) #xboard#xboard .pctone { max-width: 406px !important; }   /* the bars as long as the Stats tab's */
   #xboard#xboard .pctone > .pctcols { grid-template-columns: minmax(0, 1fr) !important; margin: 0 !important; padding: 0 !important; }
 }

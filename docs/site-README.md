@@ -1012,7 +1012,7 @@ and Phillips low) come most of the way in. Pitches without a tracked swing, and 
 ### xwOBA is a sum of five skills (30 Dec 2026)
 
 The league's wOBA, moved by xISO (4.9 points for every 10), xBABIP (5.5 for every 10), K% (−2.5 a point), BB% without intentional walks (+3.5 a point) and hit by pitch (+3.7 a
-point), each against the season's 300+ PA hitters, then his parks. The xwOBA tab's build-up is those rows, and so are the pills beside the Skills bars. This replaces the older descriptions below.
+point), each against the season's 300+ PA hitters, then his parks. The xwOBA tab shows it as the Skills bars, a pill each, with the sum under them. This replaces the older descriptions below.
 
 ### xwOBA carries his parks (18 Oct 2026)
 
