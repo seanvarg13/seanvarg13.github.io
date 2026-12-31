@@ -1443,7 +1443,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **Skills are the xwOBA tab's build-up, and xwOBA Splits is on the Splits tab (Sean, 31 Dec 2026)**: both groups of bars left the Stats tab (now wOBA, Batted-Ball Quality, Swing Decisions | Contact, Batted-Ball Distribution). The Skills bars
   and their pills replace the xwOBA build-up table, and the wOBA one is gone too (an hour later, his ask). Under the bars, between two lines: the four skills' sum, hit by pitch, his parks, the league's xwOBA, then his (`g.sum` in `pctSvg`, from `skillPts`), every one in the same pill (`pill`): the league's in the middle gray, his in his percentile's color. K% opens into Z-Contact%, O-Contact%, Whiff%, and BB% into Z-Swing% (read from the other end: more swings at strikes, fewer walks) and O-Swing%; all
-  four start closed (`PCT_SKILLS`). `pctAlone` draws one group of bars on a tab of its own, flush with the tables. On a computer it is 406px wide, which makes the bars the Stats tab's length (his ask: not stretched). No numbers changed.
+  four start closed (`PCT_SKILLS`). The group is titled **xwOBA** there (his ask the same evening); "Skills" stays the name on the Similar tab. `pctAlone` draws one group of bars on a tab of its own, flush with the tables. On a computer it is 406px wide, which makes the bars the Stats tab's length (his ask: not stretched). No numbers changed.
 
 ## 9. Things only Sean can do
 
