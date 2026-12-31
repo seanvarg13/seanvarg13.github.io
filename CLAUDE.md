@@ -1458,6 +1458,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **A Mac-shaped icon for the installed app (Sean, 31 Dec 2026)**: Chrome on a Mac shows the manifest's icon as it is, and it was a solid square, red to the corners. The manifest has `icons/app-192.png` / `app-512.png` now: the same drawing cut to a rounded shape with an even
   red ring, on Apple's grid (824 of 1024, clear outside). No `maskable` icon, on purpose. The iPhone reads `icon-180.png` (`apple-touch-icon`), still a full square, since iOS rounds it itself. An installed Mac app needs removing and installing again.
 
+* **The logo is just the ball (Sean, 31 Dec 2026: "actually lets just do option e instead, just the ball")**: a white baseball with navy stitches on the jersey's blue, drawn by `tools/build_icons.cjs` (run by hand; it writes every file in `icons/`). It replaces the batter and ball,
+  and section 11's icon notes for this site are history. Passed over: the batter with the checkered bars, the ball with them, his initials, percentile bars.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
