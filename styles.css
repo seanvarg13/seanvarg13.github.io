@@ -5087,8 +5087,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   .svpct .svimp { rx: 9.5px !important; ry: 9.5px !important; stroke: #17191c !important; stroke-width: 1px !important; }
   .svpct .svimpt { fill: #ffffff !important; stroke: #17191c !important; stroke-width: .16em !important; paint-order: stroke fill !important; stroke-linejoin: round !important; font-family: var(--lett, var(--display)) !important; font-weight: 700 !important; font-size: 14.5px !important; dominant-baseline: central !important; }
   .svpct .svimph { font-size: 12px !important; dominant-baseline: auto !important; }
-  .svpct .svsum text { font-size: 13px !important; font-weight: 600 !important; fill: var(--ink) !important; dominant-baseline: auto !important; }
-  .svpct .svsum.svtot text { font-size: 16px !important; font-weight: 700 !important; }
+  .svpct .svsum .svsumn { font-size: 13px !important; font-weight: 600 !important; fill: var(--ink) !important; dominant-baseline: auto !important; }
+  .svpct .svsum.svtot .svsumn { font-size: 16px !important; font-weight: 700 !important; }
   .svpct .svsumrule { fill: var(--xl, var(--line)) !important; }
 }
 /* the hitters' Type tab (Sean, 30 Dec 2026): his own row first, then the closest of his type; what the type did the season after as one bar */

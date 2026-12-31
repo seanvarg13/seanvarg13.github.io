@@ -6397,10 +6397,10 @@
   // Skills and the two sides' xwOBA are on the tabs they belong to since 31 Dec 2026 (Sean: "put the splits percentile bars in the splits tab", "the skills one in the xwoba tab")
   const PCT_COLS_H = [[["wOBA", ["woba", "EXPW"]], ["Batted-Ball Quality", ["bs", "evfb", "evld", "evgb"]], ["Swing Decisions", ["zsw", "osw", "bb"]]],
                     [["Contact", ["zcon", "ocon", "whf", "k"]], ["Batted-Ball Distribution", [{ k: "mixiso", sub: ["gb", "fb", "pullfb", "pu"] }, { k: "mixbab", sub: ["gb", "ld", "pu"], flip: ["gb"] }, { k: "mixw", sub: ["gb", "ld", "fb", "pu", "pullfb"] }]]]];
-  // the xwOBA tab's build-up: the four skills it is made of with what each is worth, open into what's behind them until he folds one. More swings at strikes
+  // the xwOBA tab's build-up: the four skills it is made of with what each is worth, each opening into what's behind it. More swings at strikes
   // mean fewer walks, so under BB% that bar reads from the other end
-  const PCT_SKILLS = [[["Skills", [{ k: "xiso", sub: ["mixiso", "ev90", "evld"], shown: true }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"], shown: true },
-                                   { k: "k", sub: ["zcon", "ocon", "whf"], shown: true }, { k: "bb", sub: ["zsw", "osw"], flip: ["zsw"], shown: true }]]]];
+  const PCT_SKILLS = [[["Skills", [{ k: "xiso", sub: ["mixiso", "ev90", "evld"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] },
+                                   { k: "k", sub: ["zcon", "ocon", "whf"] }, { k: "bb", sub: ["zsw", "osw"], flip: ["zsw"] }]]]];
   const PCT_HAND = [[["xwOBA Splits", []]]];
   // one group of bars on a tab of its own, a Stats column wide; null where there's nothing to show
   function pctAlone(p, st, ref, spec) { const c = pctColumns(p, st, ref, ref, spec, { flush: true }); if (!c.firstChild) return null; const w = el("div", "pctbox pctone"); w.append(c); return w; }
@@ -6490,7 +6490,7 @@
           r.impTip = `Impact: ${wsD(r.imp)} points of xwOBA against an average hitter`; r.tip += ` · ${r.impTip}`; }
         g.imp = true; /* the sum under the bars (Sean, 31 Dec 2026): the four skills together, the other factors, the league's xwOBA, his */
         const four = Object.values(I.pts).reduce((a, d) => a + d, 0), NM = { "hit by pitch": "Hit by pitch", parks: "His parks" };
-        g.sum = [["The four skills", four, "d"], ...I.rest.map(([n, d]) => [NM[n] || n, d, "d"]), ["League average xwOBA", I.from, "v"], [`${p.name.split(" ").slice(1).join(" ") || p.name}'s xwOBA`, I.to, "t"]]; return g;
+        g.sum = [["The four skills", four, "d"], ...I.rest.map(([n, d]) => [NM[n] || n, d, "d"]), ["League average xwOBA", I.from, "v"], [`${p.name.split(" ").slice(1).join(" ") || p.name}'s xwOBA`, I.to, "t", st.pct && st.pct.xwd]]; return g;
       };
       for (const sections of spec) {
         const LAB = p.type === "P" ? OUTCOME_LABEL_P : OUTCOME_LABEL;
@@ -6500,7 +6500,7 @@
           if (spec === "|") return [{ gap: true }];   // a line break between rows (Sean, 6 Oct 2026: "after k% and bb% ... have a line break")
           if (typeof spec === "string") { const r = row(spec, LAB); return r ? [r] : []; }
           const r = row(spec.k, LAB); if (!r) return [];
-          const ok = (spec.shown ? "skill:" : "card:") + spec.k, open = state.open[ok] == null ? !!spec.shown : !!state.open[ok]; r.fold = { key: ok, open };
+          const ok = (opts.flush ? "skill:" : "card:") + spec.k, open = !!state.open[ok]; r.fold = { key: ok, open };
           // flip: a component that points the other way for this parent (Sean, 26 Dec 2026: "make them go in the direction that benefits each"): more ground
           // balls is good for his BABIP and bad for his power, so under Mix xBABIP the bar is read from the other end
           const subs = !open ? [] : spec.sub.map((k) => { const s = row(k, LAB); if (!s) return null; s.sub = true;
@@ -6879,7 +6879,8 @@
       root.append(t);
       y = 24;
     }
-    const bar0 = bar;
+    const bar0 = bar, impBg = (d) => savantStyle(!Math.round(1000 * d) ? 50 : 50 + Math.sign(d) * (20 + 30 * Math.min(1, Math.abs(d) / 0.05))).bg;
+    const pill = (px, bg, t) => [mk("rect", { class: "svimp", x: px, y: 0.5, width: 46, height: 19, rx: 9.5, fill: bg, filter: `url(#${pillSh()})` }), mk("text", { class: "svimpt", x: px + 23, y: 9.5, "text-anchor": "middle" }, t)];
     groups.forEach((g, gi) => {
       const PW = 46, bar = g.imp || g.side ? r6 - PW - 10 - VW - 85 - IND : bar0, x = (p, w = bar) => 10 + (w - 10) * Math.max(0, Math.min(100, p)) / 100;   // Skills gives the pills' width up from its bars
       const first = gi === 0 && scale, G = mk("g", { class: "svgrp", transform: `translate(0,${y})` });
@@ -6935,9 +6936,7 @@
         M.append(mk("text", { class: "svlbl svvl" + (r.sub ? " svsub" : ""), x: 85 + bar + VW, y: 10, "text-anchor": "end" }, r.value));   // svvl: the value, so a look can weight it apart from the label
         if (r.side != null) M.append(mk("text", { class: "svlbl svvl", x: r6 - PW / 2 - 1 - IND, y: 10, "text-anchor": "middle" }, r.side));
         if (r.imp != null) {   // red helps and blue costs, on the percentiles' colors: 50 points either way is as deep as they go, and even a small gain is pink, a small cost pale blue
-          const px = r6 - PW - 1 - IND;
-          M.append(mk("rect", { class: "svimp", x: px, y: 0.5, width: PW, height: 19, rx: 9.5, fill: savantStyle(!Math.round(1000 * r.imp) ? 50 : 50 + Math.sign(r.imp) * (20 + 30 * Math.min(1, Math.abs(r.imp) / 0.05))).bg, filter: `url(#${pillSh()})` }),
-            mk("text", { class: "svimpt", x: px + PW / 2, y: 9.5, "text-anchor": "middle" }, wsD(r.imp)));
+          M.append(...pill(r6 - PW - 1 - IND, impBg(r.imp), wsD(r.imp)));
         }
         // a fold-out parent: tapping the name opens / closes its rows; the bar still opens the note
         M.addEventListener("click", (e) => { e.stopPropagation(); if (r.fold && (e.target === L || chev.contains(e.target))) { state.open[r.fold.key] = !r.fold.open; savePrefs(); render(); return; } statPop(M, r); });
@@ -6953,11 +6952,11 @@
       });
       if ((g.rows[g.rows.length - 1] || {}).sub) ry += 15;
 if (g.sum) {   // a line, the sum's rows, a line, his total: names on the left, numbers under the pills
-        const cx = r6 - PW / 2 - 1 - IND, rule = () => { R.append(mk("rect", { class: "svsumrule", x: -IND, y: ry + 3, width: r6, height: 1 })); ry += 11; };
+        const rule = () => { R.append(mk("rect", { class: "svsumrule", x: -IND, y: ry + 3, width: r6, height: 1 })); ry += 11; };
         rule();
-        for (const [n, v, how] of g.sum) { if (how === "t") rule();
+        for (const [n, v, how, pc] of g.sum) { if (how === "t") rule();
           const M = mk("g", { class: "svsum" + (how === "t" ? " svtot" : ""), transform: `translate(0,${ry})` });
-          M.append(mk("text", { class: "svsumn", x: -IND, y: 14 }, n), mk("text", { class: "svsumv", x: cx, y: 14, "text-anchor": "middle" }, how === "d" ? wsD(v) : fw(v))); R.append(M); ry += how === "t" ? 27 : 23; }
+          M.append(mk("text", { class: "svsumn", x: -IND, y: 14 }, n), ...pill(r6 - PW - 1 - IND, how === "d" ? impBg(v) : savantStyle(how === "t" && pc != null ? pc : 50).bg, how === "d" ? wsD(v) : fw(v))); R.append(M);   /* the league's is the middle color, his is his percentile's */ ry += how === "t" ? 27 : 23; }
       }
       G.append(R);
       root.append(G);
