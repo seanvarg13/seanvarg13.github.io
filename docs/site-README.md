@@ -1009,6 +1009,11 @@ direction, swing-path tilt, intercept point; bat tracking, 2024 on). Scored seas
 with a pitcher's foul-on-contact rate goes from r ~.75 (location) to ~.77, and the pitchers the old models missed most (Skenes high, Sasaki
 and Phillips low) come most of the way in. Pitches without a tracked swing, and every season before 2024, use the location model.
 
+### xwOBA is a sum of five skills (30 Dec 2026)
+
+The league's wOBA, moved by xISO (4.9 points for every 10), xBABIP (5.5 for every 10), xK% (−2.5 a point), xBB% without intentional walks (+3.5 a point) and hit by pitch (+3.7 a
+point), each against the season's 300+ PA hitters, then his parks. The xwOBA tab's build-up is those rows, and so are the pills beside the Skills bars. This replaces the older descriptions below.
+
 ### xwOBA carries his parks (18 Oct 2026)
 
 The site's xwOBA puts his parks back on every piece of the build: K%, BB%, xHR/FB, xBABIP and bases per hit each move by what the parks he
