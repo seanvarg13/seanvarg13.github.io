@@ -122,7 +122,7 @@ Popup% / GB% under Air%) — all recomputed for the active date window (`evs` pe
 (`PITCHER_CARD` / `PITCHER_SUB` for pitchers); everything in either list stays available as a
 table column.
 
-**The player page's bars since 26 Dec 2026**: wOBA and xwOBA lead, then **Skills**: xISO and xBABIP (each drops down into its components), K% and BB% (K% also closes Contact and BB% Swing Decisions), each with a pill for what it is worth in his xwOBA (points against the league), and
+**The player page's bars since 26 Dec 2026**: wOBA and xwOBA lead; **Skills** is on the xwOBA tab as its build-up since 31 Dec 2026: xISO and xBABIP (each drops down into its components), K% and BB% (K% also closes Contact and BB% Swing Decisions), each with a pill for what it is worth in his xwOBA (points against the league), and
 Barrel% is off Batted-Ball Quality. Similar hitters are matched on xISO, xBABIP, K% and BB% first, then in layers.
 
 **Pitcher cards** are grouped the same way — Whiffs and strikes, Swing & miss (K%, Whiff%, CSW%), Zone & chase
@@ -891,7 +891,7 @@ Same Wi-Fi only, no account needed: `python3 serve.py --phone` prints an address
 
 ## Second recommendations pass, 1 Oct 2026
 
-- **xwOBA Splits** (a hitter's percentile bars): his xwOBA against lefties and righties with the PA behind each.
+- **xwOBA Splits** (percentile bars on a hitter's Splits tab): his xwOBA against lefties and righties with the PA behind each.
 **Type** (a hitter's tab): his own row, then the 15 closest hitter seasons since 2015 by percentile on xISO, K%, xBABIP and BB%, and under them what his kind of hitter's xwOBA was the year after.
 - **Similar players** under each card's percentiles: the five closest profiles in the same pool.
 - **Call-up Watch**: MLB wOBA and MLB K% for hitters (translated by `MILB_EQ`); "–" for contact stats at untracked levels.
