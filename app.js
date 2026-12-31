@@ -7148,7 +7148,7 @@
   // (tools/build_offseason.py moves, run by the twice-monthly off-season check) — a player of this season's data.js signed, traded or claimed to
   // another club since the season's last day, or one who elected free agency / was released. Once the file is in, a moved player's p.team is his
   // new club everywhere the site reads it (the lists' Tm, his page, the Bullpens, the park what-if's "new club" row; his season's club stays as
-  // p.team0), and his page's bio line carries the move; a free agent keeps the club he left with the note
+  // p.team0), and his page's bio line says Free Agent for a man without a club
   let movesApplied = false;
   function applyMoves() {
     const M = window.DRAFT_MOVES; if (movesApplied || !M || !M.p || M.season !== DATA.meta.season) return;
@@ -7161,11 +7161,11 @@
   function bio(id) {
     if (BIO.has(id)) return BIO.get(id);
     BIO.set(id, null);
-    fetch(`https://statsapi.mlb.com/api/v1/people/${id}?hydrate=draft`).then((r) => r.json()).then((j) => {
+    fetch(`https://statsapi.mlb.com/api/v1/people/${id}?hydrate=draft,currentTeam`).then((r) => r.json()).then((j) => {
       const q = (j.people || [])[0]; if (!q) return;
       const d = (q.drafts || [])[0];
       BIO.set(id, { ht: q.height, wt: q.weight, age: q.currentAge, born: q.birthDate, city: [q.birthCity, q.birthStateProvince, q.birthCountry].filter(Boolean).join(", "),
-                    debut: q.mlbDebutDate, full: q.fullFMLName || q.fullName, nick: q.nickName,
+                    debut: q.mlbDebutDate, full: q.fullFMLName || q.fullName, nick: q.nickName, club: (q.currentTeam || {}).id,
                     bats: (q.batSide || {}).code, throws: (q.pitchHand || {}).code,
                     pos: (q.primaryPosition || {}).abbreviation,
                     draft: d && d.isDrafted ? { year: d.year, rd: d.pickRound, no: d.pickNumber,
@@ -7378,13 +7378,13 @@
     const add = (t) => { const s = typeof t === "string" ? el("span", null, t) : t; const w = el("span", "pbit"); w.append(el("span", "pbdot", "·"), s); d.append(w); };   // every item carries a dot; the CSS clips the one starting each line
     add(mob ? playedLabel(p) : posWords(p));
     const tc = teamCode(p.team), mlb = DS.level === "MLB", full = mlb ? (TEAM_FULL[tc] || TEAM_NAMES[tc] || p.team) : p.team;
-    if (full) {
+    if (p.moved && !p.moved.tm && DS.key === CUR.key) add("Free Agent");   // no club: not the one he left. A signed or traded man just has his new club, no note of the move (Sean, 31 Dec 2026)
+    else if (full) {
       const t = el("span", "pbteam", (mob && mlb ? tc : full) + (mlb ? "" : " (" + (LEVEL_WORD[DS.level] || DS.level) + ")"));
       if (mlb && TEAM_NAMES[tc]) { t.title = `This season's ${TEAM_NAMES[tc]} on the Leaderboard`; t.setAttribute("role", "link"); t.tabIndex = 0;
         t.addEventListener("click", (e) => { e.stopPropagation(); state.teamF = { kind: "team", v: tc }; savePrefs(); location.hash = "#leaderboard"; }); }
       add(t);
     }
-    if (p.moved && DS.key === CUR.key) { const mv = el("span", "pbmove", moveWords(p.moved)); mv.title = p.moved.desc || ""; add(mv); }   // the winter's move (28 Oct 2026)
     const bats = (b && b.bats) || p.bats, thr = (b && b.throws) || p.throws;
     if (H) { if (bats && thr) add(`B/T ${bats}/${thr}`); else if (bats) add(`Bats ${bats}`); } else if (thr) add(thr === "L" ? "LHP" : "RHP");
     if (b && b.ht) { const m = String(b.ht).match(/(\d+)\D+(\d+)/); add((m ? `${m[1]}-${m[2]}` : String(b.ht)) + (b.wt ? `, ${b.wt}` : "")); }
@@ -7429,7 +7429,7 @@
     const bar = el("div", "pgbar pgbar3"), nm = el("h2", "pgbname", p.name); nm.id = "modal-title";
     // his headshot at the far left, the name beside it and the bio under the name (Sean, 9 Oct 2026: "add the head shot to the far left and then
     // have the name next to it and push the bio stuff over with the name"), Filters / Raw at the right
-    const mug = el("div", "pgbmug"); mug.append(headshot(p.id, p.name));
+    const mug = el("div", "pgbmug"); mug.append(headshot(p, b));
     // today's injured list rides right after his name, whatever season the page is on (Sean, 21 Oct 2026: "Can you put the IL thing next to their
     // name instead of where it is" — it had been the bio line's last item), flowing with the name's last word when a phone wraps it (bleedBar)
     const nrow = el("div", "pgbnrow"); nrow.append(nm);
@@ -8736,13 +8736,28 @@
     }, !state.gq && document.activeElement === $("gq") ? recentEntries() : null);
   }
 
-  // MLB headshot with an initials fallback (the hosted artifact can't load outside images)
-  function headshot(id, name) {
-    const img = el("img", "mug"); img.alt = ""; img.loading = "lazy";
-    // MLB's cut-out ("silo") portrait — head and shoulders on a transparent background, the way Savant shows them
-    img.src = `https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:silo:current.png/w_240,q_auto:best/v1/people/${id}/headshot/silo/current`;
-    // no photo: an empty tile of the same size (the grey initials went in the minimal pass 4, Sean, 30 Sep 2026)
-    img.addEventListener("error", () => { const f = el("div", "mug initials"); f.setAttribute("aria-hidden", "true"); img.replaceWith(f); });
+  // MLB's cut-out portrait, or his club's logo where MLB has no photo of him (Sean, 31 Dec 2026: "instead of the empty player cards during the lockout
+  // can we make it show their teams logo"). In a lockout MLB serves the same home-plate card for every man on a 40-man roster, so there is no error to
+  // catch: a picture is blank when it is the file two stars share, or the one a player who doesn't exist gets (its ETag says so). His photo comes back
+  // by itself once MLB's do. Not told apart (offline, a refusal): the picture as it is
+  const mugSrc = (id) => `https://img.mlbstatic.com/mlb-photos/image/upload/d_people:generic:headshot:silo:current.png/w_240,q_auto:best/v1/people/${id}/headshot/silo/current`;
+  const mugTag = (id) => fetch(mugSrc(id), { method: "HEAD" }).then((r) => (r.ok && r.headers.get("etag")) || null).catch(() => null), MUG = new Map();
+  let blankTags = null;
+  function mugBlank(id) {
+    if (!blankTags) blankTags = Promise.all([1, 592450, 660271].map(mugTag)).then(([none, a, b]) => new Set([none, a === b ? a : null].filter(Boolean)));
+    if (!MUG.has(id)) MUG.set(id, Promise.all([blankTags, mugTag(id)]).then(([B, t]) => { const v = !!t && B.has(t); MUG.set(id, v); return v; }));
+    return MUG.get(id);
+  }
+  function headshot(p, b) {
+    const img = el("img", "mug"), none = () => { const f = el("div", "mug initials"); f.setAttribute("aria-hidden", "true"); img.replaceWith(f); }; img.alt = "";
+    const show = (blank) => {
+      const big = TEAM_ID[teamCode(p.team)], mlb = DS.level === "MLB", club = mlb ? big : b && b.club;   // a minor leaguer's club is only known by the number MLB gives
+      if (!blank) { img.src = mugSrc(p.id); return; }
+      if (!club) { none(); return; }
+      img.classList.add("clublogo"); img.src = `https://www.mlbstatic.com/team-logos/${mlb ? "team-cap-on-light/" : ""}${club}.svg`;
+    };
+    img.addEventListener("error", none);
+    const k = mugBlank(p.id); if (typeof k === "boolean") show(k); else k.then(show);
     return img;
   }
 
