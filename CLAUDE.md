@@ -1445,6 +1445,16 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   and their pills replace the xwOBA build-up table, and the wOBA one is gone too (an hour later, his ask). Under the bars, between two lines: the four skills' sum, hit by pitch, his parks, the league's xwOBA, then his (`g.sum` in `pctSvg`, from `skillPts`), every one in the same pill (`pill`): the league's in the middle gray, his in his percentile's color. K% opens into Z-Contact%, O-Contact%, Whiff%, and BB% into Z-Swing% (read from the other end: more swings at strikes, fewer walks) and O-Swing%; all
   four start closed (`PCT_SKILLS`). The group is titled **xwOBA** there (his ask the same evening); "Skills" stays the name on the Similar tab. `pctAlone` draws one group of bars on a tab of its own, flush with the tables. On a computer it is 406px wide, which makes the bars the Stats tab's length (his ask: not stretched). No numbers changed.
 
+* **Stuff xK% rebuilt: neural nets, no count, no hitter, a credit for speed and extension (Sean, 31 Dec 2026: "take a look at the stuff xK% potential improvements, I don't care if it requires some big rebuild", then "try and fix the extra velo and add that
+  optional extra")**: league K% + .70 xWhiff% + .40 xCalled Strike% + .35 xFoul% of contact + .20 a mph of fastball + 1.1 a foot of extension, each against the league's. `STK_W` / `STK_X` / `stkExtra` in `app.js` = `stuff_k` in `build_career.py`: **change both**.
+  - **The nets** (`train_nets`, `net_inputs`, `net_chance` in `build_data.py`; `M["nets"]` in the models file, plain arrays) took over whiffs and fouls. The count is an input, then averaged over the league's counts; who was swinging too, then set to average.
+    Two sets, with the arm angle and spin axis and without for pitches that lack them (2015-19). Inputs held to their .1-99.9% range, fastballs over 97 and 100 have a slope of their own and count more in training. Still 4 groups of pitchers, nobody graded by a net that saw him.
+    A models file without `nets` grades with the trees as before. Called strikes stay the tree model's: a count-neutral one was no better for K% and its column sat 8+ points off actual.
+  - **Scores** (r with the next season's K%, 2020-26, before → after): 100+ batters .638 → .677, 300+ .638 → .70, first half → second .610 → .652; the same season .752 → .785. 2015-19 .603 → .617. His own K% .686 / .736. **Quote the gain as .02 to .05**: trained on past seasons only it is
+    nearer +.02, and it is a starters' gain (relievers' isn't proven). The speed and extension part (+.01) helps the forecast, not the same season.
+  - **100+ mph four-seamers** (actual / before / after whiffs): 101-102 33.8 / 31.6 / 33.3, 103+ 42.0 / 33.2 / 35.7 on 250 swings, so the very top still reads low; Duran's 33.6 / 24.8 / 24.9 isn't fixed.
+  - Two critics. Also tried: 63 / 31 / 15-leaf trees, stopping on unseen pitchers, no release point, the previous pitch left out, a strikeout-value model, arsenal traits: no better, or picked on the data that scored them.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

@@ -572,7 +572,7 @@ def mix_iso(mx, c):
     return k * s / n if n else None
 
 
-STK_W = {"w": 0.70, "c": 0.50, "f": 0.54}
+STK_W, STK_X = {"w": 0.70, "c": 0.40, "f": 0.35}, {"fbv": 0.20, "ext": 1.1}
 def dataset_fields():
     """an arsenal row's fields, from data.js: the finished seasons' files don't name theirs"""
     return json.loads(re.search(r'"arsenalFields":\s*(\[[^\]]*\])', (HERE / "data.js").read_text()).group(1))
@@ -581,14 +581,18 @@ def dataset_fields():
 def stuff_k(ds, F):
     """{pitcher id: Stuff xK%} for one season: the strikeout rate the pitch models expect of his pitches where he threw them. app.js's stkLevel / stkSums / stkOf are the same sums, with the why;
     keep the two in step (tools/check_site.cjs compares them)."""
-    lo = min(20, ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300); T, P, kn, kd = {}, [], 0.0, 0.0
+    lo = min(20, ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300); T, P, kn, kd, X = {}, [], 0.0, 0.0, {}
     for p in ds["players"]:
         if p.get("type") != "P":
             continue
         lg = (p.get("bf") or 0) >= lo; z = []
         if lg and p["m"].get("k") is not None:
             kn += p["bf"] * p["m"]["k"]; kd += p["bf"]
-        for r in (dict(zip(F, a)) for a in (p.get("ctx") or {}).get("arsenal") or []):
+        ars = (p.get("ctx") or {}).get("arsenal") or []
+        for k in STK_X if lg and ars else ():
+            if p["m"].get(k) is not None:
+                o = X.setdefault(k, [0.0, 0.0]); o[0] += p["bf"]; o[1] += p["bf"] * p["m"][k]
+        for r in (dict(zip(F, a)) for a in ars):
             sw = r.get("sw") or 0
             for k, a, x, n in (("w", "whf", "xwhfl", sw), ("c", "cstr", "xcstr", r["n"]), ("f", "foul", "xfoull", sw * (1 - (r.get("whf") or 0) / 100))):
                 if r.get(x) is None or not n > 0:
@@ -597,19 +601,20 @@ def stuff_k(ds, F):
                 if lg and r.get(a) is not None:
                     for t in ("", r["pt"]):
                         o = T.setdefault((t, k), [0.0, 0.0, 0.0]); o[0] += n; o[1] += n * r[a]; o[2] += n * r[x]
-        P.append((p["id"], z))
+        P.append((p["id"], z, {k: p["m"].get(k) for k in STK_X}))
     if not kd or any(("", k) not in T for k in STK_W):
         return {}
     al = {k: (T["", k][1] - T["", k][2]) / T["", k][0] if T["", k][0] >= 2000 else 0.0 for k in STK_W}; L = {k: T["", k][2] / T["", k][0] + al[k] for k in STK_W}
     def sh(t, k):
         o = T.get((t, k)); return (o[1] - o[2]) / o[0] if o and o[0] >= 2000 else al[k]
     out = {}
-    for i, z in P:
+    for i, z, m in P:
         S = {k: [0.0, 0.0] for k in STK_W}
         for k, t, n, x in z:
             S[k][0] += n; S[k][1] += n * (x + sh(t, k))
         if all(S[k][0] for k in STK_W):
-            out[i] = min(100.0, max(0.0, kn / kd + sum(w * (S[k][1] / S[k][0] - L[k]) for k, w in STK_W.items())))
+            ex = sum(w * (m[k] - X[k][1] / X[k][0]) for k, w in STK_X.items() if m[k] is not None and k in X)       # his fastball's speed and his extension
+            out[i] = min(100.0, max(0.0, kn / kd + ex + sum(w * (S[k][1] / S[k][0] - L[k]) for k, w in STK_W.items())))
     return out
 
 
