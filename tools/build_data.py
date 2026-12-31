@@ -1852,7 +1852,8 @@ ARS_DAY = ["day", "hand", "home", "gs", "pt", "n", "w", "g", "p", "velo", "ivb",
            "cn", "cs", "ck", "co", "cso", "stk", "osz",   # command (3 Oct 2026): pitches graded for it, their swing and strike chances, the ones out of the zone and their swing chances; strikes and out-of-zone swings that happened on them
            "nf", "fl", "fs", "fw",        # fouls with location (fw: and the batter's swing) (4 Oct 2026): pitches contacted, the foul chance where each crossed, the stuff-only one on the same contact
            "fo",                          # fouls that happened on the contacted pitches (6 Oct 2026)
-           "cst"]                         # called strikes that happened (6 Oct 2026)
+           "cst",                         # called strikes that happened (6 Oct 2026)
+           "rn", "ex", "rz", "rx", "an", "aa"]   # the release (31 Dec 2026, the Pitches tab): pitches with one, extension, height and side in feet (side: + toward his arm); pitches with an arm angle, degrees
 
 
 def write_arsenal_days(key: str, rows: dict, out_dir: Path | None = None) -> None:
@@ -1873,6 +1874,8 @@ def arsenal_daily(d: pd.DataFrame, days: dict) -> dict:
     L = x["p_throws"].eq("L").to_numpy()
     num = lambda c: pd.to_numeric(x[c], errors="coerce").astype(float)
     spin = num("release_spin_rate")
+    ex, rz, rx, aa = num("release_extension"), num("release_pos_z"), num("release_pos_x") * np.where(L, 1, -1), num("arm_angle")
+    rel = ex.notna() & rz.notna() & rx.notna()
     y = pd.DataFrame({"pitcher": x["pitcher"], "game_date": x["game_date"], "bhand": x["bhand"], "phome": x["phome"], "pt": x["pitch_type"],
                       "n": x["st_n"], "w": x["st_w"], "g": x["st_g"], "p": x["st_p"], "velo": num("release_speed"),
                       "ivb": 12 * num("pfx_z"), "hb": 12 * num("pfx_x") * np.where(L, 1, -1), "spin": spin.fillna(0), "spn": spin.notna().astype(int),
@@ -1884,7 +1887,8 @@ def arsenal_daily(d: pd.DataFrame, days: dict) -> dict:
                       "stk": (x["type"].isin(["S", "X"]) & (x["st_cn"] > 0)).astype(int), "osz": (x["description"].isin(SWING) & (x["st_co"] > 0)).astype(int),
                       "nf": x["st_nf"], "fl": x["st_fl"], "fs": x["st_fs"], "fw": x["st_fw"],
                       "fo": (x["description"].eq("foul") & (x["st_nf"] > 0)).astype(int),
-                      "cst": x["description"].eq("called_strike").astype(int)})
+                      "cst": x["description"].eq("called_strike").astype(int),
+                      "rn": rel.astype(int), "ex": ex.where(rel, 0.0), "rz": rz.where(rel, 0.0), "rx": rx.where(rel, 0.0), "an": aa.notna().astype(int), "aa": aa.fillna(0.0)})
     q = y.groupby(["pitcher", "game_date", "bhand", "phome", "pt"]).sum(numeric_only=True)
     out = {}
     for (pid, date, hand, home, pt), r in q.iterrows():
@@ -1897,7 +1901,8 @@ def arsenal_daily(d: pd.DataFrame, days: dict) -> dict:
                                              int(r.sw), int(r.wh), int(r.bip), int(r.gb), int(r.pu), round(float(r.f), 2), round(float(r.d), 2), int(r.nl), round(float(r.wl), 2), round(float(r.ws), 2),
                                              int(r.nb), round(float(r.gl), 2), round(float(r.pl), 2), round(float(r.gs), 2), round(float(r.ps), 2),
                                              int(r.cn), round(float(r.cs), 2), round(float(r.ck), 2), int(r.co), round(float(r.cso), 2), int(r.stk), int(r.osz),
-                                             int(r.nf), round(float(r.fl), 2), round(float(r.fs), 2), round(float(r.fw), 2), int(r.fo), int(r.cst)])
+                                             int(r.nf), round(float(r.fl), 2), round(float(r.fs), 2), round(float(r.fw), 2), int(r.fo), int(r.cst),
+                                             int(r.rn), round(float(r.ex), 1), round(float(r.rz), 1), round(float(r.rx), 1), int(r.an), round(float(r.aa), 1)])
     return out
 
 
