@@ -1426,6 +1426,15 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Page**: Skills = xISO, xBABIP, xK%, xBB%, each with its pill ("show only xk and xbb in the skills"); xwOBA no longer reads his real K% and BB% (nor does xISO); xK% and xBB% open into what they are made of. K% and xK% are the last two bars of Contact, BB% and xBB% of Swing
     Decisions, and Leaderboard columns. Similar and Type still match on his real K% and BB%.
 
+* **xwOBA is a sum of five skills (Sean, 30 Dec 2026: "find ... a way to simplify our model", "essentially ... a siera for hitters", then "ok lets keep it, but lets simplify how everything shows")**: the league's wOBA + 4.9 points for every
+  10 of xISO, 5.5 for every 10 of xBABIP, −2.5 a point of xK%, +3.5 a point of xBB% (his intentional walks left out), +3.7 a point of hit by pitch, each against the season's 300+ PA hitters; his parks last. `TW_SUM` in `app.js` and in
+  `tools/build_career.py`: **change both** (`window.__xwCheck()`). The nine pieces put together through plate appearances, the GB% term (`TW_GB`) and the window regression are gone; every earlier entry on those is history.
+  - **Trimmed**: xHR/FB is EV90 and Pull FB% (no average fly-ball EV); xBABIP is six drivers (no LD Pull%, Oppo%, FB%). **Line drives and Extra power stay**, the two inputs that repeat worst (r .35, .38), because taking them out forecast worse (.549, .546) and he chose to keep them.
+  - **Scores** (2015-26 less 2020, park-neutral, before → after): next season's wOBA r .555 → .555 (300+ PA), .493 → .495 (100+); xISO to next season's ISO .672 → .680; the same season's wOBA .789 → .762. The average regular moved 5 points, at most about 23.
+  - **Paredes** 2022-26: .340 / .356 / .317 / .343 / .339 → .339 / .345 / .317 / .348 / .341. Next season's lean: soft pull hitters .2 under → 1.0 over, hard pull 11.0 → 11.9 over. No critics were run.
+  - The weights are what each skill's real rate is worth in a real wOBA. Fitted to the expected rates instead (k −1.9, bb 4.0, bab 694, iso 456, hbp 5.9; seasons held out) next season's r is .560 at 300+ PA and .494 at 100+: not a clear gain, left alone.
+  - **Page**: the xwOBA and wOBA build-ups are the same rows (ISO, BABIP, K%, BB%, Hit by pitch, Parks), the pills beside Skills are those rows, and the xISO build-up is Fly balls, xHR/FB, Extra bases, Everything else, Parks. xISO's drop-down has EV90 in place of EV on FB.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
