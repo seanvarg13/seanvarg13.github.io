@@ -1474,6 +1474,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **The season table's file is rebuilt with this season's numbers, not after them (31 Dec 2026)**: the page check compares the season table's Stuff xK% and xwOBA with the page's own, but the morning run built `data.js`, published, and only then made
   `hist/career-bb.js`. The retrain's last step was turned down for it (722 of 842 pitchers apart), and every in-season morning would have been. `build_career.py bb` (4 seconds) and `build_topxw.cjs` now run straight after `build_data.py`.
 
+* **The finished Stuff xK% rebuild, checked by two critics (31 Dec 2026)**: from the stored files, r with the next season's K% 2020-25: .634 → .675 (100+ batters), .634 → .696 (300+); own K% .684 / .736. Half the gain is the formula (old models, new weights: .657 / .667). Starters .637 → .697,
+  relievers .583 → .605. Known weak spots: 2015-17 whiffs a little worse pitch by pitch and no proven gain before 2020; Single-A lefties 2 to 5 points low (so before the rebuild too); Duran 25.6 against a real 35.6. Called strikes still go by the count, and the notes say so. The Stuff tab's last row is
+  "Total vs league" (it holds the row over it).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
