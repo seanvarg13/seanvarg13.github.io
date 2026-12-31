@@ -578,9 +578,9 @@ def dataset_fields():
     return json.loads(re.search(r'"arsenalFields":\s*(\[[^\]]*\])', (HERE / "data.js").read_text()).group(1))
 
 
-def stuff_k(ds, F):
-    """{pitcher id: Stuff xK%} for one season: the strikeout rate the pitch models expect of his pitches where he threw them. app.js's stkLevel / stkSums / stkOf are the same sums, with the why;
-    keep the two in step (tools/check_site.cjs compares them)."""
+def stk_league(ds, F):
+    """what a season's Stuff xK% is measured against: {k: the league's K%, L: its whiff / called-strike / foul rates, sh(pitch type, rate): how far the models read that type from what happened
+    there, X: the league's fastball speed and extension, P: [(id, his arsenal's (rate, type, how many, expected)), his speed and extension]}, or None"""
     lo = min(20, ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300); T, P, kn, kd, X = {}, [], 0.0, 0.0, {}
     for p in ds["players"]:
         if p.get("type") != "P":
@@ -603,18 +603,27 @@ def stuff_k(ds, F):
                         o = T.setdefault((t, k), [0.0, 0.0, 0.0]); o[0] += n; o[1] += n * r[a]; o[2] += n * r[x]
         P.append((p["id"], z, {k: p["m"].get(k) for k in STK_X}))
     if not kd or any(("", k) not in T for k in STK_W):
-        return {}
+        return None
     al = {k: (T["", k][1] - T["", k][2]) / T["", k][0] if T["", k][0] >= 2000 else 0.0 for k in STK_W}; L = {k: T["", k][2] / T["", k][0] + al[k] for k in STK_W}
     def sh(t, k):
         o = T.get((t, k)); return (o[1] - o[2]) / o[0] if o and o[0] >= 2000 else al[k]
-    out = {}
-    for i, z, m in P:
+    return {"k": kn / kd, "L": L, "sh": sh, "X": {k: v[1] / v[0] for k, v in X.items()}, "P": P}
+
+
+def stuff_k(ds, F):
+    """{pitcher id: Stuff xK%} for one season: the strikeout rate the pitch models expect of his pitches where he threw them. app.js's stkLevel / stkSums / stkOf are the same sums, with the why;
+    keep the two in step (tools/check_site.cjs compares them)."""
+    G = stk_league(ds, F)
+    if not G:
+        return {}
+    L, sh, X, out = G["L"], G["sh"], G["X"], {}
+    for i, z, m in G["P"]:
         S = {k: [0.0, 0.0] for k in STK_W}
         for k, t, n, x in z:
             S[k][0] += n; S[k][1] += n * (x + sh(t, k))
         if all(S[k][0] for k in STK_W):
-            ex = sum(w * (m[k] - X[k][1] / X[k][0]) for k, w in STK_X.items() if m[k] is not None and k in X)       # his fastball's speed and his extension
-            out[i] = min(100.0, max(0.0, kn / kd + ex + sum(w * (S[k][1] / S[k][0] - L[k]) for k, w in STK_W.items())))
+            ex = sum(w * (m[k] - X[k]) for k, w in STK_X.items() if m[k] is not None and k in X)       # his fastball's speed and his extension
+            out[i] = min(100.0, max(0.0, G["k"] + ex + sum(w * (S[k][1] / S[k][0] - L[k]) for k, w in STK_W.items())))
     return out
 
 

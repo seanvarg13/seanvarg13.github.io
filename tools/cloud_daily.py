@@ -225,7 +225,7 @@ def restamp():
     # the career files' buckets (hist/c/, hist/m/ — 128 files each; 28 Oct 2026) take one version a folder, the hash of every bucket's hash,
     # which app.js's vsrc reads for a bucket; an entry apiece would weigh the page down. The league files (hist/lg/<season>.js) are few and
     # only this season's moves day to day, so each has its own
-    for sub in ("c", "m"):
+    for sub in ("c", "m", "ps", "pn"):
         names = sorted(n for n in os.listdir(f"hist/{sub}") if n.endswith(".js")) if os.path.isdir(f"hist/{sub}") else []
         if names:
             ver[f"hist/{sub}/"] = hashlib.sha1("".join(sha1(f"hist/{sub}/{n}") for n in names).encode()).hexdigest()[:10]
@@ -254,7 +254,7 @@ START = time.time()
 def outputs():
     # only what this run wrote (30 Sep 2026): every other file is the checkout's copy from when the run began, and putting it
     # back on top of main would undo another run that rebuilt it meanwhile (a retrain's rescore beside a minors rebuild)
-    return [p for p in OUTPUTS + sorted(glob.glob("hist/*.js")) + sorted(glob.glob("hist/c/*.js")) + sorted(glob.glob("hist/m/*.js")) + sorted(glob.glob("hist/lg/*.js"))
+    return [p for p in OUTPUTS + sorted(glob.glob("hist/*.js")) + sorted(glob.glob("hist/c/*.js")) + sorted(glob.glob("hist/m/*.js")) + sorted(glob.glob("hist/ps/*.js")) + sorted(glob.glob("hist/pn/*.js")) + sorted(glob.glob("hist/lg/*.js"))
             if os.path.exists(p) and os.path.getmtime(p) >= START - 1]   # the buckets and league files a build_career run wrote (28 Oct 2026)
 
 
@@ -370,7 +370,7 @@ def main():
         built = [run("build_history.py", *years)] if years else []
         built += [run("build_history.py", kind, *ys) for kind, ys in other.items()] + [run("build_milb.py", lvl, *ys) for lvl, ys in milb.items()]
         # the search index too, so a newly built spring / postseason shows in the cards' MLB dropdown
-        ok = run("build_history.py", "index") and run("build_career.py") and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and (_run("tools/build_pitchsim.py") or True) and publish(f"rescored {' '.join(toks)}" + ("" if all(built) else ", not all built"), end, a.dry)
+        ok = run("build_history.py", "index") and run("build_career.py") and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and (_run("tools/build_pitchsim.py") or True) and (_run("tools/build_pitches.py", "--past") or True) and publish(f"rescored {' '.join(toks)}" + ("" if all(built) else ", not all built"), end, a.dry)
         say(f"=== {dt.datetime.now(ZoneInfo('America/New_York')):%F %T} {'done' if ok and all(built) else 'FAILED'}")
         sys.exit(0 if ok and all(built) else 1)
     steps = set(a.steps.split(","))
@@ -422,7 +422,7 @@ def main():
         # day-file lists, computed by the site's own code on the new files — without it home loads the day rows and computes them itself
         # the season table's numbers and home's best seasons, off the data.js just built: with yesterday's beside it the page check finds two Stuff xK%s and
         # two xwOBAs for one man and stops the publish (31 Dec 2026, a retrain; every morning in season would have been the same)
-        ok = (run("build_data.py", "--end", end) and (run("build_career.py", "bb") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and (_run("tools/build_pitchsim.py") or True)
+        ok = (run("build_data.py", "--end", end) and (run("build_career.py", "bb") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and (_run("tools/build_pitchsim.py") or True) and (_run("tools/build_pitches.py") or True)
               and (node("tools/build_home.cjs") or True) and (node("tools/build_hand.cjs") or True) and (_run("tools/build_injuries.py") or True) and (_run("tools/build_lineups.py") or True) and (_run("tools/build_alerts.py") or True))
         # a new season's first morning: Bullpens, the Fantasy tab and the search list read these two, which would hold the old season until the second publish. The
         # career files can wait for it (half an hour of old box scores when GitHub has dropped the cache). If they can't be had the numbers go out all the same
@@ -440,6 +440,8 @@ def main():
         low = [lv for lv in levels if lv != "aaa"]
         mok = ("aaa" not in levels or run("build_milb.py", "aaa", year)) & (not low or run("build_milb.py", *low, year))
         parts.append(("minors" if len(levels) == 4 else "minors (" + ", ".join(levels) + ")") + ("" if mok else ", not all built"))
+    if ok and ("aaa" in levels or "a" in levels):            # their pitches go in with the pitchers' Pitches tab
+        _run("tools/build_pitches.py")
     fantasy = fantasy and not early                          # already out with the first publish
     if ok and (fantasy or index or career or parts):
         if not mlb:   # the injured list (hist/injuries.js, 20 Oct 2026) rides with the MLB build, else with whatever this run builds
