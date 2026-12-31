@@ -1471,6 +1471,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   home-plate card for everybody on a 40-man roster; `mugBlank` spots it (the file Judge and Ohtani share, or the one a player who doesn't exist gets, by ETag) and `headshot` puts the club's cap logo in the circle (a free agent's last club, a minor leaguer's own club). Real photos
   come back by themselves. The moves come from the twice-monthly check, so a signing can be up to two weeks old.
 
+* **The season table's file is rebuilt with this season's numbers, not after them (31 Dec 2026)**: the page check compares the season table's Stuff xK% and xwOBA with the page's own, but the morning run built `data.js`, published, and only then made
+  `hist/career-bb.js`. The retrain's last step was turned down for it (722 of 842 pitchers apart), and every in-season morning would have been. `build_career.py bb` (4 seconds) and `build_topxw.cjs` now run straight after `build_data.py`.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
