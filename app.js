@@ -6495,7 +6495,7 @@
           r.impTip = `Impact: ${wsD(r.imp)} points of xwOBA against an average hitter`; r.tip += ` · ${r.impTip}`; }
         g.imp = true; /* the sum under the bars (Sean, 31 Dec 2026): the four skills together, the other factors, the league's xwOBA, his */
         const four = Object.values(I.pts).reduce((a, d) => a + d, 0), NM = { "hit by pitch": "Hit by pitch", parks: "His parks" };
-        g.sum = [["The four skills", four, "d"], ...I.rest.map(([n, d]) => [NM[n] || n, d, "d"]), ["League average xwOBA", I.from, "v"], [`${p.name.split(" ").slice(1).join(" ") || p.name}'s xwOBA`, I.to, "t", st.pct && st.pct.xwd]]; return g;
+        g.sum = [["League average xwOBA", I.from, "v"], ["The four skills", four, "d"], ...I.rest.map(([n, d]) => [NM[n] || n, d, "d"]), [`${p.name.split(" ").slice(1).join(" ") || p.name}'s xwOBA`, I.to, "t", st.pct && st.pct.xwd]]; return g;
       };
       for (const sections of spec) {
         const LAB = p.type === "P" ? OUTCOME_LABEL_P : OUTCOME_LABEL;
@@ -6895,6 +6895,11 @@
       }
       const R = mk("g", { transform: `translate(${IND},${44 + (first ? 20 : 0)})` });
       let ry = 0, i = 0;
+      // the sum round the bars: names on the left, numbers under the pills; the league's is the middle color, his is his percentile's
+      const rule = () => { R.append(mk("rect", { class: "svsumrule", x: -IND, y: ry + 3, width: r6, height: 1 })); ry += 11; };
+      const sumRow = ([n, v, how, pc]) => { const M = mk("g", { class: "svsum" + (how === "t" ? " svtot" : ""), transform: `translate(0,${ry})` });
+        M.append(mk("text", { class: "svsumn", x: -IND, y: 14 }, n), ...pill(r6 - PW - 1 - IND, how === "d" ? impBg(v) : savantStyle(how === "t" && pc != null ? pc : 50).bg, how === "d" ? wsD(v) : fw(v))); R.append(M); ry += how === "t" ? 27 : 23; };
+      if (g.sum) { g.sum.filter((q) => q[2] === "v").forEach(sumRow); rule(); }   // the league's xwOBA leads, a line, then the skills (Sean, 31 Dec 2026)
       g.rows.forEach((r, at) => {
         if (r.gap) { ry += 12; return; }   // a line break between rows (6 Oct 2026)
         // an open fold's components stand on a light blue tray, a blue rule down its left (Sean, 26 Dec 2026: "do A")
@@ -6946,13 +6951,7 @@
         R.append(M);
       });
       if ((g.rows[g.rows.length - 1] || {}).sub) ry += 15;
-if (g.sum) {   // a line, the sum's rows, a line, his total: names on the left, numbers under the pills
-        const rule = () => { R.append(mk("rect", { class: "svsumrule", x: -IND, y: ry + 3, width: r6, height: 1 })); ry += 11; };
-        rule();
-        for (const [n, v, how, pc] of g.sum) { if (how === "t") rule();
-          const M = mk("g", { class: "svsum" + (how === "t" ? " svtot" : ""), transform: `translate(0,${ry})` });
-          M.append(mk("text", { class: "svsumn", x: -IND, y: 14 }, n), ...pill(r6 - PW - 1 - IND, how === "d" ? impBg(v) : savantStyle(how === "t" && pc != null ? pc : 50).bg, how === "d" ? wsD(v) : fw(v))); R.append(M);   /* the league's is the middle color, his is his percentile's */ ry += how === "t" ? 27 : 23; }
-      }
+      if (g.sum) { rule(); for (const q of g.sum) { if (q[2] === "v") continue; if (q[2] === "t") rule(); sumRow(q); } }   // a line, the rest of the sum, a line, his total
       G.append(R);
       root.append(G);
       y += ry + 34 + 10 + (first ? 20 : 0);

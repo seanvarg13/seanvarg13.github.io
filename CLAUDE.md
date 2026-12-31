@@ -1465,6 +1465,8 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   goes back one player at a time to the same season, tab, filters and place on the page. On a page opened from the search, which has no ×, it stands alone. The × still closes everything. Home with a player open over home did nothing, since the address didn't change; now a
   header or bottom-bar link to the page under the popup closes it and starts that page at its top.
 
+* **The league average is the first row of the xwOBA build-up (Sean, 31 Dec 2026)**: league average, a line, the four skills, a line, the four skills' sum, hit by pitch, his parks, a line, his xwOBA (`g.sum` in `pctSvg`).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
