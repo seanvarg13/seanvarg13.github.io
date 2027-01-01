@@ -5423,12 +5423,12 @@
   // the right-handers he mostly faces); held out r .7751 → .7769, next season's BABIP .3658 → .3672; a separate lefty level term added nothing.
   // XBAB.gbp is only the sign; xbabW gives the weight for his side
   /* LD% at 60% of its same-season weight (3.73) since 22 Dec 2026 (Sean: "a xwoba model that is better than the current one ... but doesnt sacrifice
-     isaac paredes"): a line-drive rate repeats at only r .33, so most of what it explains in a season is luck. See PULL_EV for the tests */
-  const XBAB = { ld: 2.24, pu: -3.16, evgb: 2.05, gbp: -1, evld: 1.24, spd: 14 * 0.83 };   // LD Pull%, Oppo% and FB% left on 30 Dec 2026 (simpler, and next season's BABIP r .464 → .468)
+     isaac paredes"): a line-drive rate repeats at only r .33, so most of what it explains in a season is luck. See PULL_EV for the tests. Halved again on 1 Jan 2027 (his call): second-half wOBA r .435 → .440, next season's .566 → .565 */
+  const XBAB = { ld: 1.12, pu: -3.16, evgb: 2.05, gbp: -1, evld: 1.24, spd: 14 * 0.83 };   // LD Pull%, Oppo% and FB% left on 30 Dec 2026 (simpler, and next season's BABIP r .464 → .468)
   const XBAB_GBP = { R: -0.61, L: -1.48, S: 0.3 * -0.61 + 0.7 * -1.48 };
   const xbabW = (k, bats) => (k === "gbp" ? XBAB_GBP[bats] ?? -0.95 : XBAB[k]);
   const XBAB_LAB = { ld: ["LD%", "%"], pu: ["Popup%", "%"], evgb: ["GB EV", ""], gbp: ["GB Pull%", "%"], evld: ["LD EV", ""], spd: ["Sprint", ""] };
-  const XBAB_TIP = { ld: "line drives fall for hits about two times in three, but a line-drive rate is mostly luck from year to year, so it counts for 60% of that", pu: "a popup is all but an out — the fewer the better", evgb: "a harder grounder gets through the infield",
+  const XBAB_TIP = { ld: "line drives fall for hits about two times in three, but a line-drive rate is mostly luck from year to year, so it counts for about 30% of that", pu: "a popup is all but an out — the fewer the better", evgb: "a harder grounder gets through the infield",
     gbp: "the share of his ground balls pulled — a pulled grounder goes right at the infield's thickest side and is a hit about .198 of the time, against ~.306 up the middle and ~.354 the other way; it moves BABIP only through his grounders, so the row is his side's weight × (his GB Pull% − the league's) × his grounders' share of his non-HR balls in play — −0.61 for a righty, −1.48 for a lefty (whose pulled grounders go into the right side's short throw: BABIP .170 pulled against .429 the other way), a switch hitter in between", evld: "a harder liner finds a gap",
     spd: "speed beats out infield grounders and does nothing else: each ft/s adds .014 to his hit rate on grounders an infielder fields (83% of grounders), so the row is 14 × 0.83 × (his sprint − the league's) × his grounders' share of his non-HR balls in play (Savant's sprint speed, full season)" };
   // a hitter's value on an xBABIP driver in the view: LD Pull% and GB Pull% from the Mix buckets / gbdir, sprint speed the season's (a window has none)

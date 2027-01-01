@@ -1556,6 +1556,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Paredes** 2022-26 (park-neutral): .339 / .353 / .338 / .354 / .355 → .338 / .352 / .334 / .350 / .353. Next season's lean: soft pull hitters .7 → 2.2 points under, hard pull 5.6 → 7.2 over (thirds of the pairs). No critics were run.
   - **Pull FB% stays as it is**: without it overall r is level (.5629 / .5613), but the 86 seasons it helps (the Paredes kind) go from 2 to 7 points under and their ISO from 1 to 12. The 65 it costs (Torres, Xavier Edwards) read 11 points of ISO low with it. Dropping only the mark-down for hitters who rarely pull changed nothing overall.
 
+* **Line-drive rate counts half as much in xBABIP (Sean, 1 Jan 2027: "ok lets do half weight")**: `XBAB.ld` / `TW_XBAB` 2.24 → **1.12**. It repeats at r .35 from season to season, far under the other five drivers (.66 to .95).
+  - **Scores** (2015-26 less 2020, park-neutral; before → after, 95% range of the gain): next season's BABIP r .467 → .479 (+.004 to +.019), second half's .339 → .363 (+.015 to +.032); wOBA next season .566 → .565 (−.005 to +.001), second half
+    .435 → .440 (+.002 to +.008, 8 of 11 seasons); the same season's wOBA .801 → .791.
+  - **Paredes** 2022-26: .338 / .352 / .334 / .350 / .353 → .343 / .351 / .333 / .349 / .350. Next season's lean: soft pull hitters 2.2 → 1.9 points under, hard pull 7.2 → 8.0 over. The average regular moved 1.6 points, at most 6. No critics were run.
+  - **Also tested**: gone altogether (next season's wOBA .561, same season .781); a quarter; Sweet-Spot% or Oppo% in its place (no better for wOBA); his last three years of LD% (the best by a hair, .566 to .568, but a season's number would lean on other seasons: one for the projections).
+    Grounder EV at a lower weight helps xBABIP and not xwOBA.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
