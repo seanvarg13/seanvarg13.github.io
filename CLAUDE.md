@@ -582,6 +582,7 @@ Statcast's.
 | `tools/start_rescore.py` | starts a Daily update run that rebuilds the seasons named, waits for it and ends as it ended; repo only, run by the two retrain workflows |
 | `tools/check_numbers.py` | the numbers check before each publish (22 Dec 2026), everyone's count against MLB's own line and what a rebuilt season has lost among it (`--lines all` for every stored season, `--built aa-2026` for one just built); repo only, run by `cloud_daily.py` |
 | `tools/build_pitchsim.py` | the pitchers' "Most similar pitches" → `hist/pitchsim.js` (about a minute); repo only, run by `cloud_daily.py` |
+| `tools/build_pitches.py` | each pitcher's pitches by season, month, half, park and side → `hist/ps/`, `hist/pn/`; repo only, run by `cloud_daily.py` |
 | `tools/build_home.cjs`, `tools/headless.cjs` | home's day-file lists → `hist/home.js`, by the site's own code in headless Chrome; repo only, run by `cloud_daily.py` |
 | `tools/build_hand.cjs` | this season's xwOBA against each side → `hist/hand.js`, by the site's own code; repo only, run by `cloud_daily.py` |
 | `tools/check_site.cjs` | the page check, every page at phone and desktop size; repo only, run on pull requests (`check.yml`) and before each cloud publish |
@@ -1477,6 +1478,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **The finished Stuff xK% rebuild, checked by two critics (31 Dec 2026)**: from the stored files, r with the next season's K% 2020-25: .634 → .675 (100+ batters), .634 → .696 (300+); own K% .684 / .736. Half the gain is the formula (old models, new weights: .657 / .667). Starters .637 → .697,
   relievers .583 → .605. Known weak spots: 2015-17 whiffs a little worse pitch by pitch and no proven gain before 2020; Single-A lefties 2 to 5 points low (so before the rebuild too); Duran 25.6 against a real 35.6. Called strikes still go by the count, and the notes say so. The Stuff tab's last row is
   "Total vs league" (it holds the row over it).
+
+* **A pitcher's pitches season by season (Sean, 31 Dec 2026: "a year over year and year by year comparison of all the stuff characteristics for his pitches ... like Gerrit Cole, I'd like to see what happened in 2023")**: a **Pitches**
+  tab (`renderPitchesTab`): two seasons side by side with the change under each pitch (any two can be picked), or every season in a list with each number shaded by how far it moved from the one before. The parts of a season are in Splits ▸ **Pitches**
+  (`pitchSplits`, his word): platoon, home / away, month, 1st / 2nd half, starter / reliever. Use, velo, IVB, HB, spin, extension, release height and side, arm angle (2020 on), xWhiff%, Whiff%, xK%.
+  - **Data**: `tools/build_pitches.py` sums the arsenal files into `hist/ps/<id % 256>.js` (finished seasons; `--past` after a rescore) and `hist/pn/` (this season, every morning). The release fields (`rn ex rz rx an aa`) are at the end of `ARS_DAY`;
+    a season built before them shows no Release block. Expected rates are on each season's level, like the Stuff tab (`stk_league` in `build_career.py`).
+  - Shading: red more, blue less, full color at 2.2 usual year-to-year changes (`PIT_COLS`); use, release point and arm angle are gray. The tab follows the page's hand / park / role filter, not its dates.
 
 ## 9. Things only Sean can do
 
