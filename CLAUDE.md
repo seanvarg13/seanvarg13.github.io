@@ -1492,6 +1492,11 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **A third row in his header under a filter: In split (Sean, 1 Jan 2027)**: under the season and Career, the same columns for the dates, last N, side, park or role picked (`splitLine` in `summaryBlock`), off the same numbers as the season table's In Split row, which it has to
   match (`check_site.cjs` compares the two). Its pills rank him among the players on the same filter. "…" while the game-by-game file loads; a dash where there's no number (wins against one side, hits and walks before 2024). The season and Career rows stay whole.
 
+* **The draft room's list stands still; Projections leads with the systems' table (Sean, 1 Jan 2027, a recording: "this weird bump movement thingy")**: a tap on Queue had redrawn the whole room with only the list's first 40 rows, so a list scrolled past them jumped up and came back.
+  - A Queue tap on the draft board changes only its button and the Queue count. Every redraw (`mkDraw`, `mkDrawLive`) draws as many rows as he has scrolled to and puts the rows he was looking at back at their height (`mkHoldList`); when one leaves or returns (up for bid, sold) most of the list stands still.
+  - **Each view keeps its place** (`box._at`): back from the Queue, another tab or a player's page, the draft board is where he left it ("keeps me where I was"). Another position or search starts at the top, and so does a new draft. `check_site.cjs` watches the list frame by frame.
+  - **Projections tab**: the 2027 projections table first, his fantasy projection under it.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
