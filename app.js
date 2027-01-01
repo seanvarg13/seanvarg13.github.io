@@ -7389,7 +7389,7 @@
   const careerRows = (p) => { const rec = careerRecOf(p.id); return rec && rec[p.type] ? rec[p.type] : []; };
   const wholeSeason = (fn) => withWindow(NOWIN, () => withSplit({ hand: "all", venue: "all" }, fn));
   // the summary line: this season and his career in groups with dividers (Sean, 8 Oct 2026: wOBA and xwOBA at the front, "BA with obp slg and ops")
-  function summaryBlock(p, st, yearOnly) {
+  function summaryBlock(p, st, yearOnly, wait) {
     const H = p.type === "H", lab = String(DS.season) + (DS.level && DS.level !== "MLB" ? " " + DS.level : ""), box = el("div", "pbsum" + (yearOnly ? " yonly" : "") + (lab.length > 5 ? " lsl" : ""));   /* lsl: a long label ("2026 AAA") gets a wider column on a phone, or it broke over two lines into "Career" */
     const full = wholeSeason;   // the band says the season whatever the card's filters
     const m = full(() => V(p).m), n0 = (v) => (v == null ? "–" : String(Math.round(+v)));
@@ -7430,20 +7430,36 @@
     const pl = full(() => pool(H ? "H" : p.primary)), srt = (pl && pl.sorted) || {};
     const pcOf = (key, v, hib) => (v == null || v === "–" || isNaN(+v) || !srt[key] || !srt[key].length ? null : insertPct(srt[key], hib ? +v : -+v));
     const chipsOf = (vals) => (!vals ? {} : H ? { xwOBA: pcOf("xwd", vals._xw != null ? vals._xw : vals.xwOBA, true) }   /* wOBA plain since 9 Oct 2026 */ : { SIERA: pcOf("siera", vals.SIERA, false), "Stuff xK%": pcOf("sxk", vals["Stuff xK%"], true) });
-    const rowOf = (label, vals, cls) => {
+    const rowOf = (label, vals, cls, pcs) => {
       const row = el("div", "pbsrow" + (cls ? " " + cls : "")); if (!yearOnly) row.append(el("span", "pbsl", label));
-      const chips = chipsOf(vals);
+      const chips = pcs || chipsOf(vals);
       keys.forEach((k) => {
         const v = vals ? vals[k] : "–", text = v == null || v === "" ? "–" : String(v), c = el("span", "pbsv" + (narrow.has(k) ? " pbx" : ""));
-        if (chips[k] != null) { const chip = el("span", "uchip pbchip", text); paintBar(chip, chips[k]); chip.style.color = "#fff"; chip.title = ordinal(Math.round(chips[k])) + " percentile"; c.append(chip); } else c.textContent = text;
+        if (chips[k] != null && text !== "–") { const chip = el("span", "uchip pbchip", text); paintBar(chip, chips[k]); chip.style.color = "#fff"; chip.title = ordinal(Math.round(chips[k])) + " percentile"; c.append(chip); } else c.textContent = text;
         if (groups.some((g) => g[0] === k && g !== groups[0])) c.classList.add("sep"); row.append(c);
       });
       return row;
+    };
+    /* under a filter a third line has the same numbers for its dates or split (Sean, 1 Jan 2027: "a third row that says in split that does the filters period stats"): the season table's In Split row, its pills
+       ranked among the players on the same filter, as his bars are. A dash where MLB's logs don't have a number (one hand's runs allowed, a season before 2024) */
+    const splitLine = () => {
+      const q = V(p), v = q.m, oc = q.ctx || {}, o = wait ? "wait" : fViewLine(p), sp = (st && st.pct) || {}, on = o && o !== "wait" && !o.empty, seen = H ? q.pa : q.bf;
+      if (o === "wait" || !(on || seen)) { const row = rowOf("In split", Object.fromEntries(keys.map((k) => [k, o === "wait" ? "…" : "–"])), "insplit", {}); row.title = o === "wait" ? "Loading" : "No games in this window"; return row; }
+      const z = SPLIT.hand === "all" ? (x) => x : (x) => (x == null ? x : Math.round(x)), gOk = SPLIT.hand === "all" || winIdx() || !DS.hist, xw = v.xwd != null ? v.xwd : untracked() ? null : v.xwoba_dir;
+      let r2;
+      if (H) { const ob = on ? o.AB + o.BB + (o.HBP || 0) + (o.SF || 0) : 0, obp = ob ? (o.H + o.BB + (o.HBP || 0)) / ob : null, slg = on ? (o.AB ? o.TB / o.AB : null) : v.slg;
+        r2 = { wOBA: fw(v.woba), xwOBA: fw(xw), PA: on ? o.PA : q.pa, AB: on ? o.AB : null, H: on ? o.H : null, HR: on ? o.HR : oc.HR, R: on ? z(o.R) : null, RBI: on ? z(o.RBI) : null, SB: on ? z(o.SB) : null,
+          BA: f3(on ? (o.AB ? o.H / o.AB : null) : v.ba), OBP: f3(obp), SLG: f3(slg), OPS: f3(obp != null && slg != null ? obp + slg : null) }; }
+      else { const ip = on ? o.OUTS / 3 : q.ip, rate = (n, d) => (on && o.BF ? pctOf(n, o.BF) : f1(d));
+        r2 = { SIERA: f2(v.siera), "Stuff xK%": f1(v.sxk), W: on && SPLIT.hand === "all" ? o.W : null, L: on && SPLIT.hand === "all" ? o.L : null, G: on ? o.G : gOk ? oc.G : null, GS: on ? o.GS : gOk ? oc.GS : null, IP: fmtIP(ip), H: on ? o.H : null, HR: on ? o.HR : null, BB: on ? o.BB : null, K: on ? o.K : null,
+          WHIP: f2(on && ip ? (o.H + o.BB) / ip : null), "K%": rate(o && o.K, v.k), "BB%": rate(o && o.BB, v.bb), "K-BB%": rate(o && o.K - o.BB, v.kbb) }; }
+      const row = rowOf("In split", r2, "insplit", H ? { xwOBA: sp.xwd != null ? sp.xwd : sp[HEAD.key] } : { SIERA: sp.siera, "Stuff xK%": sp.sxk }); row.title = viewLabel(p.type); return row;
     };
     box.append(rowOf(lab, season, "cur"));
     if (yearOnly) return box;   /* the one header: the selected year alone (the career is the season table's N Yrs row) */
     if (career) box.append(rowOf("Career", career));
     else if (careerReadyFor(p.id) && DS.level === "MLB") box.append(rowOf("Career", null));
+    if (winIdx() || splitActive()) box.append(splitLine());
     return box;
   }
   // B-Ref's bio box in the white space between the band and the table switch (Sean, 13 Oct 2026: "in the white space here can you include a box
@@ -7568,7 +7584,7 @@
     plate.classList.add("pbone");
     const row1 = el("div", "pbrow1"); row1.append(bioStrip(p, b)); if (backAt || hasChips) row1.append(ctl);   /* Back and the chips at the bio line's right */
     txt.append(row1);   /* the bio rides in the sticky bar under his name (Sean, 9 Oct 2026: "make the bio stuff scroll with it too") */
-    if (st && st.pct) plate.append(summaryBlock(p, st));
+    if (st && st.pct) plate.append(summaryBlock(p, st, false, o.wait));
     // in the draft room a second band under the Summary carries his fantasy boxes, sliding sideways (Sean, 2 Dec 2026): last season's, in the draft's scoring (26 Dec 2026)
     let fantBand = null;
     if (state.mode === "mock" && xPop) { const pre = mk ? mkScoring() : fpreset(), S = fantSeason(p, pre, mkY());

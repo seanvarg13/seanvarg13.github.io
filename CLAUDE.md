@@ -1489,6 +1489,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
     among pitches of its type since 2015, turned so red is the end that goes with strikeouts. A characteristic runs white to gold instead (more of it deeper, no better or worse; his ask of 1 Jan 2027, they were plain for an evening) on a type where a usual step in it isn't worth half a strikeout point, clearly and in both halves of the years, the others held still. The arm angle has its own fit, 2020 on, without release height and side (they say much the same). Four-seamers: speed, ride, spin and a low, flat release; changeups: a high arm.
     The change row has no color. The tab follows the page's hand / park / role filter, not its dates.
 
+* **A third row in his header under a filter: In split (Sean, 1 Jan 2027)**: under the season and Career, the same columns for the dates, last N, side, park or role picked (`splitLine` in `summaryBlock`), off the same numbers as the season table's In Split row, which it has to
+  match (`check_site.cjs` compares the two). Its pills rank him among the players on the same filter. "…" while the game-by-game file loads; a dash where there's no number (wins against one side, hits and walks before 2024). The season and Career rows stay whole.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
