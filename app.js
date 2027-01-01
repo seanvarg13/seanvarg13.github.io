@@ -60,7 +60,7 @@
   }
   // Sync across devices: what Sean saves — fantasy scoring presets, stars, the draft board and rankings — kept in a
   // secret gist on his GitHub, so the phone and the laptop see the same. A key with gist access only is pasted once per
-  // device (Appearance ▸ Sync); it can't touch the site. Appearance stays per device on purpose. Three-way per key
+  // device (Settings ▸ Sync); it can't touch the site. Appearance stays per device on purpose. Three-way per key
   // against what was last synced: a key changed on one side takes that side; changed on both, the fantasy presets and
   // the keyed lists (stars, ranks …) are merged, anything else keeps this device's. A pull that changes anything here
   // reloads the page once, so every screen reads the new copy.
@@ -4152,11 +4152,9 @@
 
 
   /* ---------- Appearance: colour scheme, type, light / dark ---------- */
-  // Appearance ▸ Sync: connect this device to the gist with a key made once on GitHub (gist access only)
+  // Settings ▸ Sync (a tab of its own since 1 Jan 2027): connect this device to the gist with a key made once on GitHub (gist access only)
   function renderSyncBox() {
     const wrap = el("section", "syncbox");
-    wrap.append(el("h3", "asub", "Sync across devices"));
-    wrap.append(el("p", "note", "Your mock drafts, colors and settings, kept the same on every device you connect. They're saved in a private note on your GitHub. The phone or computer layout and rows per page stay each device's own."));
     if (!sync.token) {
       const ol = el("ol", "syncsteps");
       const a = el("a", null, "Make a key on GitHub"); a.href = "https://github.com/settings/tokens/new?scopes=gist&description=Sean%27s%20Site%20sync"; a.target = "_blank"; a.rel = "noopener";
@@ -4483,10 +4481,6 @@
       def.append(b);
     }
     row("Site default", "What a device shows before you pick anything on it.", def);
-    const sb = renderSyncBox(), sh = sb.querySelector("h3"), sn = sb.querySelector(":scope > p.note");
-    sb.id = "syncbox";
-    if (sh) sh.remove(); if (sn) sn.remove();
-    row("Sync across devices", "Mock drafts (paused ones too), colors, table settings and filters, kept the same on every device you connect (a private note on your GitHub). Phone or computer layout and rows per page stay each device's own.", sb);
   }
   // Settings (Sean, 16 Oct 2026: "Make the three dots thing at the end one button dont have it drop the other stuff down and call it settings and
   // have the stat glossary, appearance, color key, and how this page works just be on that page and each be a different button at the top for it"):
@@ -4508,12 +4502,13 @@
     else if (tab === "glossary") {
       lead("Stat glossary", "Every stat the cards and lists carry, in the cards' order — hitters first, then pitchers.");
       for (const [g, word] of [["H", "Hitters"], ["P", "Pitchers"]]) { body.append(el("h3", "sgh", word), renderGlossary(g, g === "H")); }
-    } else if (tab === "key") {
-      lead("Color key", "How every heat-mapped number, bar and bubble is colored.");
-      const b = el("div", "prose"); if (chromeBits) b.append(chromeBits.key); body.append(b);
+    } else if (tab === "sync") {
+      lead("Sync across devices", "Mock drafts (paused ones too), colors, table settings and filters, kept the same on every device you connect. They're saved in a private note on your GitHub. Phone or computer layout and rows per page stay each device's own.");
+      body.append(renderSyncBox());
     } else {
       lead("How this page works", "What each page shows and where the numbers come from.");
       const b = el("div", "prose"); if (chromeBits) b.append(...chromeBits.prose); body.append(b);
+      const k = el("div", "prose"); if (chromeBits) k.append(chromeBits.key); const kh = el("h3", "sgh", "Color key"); kh.style.marginTop = "22px"; body.append(kh, k);   /* its own tab until 1 Jan 2027 */
     }
     { const off = offSeason(), m = DATA.meta, thr = new Date(m.through + "T12:00:00"), x = el("p", "sstamp", `Games through ${thr.toLocaleDateString("en-US", { month: "short", day: "numeric" })}`);
       x.title = `${m.season} Statcast through ${m.through} (built ${m.built})`; box.append(x);
@@ -4526,7 +4521,6 @@
         if (!off && ago > 36) { y.classList.add("stale"); y.textContent += " That is longer than a day: the morning update may have stalled."; }
       }); }
 
-    if (state.goSync && tab === "appearance") { state.goSync = false; requestAnimationFrame(() => { const sb = $("syncbox"); if (sb) sb.scrollIntoView({ block: "center" }); }); }   // from the Rankings nudge
   }
 
   /* ---------- Explore: any player, any season ---------- */
@@ -5787,8 +5781,8 @@
     w.append(hrfbTable(p));
     return w;
   }
-  const BTABS_H = [["bio", "Bio"], ["proj", "Projections"], ["none", "Stats"], ["talent", "xwOBA"], ["bbq", "Batted balls"], ["splits", "Splits"], ["type", "Type"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // xBABIP, xHR/FB, xK% / xBB% and xISO are folds inside xwOBA, Mix xwOBA is in Batted balls (17 Nov 2026)
-  const BTABS_P = [["bio", "Bio"], ["proj", "Projections"], ["none", "Stats"], ["pitching", "Stuff xK%"], ["pitches", "Pitches"], ["sierab", "SIERA"], ["pxkbb", "xK% / xBB%"], ["games", "Game Logs"], ["splits", "Splits"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // Workload is a fold inside Game Logs
+  const BTABS_H = [["none", "Stats"], ["proj", "Projections"], ["talent", "xwOBA"], ["bbq", "Batted balls"], ["splits", "Splits"], ["type", "Type"], ["similar", "Similar"], ["fantasy", "Fantasy"], ["bio", "Bio"]];   // xBABIP, xHR/FB, xK% / xBB% and xISO are folds inside xwOBA, Mix xwOBA is in Batted balls (17 Nov 2026)
+  const BTABS_P = [["none", "Stats"], ["proj", "Projections"], ["pitching", "Stuff xK%"], ["pitches", "Pitches"], ["sierab", "SIERA"], ["pxkbb", "xK% / xBB%"], ["games", "Game Logs"], ["splits", "Splits"], ["similar", "Similar"], ["fantasy", "Fantasy"], ["bio", "Bio"]];   // Workload is a fold inside Game Logs
   // The tabs right under his header (Sean, 22 Dec 2026, item 13: they started three screens down on a phone). Bio, then Projections, then Stats: his
   // Playing time (a pitcher's Workload), the season table and the percentile bars ("go back to having the percentile stuff on the same tab as the standard
   // hitting and pitching stats", then "move the playing time table out of the overview tab and put it first thing up top in the stats tab, and make the
@@ -9133,7 +9127,7 @@
   // key and the how-to as its tabs. Made here because index.html doesn't round-trip.
   { const nav = document.querySelector(".modes");
        // the League tab (11 Nov 2026)
-    if (nav && !nav.querySelector('a[data-mode="settings"]')) { const a = el("a", null, "Settings"); a.href = "#settings"; a.dataset.mode = "settings"; a.title = "Stat glossary, appearance, the color key and how the pages work"; nav.append(a); } }
+    if (nav && !nav.querySelector('a[data-mode="settings"]')) { const a = el("a", null, "Settings"); a.href = "#settings"; a.dataset.mode = "settings"; a.title = "Stat glossary, appearance, sync and how the pages work"; nav.append(a); } }
   /* ---------- Mock Draft (Sean, 2 Oct 2026: "practice mock drafts ... snake and auction ... function very very similar to espns") ----------
      A draft room against computer teams. The order everyone drafts from is a 2027 consensus: the site's own points projection
      (2024-26 official lines under ESPN's standard scoring, weighted to this year, regressed, aged) ranked by value over
@@ -10750,7 +10744,7 @@
     const pk = el("details", "mksrc"); pk.append(el("summary", null, "Every pick · rewind from any of them")); pk.append(mkSidePane("log"));
     w.append(brd, pk, pin, again); box.append(w);
   }
-  const SET_TABS = [["glossary", "Stat glossary"], ["appearance", "Appearance"], ["key", "Color key"], ["how", "How this page works"]];
+  const SET_TABS = [["glossary", "Stat glossary"], ["appearance", "Appearance"], ["sync", "Sync"], ["how", "How this page works"]];
   function readMode() {
     const h = location.hash.replace("#", "");
     const pm = h.match(/^player\/(\d+)$/);
@@ -10758,7 +10752,7 @@
     if (h.startsWith("fantasy") || h === "league" || h.startsWith("league/") || h === "rankings" || h === "draft") { state.mode = "mock"; return; }   /* off the site (16 Dec 2026) */
     if (h.startsWith("depth")) { state.mode = "bullpens"; depthSet.view = h.split("/")[1] === "lin" ? "lin" : "rot"; return; }
     if (h === "settings" || h.startsWith("settings/") || h === "appearance") {   // #appearance is the old More menu's link and the Mac template's hidden one
-      state.mode = "settings"; const v = h === "appearance" ? "appearance" : h.split("/")[1];
+      state.mode = "settings"; const v = h === "appearance" ? "appearance" : h === "settings/key" ? "how" : h.split("/")[1];
       if (SET_TABS.some(([k]) => k === v)) state.setTab = v; return; }
     state.mode = h === "depth" ? "bullpens" : ["home", "leaderboard", "mock", "bullpens"].includes(h) ? h : ["pitches", "trending", "movers", "flaws"].includes(h) ? "leaderboard" : h === "explore" ? "player" : "home";   // pages that are gone, Movers since 24 Dec 2026: the Leaderboard   // #eligibility / #planner / #claude land on home (16 Oct 2026)
   }

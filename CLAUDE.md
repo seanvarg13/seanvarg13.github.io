@@ -1505,6 +1505,10 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **The icon's seams run to the ball's edge (Sean, 1 Jan 2027: "more fuller ... I hate how at the ends it is a thin line", B of three)**: eleven pairs of stitches, a bit thicker, the first and last ending at the edge (`tools/build_icons.cjs`).
 
+* **Stats is a phone's first tab and Bio its last (Sean, 1 Jan 2027: "put bio at the end and stats first and always start with stats")**: Stats, Projections, xwOBA … Fantasy, Bio; pitchers the same. A computer's row is unchanged (Stats first, no Bio tab).
+
+* **Settings: Sync is a tab of its own, the color key is at the end of How this page works (Sean, 1 Jan 2027)**: Stat glossary, Appearance, Sync, How this page works. An old `#settings/key` link opens How this page works.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

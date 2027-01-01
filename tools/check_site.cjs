@@ -212,8 +212,8 @@ function minorsId() {
         await pg.keyboard.press("Escape"); await until(() => !document.querySelector("#xboard.xpop")); await prefs({ pos: "ALL", lbDs: null }); });
       await step("a player popup", async () => { await pg.reload({ waitUntil: "load" }); await hash("#leaderboard"); await count("#rows > li.row", 20);
         await pg.evaluate(() => document.querySelector("#rows > li.row .name, #rows > li.row .who").click()); await count("#xboard.xpop table.sbt tbody tr", 1, 60000);
-        // Bio, Projections, Stats (his Playing time or Workload, the season table, the percentile bars), and a page opens on Stats (24 Dec 2026)
-        await count("#xboard.xpop .pctbox .svpct", 1, 60000); const row = await pg.$$eval("#xboard .ptabs .btab", (a) => a.map((x) => (x.classList.contains("on") ? "*" : "") + x.textContent).slice(0, 3).join(" ")); if (row !== (name === "phone" ? "Bio Projections *Stats" : "*Stats Fantasy Projections")) throw new Error("his tabs start " + row);
+        // a page opens on Stats, the first tab; Bio is a phone's last (1 Jan 2027)
+        await count("#xboard.xpop .pctbox .svpct", 1, 60000); const row = await pg.$$eval("#xboard .ptabs .btab", (a) => a.map((x) => (x.classList.contains("on") ? "*" : "") + x.textContent).slice(0, 3).join(" ")); if (row !== (name === "phone" ? "*Stats Projections xwOBA" : "*Stats Fantasy Projections")) throw new Error("his tabs start " + row);
         if (await pg.$(name === "phone" ? "#xboard.xpop :is(.pbinfo:not(.pbplay), .fgproj)" : "#xboard.xpop .fgproj")) throw new Error("Bio or the projections on Stats"); await topBox("Playing time");
         if (name === "phone") { await tabTo("Bio"); await count("#xboard.xpop .pbinfobd", 1, 60000); if (await pg.$("#xboard.xpop :is(table.sbt, .pbplay)")) throw new Error("more than his bio on Bio"); }
         await tabTo("Projections"); await count("#xboard.xpop .fgproj", 1, 60000); if (await pg.$("#xboard.xpop :is(.pbinfo, .pctbox)")) throw new Error("more than the projections on their tab");
@@ -372,7 +372,7 @@ function minorsId() {
         await pg.evaluate(() => { localStorage.removeItem("draft2027.mocklast"); const d = JSON.parse(localStorage.getItem("draft2027.mockdraft") || "null"); });
         await pg.evaluate(() => { const x = document.querySelector("#mkroom .mkx"); if (x) x.click(); }); await pg.waitForTimeout(300);
         await pg.evaluate(() => { localStorage.removeItem("draft2027.mockdraft"); localStorage.removeItem("draft2027.mocklast"); }); await pg.reload(); });
-      await step("settings", async () => { for (const t of ["glossary", "appearance", "key", "how"]) { await hash("#settings/" + t); await count(".stabs .btab", 3); await foot(t); } });
+      await step("settings", async () => { for (const t of ["glossary", "appearance", "sync", "how"]) { await hash("#settings/" + t); await count(".stabs .btab", 3); if (t !== "glossary") await count({ appearance: ".sbody .aset", sync: ".sbody .syncbox .syncrow", how: ".sbody .sgh + .prose" }[t], 1); await foot(t); } });
     }
     await step("hitter page", async () => { await hash("#player/592450"); await count("#xboard .ptabs .btab", 5, 60000); await tabTo("Stats"); await count("#xboard .sblock table.sbt tbody tr", 5, 60000); await count("#xboard .svrow .svvl", 5, 60000);
       // the Skills pills (30 Dec 2026): four of them, on xISO, xBABIP, K% and BB%, always in the same order, and with the line under them they make the xwOBA bar's number
