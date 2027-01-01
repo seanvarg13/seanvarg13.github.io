@@ -1486,7 +1486,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Data**: `tools/build_pitches.py` sums the arsenal files into `hist/ps/<id % 256>.js` (finished seasons; `--past` after a rescore) and `hist/pn/` (this season, every morning). The release fields (`rn ex rz rx an aa`) are at the end of `ARS_DAY`;
     a season built before them shows no Release block. Expected rates are on each season's level, like the Stuff tab (`stk_league` in `build_career.py`).
   - **Heat map** ("based on ability to generate more whiffs ... if say lower or higher doesnt really change the impact on whiffs/ks then dont heat map that"): `hist/pitchheat.js`, from `tools/models/pitch_heat.py` (by hand, after a retrain): a number's percentile
-    among pitches of its type since 2015, turned so red is the end that goes with strikeouts. A characteristic has no color on a type where a usual step in it isn't worth half a strikeout point, clearly and in both halves of the years, the others held still.
+    among pitches of its type since 2015, turned so red is the end that goes with strikeouts. A characteristic has no color on a type where a usual step in it isn't worth half a strikeout point, clearly and in both halves of the years, the others held still. The arm angle has its own fit, 2020 on, without release height and side (they say much the same). Four-seamers: speed, ride, spin and a low, flat release; changeups: a high arm.
     The change row has no color. The tab follows the page's hand / park / role filter, not its dates.
 
 ## 9. Things only Sean can do
