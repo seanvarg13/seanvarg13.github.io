@@ -208,7 +208,7 @@ EV ≥ 95. Sweet-spot is 9-31° full credit and 8° / 32° half credit (the roun
 bunts, as Savant's do. Bat speed averages **competitive swings** — everything at or above the hitter's own 10th
 percentile swing speed, which is Savant's roughly-hardest-90% rule.
 
-**Since 11 Oct 2026 the site's xwOBA is talent xwOBA** (§8, "Talent xwOBA is the xwOBA"), and since 18 Oct 2026 it carries his parks unless a switch says park-neutral (§8, "xwOBA carries his parks"); since 23 Oct 2026 xSLG is built from the same skills (§8, "xSLG from skills"); what follows describes the batted-ball model, which
+**(Since 1 Jan 2027 the site's xwOBA is the ball-by-ball model below again; the talent / skills build is history, last entries of §8.)** **Since 11 Oct 2026 the site's xwOBA is talent xwOBA** (§8, "Talent xwOBA is the xwOBA"), and since 18 Oct 2026 it carries his parks unless a switch says park-neutral (§8, "xwOBA carries his parks"); since 23 Oct 2026 xSLG is built from the same skills (§8, "xSLG from skills"); what follows describes the batted-ball model, which
 feeds it and still stands where talent can't be built. **xwOBA was the directional model, and only that** (Sean, 24 Sep 2026: "get rid of statcast xwoba completely").
 Everywhere the site says xwOBA, xBA or xSLG — the headline, the rank, the leaderboards, the cards, the player page,
 the rolling chart, the fantasy xPts — it means Sean's model (`xwd` / `dxba` / `dxslg` in `app.js`; the old
@@ -1530,6 +1530,18 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - Checked by critics who didn't build them: both rate models reproduced exactly, no leak. Playing time was only re-scored, not attacked. ATC, THE BAT, OOPSY and Depth Charts have two published seasons: nothing against them is proven either way.
   - **Whiffs' 2025 hitters' wOBA is on weights about .8% larger than ours**: multiply our 2025 score by 1.0083 or it flatters us. Japan / Korea lines (`labJ`) help hitters (mostly Murakami, Okamoto), not pitchers. Averaging the old and new hitters' models did worse.
   - **Don't tune to OOPSY's two seasons.** 2027's results are the next clean test. All the scripts are in `tools/models/ownproj/v4/`; their fetched data isn't (`RUN.txt`).
+
+* **xwOBA is the ball-by-ball model again (Sean, 1 Jan 2027: "ok lets do the pure savant-style batted ball model with directional stuff too / and then after that we'll figure out the projection stuff")**: every ball in play priced by
+  exit velocity, launch angle, spray and pull angle and sprint speed (`xwoba_dir`), his strikeouts, walks and hit by pitch as they happened, everywhere. **xISO (`dxslg` − `dxba`) and xBABIP come off it too**, so the page tells one story. Each of xwOBA, xBA, xSLG and
+  xBABIP is moved so a season's league averages its real one. `V()` / `dirInfo` in `app.js` = `dir_scales` / `dir_of` in `tools/build_career.py`: **change both** (`window.__xwCheck()`; `check_site.cjs` fails on a difference). This ends the five-skill entries of 30 Dec.
+  - **Scores**, 2015-26 less 2020, five skills → this: same season's wOBA r .796 → **.890**; next season's .563 → **.522** (300+ PA), .492 → .445 (100+). It describes the season better and forecasts worse; he was told, and wants forecasting done by a projection of its own.
+  - **Paredes** 2022-26 (each season's own scale): .339 / .353 / .338 / .354 / .355 → .331 / .352 / .349 / .357 / .355. Next season's lean: soft pull hitters 2.8 over → **1.7 points under**, hard pull 12.2 → 15.4 over. Kurtz 2025 / 26: .351 / .350 → .371 / .357. Most moved in 2026: Conine +38, Alonso +37,
+    Crow-Armstrong +31; Marte −35, Ramírez −31, W. Contreras −30.
+  - **The five-skill xwOBA stays underneath** (`talentOf`, `talent_of`; `window.__skills()`), for the projections; nothing prints it. The Park what-if adds the park's effect on those skills to his xwOBA.
+  - **Build-up** (`DIR_W`, `skillPts`): league average, the four skills, hit by pitch, **Everything else** (what the five don't explain: half under 3 points, nine in ten under 8), his xwOBA.
+  - **Gone**: With his parks / Park-neutral (the contact part has no park in it), the "xwOBA neutral" column, the xISO and BABIP build-up tables (their by-season tables stay), and xBABIP below Triple-A, where nothing is tracked. xHR/FB is still the skills number.
+  - Hitter types refitted on the new xISO and xBABIP (`HTYPES`; same eight names). Similar hitters, home, topxw, hand and lg files rebuilt.
+  - Found on the way: the page check didn't notice a folded section that had failed ("Nothing to show here"). It does now.
 
 ## 9. Things only Sean can do
 

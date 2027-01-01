@@ -40,21 +40,16 @@ def dataset(path):
 
 
 def expected(ds):
-    """{hitter id: {xiso, xbabip, k, bb, …}} for one season: xISO (his parks in, as the card's), the drivers' xBABIP, his K% and BB%"""
-    L = bc.talent_league(ds["players"], ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300)
+    """{hitter id: {xiso, xbabip, k, bb, …}} for one season: the ball-by-ball xISO and xBABIP, as the card's, his K% and BB%, and his xwOBA (the Type tab prints it)"""
+    S = bc.dir_scales(ds["players"], (ds.get("meta") or ds).get("tracked"))
     out = {}
     for p in ds["players"]:
         if p["type"] != "H":
             continue
-        i = bc._tw_inputs(p)
-        m = i["m"]
-        xiso = bc.xiso_of(i, L, park=True)
-        if xiso is None:
-            xiso = bc.xiso_of(i, L)
-        mx = i["mx"]
+        m, mx, d = p["m"], bc._tw_inputs(p)["mx"], bc.dir_of(p, S)
         tot = sum(x or 0 for x in mx) if mx else 0
         out[p["id"]] = {**{k: m.get(k) for t in TIERS[1:] for k in t[2]}, "pullfb": 100 * (mx[5] or 0) / tot if tot else None,
-                        "xiso": xiso, "xbabip": bc.xbab_drivers(i, L), "k": m.get("k"), "bb": m.get("bb"), "xw": [None if x is None else int(1000 * x + 0.5) / 1000 for x in (bc.talent_of(i, L, park=True), bc.talent_of(i, L))]}
+                        "xiso": d["iso"], "xbabip": d["bab"], "k": m.get("k"), "bb": m.get("bb"), "xw": d["xw"]}
     return out
 
 

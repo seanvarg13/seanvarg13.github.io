@@ -1,13 +1,13 @@
 // All-time top xwOBA seasons for home (Sean, 18 Nov 2026) → hist/topxw.js, from hist/career-bb.js + hist/index.js.
-// 300+ PA (110 in 2020); both footings (pk = with his parks, n = park-neutral), top 25 each. Run after build_career.py.
+// 300+ PA (110 in 2020); "pk", top 25. Run after build_career.py.
 const fs = require("fs"), path = require("path"), R = path.join(__dirname, "..");
 global.window = {}; require(R + "/hist/career-bb.js"); require(R + "/hist/index.js");
-const c = window.DRAFT_CAREER_BB, K = c.keys, iPA = K.indexOf("pa"), iN = K.indexOf("txw") + 1, iP = K.indexOf("txwpk") + 1;
+const c = window.DRAFT_CAREER_BB, K = c.keys, iPA = K.indexOf("pa"), iX = K.indexOf("txw") + 1;
 const who = {}; for (const p of window.DRAFT_INDEX.players) for (const s of p.s) if (s[0] === "mlb-" + s[1] && s[2] === "H") { const w = (who[p.id] = who[p.id] || { n: p.name, t: {}, pa: {} }); w.t[s[1]] = s[5]; w.pa[s[1]] = s[4]; }
 const all = [];
 for (const [id, ys] of Object.entries(c.p)) for (const [y, r] of Object.entries(ys)) {
   const pa = who[id] && who[id].pa[y]; if (!(pa >= (+y === 2020 ? 110 : 300)) || !who[id]) continue;
-  all.push({ id: +id, nm: who[id].n, y: +y, tm: who[id].t[y] || "", pa, n: r[iN], pk: r[iP] != null ? r[iP] : r[iN] });
+  all.push({ id: +id, nm: who[id].n, y: +y, tm: who[id].t[y] || "", pa, pk: r[iX] });
 }
 // ranked by the share of that season's league (the site shows them on this season's scale, 27 Dec 2026); the file keeps each season's own numbers
 require(R + "/data.js");
@@ -31,4 +31,4 @@ for (const [id, ys] of Object.entries(c.pp || {})) for (const [y, r] of Object.e
   st.push([+id, w.n, +y, w.t[y] || "", ip, r[iU]]);
 }
 st.sort((a, b) => b[5] - a[5]); st.length = Math.min(st.length, 25);
-fs.writeFileSync(R + "/hist/topxw.js", "window.DRAFT_TOPXW = " + JSON.stringify({ pk: top("pk"), n: top("n"), si, st }) + ";\n");
+fs.writeFileSync(R + "/hist/topxw.js", "window.DRAFT_TOPXW = " + JSON.stringify({ pk: top("pk"), si, st }) + ";\n");

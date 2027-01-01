@@ -6,7 +6,7 @@ season from MLB's sabermetrics stat (the season table's FanGraphs columns, 8 Oct
 [bWAR, sprint speed, fly balls]: Baseball-Reference's batting WAR (war_daily_bat.txt), Savant's sprint speed from our season
 files, and fly balls + popups from MLB's yearByYearAdvanced for HR/FB (8 Oct 2026); then his pitching WAR that season [FanGraphs,
 Baseball-Reference] or null, so a two-way player's fWAR / bWAR are the totals.  Usage: python3 build_career.py"""
-import csv, io, json, re, time
+import csv, io, json, math, re, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import requests
@@ -348,19 +348,17 @@ SBX_KEYS = ["ev", "ev90", "maxev", "hh", "brl", "ss", "bs", "evfb", "evld", "evg
             "pullfb",         # Pull FB%: his pulled fly balls over all his balls in play, from the Mix buckets (ctx.mix; Sean, 9-10 Oct 2026)
             "babip", "xbabip", "spd",   # the card's xBABIP tab by season: BABIP, the directional xBABIP, sprint speed (Sean, 9 Oct 2026)
             "sba",                      # steal attempts (SB + CS), the season table's Baserunning view (Sean, 9 Oct 2026)
-            "txw",                      # talent xwOBA, the season table's column after xwOBA (Sean, 11 Oct 2026) — talent_season() below
+            "txw",                      # the site's xwOBA (the ball-by-ball model since 1 Jan 2027; dir_of below)
             "gbp",                      # GB Pull%: the share of his grounders pulled (ctx.gbdir), an xBABIP driver (11 Oct 2026)
-            "xbabd",                    # the nine drivers' xBABIP — the site's xBABIP since 15 Oct 2026 (xbab_drivers below; "xbabip" stays the model's)
+            "xbabd",                    # the site's xBABIP: the model's on the season's real level (dir_of below; "xbabip" is the raw one)
             "pkhr", "pkbab",            # what his parks did to his HR/FB (points) and BABIP (points), ball by ball (build_data.py park_fields; 15 Oct 2026) — the HR / FB and BABIP by season tables' Park columns
             "pa",                       # his PA that season — xwOBA proj. weights his last two seasons' talent by it (app.js projFill; 16 Oct 2026); the file also carries "lg": {season: the talent league's wOBA}
-            "txwpk",                    # xwOBA with his parks put back on each piece (Sean, 18 Oct 2026: the site's xwOBA includes the park; "txw" stays the park-neutral one) — talent_of(..., park=True)
-            "xslg", "xslgpk",           # xSLG from skills at a neutral park and with his parks (Sean, 23 Oct 2026; xslg_of below, app.js XSLG)
-            "xiso", "xisopk"]           # xISO, xSLG less the xBA the same pieces make, neutral / with his parks (Sean, 23 Oct 2026; xiso_of below) — the card's ISO by season
+            "xslg", "xiso"]             # the ball-by-ball xSLG and xISO (dir_of below)
 
 
-# xwOBA (Sean, 30 Dec 2026: simplify it, "a siera for hitters"): the league's wOBA moved by five skills against the season's 300+ PA hitters, TW_SUM wOBA
+# The five-skill xwOBA under the site's (shown 30 Dec 2026 - 1 Jan 2027; kept for the projections, since it says more about the next season) (Sean, 30 Dec 2026: simplify it, "a siera for hitters"): the league's wOBA moved by five skills against the season's 300+ PA hitters, TW_SUM wOBA
 # points each: K%, BB% less his intentional walks, xBABIP, xISO and hit by pitch. The weights are what each is worth in a real wOBA (every 300+ PA season
-# 2015-26). app.js's TW_SUM / talentOf / talentLeague are the same arithmetic on the page's view; keep the two in step (window.__xwCheck compares them)
+# 2015-26). app.js's TW_SUM / talentOf / talentLeague are the same arithmetic on the page's view; keep the two in step (window.__skills() has the page's)
 TW_SUM = {"k": -2.5, "bb": 3.5, "bab": 550, "iso": 490, "hbp": 3.7}   # a point of K%, BB%, HBP%; 1.000 of BABIP and ISO
 # xBABIP's six drivers, BABIP points a point (app.js XBAB). GB Pull% counts through his grounders, by batter side ("gbp" is only the sign), as Sprint does
 TW_XBAB = {"ld": 2.24, "pu": -3.16, "evgb": 2.05, "gbp": -1, "evld": 1.24, "spd": 14 * 0.83}
@@ -373,6 +371,39 @@ TW_HF = (0.096, {"ev90": 2.0, "pfb": 0.097})   # xHR/FB: EV90 and Pull FB% (app.
 # model's (tph re-centred on the league's real bases per non-HR hit) and half the skills fit below; tiers without sprint speed or LD EV follow
 TW_XSLG = (0.5, [{"gb": -0.00303, "spd": 0.01555, "evld": 0.00569, "pullp": 0.00199}, {"gb": -0.00261, "evld": 0.00484, "pullp": 0.0018},
                  {"gb": -0.00319, "spd": 0.01432, "pullp": 0.00217}, {"gb": -0.00278, "pullp": 0.00197}])
+
+
+def js3(x):
+    """three decimals as the page rounds them (JavaScript's Math.round), so a stored number and the page's own never sit on two sides of a tie"""
+    return None if x is None else math.floor(1000 * x + 0.5) / 1000
+
+
+def dir_scales(players, tracked=None):
+    """a season's scales for the ball-by-ball model, or None where nothing is tracked: each of xwOBA, xBA, xSLG and xBABIP moved so the league's average is its real one (app.js dirInfo)"""
+    w = d = 0.0; n = same = 0
+    for q in players:
+        m = q.get("m") or {}; pa = q.get("pa") or 0
+        if q.get("type") != "H" or not pa or m.get("woba") is None or m.get("xwoba_dir") is None: continue
+        w += m["woba"] * pa; d += m["xwoba_dir"] * pa; n += 1; same += abs(m["xwoba_dir"] - m["woba"]) < 0.0006
+    if n < 20 or d <= 0 or same >= 0.9 * n or (tracked is not None and tracked < 0.05): return None
+    def on(a, b):
+        x = y = 0.0
+        for q in players:
+            m = q.get("m") or {}; k = q.get("ab") or 0
+            if q.get("type") != "H" or not k or m.get(a) is None or m.get(b) is None: continue
+            x += m[a] * k; y += m[b] * k
+        return x / y if y else 1.0
+    return {"xw": w / d, "ba": on("ba", "dxba"), "slg": on("slg", "dxslg"), "bab": on("babip", "xbabip")}
+
+
+def dir_of(p, S):
+    """the site's xwOBA, xISO, xSLG and xBABIP for one hitter (Sean, 1 Jan 2027: "the pure savant-style batted ball model with directional stuff too"). app.js's V() is the same
+    arithmetic; keep the two in step (window.__xwCheck compares them)"""
+    m = p.get("m") or {}
+    if not S: return {"xw": None, "iso": None, "slg": None, "bab": None}
+    g = lambda k, s: None if m.get(k) is None else m[k] * S[s]
+    slg, ba = g("dxslg", "slg"), g("dxba", "ba")
+    return {"xw": js3(g("xwoba_dir", "xw")), "slg": js3(slg), "iso": js3(slg - ba) if slg is not None and ba is not None else None, "bab": js3(g("xbabip", "bab"))}
 
 
 def _tw_inputs(p):
@@ -641,6 +672,7 @@ def season_bb():
         TL = talent_league(ds["players"], ds.get("refPA") or (ds.get("meta") or {}).get("refMinPA") or 300)
         if TL.get("woba") is not None: lgs[str(y)] = round(TL["woba"], 4)   # the season's talent league (its 300+ PA hitters' wOBA), what each season's talent is measured against
         SK = stuff_k(ds, (ds.get("meta") or {}).get("arsenalFields") or arsF)
+        DL = dir_scales(ds["players"], (ds.get("meta") or ds).get("tracked"))
         for p in ds["players"]:
             r = lambda v, d=1: None if v is None or v != v else round(float(v), d)
             if p.get("type") == "P":
@@ -657,10 +689,10 @@ def season_bb():
             m, cx = p.get("m") or {}, p.get("ctx") or {}
             mx = cx.get("mix") or []
             fbs = sum(x or 0 for x in mx) if len(mx) >= 8 else 0      # every ball in the mix (MIX_COLS order: gb, pu, ld p/c/o, fb p/c/o, x)
-            ti = _tw_inputs(p); tw = talent_of(ti, TL); xd = xbab_drivers(ti, TL); twp = talent_of(ti, TL, park=True); xs, xsp = xslg_of(ti, TL), xslg_of(ti, TL, park=True); xi, xip = xiso_of(ti, TL), xiso_of(ti, TL, park=True)
+            dr = dir_of(p, DL)
             gd = cx.get("gbdir"); gn = sum(gd) if gd else 0
-            val = lambda k: (100 * mx[5] / fbs if fbs else None) if k == "pullfb" else mix_iso(mx, C) if k == "mixiso" else tw if k == "txw" else twp if k == "txwpk" else xd if k == "xbabd" else xs if k == "xslg" else xsp if k == "xslgpk" else xi if k == "xiso" else xip if k == "xisopk" else (100 * gd[0] / gn if gn else None) if k == "gbp" else p.get("pa") if k == "pa" else m.get(k)
-            out.setdefault(str(p["id"]), {})[str(y)] = [cx.get("BBE")] + [(int(val(k)) if val(k) is not None else None) if k == "pa" else r(val(k), 3 if k in ("mixiso", "babip", "xbabip", "txw", "xbabd", "txwpk", "xslg", "xslgpk", "xiso", "xisopk") else 1) for k in SBX_KEYS]
+            val = lambda k: (100 * mx[5] / fbs if fbs else None) if k == "pullfb" else mix_iso(mx, C) if k == "mixiso" else dr["xw"] if k == "txw" else dr["bab"] if k == "xbabd" else dr["slg"] if k == "xslg" else dr["iso"] if k == "xiso" else (100 * gd[0] / gn if gn else None) if k == "gbp" else p.get("pa") if k == "pa" else m.get(k)
+            out.setdefault(str(p["id"]), {})[str(y)] = [cx.get("BBE")] + [(int(val(k)) if val(k) is not None else None) if k == "pa" else r(val(k), 3 if k in ("mixiso", "babip", "xbabip", "txw", "xbabd", "xslg", "xiso") else 1) for k in SBX_KEYS]
     path = HERE / "hist" / "career-bb.js"
     path.write_text("window.DRAFT_CAREER_BB = " + json.dumps({"keys": SBX_KEYS, "p": out, "pkeys": SBP_KEYS, "pp": pout, "lg": lgs}, separators=(",", ":")) + ";\n")
     print(f"OK {len(out)} hitters' batted-ball / discipline seasons, {len(pout)} pitchers' -> {path.name} ({path.stat().st_size / 1e6:.1f} MB)", flush=True)
