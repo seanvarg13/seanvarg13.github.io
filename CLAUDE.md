@@ -1497,6 +1497,8 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Each view keeps its place** (`box._at`): back from the Queue, another tab or a player's page, the draft board is where he left it ("keeps me where I was"). Another position or search starts at the top, and so does a new draft. `check_site.cjs` watches the list frame by frame.
   - **Projections tab**: the 2027 projections table first, his fantasy projection under it.
 
+* **A hitter's Raw splits (Sean, 1 Jan 2027)**: PA, wOBA, xwOBA | K%, Whiff% | BB%, O-Swing% | Barrel%, Bat speed, LD / GB / FB EV (in place of Avg EV) | Popup%, GB%, LD%, FB%, Pull FB%; heat on K%, BB%, bat speed, the EVs and the batted-ball types, the ones he named (fewer popups and grounders are good, as on the bars).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
