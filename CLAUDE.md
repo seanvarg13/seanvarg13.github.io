@@ -1519,6 +1519,9 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - By stat (ours, Steamer): hitters' K% 387 / 398, BB% 215 / 221, HR 194 / 196, BABIP 378 / 383, PA 146 / 147, R better, RBI level, SB a little better than Steamer and behind ZiPS; pitchers' K% 415 / 421, BB% 244 / 248, HR **192 / 190 (worse)**, earned runs 322 / 321 (worse), batters faced 152 / 157, saves worse, holds and wins better.
   - **So don't claim it beats them all.** Known soft spots: Coors pitchers read about 10 points of wOBA too good, closers' jobs, rookies, foreign leagues. MLB's splits endpoint returns 50 rows unless asked for more (`limit=500`): Colorado's park had read as neutral.
 
+* **Draft positions refreshed (1 Jan 2027, the twice-monthly check)**: NFBC (91 drafts), Fantrax, RT Sports, Steamer, Depth Charts and OOPSY as of that day; nobody in the top 100 moved more than five spots, no new club for anyone. Twelve mock auctions
+  still match his room's 2026 prices. Not out yet: ZiPS, THE BAT, ATC, ESPN's 2027 game, and SABR's Lahman file for 2026 (its next release has a new layout, so check `tools/build_awards.py`'s column names).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
