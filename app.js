@@ -3578,7 +3578,7 @@
     brfb: "Barrel% on FB: barrels per tracked fly ball. Where the home runs come from.",
     brld: "Brl% on LD: barrels per tracked line drive — the hardest liners in the barrel window, mostly extra-base hits.",
     fbq: "FB Power: his exit velocity and barrel rate on fly balls, each as a percentile, averaged. One 0-100 number for how hard he hits the ball in the air.",
-    xhrfb: "xHR/FB: the home runs per fly ball his contact deserves at a neutral park, from his EV90 and the share of his fly balls he pulls; the pull credit is bigger for softer hitters, who need it.",
+    xhrfb: "xHR/FB: the home runs per fly ball his contact deserves at a neutral park, from his EV90, his exit velocity on fly balls and the share of them he pulls; the pull credit is bigger for softer hitters, who need it.",
     brgb: "Brl% on GB: barrels per tracked ground ball. Near zero for everyone — a barrel needs 8° or more of launch, so only a stung ball at the grounder / liner edge counts.",
     evfb: "EV on FB: average exit velocity on fly balls, hit or (for a pitcher) allowed. Hard fly balls are where the home runs are.",
     evld: "EV on LD: average exit velocity on line drives, hit or allowed. How many liners he hits is mostly noise year to year; how hard he hits them repeats.",
@@ -5033,7 +5033,7 @@
   // points the miss on his HR/FB change drops 3.73 → 3.30 points. Next season's HR/FB r .640 against .652: it describes the season, it doesn't
   // forecast better. +0.094 HR/FB a point of pulled share (within a hitter's own change it's ~.15); a pull × FB EV term (pull matters more on
   // softer fly balls) added nothing on the changes and runs negative for slap hitters, so it's out. c stays for a file without the rates
-  const XHRFB = { e: { ev90: 2.0, pfb: 0.097 }, d: { evfb: 0.345, brfb: 0.394, brld: 0.219, pfb: 0.094 }, c: { evfb: 0.373, brfb: 0.391, brld: 0.217 }, a: { evfb: 0.779, brl: 0.738 }, b: { brl: 1.037, ev90: 0.499 } };
+  const XHRFB = { e: { ev90: 2.0, evfb: 0.4, pfb: 0.097 }, d: { evfb: 0.345, brfb: 0.394, brld: 0.219, pfb: 0.094 }, c: { evfb: 0.373, brfb: 0.391, brld: 0.217 }, a: { evfb: 0.779, brl: 0.738 }, b: { brl: 1.037, ev90: 0.499 } };
   const pfbOf = (o) => (o && o.pullfb != null && o.fb ? Math.round(1000 * o.pullfb / o.fb) / 10 : null);   // share of his fly balls pulled (pullfb is a share of every ball in play)
   // xwOBA (Sean, 30 Dec 2026: simplify it, "a siera for hitters"): the league's wOBA moved by five skills against the season's 300+ PA hitters, TW_SUM wOBA
   // points each: K%, BB% less his intentional walks (wOBA leaves those out), xBABIP, xISO and hit by pitch. The weights are what each is worth in a real
@@ -5052,7 +5052,7 @@
   // so nothing from 2 mph over (they leave any part of the park) and more for soft hitters. Next season .576 → .579, second half .439 → .442
   const PULL_EV = { at: 0.06, mph: -0.03 };
   const pullFit = (w, bx, lg) => (w.pfb == null || bx.ev90 == null || !lg || lg.ev90 == null ? w : Object.assign({}, w, { pfb: Math.max(0, PULL_EV.at + PULL_EV.mph * (bx.ev90 - lg.ev90)) }));
-  const TW_HF = { c: 0.096, w: { ev90: 2.0, pfb: 0.097 } };   // xHR/FB: EV90 and Pull FB%. Average fly-ball EV left it on 30 Dec 2026: EV90 repeats better (.91 against .77) and the forecast is the same
+  const TW_HF = { c: 0.096, w: { ev90: 2.0, evfb: 0.4, pfb: 0.097 } };   // xHR/FB: EV90, average fly-ball EV (out on 30 Dec 2026, back on 1 Jan 2027 on top of EV90) and Pull FB%; build_career.py's TW_HF is the same
   // xSLG from skills (Sean, 23 Oct 2026: "for xSLG in the directional model can we do the same thing or idea as xbabip and xwoba where we make it
   // skills based and take out any noise and then also add in a tab build up for it"): slugging rebuilt from the xwOBA build's own pieces — his K%,
   // BB% and HBP (which move slugging only through the at-bats they leave), fly balls × xHR/FB for the home runs, the drivers' xBABIP for the other
@@ -5242,7 +5242,7 @@
     if (t.xslg != null && t.xs.bra != null && L.sba != null) { const pkB = t.parkIn && t.xslgPk != null && t.xs.braPk != null; t.xba = (pkB ? t.xs.braPk : t.xs.bra) * L.sba; t.xiso = (pkB ? t.xslgPk : t.xslgN) - t.xba; }
     return t;
   }
-  const hrfbFit = (bx, lg) => { const has = (ks) => bx && lg && ks.every((k) => bx[k] != null && lg[k] != null); return has(["ev90", "pfb"]) ? pullFit(XHRFB.e, bx, lg) : has(["evfb", "brfb", "brld", "pfb"]) ? XHRFB.d : has(["evfb", "brfb", "brld"]) ? XHRFB.c : has(["evfb", "brl"]) ? XHRFB.a : has(["brl", "ev90"]) ? XHRFB.b : null; };
+  const hrfbFit = (bx, lg) => { const has = (ks) => bx && lg && ks.every((k) => bx[k] != null && lg[k] != null); return has(["ev90", "evfb", "pfb"]) ? pullFit(XHRFB.e, bx, lg) : has(["evfb", "brfb", "brld", "pfb"]) ? XHRFB.d : has(["evfb", "brfb", "brld"]) ? XHRFB.c : has(["evfb", "brl"]) ? XHRFB.a : has(["brl", "ev90"]) ? XHRFB.b : null; };
   const HRFB_LG = new Map();
   function hrfbLeague(y) {   // that season's league: HR/FB, FB-weighted FB EV / Barrel% / EV90, and the qualifiers' sorted values for the heat map
     { const G = lgOf(y); if (G && G.hrfb) return G.hrfb; }
@@ -5597,7 +5597,7 @@
     const ref = pool("H").ref, pc = (get, h, dir) => { const vals = []; for (const q of ref) { const x = V(q).tal, z = x && get(x); if (z != null) vals.push(z); } return pctAmong(vals, h, dir); };
     const R = (lab, k, h, lgv, f, tip, get) => { run += S[k]; b.row(lab, h, lgv, f, pc(get || ((x) => x[k]), h, 1), step(run), run, tip); };
     R("Fly balls", "fbs", t.fbs, L.fbs, (x) => pct1(100 * x), "fly balls and popups per ball in play: how often he has a chance at a home run");
-    R("xHR/FB", "xhf", t.xhf, L.hr.hrfb, pct1, "home runs per fly ball his contact deserves, from his 90th-percentile exit velocity and his pulled fly balls, which count for more the softer he hits");
+    R("xHR/FB", "xhf", t.xhf, L.hr.hrfb, pct1, "home runs per fly ball his contact deserves, from his 90th-percentile exit velocity, his exit velocity on fly balls and his pulled fly balls, which count for more the softer he hits");
     R("Extra bases", "tph", X.tx, L.tphA, (x) => x.toFixed(2), "bases per hit that isn't a home run: half from the batted-ball model (Extra power), half from his ground balls, speed, line-drive exit velocity and Pull%", (x) => x.xs && x.xs.tx);
     run += S.__from - L.iso + S.xk + S.xbb + S.ho + S.xbab; b.row("Everything else", null, null, f3, null, step(run), run, "his K%, BB%, hit-by-pitches, sacrifices and xBABIP, which decide how many at-bats end in a hit");
     const nz = XWN, xp = X.rawPk != null && X.braPk != null ? X.rawPk * L.sslg - X.braPk * L.sba : null;
@@ -6507,7 +6507,7 @@
                     [["Contact", ["zcon", "ocon", "whf", "k"]], ["Batted-Ball Distribution", [{ k: "mixiso", sub: ["gb", "fb", "pullfb", "pu"] }, { k: "mixbab", sub: ["gb", "ld", "pu"], flip: ["gb"] }, { k: "mixw", sub: ["gb", "ld", "fb", "pu", "pullfb"] }]]]];
   // the xwOBA tab's build-up: the four skills it is made of with what each is worth, each opening into what's behind it. More swings at strikes
   // mean fewer walks, so under BB% that bar reads from the other end
-  const PCT_SKILLS = [[["xwOBA", [{ k: "xiso", sub: ["mixiso", "ev90", "evld"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] },
+  const PCT_SKILLS = [[["xwOBA", [{ k: "xiso", sub: ["mixiso", "ev90", "evfb", "evld"] }, { k: "xbabip", sub: ["ld", "pu", "evld", "evgb"] },
                                    { k: "k", sub: ["zcon", "ocon", "whf"] }, { k: "bb", sub: ["zsw", "osw"], flip: ["zsw"] }]]]];
   const PCT_HAND = [[["xwOBA Splits", []]]];
   // one group of bars on a tab of its own, a Stats column wide; null where there's nothing to show

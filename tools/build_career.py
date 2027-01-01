@@ -368,7 +368,7 @@ TW_XBAB_GBP = {"R": -0.61, "L": -1.48, "S": 0.3 * -0.61 + 0.7 * -1.48}
 TW_XHRFB = [{"evfb": 0.345, "brfb": 0.394, "brld": 0.219, "pfb": 0.094}, {"evfb": 0.373, "brfb": 0.391, "brld": 0.217},
             {"evfb": 0.779, "brl": 0.738}, {"brl": 1.037, "ev90": 0.499}]
 TW_PULL_EV = (0.06, -0.03)   # the pull weight at the league's EV90, and what it loses a mph over it (app.js PULL_EV, 22 Dec 2026)
-TW_HF = (0.096, {"ev90": 2.0, "pfb": 0.097})   # xHR/FB: EV90 and Pull FB% (app.js TW_HF; average fly-ball EV left it on 30 Dec 2026); TW_XHRFB the fallback
+TW_HF = (0.096, {"ev90": 2.0, "evfb": 0.4, "pfb": 0.097})   # xHR/FB: EV90, average fly-ball EV and Pull FB% (app.js TW_HF); TW_XHRFB the fallback
 # xSLG from skills (Sean, 23 Oct 2026; app.js XSLG — keep the two in step): the talent pieces as total bases per at-bat, the extra bases half the
 # model's (tph re-centred on the league's real bases per non-HR hit) and half the skills fit below; tiers without sprint speed or LD EV follow
 TW_XSLG = (0.5, [{"gb": -0.00303, "spd": 0.01555, "evld": 0.00569, "pullp": 0.00199}, {"gb": -0.00261, "evld": 0.00484, "pullp": 0.0018},
