@@ -58,18 +58,18 @@ def main():
         if len(R) < 100:
             continue
         d = {}
-        rel = [r for r in R if all(r.get(c) is not None for c in SHAPE + REL)]
-        for cols, Q in ((SHAPE, [r for r in R if r["spin"]]), (SHAPE + REL, rel)):
+        for cols, keep in ((SHAPE + REL[:3], SHAPE + REL[:3]), (SHAPE + ["ext", "arm"], ["arm"])):   # the arm angle is measured since 2020 only, and it and the release height and side say much the same: its own fit, without them
+            Q = [r for r in R if all(r.get(c) is not None for c in cols)]
             if len(Q) < 150:
                 continue
-            d = {}; ys = sorted(r["y"] for r in Q); mid = ys[len(ys) // 2]; f, w = fit(Q, cols, "k"), fit(Q, cols, "wh0"); h = [fit(q, cols, "k") for q in ([r for r in Q if r["y"] < mid], [r for r in Q if r["y"] >= mid]) if len(q) > 60]
-            for c in cols:
+            ys = sorted(r["y"] for r in Q); mid = ys[len(ys) // 2]; f, w = fit(Q, cols, "k"), fit(Q, cols, "wh0"); h = [fit(q, cols, "k") for q in ([r for r in Q if r["y"] < mid], [r for r in Q if r["y"] >= mid]) if len(q) > 60]
+            for c in keep:
                 s = np.sign(f[c][0]); ok = abs(f[c][0]) >= STEP and abs(f[c][1]) >= T and np.sign(w[c][0]) == s and all(np.sign(x[c][0]) == s for x in h); d[c] = int(s) if ok else 0
-            print(f"{pt} {len(Q):5d}  " + "  ".join(f"{c} k{f[c][0]:+.1f} w{w[c][0]:+.1f} t{f[c][1]:+.0f}{'*' if d[c] else ' '}" for c in cols))
+            print(f"{pt} {len(Q):5d}  " + "  ".join(f"{c} k{f[c][0]:+.1f} w{w[c][0]:+.1f} t{f[c][1]:+.1f}{'*' if d[c] else ' '}" for c in keep))
         q = {}
         for c in [*SHAPE, *REL, "xk", "xw", "xc", "xf", "wh"]:
             v = [r[c] for r in R if r.get(c) is not None]
-            if len(v) >= 100 and d.get(c, 1):
+            if len(v) >= 100 and d.get(c, 0 if c in SHAPE + REL else 1):
                 q[c] = [round(float(x), 2) for x in np.percentile(v, np.arange(0, 101, 5))]
         out[pt] = {"d": {c: s for c, s in d.items() if s}, "q": q}
     by = {}                                                     # all his pitches together: the three rates and what they come to, for the last table
