@@ -69,7 +69,7 @@ def main():
         q = {}
         for c in [*SHAPE, *REL, "xk", "xw", "xc", "xf", "wh"]:
             v = [r[c] for r in R if r.get(c) is not None]
-            if len(v) >= 100 and d.get(c, 0 if c in SHAPE + REL else 1):
+            if len(v) >= 100:
                 q[c] = [round(float(x), 2) for x in np.percentile(v, np.arange(0, 101, 5))]
         out[pt] = {"d": {c: s for c, s in d.items() if s}, "q": q}
     by = {}                                                     # all his pitches together: the three rates and what they come to, for the last table
@@ -79,7 +79,11 @@ def main():
     for g in by.values():
         n = sum(r["n"] for r in g)
         if n >= 500:
-            for c in q:
+            for c in REL:
+                u = [r for r in g if r.get(c) is not None]
+                if sum(r["n"] for r in u) >= .9 * n:
+                    q.setdefault(c, []).append(sum(r["n"] * r[c] for r in u) / sum(r["n"] for r in u))
+            for c in ("xk", "xw", "xc", "xf", "wh"):
                 u = [r["sw"] if c in ("xw", "wh") else r["ct"] if c == "xf" else r["n"] for r in g]; q[c].append(sum(a * r[c] for a, r in zip(u, g)) / sum(u))
     out[""] = {"d": {}, "q": {c: [round(float(x), 2) for x in np.percentile(v, np.arange(0, 101, 5))] for c, v in q.items()}}
     (HERE / "hist" / "pitchheat.js").write_text("window.DRAFT_PITCHHEAT=" + json.dumps(out, separators=(",", ":")) + ";\n"); print((HERE / "hist" / "pitchheat.js").stat().st_size, "bytes")
