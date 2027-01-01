@@ -4773,7 +4773,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root:not([data-view="mobile"]) :is(body, #_) #xboard .btabbody { margin-left: -4px !important; margin-right: -4px !important; padding-left: 4px !important; padding-right: 4px !important; }
   :is(body, #_#_) #pitchboard .mkset.mkhist { max-width: 768px !important; padding-left: 4px !important; padding-right: 4px !important; }   /* a saved draft's name is its title */
   :root[data-view="mobile"] :is(body, #_#_) #pitchboard .mkset.mkhist { margin-left: 8px !important; margin-right: 8px !important; }
-  body #mkroom#mkroom :is(.mkpk :is(small, b, .who), .mkbc .mkbn) { margin: 0 -1px -2px -2px !important; padding: 0 1px 2px 2px !important; }
+  body #mkroom#mkroom :is(.mkpk :is(small, b, .who), .mkbc .mkbn, .mkauc .mkaucl1) { margin: 0 -2px -3px -3px !important; padding: 0 2px 3px 3px !important; }
 }
 /* THE TYPE (Sean, 23 Dec 2026, of four recommendations: "ok i actually like those changes yeah do them"): column names are 12px on every table, home's size (they had kept
    the 10.5px of their all-capitals days, smaller than the numbers under them); every title, box name and button is in the title face; nothing is under 11px but the
@@ -5133,3 +5133,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   table.pitt :is(th, td):not(.f1):not(.gapc) { min-width: 50px !important; box-sizing: border-box !important; } table.pitt :is(th, td).f1 { min-width: 100px !important; box-sizing: border-box !important; } }
 /* a pitch's characteristic that doesn't move strikeouts: white to gold, more of it deeper */
 @layer now { table.pitt td.pitn { background: linear-gradient(var(--pn), var(--pn)), #fff !important; color: #13294b !important; } }
+/* the draft room's list keeps its own place (mkHoldList); the browser's own anchoring would move it a second time */
+@layer now { #mkroom .mklist { overflow-anchor: none !important; } }
+/* his fantasy projection lines up with the table over it */
+@layer now { #xboard .pbelow2.projfant > .btabbody { padding-left: 0 !important; padding-right: 0 !important; margin-top: 0 !important; } }

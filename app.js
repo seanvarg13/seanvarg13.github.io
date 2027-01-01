@@ -4683,7 +4683,7 @@
     lab.append(el("span", null, "Scoring"), sel); top.append(lab); ddSelect(sel);
     return top;
   }
-  // next season in fantasy points, at the top of the Projections tab (Sean, 28 Dec 2026: off the Fantasy tab), while it's still ahead
+  // next season in fantasy points, under the Projections tab's table (Sean, 28 Dec 2026: off the Fantasy tab), while it's still ahead
   function projFantasy(p) {
     if (+DATA.meta.season >= FGP_YEAR) return null;
     const O = outlook27(p, fpreset()); if (!O) return null;
@@ -8564,9 +8564,9 @@
     if (T.body) { box.append(T.body); return; }
     const row1 = (b) => { if (b) { const r = el("div", "pbboxrow"); r.append(b); box.append(r); } };   // a box across the page
     if (T.pick === "bio") { row1(bioBox(p, bio(p.id))); return; }
-    if (T.pick === "proj") { const f = projFantasy(p);
-      if (f) { const sec = el("section", "pbelow2"), body = el("div", "btabbody"); body.append(f); sec.append(body); box.append(sec); }   /* the Fantasy tab's own frame, for its margins */
-      box.append(projBlock(p)); return; }
+    if (T.pick === "proj") { const f = projFantasy(p); box.append(projBlock(p));   /* the systems' table first, his fantasy points under it (Sean, 1 Jan 2027) */
+      if (f) { const sec = el("section", "pbelow2 projfant"), body = el("div", "btabbody"); body.append(f); sec.append(body); box.append(sec); }   /* the Fantasy tab's own frame, for its margins */
+      return; }
     const pg = el("div", "ppage pageflow"), B = el("div", "pcol pcolB wide");
     renderPctPanel(p, st, g, ref, B, { entry: o.entry, cur: o.key, goTo: o.pick });
     pg.append(B);
@@ -10261,6 +10261,9 @@
     const box = mkRoomEl(); mkRoomSync();
     const inner0 = box.querySelector(".mkside .mkscroll, .mkside .mkboardw, .mklist .mkboardw");
     const keep = { list: box.querySelector(".mklist")?.scrollTop || 0, side: box.querySelector(".mkside")?.scrollTop || 0, inner: inner0 ? [inner0.scrollTop, inner0.scrollLeft] : null, tab: box._tab, focus: document.activeElement && document.activeElement.id === "mkq", cust: document.activeElement && document.activeElement.id === "mkcust" };
+    /* each view keeps its place: back from the Queue (or any tab) the draft board opens where he left it (Sean, 1 Jan 2027). Another position, search or sort is another list and starts at its top */
+    const fkey = [mkUI.pos || "ALL", mkUI.sort || "", mkUI.q || ""].join("|"), at = (box._at = box._mk === mk.log ? box._at : {}); box._mk = mk.log; if (box._tab) at[box._tab] = mkUI.card || { y: keep.list, hold: mkHoldList(), f: box._fkey }; mkUI.card = null;
+    mkUI.rows = Math.max(0, ...Object.values(at).map((a) => (a.hold ? a.hold.rows : 0)));
     box.replaceChildren();
     if (mk.status === "done") { const x = el("button", "mkx", "×"); x.type = "button"; x.setAttribute("aria-label", "Leave the draft room"); x.title = "Leave the room: pause the draft or end it"; x.addEventListener("click", () => { if (mk && mk.status === "done" && mk.askName) mkNameFin(""); else mkAskLeave(); }); box.append(x); }
     if (mk.status === "done") { mkDrawDone(box); if (mk.askName) box.append(...mkNameWin()); else if (mkUI.rewind) box.append(...mkRewindWin(mkUI.rewind)); return; }
@@ -10294,7 +10297,7 @@
     if (mkUI.off) box.append(...mkOffWin(mkUI.off));
     if (mkUI.nom) box.append(...mkNomWin(mkUI.nom));
     if (!box.classList.contains("mksplit")) box._fixTop();
-        const l = box.querySelector(".mklist"); if (l) l.scrollTop = keep.tab === tabNow ? keep.list : 0; mkUI._ls = keep.list;
+    const l = box.querySelector(".mklist"); if (l) { const a = at[tabNow], ok = a && (a.f === fkey || !/^players/.test(tabNow)); l.scrollTop = ok ? a.y : 0; if (ok && a.hold) a.hold.put(); } mkUI.rows = 0; box._fkey = fkey;
     const s = box.querySelector(".mkside"); if (s) s.scrollTop = keep.side;
     if (keep.inner && keep.tab === tabNow) { const n = box.querySelector(".mkside .mkscroll, .mkside .mkboardw, .mklist .mkboardw"); if (n) { n.scrollTop = keep.inner[0]; n.scrollLeft = keep.inner[1]; } }
     box._tab = tabNow;
@@ -10303,7 +10306,7 @@
     mkClock();
   }
   // just the parts a bid changes
-  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; document.querySelectorAll("#mkroom .mkhb").forEach((h) => { h.hidden = !(mk.auc.phase === "bid" && +h.dataset.t === mk.auc.high); }); document.querySelectorAll(".mktable tr[data-k]").forEach((r) => { const on = mk.auc.phase === "bid" && r.dataset.k === String(mk.auc.k); if (on !== r.classList.contains("mknom")) { r.classList.toggle("mknom", on); if (on && !r.closest(".mkqv")) r.parentNode.prepend(r); } }); const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"), old = document.querySelector(".mktbar .mktt"); if (tt) { const n2 = tt.querySelector(".mktt"); if (old && n2) old.textContent = n2.textContent; tt.remove(); } } { const rm = document.getElementById("mkroom"); if (rm && rm._fixTop && !rm.querySelector(".mkmain.split")) rm._fixTop(); } mkClock(); }
+  function mkDrawLive() { if (state.mode !== "mock" || !mk || !mk.auc) return; document.querySelectorAll("#mkroom .mkhb").forEach((h) => { h.hidden = !(mk.auc.phase === "bid" && +h.dataset.t === mk.auc.high); }); const hold = mkHoldList(); document.querySelectorAll(".mktable tr[data-k]").forEach((r) => { const on = mk.auc.phase === "bid" && r.dataset.k === String(mk.auc.k); if (on !== r.classList.contains("mknom")) { r.classList.toggle("mknom", on); if (on && !r.closest(".mkqv")) r.parentNode.prepend(r); } }); const o = document.querySelector(".mkauc"); if (o) { if (o._refresh && o.dataset.k === String(mk.auc.k) && mk.auc.phase === "bid") o._refresh(); else o.replaceWith(mkAuctionPanel()); } const t = document.querySelector(".mktop:not(.mktbar)"); if (t) { const nt = mkTop(); t.replaceWith(nt); const tt = nt.querySelector(".mktitle"), old = document.querySelector(".mktbar .mktt"); if (tt) { const n2 = tt.querySelector(".mktt"); if (old && n2) old.textContent = n2.textContent; tt.remove(); } } { const rm = document.getElementById("mkroom"); if (rm && rm._fixTop && !rm.querySelector(".mkmain.split")) rm._fixTop(); } if (hold) hold.put(); mkClock(); }
   /* the strip under the header, ESPN's way (Sean, 4 Dec 2026: "I like this a ton"): a snake draft's picks in order, an auction's teams with money
      and spots left; the team on the clock / nominating is outlined, an auction's high bidder gold, yours tinted */
   let mkTickX = 0;
@@ -10460,9 +10463,21 @@
   // a player with no line this season opens on his latest season from the search index, as the League tab's names do
   function mkOpenCard(x) {
     if (mk && !mk.paused && (mk.status === "live" || mk.status === "pre")) { mk.paused = true; mkCardHold = true; mkSave(); }
+    { const r = $("mkroom"), l = r && r.querySelector(".mklist"); if (l) mkUI.card = { y: l.scrollTop, hold: mkHoldList(), f: r._fkey }; }   /* a hidden list forgets its place, so it's noted before his page covers the room */
     let ds = CUR.key;
     if (!DATA.players.some((q) => q.id === x.id && q.type === x.type) && indexReady()) { const e = window.DRAFT_INDEX.players.find((q) => q.id === x.id), f = e && e.s.find((sv) => sv[2] === x.type); if (f) ds = f[0]; }
     openPlayer({ id: x.id, type: x.type }, { ds });
+  }
+  const mkQName = () => { const t = mkTaken(), n = (mk.queue || []).filter((k) => !t.has(k)).length; return "Queue" + (n ? " (" + n + ")" : ""); };
+  /* the players he's looking at stay where they are through a redraw (Sean, 1 Jan 2027, a nomination or a queue tap: "this weird bump movement thingy"). Taken before the list changes, the returned
+     function puts them back at their height; the player up for bid goes to the top of the list, so he's no mark. A list at its top stays there */
+  function mkHoldList() {
+    const l = document.querySelector("#mkroom .mklist"); if (!l || l.scrollTop < 1) return null;
+    const R = (e) => e.getBoundingClientRect(), L = R(l), rows = [...l.querySelectorAll("tr[data-k]")], seen = []; let last = 0;
+    rows.forEach((x, i) => { const b = R(x); if (b.bottom > L.top + 30 && b.top < L.bottom) { last = i; if (!x.classList.contains("mknom")) seen.push([x.dataset.k, b.top - L.top]); } });
+    if (!rows.length) return null;
+    return { rows: last + 12, put: () => { const n = document.querySelector("#mkroom .mklist"); if (!n) return; const by = new Map([...n.querySelectorAll("tr[data-k]:not(.mknom)")].map((x) => [x.dataset.k, x])), T = R(n).top, ds = seen.filter(([k]) => by.has(k)).map(([k, y]) => R(by.get(k)).top - T - y).sort((p, q) => p - q), d = ds[ds.length >> 1];
+      if (Math.abs(d) > 0.5) n.scrollTop += d; } };   /* the middle one: when a row among them leaves or comes back, most of the list stands still */
   }
   function mkListPane() {
     const pane = el("div", "mklistw"), bar = el("div", "mkbar");
@@ -10481,8 +10496,8 @@
     sb2.addEventListener("click", () => { mkUI.qOpen = !mkUI.qOpen; if (!mkUI.qOpen) mkUI.q = ""; mkDraw(); if (mkUI.qOpen) { const i = document.getElementById("mkq"); if (i) i.focus(); } });
     
     /* the Draft board | Queue switch back in the filters bar, in the season table's Regular Season / Playoffs dress (Sean, 11 Dec 2026) */
-    if (mobileView()) { const nq = (mk.queue || []).filter((k) => !mkTaken().has(k)).length, sw = el("div", "mkqsw");
-      for (const [v, l] of [["board", "Draft board"], ["queue", "Queue" + (nq ? " (" + nq + ")" : "")]]) { const on = (mkUI.plView || "board") === v, b = el("button", "mkqswb" + (on ? " on" : ""), l); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { if ((mkUI.plView || "board") !== v) { mkUI.plView = v; mkUI.tab = "players"; mkDraw(); } }); sw.append(b); }
+    if (mobileView()) { const sw = el("div", "mkqsw");
+      for (const [v, l] of [["board", "Draft board"], ["queue", mkQName()]]) { const on = (mkUI.plView || "board") === v, b = el("button", "mkqswb" + (on ? " on" : ""), l); b.type = "button"; b.setAttribute("aria-pressed", String(on)); b.addEventListener("click", () => { if ((mkUI.plView || "board") !== v) { mkUI.plView = v; mkUI.tab = "players"; mkDraw(); } }); sw.append(b); }
       row.append(sw); }
     row.append(el("span", "mkfsp"), pb, sb2);
     /* the search box follows the icon alone (Sean, 19 Dec 2026): a second tap closes it even with text in it (and drops the filter); open, the bar grows to hold it so the board can't cover it */
@@ -10550,16 +10565,18 @@
         const goNow = !qv && myTurn && (off || mkCanAdd(me, x, mk.set.roster));
         if (goNow) { const b = el("button", "btn mkdraft mkgonow", auc ? "Nominate" : "Draft"); b.type = "button"; b.addEventListener("click", () => { if (off) mkUI.off = x.k; else if (auc) { mkUI.nomK = x.k; mkUI.nomAmt = null; } else { mkDraftPick(x.k); return; } mkDraw(); }); act.append(b); }
         const qd = mk.queue.includes(x.k), s = el("button", "mkstar mkqpill" + (qd ? "" : " mkqoff"), qd ? "Queued" : "Queue"); s.type = "button"; s.title = qd ? "Take out of your queue" : "Add to your queue";
-        s.addEventListener("click", () => { mk.queue = qd ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); mkDraw(); }); if (!goNow && !qgo) act.append(s);
+        s.addEventListener("click", () => { const was = mk.queue.includes(x.k); mk.queue = was ? mk.queue.filter((k) => k !== x.k) : [...mk.queue, x.k]; mkSave(); if (qv || !mobileView()) { mkDraw(); return; }
+          /* only the button and the count change: a redraw of the whole room had bumped the list (Sean, 1 Jan 2027) */
+          s.classList.toggle("mkqoff", was); s.textContent = was ? "Queue" : "Queued"; s.title = was ? "Add to your queue" : "Take out of your queue"; const c = document.querySelector("#mkroom .mkqsw .mkqswb:last-child"); if (c) c.textContent = mkQName(); }); if (!goNow && !qgo) act.append(s);
       }
       tr.append(act);
       if (qv) { const hd = el("td", "mkhd mkqh"); hd.title = "Drag to reorder"; mkQDrag(hd, tr, tb); tr.append(hd); }   /* the drag handle is a column of its own */
       tb.append(tr);
     };
     /* the first rows draw at once and the rest follow in small chunks, so a redraw (a nomination, a bid) doesn't freeze a phone for seconds (Sean, 4 Dec 2026) */
-    const FIRST = qv ? rows.length : 40;
+    const FIRST = qv ? rows.length : Math.max(40, mkUI.rows || 0);   /* as far down as he has scrolled: with fewer the list jumped up and back */
     rows.slice(0, FIRST).forEach(addRow);
-    if (rows.length > FIRST) { let n = FIRST, tries = 0; const step = () => { if (!t.isConnected) { if (n > FIRST || ++tries > 40) return; setTimeout(step, 30); return; } rows.slice(n, n + 40).forEach(addRow); n += 40; if (n < rows.length) setTimeout(step, 20); else { const l = document.querySelector("#mkroom .mklist"); if (l && mkUI._ls) l.scrollTop = mkUI._ls; } }; setTimeout(step, 0); }
+    if (rows.length > FIRST) { let n = FIRST, tries = 0; const step = () => { if (!t.isConnected) { if (n > FIRST || ++tries > 40) return; setTimeout(step, 30); return; } rows.slice(n, n + 40).forEach(addRow); n += 40; if (n < rows.length) setTimeout(step, 20); }; setTimeout(step, 0); }
     if (tb._nom) tb.prepend(tb._nom); t.append(tb);
     if (qv) {
       const w = el("div");
