@@ -1503,6 +1503,8 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **Pinned drafts lead the Mock draft page (Sean, 1 Jan 2027: "add pinned drafts to be the top table and then put these other two below it")**: every draft pinned in History, newest first, in the same table as Your last drafts, which shows the last five that aren't pinned. No pins, no table (`mkHomeBoxes`).
 
+* **The icon's seams run to the ball's edge (Sean, 1 Jan 2027: "more fuller ... I hate how at the ends it is a thin line", B of three)**: eleven pairs of stitches, a bit thicker, the first and last ending at the edge (`tools/build_icons.cjs`).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
