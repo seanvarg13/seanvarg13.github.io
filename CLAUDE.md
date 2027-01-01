@@ -1549,6 +1549,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Measured while talking it through** (2026, one standard deviation of each input, in xwOBA points): K% 20, EV90 12, BB% 9, extra bases 7, popups 6, speed 6, flies 6, LD% 4, grounder EV 3, LD EV 3, pulled grounders 3, Pull FB% 1. Average fly-ball EV counts only through extra bases, about 1 point a mph.
   - **EV90 against fly-ball EV**: first half → second half (2,410 pairs, 150+ PA each) repeats .89 / .71, HR/FB .61 / .56. Fly-ball EV added to the sum: next season r .562 → .567, 95% range of the gain −.001 to +.011, better in 6 of 9 seasons. Not proven; a candidate for the projections.
 
+* **Average fly-ball EV is back in xHR/FB, on top of EV90 (Sean, 1 Jan 2027: "ok lets add it then and put it live")**: `TW_HF` and `XHRFB.e` in `app.js`, `TW_HF` in `tools/build_career.py`: +0.4 points of HR/FB a mph over the league's, beside EV90's 2.0 and Pull FB%. So it is in xISO and xwOBA too, and
+  under xISO's bar. Without a fly-ball EV both fall back to the barrel fits.
+  - **Scores** (2015-26 less 2020, park-neutral; before → after, 95% range of the gain): next season's ISO r .6824 → .6841 (−.0003 to +.0036), wOBA .5629 → .5662 (+.0006 to +.0058); first half → second half ISO .6149 → .6179 (+.0007 to +.0054), wOBA .4284 → .4353 (+.0043 to +.0098, 11 of 11 seasons).
+    In place of EV90 it is worse everywhere. The weight was picked on the same seasons; picking it on the others gives the same gain.
+  - **Paredes** 2022-26 (park-neutral): .339 / .353 / .338 / .354 / .355 → .338 / .352 / .334 / .350 / .353. Next season's lean: soft pull hitters .7 → 2.2 points under, hard pull 5.6 → 7.2 over (thirds of the pairs). No critics were run.
+  - **Pull FB% stays as it is**: without it overall r is level (.5629 / .5613), but the 86 seasons it helps (the Paredes kind) go from 2 to 7 points under and their ISO from 1 to 12. The 65 it costs (Torres, Xavier Edwards) read 11 points of ISO low with it. Dropping only the mark-down for hitters who rarely pull changed nothing overall.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
