@@ -4960,12 +4960,13 @@
       groups = [["", 2], ["", 2], ["", 3], ["", 3], ["", 2]]; cellsOf = pCells(heads);
     } else {
       // his own columns, blocks and heat (Sean, 1 Jan 2027): exit velocity by type in place of the average, bat speed, BB% beside O-Swing%; the fifth entry colors a column, -1 lower is better
-      const keys = [["PA", null], ["wOBA", "woba", 3], ["xwOBA", "xwd", 3], ["K%", "k", 1, "%", -1], ["Whiff%", "whf", 1, "%"], ["BB%", "bb", 1, "%", 1], ["O-Swing%", "osw", 1, "%"], ["Barrel%", "brl", 1, "%"],
+      const keys = [["G", null], ["PA", null], ["wOBA", "woba", 3], ["xwOBA", "xwd", 3, "", 1], ["K%", "k", 1, "%", -1], ["Whiff%", "whf", 1, "%"], ["BB%", "bb", 1, "%", 1], ["O-Swing%", "osw", 1, "%"], ["Barrel%", "brl", 1, "%"],
         ["Bat speed", "bs", 1, "", 1], ["LD EV", "evld", 1, "", 1], ["GB EV", "evgb", 1, "", 1], ["FB EV", "evfb", 1, "", 1],
         ["Popup%", "pu", 1, "%", -1], ["GB%", "gb", 1, "%", -1], ["LD%", "ld", 1, "%", 1], ["FB%", "fb", 1, "%", 1], ["Pull FB%", "pullfb", 1, "%", 1]];
-      heads = keys.map((k) => k[0]); groups = [["", 3], ["", 2], ["", 2], ["", 5], ["", 5]];
+      heads = keys.map((k) => k[0]); groups = [["", 2], ["", 2], ["", 2], ["", 2], ["", 5], ["", 5]];
       cellsOf = (r) => { const { pv } = viewOf(r), m = (pv && pv.m) || {}, c = (pv && pv.ctx) || {};
-        return keys.map(([, k, dc, u, h]) => { if (k == null) return N(c.PA ?? pv.pa); const v = m[k]; if (v == null || Number.isNaN(v)) return "–"; const t = WS_VAL.has(k) ? fw(v) : (+v).toFixed(dc) + (u || ""); return h ? heat(el("td", null, t), FS[k], v, h < 0) : t; }); };
+        const gs = gamesOf(r), o = gs && gs.length ? fSum(gs, "H") : null;   /* G off the official logs, as Standard has it */
+        return keys.map(([n, k, dc, u, h]) => { if (k == null) return n === "G" ? N(o && o.G) : N(c.PA ?? pv.pa); const v = m[k]; if (v == null || Number.isNaN(v)) return "–"; const t = WS_VAL.has(k) ? fw(v) : (+v).toFixed(dc) + (u || ""); return h ? heat(el("td", null, t), FS[k], v, h < 0) : t; }); };
     }
     // the group rules (a heavier line after each group)
     const ends = new Set(); { let i = 0; for (const [, n] of groups) { i += n; ends.add(i - 1); } }
@@ -4981,7 +4982,7 @@
     box.append(wrap);
     box.append(el("p", "note", mode === "fantasy" ? `Official game logs scored under ${pre.name}. A hand split shares each game's line out by that day's Statcast rows, so it's an estimate.`
       : mode === "std" ? `${grp === "H" ? "Counts and the slash line" : "Innings"} from the official game logs (hand splits estimated from each day's Statcast rows); rates are the site's own for that split. Colored against the season's qualifiers.`
-      : grp === "P" ? "The site's own rates for each part of the season, colored against the season's qualifiers." : "The site's own numbers for each part of the season. K%, BB%, bat speed, exit velocities and batted-ball types are colored against the season's qualifiers."));
+      : grp === "P" ? "The site's own rates for each part of the season, colored against the season's qualifiers." : "The site's own numbers for each part of the season. xwOBA, K%, BB%, bat speed, exit velocities and batted-ball types are colored against the season's qualifiers."));
     return box;
   }
   // By pitch (Sean, 28 Oct 2026, item 12 of the review's picks: "wOBA / xwOBA / Whiff% vs fastballs 95+, breaking and offspeed ... finds the hitters
