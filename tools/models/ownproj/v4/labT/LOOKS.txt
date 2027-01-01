@@ -1,0 +1,3 @@
+Looks at 2023-26: 0 before 2027-01-01 13:40 UTC (run of 11:07 died in the pause; restarted, same settings)
+look 1: Fri Jan  1 14:18:15 UTC 2027 final.py look, frozen candidate (od, jan, and both zeros versions)
+look 2: Fri Jan  1 14:39:16 UTC 2027 strict/final.py look: same frozen settings, rosters and transactions as of the day BEFORE Opening Day (robustness check, not a new candidate)

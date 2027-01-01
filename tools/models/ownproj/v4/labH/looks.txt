@@ -1,0 +1,3 @@
+look 1: final.py v1 (D1+2step ridges), 2023-26 and 2016-17
+look 2: final.py v2 after fixing the look-1 numeric fault (near-constant column), clip 5, parks x.6, steals with run block; settings from 2016-22 only
+look 3: nested choice of settings (16 combos, each season picked on earlier seasons) and one no-spring ablation, scored on all seasons; nothing chosen from it

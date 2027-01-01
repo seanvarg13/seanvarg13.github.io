@@ -1,0 +1,1 @@
+reproduce: inputs copied from lab (s1.py, s2.py, s3.py outputs s1.pkl f2.pkl f3.pkl; s5.prep), then: python -I arsc.py; python fetch2.py; python newf.py; python newf2.py; python final.py all; python look.py
