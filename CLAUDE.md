@@ -208,7 +208,7 @@ EV ≥ 95. Sweet-spot is 9-31° full credit and 8° / 32° half credit (the roun
 bunts, as Savant's do. Bat speed averages **competitive swings** — everything at or above the hitter's own 10th
 percentile swing speed, which is Savant's roughly-hardest-90% rule.
 
-**(Since 1 Jan 2027 the site's xwOBA is the ball-by-ball model below again; the talent / skills build is history, last entries of §8.)** **Since 11 Oct 2026 the site's xwOBA is talent xwOBA** (§8, "Talent xwOBA is the xwOBA"), and since 18 Oct 2026 it carries his parks unless a switch says park-neutral (§8, "xwOBA carries his parks"); since 23 Oct 2026 xSLG is built from the same skills (§8, "xSLG from skills"); what follows describes the batted-ball model, which
+**(The site's xwOBA is the five-skill sum: last entries of §8. What follows is history and the ball-by-ball model that feeds it.)** **Since 11 Oct 2026 the site's xwOBA is talent xwOBA** (§8, "Talent xwOBA is the xwOBA"), and since 18 Oct 2026 it carries his parks unless a switch says park-neutral (§8, "xwOBA carries his parks"); since 23 Oct 2026 xSLG is built from the same skills (§8, "xSLG from skills"); what follows describes the batted-ball model, which
 feeds it and still stands where talent can't be built. **xwOBA was the directional model, and only that** (Sean, 24 Sep 2026: "get rid of statcast xwoba completely").
 Everywhere the site says xwOBA, xBA or xSLG — the headline, the rank, the leaderboards, the cards, the player page,
 the rolling chart, the fantasy xPts — it means Sean's model (`xwd` / `dxba` / `dxslg` in `app.js`; the old
@@ -1542,6 +1542,12 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Gone**: With his parks / Park-neutral (the contact part has no park in it), the "xwOBA neutral" column, the xISO and BABIP build-up tables (their by-season tables stay), and xBABIP below Triple-A, where nothing is tracked. xHR/FB is still the skills number.
   - Hitter types refitted on the new xISO and xBABIP (`HTYPES`; same eight names). Similar hitters, home, topxw, hand and lg files rebuilt.
   - Found on the way: the page check didn't notice a folded section that had failed ("Nothing to show here"). It does now.
+
+* **Back to the five-skill xwOBA (Sean, 1 Jan 2027: "go back to the better xwoba model we had prior to the ball by ball model")**: the entry above was live for a few hours and is history. Everything is as on 31 December: `TW_SUM` on his own K% and BB%, xISO
+  and xBABIP from their drivers, the With his parks / Park-neutral switch, the xwOBA neutral column, the xISO and BABIP build-up tables, `HTYPES`. Paredes 2022-26 (park-neutral) .339 / .353 / .338 / .354 / .355, soft pull hitters 2.8 points over. Kept from it: the page check fails on an
+  empty folded section, and `git show 375da63c` has the ball-by-ball version. `vsrc`'s suffix is `-3`.
+  - **Measured while talking it through** (2026, one standard deviation of each input, in xwOBA points): K% 20, EV90 12, BB% 9, extra bases 7, popups 6, speed 6, flies 6, LD% 4, grounder EV 3, LD EV 3, pulled grounders 3, Pull FB% 1. Average fly-ball EV counts only through extra bases, about 1 point a mph.
+  - **EV90 against fly-ball EV**: first half → second half (2,410 pairs, 150+ PA each) repeats .89 / .71, HR/FB .61 / .56. Fly-ball EV added to the sum: next season r .562 → .567, 95% range of the gain −.001 to +.011, better in 6 of 9 seasons. Not proven; a candidate for the projections.
 
 ## 9. Things only Sean can do
 

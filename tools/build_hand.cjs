@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// hist/hand.js: every hitter's xwOBA, percentile and PA against lefties and righties this season, for the xwOBA Splits bars on
+// hist/hand.js: every hitter's xwOBA, percentile and PA against lefties and righties this season (with his parks, then park-neutral), for the xwOBA Splits bars on
 // his page (Sean, 30 Dec 2026). The site's own code (window.__handData in app.js) on the freshly built data.js and days-h.js. Run by cloud_daily.py after build_data.py;
 // non-fatal there: without it, or with one older than data.js, the section waits until the day rows are in.
 //
