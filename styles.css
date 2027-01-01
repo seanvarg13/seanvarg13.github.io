@@ -5137,3 +5137,8 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 @layer now { #mkroom .mklist { overflow-anchor: none !important; } }
 /* his fantasy projection lines up with the table over it */
 @layer now { #xboard .pbelow2.projfant > .btabbody { padding-left: 0 !important; padding-right: 0 !important; margin-top: 0 !important; } }
+/* the Mock draft page: pinned drafts on a row of their own over the other two tables (1 Jan 2027), as wide as the one under them on a computer */
+@layer now {
+  .mkhomeg > .mkpins { grid-column: 1 / -1 !important; }
+  :root:not([data-view="mobile"]) .mkhomeg > .mkpins { width: calc(50% - 14px) !important; }
+}

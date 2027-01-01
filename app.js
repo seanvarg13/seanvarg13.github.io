@@ -9952,14 +9952,13 @@
     /* no picture (Sean, 18 Dec 2026) */
     box.append(w, mkHomeBoxes());
   }
-  /* under the buttons (Sean, 22 Dec 2026): his last five drafts and the top of the board */
+  /* under the buttons (Sean, 22 Dec 2026): the drafts he pinned (1 Jan 2027), his last five others and the top of the board */
   function mkHomeBoxes() {
     const g = el("div", "mkhomeg"), PH = mobileView(), sec = (t, sub, link, go) => { const s = el("section", "mkhomes"), h = el("div", "mkhomeh"); h.append(el("h3", null, t), el("span", "note", sub)); if (link) { const b = el("button", "linkbtn", link); b.type = "button"; b.addEventListener("click", go); h.append(b); } s.append(h); g.append(s); return s; };
-    const H = mkHist().filter((e) => e.d && e.d.set && e.d.teams && (e.d.log || []).length).sort((a, b) => b.at - a.at), hs = sec("Your last drafts", H.length ? `${H.length} in History` : "", H.length ? "All drafts →" : null, () => { mkHview = "list"; mkHteam = null; render(); });
-    if (!H.length) hs.append(el("p", "note", "None yet. Every mock you finish or end is kept here, with your top buy, your split and where you finished."));
-    else {
+    const H = mkHist().filter((e) => e.d && e.d.set && e.d.teams && (e.d.log || []).length).sort((a, b) => b.at - a.at), P = H.filter((e) => e.pinned), rest = H.filter((e) => !e.pinned), all = () => { mkHview = "list"; mkHteam = null; render(); };
+    const draftsT = (hs, list) => {
       const { tb, fin, wrap } = brTable(null, [["Draft", "l f1"], ...(PH ? [] : [["Type"]]), ["Top player", "l", "Your most expensive buy, or your first pick in a snake draft"], ["Hitters", "", "Share of your money (or your picks) spent on hitters"], ["Finish", "", "Your place by starters' projected points"]]);
-      for (const e of H.slice(0, 5)) {
+      for (const e of list) {
         const d = e.d, auc = d.set.type === "auction", me = d.teams.findIndex((t) => t.me), L = d.log.filter((l) => l.t === me), top = auc ? [...L].sort((a, b) => (b.cost || 0) - (a.cost || 0))[0] : L[0], x = top && mkP(top.k);
         const w8 = (l) => (auc ? l.cost || 0 : 1), all = L.reduce((s, l) => s + w8(l), 0), hit = L.filter((l) => String(l.k)[0] === "H").reduce((s, l) => s + w8(l), 0);
         let f = "Ended early"; if (d.status === "done") { f = "–"; try { const i = mkHRows(d).sort((a, b) => b.pts - a.pts).findIndex((z) => z.ti === me); if (i >= 0) f = `${ordinal(i + 1)} of ${d.teams.length}`; } catch { /* a player who left the pool */ } }
@@ -9967,6 +9966,12 @@
         tr.append(c, ...(PH ? [] : [el("td", null, `${auc ? "Auction" : "Snake"} · ${d.teams.length}`)]), el("td", "l", x ? `${x.name} ${auc ? "$" + (top.cost || 0) : "#" + top.n}` : "–"), el("td", null, all ? Math.round(100 * hit / all) + "%" : "–"), el("td", null, f)); tb.append(fin(tr));
       }
       hs.append(wrap);
+    };
+    if (P.length) { const ps = sec("Pinned drafts", "", rest.length ? null : "All drafts →", all); ps.classList.add("mkpins"); draftsT(ps, P); }
+    if (rest.length || !H.length) {
+      const hs = sec("Your last drafts", H.length ? `${H.length} in History` : "", H.length ? "All drafts →" : null, all);
+      if (rest.length) draftsT(hs, rest.slice(0, 5));
+      else hs.append(el("p", "note", "None yet. Every mock you finish or end is kept here, with your top buy, your split and where you finished."));
     }
     const auc = mkSet.type !== "snake", dol = auc ? mkDollars(mkSet) : null, bs = sec("Top of the board", `${mkSet.teams} teams${auc ? ` · $${mkSet.budget || 200}` : ""}`);
     const { tb, fin, wrap } = brTable(null, [["ADP", "f1"], ["Player", "l"], ["Tm"], ["Pos"], ["Proj", "", "FanGraphs' 2027 projections averaged: a hitter's wOBA, a pitcher's K-BB%"], ...(auc ? [["$", "", "What he should cost in your room"]] : [])]);
