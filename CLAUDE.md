@@ -1522,6 +1522,15 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 * **Draft positions refreshed (1 Jan 2027, the twice-monthly check)**: NFBC (91 drafts), Fantrax, RT Sports, Steamer, Depth Charts and OOPSY as of that day; nobody in the top 100 moved more than five spots, no new club for anyone. Twelve mock auctions
   still match his room's 2026 prices. Not out yet: ZiPS, THE BAT, ATC, ESPN's 2027 game, and SABR's Lahman file for 2026 (its next release has a new layout, so check `tools/build_awards.py`'s column names).
 
+* **Can our projections beat every public system? No (Sean, 1 Jan 2027: "keep looking with as many agents and critics etc as possible until a final determination that yes we can or no we can't is made")**: `SHOW_OURS` stays False. The bar was written down first (`tools/models/ownproj/v4/lab/PROTOCOL.md`);
+  four teams and two critics worked to it, settings chosen on 2016-22. Scores are average misses, x100,000 for rates (ours / best rival), 2018-26 less 2020 unless said.
+  - **With spring training lines and Opening Day rosters** (so publishable in late March only): **hitters' wOBA 2025-26 3564.0 against OOPSY's 3563.5**, a tie and so a miss; over eight seasons 3569 / Steamer 3644, but in 2025-26 alone Steamer (3539) and ZiPS (3534) are ahead. **Saves 577 / Steamer 574**.
+    Everything else in the bar passes: hitters' K, BB, HR, PA 130.6 / 147.2; pitchers' wOBA 3966 / 4031 (2018-24), ER 3186 / 3208, K 4064 / 4205, BB 2415 / 2480, BF 131.5 / 156.8; homers allowed 1889 / 1897 is a tie since 2024.
+  - **Without them (now)**: playing time trails too (2025-26 PA 141.7 / Steamer 139.2, BF 143.1 / ATC 142.1).
+  - Checked by critics who didn't build them: both rate models reproduced exactly, no leak. Playing time was only re-scored, not attacked. ATC, THE BAT, OOPSY and Depth Charts have two published seasons: nothing against them is proven either way.
+  - **Whiffs' 2025 hitters' wOBA is on weights about .8% larger than ours**: multiply our 2025 score by 1.0083 or it flatters us. Japan / Korea lines (`labJ`) help hitters (mostly Murakami, Okamoto), not pitchers. Averaging the old and new hitters' models did worse.
+  - **Don't tune to OOPSY's two seasons.** 2027's results are the next clean test. All the scripts are in `tools/models/ownproj/v4/`; their fetched data isn't (`RUN.txt`).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:

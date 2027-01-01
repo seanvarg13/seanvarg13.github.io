@@ -1,0 +1,2 @@
+sel: 9 allowed L/K0 pairs for hitters, 9 for pitchers, scored on 2018-22 wOBA only
+look 1: final.py look, H .7/300, P .5/300, 2023-26 (only look)

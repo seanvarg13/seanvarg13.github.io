@@ -1,0 +1,2 @@
+look 1: final.py as of first full run (dev wOBA ~3998, ER ~3188)
+look 2: + narrow ridge as a third member (chosen on 2017-22)
