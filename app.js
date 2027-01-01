@@ -6059,6 +6059,11 @@
   const PIT_AS = { CS: "CU", FO: "FS", FA: "FF" };
   function pitPct(pt, k, v) { const H = window.DRAFT_PITCHHEAT, h = H && H[PIT_AS[pt] || pt], q = h && h.q[k]; if (!q || v == null) return null;
     const m = q.length - 1; let i = 0; while (i < m && q[i + 1] < v) i++; const pc = v <= q[0] ? 0 : v >= q[m] ? 100 : 100 * (i + (q[i + 1] > q[i] ? (v - q[i]) / (q[i + 1] - q[i]) : 0)) / m; return h.d[k] < 0 ? 100 - pc : pc; }
+  /* every characteristic has a shade (Sean, 1 Jan 2027: "visually easier to see changes"), but red and blue stay for the ones that move strikeouts: the rest run white to gold, deeper for more of it
+     (more drop on a curve, more sweep on a slider: a number that is under zero on that pitch counts from the other end) */
+  const PIT_CH = { velo: 1, ivb: 1, hb: 1, spin: 1, ext: 1, rz: 1, rx: 1, arm: 1 };
+  function pitHeat(td, pt, k, v) { const pc = pitPct(pt, k, v), h = (window.DRAFT_PITCHHEAT || {})[PIT_AS[pt] || pt]; if (pc == null || !PIT_CH[k] || h.d[k]) return heatTd(td, pc);
+    const q = h.q[k], a = (q[q.length >> 1] < 0 ? 100 - pc : pc) / 100; td.classList.add("pitn"); td.style.setProperty("--pn", `rgba(232,163,23,${(0.04 + 0.76 * a).toFixed(2)})`); return td; }
   // the pitches of the rows ok() lets by: Map(pitch type or "" for all of them → its numbers)
   function pitSum(d, ok) {
     const I = Object.fromEntries(d.F.map((f, i) => [f, i])), S = new Map(), add = (k, r) => { let o = S.get(k); if (!o) S.set(k, o = { sw$: 0, w$: 0, c$: 0, f$: 0, fn: 0, fv: 0 }); for (let i = 6; i < d.F.length; i++) o[d.F[i]] = (o[d.F[i]] || 0) + r[i]; return o; };
@@ -6087,7 +6092,7 @@
       const C = PIT_COLS.filter((c) => (c[4] !== 3 || rel) && (k || c[4] !== 2)), B = PIT_BLK.map((l, i) => [l, C.filter((c) => c[4] === i).length]).filter((b) => b[1]);   /* a season built before the release was kept has none */
       const { t, tb, fin, wrap } = brTable([["", 1], ...B], [[k ? PITCH_NAME[k] || k : "All pitches", "l f1"], ...C.map((c) => [c[0], "", c[3]])], "pitt"); t.querySelector("tr.over th").classList.add("f1"); t.dataset.pt = k;
       for (const c of cols) { const x = c.S.get(k); if (!x && !two) continue; const tr = el("tr"); tr.append(el("td", "l f1", c.lab));
-        for (const [, f, dc] of C) { const td = el("td", null, x ? num(x[f], dc) : "–"), thin = !x || x.n < 20 || ((f === "wh" || f === "xw" || f === "xf" || f === "xk") && x.sw < 20); tr.append(thin ? td : heatTd(td, pitPct(k, f, x[f]))); }
+        for (const [, f, dc] of C) { const td = el("td", null, x ? num(x[f], dc) : "–"), thin = !x || x.n < 20 || ((f === "wh" || f === "xw" || f === "xf" || f === "xk") && x.sw < 20); tr.append(thin ? td : pitHeat(td, k, f, x[f])); }
         tb.append(fin(tr)); }
       if (two) { const [a, b] = cols.map((c) => c.S.get(k)), tr = el("tr", "pitd"); tr.append(el("td", "l f1", diff));
         for (const [, f, dc] of C) { const d = f !== "n" && a && b && a[f] != null && b[f] != null ? +b[f].toFixed(dc) - +a[f].toFixed(dc) : null; tr.append(el("td", null, f === "n" ? "" : d == null ? "–" : (d > 0 ? "+" : "") + num(d, dc))); }
@@ -6097,7 +6102,7 @@
     }
     return out;
   }
-  const PIT_NOTE = " Colors compare a number with every pitch of its type since 2015: red is the end that goes with more whiffs and strikeouts. One that makes no clear difference to them on that pitch has no color, and neither does anything on under 20 pitches or swings.";
+  const PIT_NOTE = " Colors compare a number with every pitch of its type since 2015: red is the end that goes with more whiffs and strikeouts. Gold is for the ones that make no clear difference to them on that pitch: deeper means more of it, not better. Nothing is colored on under 20 pitches or swings.";
   const pitName = (k) => k.slice(-4) + (k.startsWith("mlb-") ? "" : k.startsWith("aaa-") ? " AAA" : " A");
   function renderPitchesTab(p) {
     const box = el("div", "rollbox brbox tbx pitbox"), hd = el("div", "rollhd"), D = pitData(p); hd.append(el("span", "rollname", "Pitches")); box.append(hd);

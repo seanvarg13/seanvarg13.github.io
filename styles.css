@@ -5131,3 +5131,5 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
 @layer now { #xboard#xboard .pitset { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 22px !important; min-width: 0 !important; }
   #xboard#xboard .pitset > .brscroll { max-width: 100% !important; margin: 0 !important; }
   table.pitt :is(th, td):not(.f1):not(.gapc) { min-width: 50px !important; box-sizing: border-box !important; } table.pitt :is(th, td).f1 { min-width: 100px !important; box-sizing: border-box !important; } }
+/* a pitch's characteristic that doesn't move strikeouts: white to gold, more of it deeper */
+@layer now { table.pitt td.pitn { background: linear-gradient(var(--pn), var(--pn)), #fff !important; color: #13294b !important; } }
