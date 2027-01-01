@@ -1563,6 +1563,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Also tested**: gone altogether (next season's wOBA .561, same season .781); a quarter; Sweet-Spot% or Oppo% in its place (no better for wOBA); his last three years of LD% (the best by a hair, .566 to .568, but a season's number would lean on other seasons: one for the projections).
     Grounder EV at a lower weight helps xBABIP and not xwOBA.
 
+* **The xwOBA of the morning of 30 December is back (Sean, 1 Jan 2027: "go back to the xwoba model that doesnt involve the "four skills"", then "lets do a with half real half expected")**: his plate appearances played out from K%, BB%, intentional walks, HBP,
+  fly balls, xHR/FB, Extra power, xBABIP and the GB% lean, scaled to the season's wOBA; K% and BB% are half his own and half the rate his swings say (`TW_ACT`, `TW_XK`, `TW_XBB`). xISO, xSLG and xBABIP (nine drivers, `ld` 2.24) are that day's too, so that day's fly-ball and line-drive
+  changes and `TW_SUM` are history, and so are the 30 Dec - 1 Jan entries on them. `talentCore` / `twRaw` in `app.js` = `talent_of` / `tw_raw` in `build_career.py`: change both. Every stored hitter season equals that day's file (commit fcd8821d).
+  - **Scores** (2015-26 less 2020, park-neutral; five skills → this, 95% range of the gain): same season's wOBA r .791 → .816 (proven), next season .564 → .574 (−.001 to +.020), second half .440 → .436 (−.015 to +.006). With his real K% and BB% alone: .819 / .562 / .426.
+  - **Paredes** 2022-26: .343 / .351 / .333 / .349 / .350 → .344 / .368 / .336 / .353 / .352. Next season's lean: soft pull hitters 1.9 → 1.6 points under, hard pull 8.0 → 4.5 over.
+  - **xwOBA tab**: the step-by-step table, the plain Skills bars under it (no pills), the park what-if, and a Strikeouts and walks section among the folds. The wOBA table stays off, and the Leaderboard has no xK% / xBB% for hitters.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
