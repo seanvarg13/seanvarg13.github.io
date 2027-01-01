@@ -3121,7 +3121,7 @@
     withWindow(NOWIN, () => withSplit(NONE, () => {
       const pl = pool("RP");
       for (const id in F.P) {
-        const rows = F.P[id], a = rows[dc] || Object.values(rows)[0], p = by.get(id) || null, name = p ? p.name : (F.N || {})[id];
+        const rows = F.P[id], a = rows[dc] || rows[Object.keys(rows).find((i) => F.sys[i][0] !== "ours")], p = by.get(id) || null, name = p ? p.name : (F.N || {})[id];
         if (!a || !name || a[at("GS")] * 2 >= a[at("G")]) continue;
         const gone = p && p.moved && !p.moved.tm, tm = gone ? null : p && TEAM_NAMES[p.team] ? p.team : (F.T || {})[id]; if (!tm || !TEAM_NAMES[tm]) continue;
         const own = fgOwn(F, rows, false), st = p && (pl.stats.get("P" + p.id) || rankIn("RP", p)), L = p && F0 && F0.pitchers[p.id], pk = (k) => F0.pk.indexOf(k);
@@ -8246,7 +8246,7 @@
     if (!F) { box.append(el("p", "note", failed.has(src) ? "FanGraphs' projections couldn't be loaded." : "Loading FanGraphs' projections…")); return box; }
     const mine = (F[p.type] || {})[String(p.id)];
     if (!mine) { box.append(el("p", "note", "No system gives him playing time yet.")); return box; }
-    const keys = H ? F.hk : F.pk, at = (v, k) => { const i = keys.indexOf(k); return i < 0 ? null : v[i]; }, rows = F.sys.map(([, lab], i) => [lab, mine[i]]).filter((r) => r[1]);
+    const keys = H ? F.hk : F.pk, at = (v, k) => { const i = keys.indexOf(k); return i < 0 ? null : v[i]; }, rows = F.sys.map(([k, lab], i) => [lab, mine[i], k]).filter((r) => r[1]).sort((a, b) => (b[2] === "ours") - (a[2] === "ours"));   /* our own system first (1 Jan 2027) */
     const sum = (k) => rows.reduce((a, r) => a + (at(r[1], k) || 0), 0), groups = PJ_COLS[H ? "H" : sum("GS") * 2 >= sum("G") ? "SP" : "RP"].map((g) => g.filter((k) => keys.includes(k))).filter((g) => g.length);
     const cols = groups.flat(), gEnd = new Set(groups.slice(0, -1).map((g) => g[g.length - 1]));
     const table = el("table", "sbt pjt"), thead = el("thead"), tr = el("tr"); gapWatch(table);
@@ -8262,7 +8262,7 @@
     const sc = el("div", "sbscroll"); sc.append(table); box.append(sc);
     const fit = () => { const h1 = table.querySelector("th.f1"); if (h1 && table.isConnected) table.style.setProperty("--sbw1", h1.offsetWidth + "px"); };
     requestAnimationFrame(fit);
-    box.append(el("div", "sbkey", "From FanGraphs: " + F.sys.map((x) => x[1]).join(", ") + "."));
+    box.append(el("div", "sbkey", (F.sys.some((x) => x[0] === "ours") ? "Ours is this site's own system: it counts on some injuries, so its playing time runs lower. " : "") + "From FanGraphs: " + F.sys.filter((x) => x[0] !== "ours").map((x) => x[1]).join(", ") + "."));
     return box;
   }
   function seasonBlock(p, o) {
@@ -10446,7 +10446,7 @@
      in hist/fgproj-2027.js joins the average by itself. Ohtani's two-way entry reads his bat. Falls back to points when no system projects him. */
   // each system once (22 Dec 2026, item 7 of the review): Depth Charts is Steamer's rates (and ZiPS's once out), ZiPS DC and ATC are blends too, and THE BAT and
   // THE BAT X share an author, so they'd count the same work twice. A player only a blend projects reads that
-  const FG_BLEND = new Set(["fangraphsdc", "zipsdc", "atc"]);
+  const FG_BLEND = new Set(["fangraphsdc", "zipsdc", "atc", "ours"]);
   function fgOwn(F, rows, H) {   // the rows of a player's own-model systems
     const key = (i) => (F.sys[i] || [])[0], all = Object.keys(rows), own = all.filter((i) => !FG_BLEND.has(key(i)) && !(key(i) === (H ? "thebat" : "thebatx") && all.some((j) => key(j) === (H ? "thebatx" : "thebat"))));
     return (own.length ? own : all).map((i) => rows[i]);

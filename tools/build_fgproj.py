@@ -33,7 +33,26 @@ def line(r, spec):
     return out
 
 
+# our own system (1 Jan 2027, tools/models/ownproj): last in the list, so the FanGraphs systems keep their places; the page draws it first
+OURS = os.path.join(os.path.dirname(__file__), "models", "ownproj", f"ours-{YEAR}.json")
+
+
+def add_ours(out):
+    if not os.path.exists(OURS): return
+    o, at = json.load(open(OURS)), next((i for i, s in enumerate(out["sys"]) if s[0] == "ours"), None)
+    if at is None: out["sys"].append(["ours", "Ours"]); at = len(out["sys"]) - 1
+    for k in ("H", "P"):
+        for rows in out[k].values(): rows.pop(at, None); rows.pop(str(at), None)
+        for pid, row in o[k].items():
+            if len(row) == len(out["hk" if k == "H" else "pk"]): out[k].setdefault(pid, {})[str(at)] = row
+
+
 def main():
+    path = os.path.join(os.path.dirname(__file__), "..", "hist", f"fgproj-{YEAR}.js")
+    if "--ours" in sys.argv:    # only our rows, into the file as it is
+        out = json.loads(open(path).read().split("=", 1)[1].strip().rstrip(";")); add_ours(out)
+        with open(path, "w") as f: f.write("window.DRAFT_FGPROJ=" + json.dumps(out, separators=(",", ":")) + ";\n")
+        print("wrote", path, os.path.getsize(path) // 1024, "KB"); return
     out = {"year": YEAR, "sys": [], "hk": [c[0] for c in H], "pk": [c[0] for c in P], "H": {}, "P": {}, "T": {}, "N": {}}
     have = {str(p["id"]) for p in jsobj("data.js")["players"] if p["type"] == "P"}
     for key, lab in SYS:
@@ -52,7 +71,7 @@ def main():
                 if pid not in have: out["N"][pid] = r.get("PlayerName") or ""
         print(f"{lab}: {len(bat)} hitters, {len(pit)} pitchers")
     if not out["sys"]: print("nothing out — file left as it is"); return
-    path = os.path.join(os.path.dirname(__file__), "..", "hist", f"fgproj-{YEAR}.js")
+    add_ours(out)
     with open(path, "w") as f: f.write("window.DRAFT_FGPROJ=" + json.dumps(out, separators=(",", ":")) + ";\n")
     print("wrote", path, os.path.getsize(path) // 1024, "KB")
 
