@@ -1501,6 +1501,8 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **Bat speed tested in xISO and xBABIP, left out (1 Jan 2027, his question)**: 2023-26, added to each. 300+ PA: next season's ISO r .676 → .676, BABIP .437 → .427. It helps only part-timers' xISO (100-299 PA, 291 pairs: next ISO .512 → .573, about 7 points a mph).
 
+* **Pinned drafts lead the Mock draft page (Sean, 1 Jan 2027: "add pinned drafts to be the top table and then put these other two below it")**: every draft pinned in History, newest first, in the same table as Your last drafts, which shows the last five that aren't pinned. No pins, no table (`mkHomeBoxes`).
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
