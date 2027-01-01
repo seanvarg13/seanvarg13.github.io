@@ -363,7 +363,7 @@ SBX_KEYS = ["ev", "ev90", "maxev", "hh", "brl", "ss", "bs", "evfb", "evld", "evg
 # 2015-26). app.js's TW_SUM / talentOf / talentLeague are the same arithmetic on the page's view; keep the two in step (window.__xwCheck compares them)
 TW_SUM = {"k": -2.5, "bb": 3.5, "bab": 550, "iso": 490, "hbp": 3.7}   # a point of K%, BB%, HBP%; 1.000 of BABIP and ISO
 # xBABIP's six drivers, BABIP points a point (app.js XBAB). GB Pull% counts through his grounders, by batter side ("gbp" is only the sign), as Sprint does
-TW_XBAB = {"ld": 2.24, "pu": -3.16, "evgb": 2.05, "gbp": -1, "evld": 1.24, "spd": 14 * 0.83}
+TW_XBAB = {"ld": 1.12, "pu": -3.16, "evgb": 2.05, "gbp": -1, "evld": 1.24, "spd": 14 * 0.83}
 TW_XBAB_GBP = {"R": -0.61, "L": -1.48, "S": 0.3 * -0.61 + 0.7 * -1.48}
 TW_XHRFB = [{"evfb": 0.345, "brfb": 0.394, "brld": 0.219, "pfb": 0.094}, {"evfb": 0.373, "brfb": 0.391, "brld": 0.217},
             {"evfb": 0.779, "brl": 0.738}, {"brl": 1.037, "ev90": 0.499}]
