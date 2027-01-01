@@ -5127,3 +5127,7 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root:not([data-view="mobile"]) #xboard#xboard .pctone { max-width: 406px !important; }   /* the bars as long as the Stats tab's */
   #xboard#xboard .pctone > .pctcols { grid-template-columns: minmax(0, 1fr) !important; margin: 0 !important; padding: 0 !important; }
 }
+/* a pitch's tables stand apart (Sean, 31 Dec 2026), their columns the same width so they line up */
+@layer now { #xboard#xboard .pitset { display: flex !important; flex-direction: column !important; align-items: flex-start !important; gap: 22px !important; min-width: 0 !important; }
+  #xboard#xboard .pitset > .brscroll { max-width: 100% !important; margin: 0 !important; }
+  table.pitt :is(th, td):not(.f1):not(.gapc) { min-width: 50px !important; box-sizing: border-box !important; } table.pitt :is(th, td).f1 { min-width: 100px !important; box-sizing: border-box !important; } }
