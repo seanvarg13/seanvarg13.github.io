@@ -646,7 +646,7 @@
     lbDs: prefs.lbDs || null,                      // Leaderboard: the season / level shown (null = the current season)
     lbTo: prefs.lbTo || null,                      // Leaderboard: the last year of a span (null = one season)
     lbEach: !!prefs.lbEach,
-    htOne: !!prefs.htOne,                         // the Type tab: his own season's hitters only
+    htOne: !!prefs.htOne, pitMode: prefs.pitMode === "all" ? "all" : "two",                         // the Type tab: his own season's hitters only
     no2020: prefs.no2020 !== false,                // leave the 60-game 2020 out of a span of seasons (Sean, 28 Dec 2026)                        // span: every player-season on its own line (else one combined line per player)
     pre: Object.assign({ year: true, age: false }, prefs.pre || {}),
     teamF: prefs.teamF || null,                    // {kind: "lg" | "div" | "team", v} — only that league, division or team                        // filters tucked away behind a slim bar (it stays pinned, so they can come back from anywhere)   // Year / Age columns right after the name ("auto": Year when the list spans seasons)
@@ -709,7 +709,7 @@
     if (oldRoles) { for (const [id, r] of Object.entries(oldRoles)) { const l = state.extraPos[id] || (state.extraPos[id] = []); if (!l.includes(r)) l.push(r); } changed = true; }
     if (changed) { save(LS.extraPos, state.extraPos); try { localStorage.removeItem(LS.extra); localStorage.removeItem(LS.roles); } catch {} }
   })();
-  function savePrefs() { save(LS.prefs, { v: 2, pos: state.pos, posAlso: state.posAlso, sort: state.sort, dir: state.dir, min: state.min, x: state.x, open: state.open, panelTab: state.panelTab, lb: state.lb, lbDs: state.lbDs, lbTo: state.lbTo, lbEach: state.lbEach, no2020: state.no2020, htOne: state.htOne, pre: state.pre, teamF: state.teamF, pbtab: state.pbtab, pageSize: state.pageSize, cols: state.cols, cardTools: state.cardTools, tbl: state.tbl}); }
+  function savePrefs() { save(LS.prefs, { v: 2, pos: state.pos, posAlso: state.posAlso, sort: state.sort, dir: state.dir, min: state.min, x: state.x, open: state.open, panelTab: state.panelTab, lb: state.lb, lbDs: state.lbDs, lbTo: state.lbTo, lbEach: state.lbEach, no2020: state.no2020, htOne: state.htOne, pitMode: state.pitMode, pre: state.pre, teamF: state.teamF, pbtab: state.pbtab, pageSize: state.pageSize, cols: state.cols, cardTools: state.cardTools, tbl: state.tbl}); }
   // Expected stats are one model, the directional one: xwOBA over exit velocity, launch angle, spray and pull angle and
   // the batter's sprint speed, summed from the same day-by-day rows so it follows any window or split, and xBA / xSLG
   // from the same recipe (a season not yet rescored for those two shows Statcast's until it is). Statcast's own xwOBA
@@ -974,7 +974,7 @@
     // only a file that carries values (day rows, a season or level, an arsenal file, fantasy lines) empties the value and pool caches —
     // the search index, career tables, Similar, trends and the draft lists don't, and each arrival used to throw the pool away and
     // recompute it (~1.2 s on a desktop, 3-4 s on a phone), which read as a list that drew, froze and drew again (Sean, 5 Oct 2026)
-    const arrived = () => { loading.delete(src); if (/\/parks\.js/.test(src)) dropProvisional(); else if (!/\/(?:index|career|career-bb|awards|similar|minors|trends|home|hand|topxw|injuries|adp-\d+|proj-\d+|fgproj-\d+|fantasy-lines|lineups(?:-\d+)?|moves|teamcolors|ids|c\/\d+|m\/\d+|lg\/\d+)\.js/.test(src)) { valCache.clear(); poolCache.clear(); rankCache.clear(); dropViews(); } drawSoon(!/\/(?:lg\/\d+|lineups(?:-\d+)?|similar|awards|xngap|injuries|moves|teamcolors|fgproj-\d+|topxw|hand)\.js/.test(src)); };   /* the park table only changes what a window computed (its exposure) */
+    const arrived = () => { loading.delete(src); if (/\/parks\.js/.test(src)) dropProvisional(); else if (!/\/(?:index|career|career-bb|awards|similar|minors|trends|home|hand|topxw|injuries|adp-\d+|proj-\d+|fgproj-\d+|fantasy-lines|lineups(?:-\d+)?|moves|teamcolors|ids|c\/\d+|m\/\d+|lg\/\d+|p[sn]\/\d+)\.js/.test(src)) { valCache.clear(); poolCache.clear(); rankCache.clear(); dropViews(); } drawSoon(!/\/(?:lg\/\d+|lineups(?:-\d+)?|similar|awards|xngap|injuries|moves|teamcolors|fgproj-\d+|topxw|hand)\.js/.test(src)); };   /* the park table only changes what a window computed (its exposure) */
     // a failed download (a phone on a weak signal, a publish mid-deploy) is tried twice more before it's given up on — career.js once failed
     // for the whole visit and the season table said it hadn't been built (Sean's phone, 9 Oct 2026)
     const fail = (sc) => { loading.delete(src); if (sc) sc.remove(); const n = (tries.get(src) || 0) + 1; tries.set(src, n);
@@ -4885,14 +4885,15 @@
      the split bar has nothing to pick; a minors season has no pitch-type sums, so no choice there. */
   function renderSplitsTab(p, ref) {
     const box = el("div", "rollbox brbox splitsbox tbx"), grp = p.type === "H" ? "H" : "P", g = grp === "H" ? "H" : (p.primary === "RP" ? "RP" : "SP");
-    const MODES = [["std", "Standard"], ["fantasy", "Fantasy"], ["raw", "Raw"]]; if (grp === "H" && (V(p).ctx || {}).vpt) MODES.push(["pitch", "By pitch"]);
+    const MODES = [["std", "Standard"], ["fantasy", "Fantasy"], ["raw", "Raw"]]; if (grp === "H" && (V(p).ctx || {}).vpt) MODES.push(["pitch", "By pitch"]); if (grp === "P") MODES.push(["pitches", "Pitches"]);
     const mode = MODES.some(([k]) => k === state.spMode) ? state.spMode : "std";
-    const BYS = [["hand", "Platoon"], ["venue", "Home / Away"], ["month", "Month"]]; if (grp === "P" && bothRoles(p)) BYS.push(["role", "Starter / Reliever"]);
+    const BYS = [["hand", "Platoon"], ["venue", "Home / Away"], ["month", "Month"]]; if (mode === "pitches") BYS.push(["half", "1st / 2nd half"]); if (grp === "P" && bothRoles(p)) BYS.push(["role", "Starter / Reliever"]);
     const by = BYS.some(([k]) => k === state.spBy) ? state.spBy : "hand";
     const hd = el("div", "rollhd"); hd.append(el("span", "rollname", "Splits")); box.append(hd);
     box.append(viewBar(MODES, mode, (k) => { state.spMode = k; savePrefs(); render(); }));
     if (mode === "pitch") { byPitch(p, ref, box); return box; }
     const b2 = viewBar(BYS, by, (k) => { state.spBy = k; savePrefs(); render(); }); b2.classList.add("spby"); box.append(b2);
+    if (mode === "pitches") { pitchSplits(p, by, box); return box; }
     const y = String(DS.season), mlbF = !DS.kind && !DS.multi && DS.level === "MLB" && FYEARS.includes(y);
     if (mode === "fantasy" && !mlbF) { box.append(el("p", "note", "Fantasy splits cover the last three MLB regular seasons.")); return box; }
     let all = null;
@@ -5783,7 +5784,7 @@
     return w;
   }
   const BTABS_H = [["bio", "Bio"], ["proj", "Projections"], ["none", "Stats"], ["talent", "xwOBA"], ["bbq", "Batted balls"], ["splits", "Splits"], ["type", "Type"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // xBABIP, xHR/FB, xK% / xBB% and xISO are folds inside xwOBA, Mix xwOBA is in Batted balls (17 Nov 2026)
-  const BTABS_P = [["bio", "Bio"], ["proj", "Projections"], ["none", "Stats"], ["pitching", "Stuff xK%"], ["sierab", "SIERA"], ["pxkbb", "xK% / xBB%"], ["games", "Game Logs"], ["splits", "Splits"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // Workload is a fold inside Game Logs
+  const BTABS_P = [["bio", "Bio"], ["proj", "Projections"], ["none", "Stats"], ["pitching", "Stuff xK%"], ["pitches", "Pitches"], ["sierab", "SIERA"], ["pxkbb", "xK% / xBB%"], ["games", "Game Logs"], ["splits", "Splits"], ["similar", "Similar"], ["fantasy", "Fantasy"]];   // Workload is a fold inside Game Logs
   // The tabs right under his header (Sean, 22 Dec 2026, item 13: they started three screens down on a phone). Bio, then Projections, then Stats: his
   // Playing time (a pitcher's Workload), the season table and the percentile bars ("go back to having the percentile stuff on the same tab as the standard
   // hitting and pitching stats", then "move the playing time table out of the overview tab and put it first thing up top in the stats tab, and make the
@@ -5840,6 +5841,8 @@
       body.append(bx);
     } else if (pick === "pitching") {
       body.append(renderStuffTab(p, o.st));
+    } else if (pick === "pitches") {
+      body.append(renderPitchesTab(p));
     } else if (pick === "sierab") {
       const bx = el("div", "tbset tbpair"), nb = renderSieraBuild(p, o.st);
       bx.append(nb || el("p", "note", "SIERA needs batted-ball data for this season."));
@@ -6030,6 +6033,101 @@
     line("tot", "Speed, extension", ["", "", "", (X.x < 0 ? "−" : "+") + Math.abs(X.x).toFixed(1), "", "", "", "", "", ""]);   // his own fastball and release, not a pitch's
     line("tot", "Total vs league", ["", "", "", (X.k - X.lk < 0 ? "−" : "+") + Math.abs(X.k - X.lk).toFixed(1), "", pts("w"), "", pts("c"), "", pts("f")]);
     box.append(wrap); return box;
+  }
+  /* Pitches (Sean, 31 Dec 2026: "a year over year and year by year comparison of all the stuff characteristics for his pitches ... like Gerrit Cole, I'd like to see what happened in 2023 when his
+     stuff clearly declined"; "make that a separate tab and then for the within year splits that can be done in the splits tab"): each pitch's speed, movement, release and whiffs, two seasons side by side
+     or every season he's had, and on the Splits tab by month, half, park, batter's side and role. The sums come from hist/ps (finished seasons) and hist/pn (this one), tools/build_pitches.py */
+  const PIT_N = 256, pitBox = (v, id) => window[v] && window[v][bucketOf(id, PIT_N)];
+  function pitData(p) {   // {season key: {rows, F, lg}}, or null while his files are on their way
+    const out = {}; let wait = false;
+    for (const [d, v] of [["ps", "DRAFT_PITCHES_S"], ["pn", "DRAFT_PITCHES_N"]]) {
+      const f = `hist/${d}/${bucketOf(p.id, PIT_N)}.js`, b = pitBox(v, p.id);
+      if (!b) { if (!failed.has(f)) { ensureScript(f, () => !!pitBox(v, p.id)); wait = true; } continue; }
+      const his = b.p[p.id] || {}; for (const k in his) out[k] = { rows: his[k], F: b.F, lg: b.lg[k] }; }
+    return wait ? null : out;
+  }
+  // [heading, key, decimals, what a usual change from one season to the next comes to (the standard deviation, 200+ thrown both years, 2015-26), what it is, "g" where more is neither good nor bad]
+  const PIT_COLS = [["Use%", "use", 1, 7.7, "Share of his pitches", "g"], ["Velo", "velo", 1, 1.0, "Miles an hour"], ["IVB", "ivb", 1, 1.6, "Induced vertical break, inches: ride on a fastball, drop (under zero) on a curve"], ["HB", "hb", 1, 1.6, "Horizontal break, inches (arm side +)"],
+    ["Spin", "spin", 0, 83, "Spin, rpm"], ["Ext", "ext", 1, 0.17, "Extension: how far in front of the rubber he lets go, feet"], ["Height", "rz", 2, 0.14, "Release height, feet", "g"], ["Side", "rx", 2, 0.22, "How far to his arm side he lets go, feet from the middle of the rubber", "g"],
+    ["Arm°", "arm", 1, 3.3, "Arm angle: 0 is sidearm, 90 straight over the top. Measured since 2020", "g"], ["xWhiff%", "xw", 1, 3.7, "Misses per swing expected off the pitch and where he throws it"], ["Whiff%", "wh", 1, 5.8, "Misses per swing"], ["xK%", "xk", 1, 2.9, "The strikeout rate of a pitcher whose every pitch did what this one should"]];
+  // the pitches of the rows ok() lets by: Map(pitch type or "" for all of them → its numbers)
+  function pitSum(d, ok) {
+    const I = Object.fromEntries(d.F.map((f, i) => [f, i])), S = new Map(), add = (k, r) => { let o = S.get(k); if (!o) S.set(k, o = { sw$: 0, w$: 0, c$: 0, f$: 0, fn: 0, fv: 0 }); for (let i = 6; i < d.F.length; i++) o[d.F[i]] = (o[d.F[i]] || 0) + r[i]; return o; };
+    const sh = (pt) => (d.lg && d.lg.sh[pt]) || [0, 0, 0];
+    for (const r of d.rows) { const g = (f) => r[I[f]]; if (!ok(g)) continue; const pt = g("pt"), z = sh(pt);
+      for (const k of [pt, ""]) { const o = add(k, r); o.w$ += z[0] * g("sw"); o.c$ += z[1] * g("n"); o.f$ += z[2] * (g("sw") - g("wh")); if (pt === "FF" || pt === "SI") { o.fn += g("n"); o.fv += g("velo"); } } }
+    const all = S.get(""), out = new Map(), L = d.lg && { w: d.lg.L[0], c: d.lg.L[1], f: d.lg.L[2] };
+    for (const [k, o] of S) { const ct = o.sw - o.wh, per = (a, n, m = 1) => (n > 0 ? m * a / n : null);
+      const x = { n: o.n, sw: o.sw, use: 100 * o.n / all.n, velo: per(o.velo, o.n), ivb: per(o.ivb, o.n), hb: per(o.hb, o.n), spin: per(o.spin, o.spn), ext: per(o.ex, o.rn), rz: per(o.rz, o.rn), rx: per(o.rx, o.rn), arm: per(o.aa, o.an),
+                  xw: o.sw > 0 ? (100 * o.wl + o.w$) / o.sw : null, wh: per(o.wh, o.sw, 100), xk: null };
+      if (L) { const R0 = { w: x.xw, c: o.n > 0 ? (100 * o.xc + o.c$) / o.n : null, f: ct > 0 ? (100 * o.fl + o.f$) / ct : null };
+        let e = 0; if (!k) { if (o.fn && d.lg.x[0] != null) e += STK_X.fbv * (o.fv / o.fn - d.lg.x[0]); if (x.ext != null && d.lg.x[1] != null) e += STK_X.ext * (x.ext - d.lg.x[1]); }   // his fastball's speed and his extension count once, on all of them together
+        x.xk = stkOf(R0, L, d.lg.k, e); }
+      if (!k) x.velo = x.ivb = x.hb = x.spin = x.use = null;
+      out.set(k, x); }
+    return out;
+  }
+  /* cols: [{lab, S (pitSum's map)}], oldest first. Two of them get a row of their difference under each pitch; more, and each number is shaded by how far it moved from the row over it */
+  function pitTable(cols, first, diff) {
+    const two = cols.length === 2 && diff, last = cols[cols.length - 1].S, tot = (k) => cols.reduce((s, c) => s + ((c.S.get(k) || {}).n || 0), 0), N = tot(""), few = (x) => !x || x.n < 20;
+    const pts = [...new Set(cols.flatMap((c) => [...c.S.keys()]))].filter((k) => k && cols.some((c) => { const x = c.S.get(k); return x && x.n >= Math.min(25, 0.05 * N) && x.use >= 2; }))
+      .sort((a, b) => ((last.get(b) || {}).n || 0) - ((last.get(a) || {}).n || 0) || tot(b) - tot(a));
+    const REL = new Set(["ext", "rz", "rx", "arm"]), rel = cols.some((c) => (c.S.get("") || {}).ext != null), C = PIT_COLS.filter((c) => rel || !REL.has(c[1]));   // a season built before the release was kept has none
+    const { t, tb, fin, gap, wrap } = brTable([["", 1], ["Thrown", 2], ["Shape", 4], ...(rel ? [["Release", 4]] : []), ["Strikeouts", 3]], [[first, "l f1"], ["#", "", "Pitches thrown"], ...C.map((c) => [c[0], "", c[4]])], "pitt");
+    t.querySelector("tr.over th").classList.add("f1");
+    const num = (v, dc) => (v == null || !isFinite(v) ? "–" : (+v.toFixed(dc) === 0 ? 0 : v).toFixed(dc).replace("-", "−"));
+    const shade = (td, c, a, b) => { const [, k, dc, sd, , kind] = c; if (few(a) || few(b) || a[k] == null || b[k] == null || ((k === "wh" || k === "xw") && Math.min(a.sw, b.sw) < 20)) return td;
+      let d = +b[k].toFixed(dc) - +a[k].toFixed(dc); const q = Math.min(1, Math.abs(d) / (2.2 * sd)); if (q < 0.2) return td;
+      if ((k === "ivb" || k === "hb") && a[k] + b[k] < 0) d = -d;   // more drop, more sweep: more movement, whichever way it goes
+      const to = kind === "g" ? [128, 134, 146] : d > 0 ? [216, 33, 41] : [54, 97, 173], m = 0.12 + 0.88 * q; td.style.background = `rgb(${to.map((x) => Math.round(255 + (x - 255) * m)).join(",")})`; td.style.color = m > 0.62 ? "#fff" : "#13294b"; td.classList.add("heat"); return td; };
+    pts.push("");
+    pts.forEach((k, i) => {
+      if (i) tb.append(gap());
+      const h = el("tr", "tot first pith"); h.append(el("td", "l f1", k ? PITCH_NAME[k] || k : "All pitches")); for (let j = 0; j < C.length + 1; j++) h.append(el("td", null, "")); tb.append(fin(h));
+      let prev = null;
+      for (const c of cols) { const x = c.S.get(k), tr = el("tr"); if (!x && !two) continue;
+        tr.append(el("td", "l f1", c.lab), el("td", null, x ? String(x.n) : "–"));
+        for (const q of C) { const td = el("td", null, x ? num(x[q[1]], q[2]) : "–"); if (!two && prev && x) shade(td, q, prev, x); tr.append(td); }
+        if (x && !few(x)) prev = x; tb.append(fin(tr)); }
+      if (two) { const [a, b] = cols.map((c) => c.S.get(k)), tr = el("tr", "pitd"); tr.append(el("td", "l f1", diff), el("td", null, ""));
+        for (const q of C) { const [, f, dc] = q, ok = a && b && a[f] != null && b[f] != null, d = ok ? +b[f].toFixed(dc) - +a[f].toFixed(dc) : null, td = el("td", null, d == null ? "–" : (d > 0 ? "+" : "") + num(d, dc)); if (ok) shade(td, q, a, b); tr.append(td); }
+        tb.append(fin(tr)); }
+    });
+    return wrap;
+  }
+  const PIT_NOTE = " Red is more speed, spin, movement, extension or whiffs, blue is less, deeper the further it moved for that number; gray marks a change in use, release point or arm angle, which is neither good nor bad. Under 20 pitches isn't shaded.";
+  const pitName = (k) => k.slice(-4) + (k.startsWith("mlb-") ? "" : k.startsWith("aaa-") ? " AAA" : " A");
+  function renderPitchesTab(p) {
+    const box = el("div", "rollbox brbox tbx pitbox"), hd = el("div", "rollhd"), D = pitData(p); hd.append(el("span", "rollname", "Pitches")); box.append(hd);
+    const note = (t) => { box.append(el("p", "note", t)); return box; };
+    if (!D) return note("Loading his pitches…");
+    const all = Object.keys(D).sort((a, b) => a.slice(-4) - b.slice(-4) || (a.startsWith("mlb-") ? 1 : b.startsWith("mlb-") ? -1 : a < b ? -1 : 1)), mlb = all.filter((k) => k.startsWith("mlb-")), at = keyBase(DS.key);
+    const keys = mlb.length > 1 && (DS.multi || mlb.includes(at)) ? mlb : all;
+    if (!keys.length) return note("No tracked pitches in any of his seasons since 2015.");
+    const mode = state.pitMode === "all" ? "all" : "two";
+    box.append(viewBar([["two", "Year over year"], ["all", "Year by year"]], mode, (k) => { state.pitMode = k; savePrefs(); render(); }));
+    const hand = SPLIT.hand === "all" ? -1 : SPLIT.hand === "R" ? 1 : 0, home = SPLIT.venue === "all" ? -1 : SPLIT.venue === "home" ? 1 : 0, role = roleFilt(SPLIT);
+    const S = (k) => pitSum(D[k], (g) => (hand < 0 || g("hand") === hand) && (home < 0 || g("home") === home) && (role < 0 || g("gs") === role)), col = (k) => ({ lab: pitName(k), S: S(k) });
+    const only = [hand < 0 ? "" : `against ${hand ? "right" : "left"}-handed batters`, home < 0 ? "" : home ? "at home" : "away", role < 0 ? "" : role ? "as a starter" : "in relief"].filter(Boolean).join(", "), tail = (only ? ` Only his pitches ${only}, as the page is filtered.` : "") + (winRequested() ? " Whole seasons, whatever dates the page is on: the Splits tab has the parts of a season." : "");
+    if (mode === "all" || keys.length < 2) {
+      const cols = keys.map(col).filter((c) => c.S.has("")); if (!cols.length) return note("No pitches in this selection.");
+      box.append(pitTable(cols, "Season")); return note((cols.length < 2 ? "His only season with tracked pitches so far." : "Each number is shaded by how far it moved from the season over it.") + (cols.length < 2 ? "" : PIT_NOTE) + tail);
+    }
+    const who = p.id + at, pk = state.pitPick && state.pitPick.who === who ? state.pitPick : {}, b0 = keys.includes(pk.b) ? pk.b : keys.includes(at) ? at : keys[keys.length - 1], i = keys.indexOf(b0), a0 = keys.includes(pk.a) && pk.a !== b0 ? pk.a : keys[i ? i - 1 : 1];
+    const bar = el("div", "fanttop pitpick"), pick = (lab, cur, other, f) => { const l = el("label", "field"), s = el("select"); l.append(el("span", null, lab)); for (const k of [...keys].reverse()) { const o = el("option", null, pitName(k)); o.value = k; o.selected = k === cur; s.append(o); }
+      s.addEventListener("change", () => { const n = { who, a: f === "b" ? null : a0, b: b0 }; n[f] = s.value;   /* another season: against the one before it again */ if (n.a === n.b) n.b = a0; state.pitPick = n; render(); }); l.append(s); return l; };
+    bar.append(pick("Season", b0, a0, "b"), pick("Against", a0, b0, "a")); box.append(bar);
+    const [x, y] = keys.indexOf(a0) < i ? [a0, b0] : [b0, a0], cols = [col(x), col(y)]; if (!cols.some((c) => c.S.has(""))) return note("No pitches in this selection.");
+    box.append(pitTable(cols, "Season", "Change")); return note(`From ${pitName(x)} to ${pitName(y)}.` + PIT_NOTE + tail);
+  }
+  function pitchSplits(p, by, box) {
+    const note = (t) => { box.append(el("p", "note", t)); }, D = pitData(p); if (!D) return note("Loading his pitches…");
+    const d = D[keyBase(DS.key)]; if (DS.multi || !d) return note(DS.multi ? "Pick one season to split his pitches." : "No tracked pitches in this season.");
+    const MN = { 4: "Mar/Apr", 5: "May", 6: "Jun", 7: "Jul", 8: "Aug", 9: "Sep/Oct" };
+    const [f, G, diff] = by === "month" ? ["mo", [4, 5, 6, 7, 8, 9].map((m) => [m, MN[m]])] : by === "half" ? ["h", [[0, "1st half"], [1, "2nd half"]], "Change"] : by === "venue" ? ["home", [[0, "Away"], [1, "Home"]], "Home − away"] : by === "role" ? ["gs", [[0, "As RP"], [1, "As SP"]], "SP − RP"] : ["hand", [[0, "vs LHB"], [1, "vs RHB"]], "RHB − LHB"];
+    const cols = G.map(([v, lab]) => ({ lab, S: pitSum(d, (g) => g(f) === v) })).filter((c) => c.S.has("")); if (!cols.length) return note("No pitches in this season.");
+    box.append(pitTable(cols, by === "month" ? "Month" : "Split", diff));
+    note((by === "month" ? "Each number is shaded by how far it moved from the month over it." : by === "half" ? "The halves meet at the All-Star break." + (String(DS.season) === "2020" ? " 2020 had none: at MLB's own midpoint, August 26." : "") : by === "hand" ? "Fewer of a pitch to one side can change its average by itself." : "") + PIT_NOTE);
   }
   // Games (Sean, 29 Sep 2026: "his stuff+ by start/relief appearance ... if on each appearance their stuff+ was down or up"):
   // every appearance this season from the game-by-game rows — a box line (IP, ER, K, BB and his rates), Stuff xK% that day
