@@ -417,14 +417,14 @@ function minorsId() {
         if (!(r[0] > 5) || r[0] !== r[1] || r[4] !== r[0] || Math.abs(r[2] + r[3] - r[0]) > 0.3) throw new Error("Stuff xK% (title, All pitches, league, points, header) reads " + r.join(", ")); }
       // the Pitches tab: two seasons and their change under each pitch, every season, the year's own total beside the page's Stuff xK%, and the Splits tab's parts of a season adding up to it
       { const view = (n) => pg.evaluate((x) => { const b = [...document.querySelectorAll("#xboard .sbview")].find((y) => y.textContent === x); if (!b) throw new Error("no " + x); b.click(); }, n);
-        const last = () => pg.evaluate(() => { const r = [...document.querySelectorAll("#xboard .pitt tbody tr:not(.gap)")].map((x) => x.innerText.trim().split(/\s+/)), at = r.findLastIndex((x) => x[0] === "All"); return r.slice(at + 1); });
+        const last = () => pg.evaluate(() => { const t = [...document.querySelectorAll("#xboard .pitt")].pop(); return [...t.querySelectorAll("tbody tr")].map((r) => [...r.cells].filter((x) => !x.matches(".gapc")).map((x) => x.textContent)); });
         const sx = await pg.evaluate(() => parseFloat(document.querySelector("#xboard .xsum2, #xboard .pgbar, #xboard .cardtop") ? [...document.querySelectorAll("#xboard .rollname")].map((x) => (/Stuff xK% ([\d.]+)/.exec(x.textContent) || [])[1]).find(Boolean) : NaN));
-        await tabTo("Pitches"); await count("#xboard .pitt tbody tr", 8, 60000); const a = await last(); if (a.length !== 3 || a[2][0] !== "Change") throw new Error("Pitches, two seasons: " + JSON.stringify(a));
-        const now = a[1], k2 = parseFloat(now[now.length - 1]); if (!(Math.abs(k2 - sx) <= 0.6)) throw new Error(`Pitches: his season comes to ${k2}, his Stuff xK% is ${sx}`);
+        await tabTo("Pitches"); await count("#xboard .pitt .heat", 8, 60000); const a = await last(); if (a.length !== 3 || a[2][0] !== "Change") throw new Error("Pitches, two seasons: " + JSON.stringify(a));
+        const now = a[1], k2 = parseFloat(now[1]); if (!(Math.abs(k2 - sx) <= 0.6)) throw new Error(`Pitches: his season comes to ${k2}, his Stuff xK% is ${sx}`);
         await view("Year by year"); await until(() => document.querySelectorAll("#xboard .pitt tr.pitd").length === 0, null, 20000); await foot("the Pitches tab"); await view("Year over year");
         await tabTo("Splits"); await count("#xboard .splitsbox table tbody tr", 2, 60000); await view("Pitches");
-        for (const by of ["Platoon", "Home / Away", "Month", "1st / 2nd half"]) { await view(by); await count("#xboard .pitt tbody tr", 4, 60000); const z = (await last()).filter((x) => /\d/.test(x.join(" ")) && !/−|Change/.test(x.slice(0, 3).join(" "))), n = z.reduce((q, x) => q + +x.find((y) => /^\d+$/.test(y)), 0);
-          if (n !== +now[1]) throw new Error(`Splits, pitches by ${by}: ${n} of his ${now[1]}`); }
+        for (const by of ["Platoon", "Home / Away", "Month", "1st / 2nd half"]) { await view(by); await count("#xboard .pitt tbody tr", 4, 60000); const n = (await last()).reduce((q, x) => q + (+x[5] || 0), 0);
+          if (n !== +now[5]) throw new Error(`Splits, pitches by ${by}: ${n} of his ${now[5]}`); }
         await foot("the Splits tab's pitches"); await view("Standard"); await view("Platoon"); await tabTo("Stuff xK%"); await count("#xboard .stuffbox tr.tot", 4, 60000); }
       { await tabTo("Similar"); await count("#xboard .psimt tbody tr", 10, 60000); }
       await count("#xboard .pgctl .pgcell", 3);   // year, level, Filters: the Raw / Stuff button went with xnERA
