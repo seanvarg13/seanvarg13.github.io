@@ -1509,7 +1509,7 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **Settings: Sync is a tab of its own, the color key is at the end of How this page works (Sean, 1 Jan 2027)**: Stat glossary, Appearance, Sync, How this page works. An old `#settings/key` link opens How this page works.
 
-* **Our own projections, "Ours", first in the 2027 projections table (Sean, 1 Jan 2027: "come up with our own projections and add them to the projections table ... a projections system that beats all the popular projections models")**: 703 hitters
+* **Our own projections, "Ours": built and live for an hour, then off the site until they beat every public system in testing (Sean: "can we only publish the projections if we are able to beat every system"; `SHOW_OURS` in `tools/build_fgproj.py`) (Sean, 1 Jan 2027: "come up with our own projections and add them to the projections table ... a projections system that beats all the popular projections models")**: 703 hitters
   and 873 pitchers, in `hist/fgproj-2027.js` from `tools/models/ownproj/` (README there; `python3 tools/build_fgproj.py --ours` puts its stored lines back in, and a normal FanGraphs refresh does too). In the table only: the Mock draft's Proj, Depth charts' tints
   and Bullpens leave it out (`FG_BLEND`). No QS or fWAR. Nobody without a US line in three years (Sato). Winter moves after the run aren't in it: rerun `run.sh` for new clubs.
   - **How**: each rate (K, BB, HBP, HR, singles, doubles, triples) from five years of majors and minors, aged and pulled to average, his parks swapped for his new club's, then the average of a ridge and small trees on the site's Statcast numbers. Playing time counts everyone
