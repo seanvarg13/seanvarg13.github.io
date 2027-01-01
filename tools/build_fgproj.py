@@ -33,13 +33,23 @@ def line(r, spec):
     return out
 
 
+# Sean, 1 Jan 2027: our row is only published if it beats every public system in testing. It doesn't yet
+SHOW_OURS = False
 # our own system (1 Jan 2027, tools/models/ownproj): last in the list, so the FanGraphs systems keep their places; the page draws it first
 OURS = os.path.join(os.path.dirname(__file__), "models", "ownproj", f"ours-{YEAR}.json")
 
 
 def add_ours(out):
-    if not os.path.exists(OURS): return
-    o, at = json.load(open(OURS)), next((i for i, s in enumerate(out["sys"]) if s[0] == "ours"), None)
+    at = next((i for i, s in enumerate(out["sys"]) if s[0] == "ours"), None)
+    if not SHOW_OURS or not os.path.exists(OURS):    # off: take out whatever is in the file
+        if at is not None:
+            del out["sys"][at]
+            for k in ("H", "P"):
+                for pid in list(out[k]):
+                    out[k][pid].pop(at, None); out[k][pid].pop(str(at), None)
+                    if not out[k][pid]: del out[k][pid]
+        return
+    o = json.load(open(OURS))
     if at is None: out["sys"].append(["ours", "Ours"]); at = len(out["sys"]) - 1
     for k in ("H", "P"):
         for rows in out[k].values(): rows.pop(at, None); rows.pop(str(at), None)
