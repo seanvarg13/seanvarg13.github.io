@@ -432,6 +432,17 @@ function minorsId() {
       await tabTo("Stats"); });   // the next steps scroll this page: at desktop size the SIERA tab has nothing to scroll, which failed the morning's --quick run and no other (25 Dec 2026)
     // a folded section is drawn when it's opened, with the page long back on this season: it still has to be the page's season, and must leave this season's numbers alone. Until 26 Dec 2026 a
     // 2024 page's build-ups were measured on 2026's league, and opening one put the 2024 numbers in the player's 2026 row
+    // under a filter his header has a third row, In split, with the season table's own In Split numbers (Sean, 1 Jan 2027)
+    if (!QUICK) await step("a filter's row in his header", async () => {
+      for (const [id, keys] of [[694973, ["SIERA", "IP", "K%"]], [592450, ["xwOBA", "PA", "BA"]]]) { await hash("#player/" + id); await count("table.sbt tbody tr", 2, 60000); await tabTo("Stats"); await pg.waitForTimeout(900);
+        await pg.evaluate(() => { const b = [...document.querySelectorAll("#xboard .sblock button")].find((x) => x.textContent.trim() === "Standard"); if (b) b.click(); }); await pg.waitForTimeout(400);   /* an earlier step may have left a hitter's table on another view */
+        if (await pg.evaluate(() => !!document.querySelector("#xboard .pbsrow.insplit"))) throw new Error("In split shows with no filter on");
+        await pg.evaluate(() => [...document.querySelectorAll("#xboard .pgctl button")].find((b) => /Filters/.test(b.textContent)).click()); await until(() => [...document.querySelectorAll("button")].some((b) => b.offsetParent && /^vs L/.test(b.textContent.trim())));
+        await pg.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.offsetParent && /^vs L/.test(b.textContent.trim())).click());
+        await until(() => { const r = document.querySelector("#xboard .pbsrow.insplit"), t = document.querySelector("#xboard tr.insplit"); return r && t && !/…/.test(r.textContent + t.textContent); }, null, 90000); await pg.waitForTimeout(900);
+        const bad = await pg.evaluate((keys) => { const H = [...document.querySelectorAll("#xboard .pbshead > span")].map((x) => x.textContent), r = [...document.querySelector("#xboard .pbsrow.insplit").children].map((x) => x.textContent), t = [...document.querySelector("#xboard tr.insplit").cells].map((x) => x.textContent.replace("%", ""));
+          return [...keys.filter((k) => !t.includes(r[H.indexOf(k)])).map((k) => `${k} ${r[H.indexOf(k)]} isn't in the season table's In Split row`), ...r.slice(1).filter((v) => v.length > 6).map((v) => `a number reads ${v}`)]; }, keys);
+        if (bad.length) throw new Error(bad.join("; ")); await foot(`${id}, a filter on`); } });
     if (!QUICK) await step("a past season's sections", async () => {
       const line = () => pg.evaluate(() => { const t = document.querySelector("#xboard .cardtop") || document.querySelector("#xboard .pgbar"); return t.innerText.replace(/\s+/g, " ").trim(); });
       const year = async (y) => { await until(() => [...document.querySelectorAll("#xboard .pgctl *")].some((x) => /^20\d\d/.test(x.textContent.trim())), null, 60000);
