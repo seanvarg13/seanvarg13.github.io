@@ -1509,6 +1509,16 @@ file; a later entry wins. New entries go at the end of this section; move a fini
 
 * **Settings: Sync is a tab of its own, the color key is at the end of How this page works (Sean, 1 Jan 2027)**: Stat glossary, Appearance, Sync, How this page works. An old `#settings/key` link opens How this page works.
 
+* **Our own projections, "Ours", first in the 2027 projections table (Sean, 1 Jan 2027: "come up with our own projections and add them to the projections table ... a projections system that beats all the popular projections models")**: 703 hitters
+  and 873 pitchers, in `hist/fgproj-2027.js` from `tools/models/ownproj/` (README there; `python3 tools/build_fgproj.py --ours` puts its stored lines back in, and a normal FanGraphs refresh does too). In the table only: the Mock draft's Proj, Depth charts' tints
+  and Bullpens leave it out (`FG_BLEND`). No QS or fWAR. Nobody without a US line in three years (Sato). Winter moves after the run aren't in it: rerun `run.sh` for new clubs.
+  - **How**: each rate (K, BB, HBP, HR, singles, doubles, triples) from five years of majors and minors, aged and pulled to average, his parks swapped for his new club's, then the average of a ridge and small trees on the site's Statcast numbers. Playing time counts everyone
+    who could have played, zeros too, and who ended last season hurt, so a healthy star's PA / IP run under Steamer's and the league adds up.
+  - **Tested** on 2018-26 less 2020, each season from earlier ones only, in Whiffs' scoring (RMSE, wOBA x 100,000): hitters **3597**, Steamer 3644, ZiPS 3652, the average of the public ones 3619. Two critics: only the lead over Marcel is beyond doubt (Steamer p .09, ZiPS .02), 2018 alone
+    is most of it, and in 2026 Steamer and ZiPS were better. Pitchers 2018-24: about 4041, Steamer **4031**, ZiPS 4130. Whiffs' 2025-26 pitcher wOBA for the public systems is broken (singles read as zero): never quote it.
+  - By stat (ours, Steamer): hitters' K% 387 / 398, BB% 215 / 221, HR 194 / 196, BABIP 378 / 383, PA 146 / 147, R better, RBI level, SB a little better than Steamer and behind ZiPS; pitchers' K% 415 / 421, BB% 244 / 248, HR **192 / 190 (worse)**, earned runs 322 / 321 (worse), batters faced 152 / 157, saves worse, holds and wins better.
+  - **So don't claim it beats them all.** Known soft spots: Coors pitchers read about 10 points of wOBA too good, closers' jobs, rookies, foreign leagues. MLB's splits endpoint returns 50 rows unless asked for more (`limit=500`): Colorado's park had read as neutral.
+
 ## 9. Things only Sean can do
 
 Nothing in this repo runs. Ask him to run these on the Mac, and to publish afterwards:
