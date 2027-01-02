@@ -370,7 +370,7 @@ def main():
         built = [run("build_history.py", *years)] if years else []
         built += [run("build_history.py", kind, *ys) for kind, ys in other.items()] + [run("build_milb.py", lvl, *ys) for lvl, ys in milb.items()]
         # the search index too, so a newly built spring / postseason shows in the cards' MLB dropdown
-        ok = run("build_history.py", "index") and run("build_career.py") and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and (_run("tools/build_pitchsim.py") or True) and (_run("tools/build_pitches.py", "--past") or True) and publish(f"rescored {' '.join(toks)}" + ("" if all(built) else ", not all built"), end, a.dry)
+        ok = run("build_history.py", "index") and run("build_career.py") and (node("tools/build_lg.cjs") or True) and (node("tools/build_topxw.cjs") or True) and (run("build_similar.py") or True) and (_run("tools/build_pitchsim.py") or True) and (_run("tools/build_pitches.py", "--past") or True) and (node("tools/build_hand.cjs", "--past") or True) and publish(f"rescored {' '.join(toks)}" + ("" if all(built) else ", not all built"), end, a.dry)
         say(f"=== {dt.datetime.now(ZoneInfo('America/New_York')):%F %T} {'done' if ok and all(built) else 'FAILED'}")
         sys.exit(0 if ok and all(built) else 1)
     steps = set(a.steps.split(","))

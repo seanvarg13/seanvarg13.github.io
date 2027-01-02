@@ -375,19 +375,22 @@ function minorsId() {
       await step("settings", async () => { for (const t of ["glossary", "appearance", "sync", "how"]) { await hash("#settings/" + t); await count(".stabs .btab", 3); if (t !== "glossary") await count({ appearance: ".sbody .aset", sync: ".sbody .syncbox .syncrow", how: ".sbody .sgh + .prose" }[t], 1); await foot(t); } });
     }
     await step("hitter page", async () => { await hash("#player/592450"); await count("#xboard .ptabs .btab", 5, 60000); await tabTo("Stats"); await count("#xboard .sblock table.sbt tbody tr", 5, 60000); await count("#xboard .svrow .svvl", 5, 60000);
-      // the xwOBA build-up (back on 1 Jan 2027): its ± column adds up from the league's number to the one on the xwOBA bar; under it the four Skills bars, closed until tapped
-      { const xw = await pg.evaluate(() => { const r = [...document.querySelectorAll("#xboard .svrow")].find((g) => g.querySelector(".svlbl").textContent === "xwOBA"); return r && r.querySelector(".svvl").textContent; });
-        if (await pg.evaluate(() => [...document.querySelectorAll("#xboard .svsecname")].some((x) => /^(Skills|xwOBA Splits)$/.test(x.textContent)))) throw new Error("Skills or xwOBA Splits is back on the Stats tab");
-        await tabTo("xwOBA"); await count("#xboard .xwtab .kbuild tbody tr", 10, 60000); await until(() => [...document.querySelectorAll("#xboard .xwtab .kbuild tbody tr")].some((r) => r.children[0].textContent.trim() === "Park factor"));
-        const R = await pg.evaluate(() => [...document.querySelector("#xboard .xwtab .kbuild").querySelectorAll("tbody tr")].filter((r) => r.children.length >= 5 && r.querySelector(".krk")).map((r) => [r.children[0].textContent.trim(), r.querySelector(".kd") ? r.querySelector(".kd").textContent : "", (/\.\d{3}/.exec(r.querySelector(".krk").textContent) || [""])[0]]));
-        const sum = R.reduce((a, r) => a + (Number(r[1].replace("−", "-")) || 0), 0), end = R[R.length - 1];
-        if (R[0][0] !== "League" || R.length < 10 || end[2] !== xw || Math.abs(1000 * Number(R[0][2]) + sum - 1000 * Number(xw)) > 0.5) throw new Error(`the xwOBA build-up (${R.map((r) => r.join(" ")).join(", ")}) doesn't make his xwOBA, ${xw}`);
-        const order = await pg.evaluate(() => [...document.querySelectorAll("#xboard .pctone .svrow")].map((g) => g.querySelector(".svlbl").textContent.replace(/^[^A-Za-z]+/, "")).join(" ")); if (order !== "xISO xBABIP K% BB%") throw new Error("the Skills bars are " + order);
-        for (const k of ["K%", "BB%"]) { await pg.evaluate((k) => { const t = [...document.querySelectorAll("#xboard .pctone .svfold")].find((x) => x.textContent === k); t.dispatchEvent(new MouseEvent("click", { bubbles: true })); }, k); await pg.waitForTimeout(400); }
-        const kids = await pg.evaluate(() => [...document.querySelectorAll("#xboard .pctone .svlbl.svsub:not(.svvl)")].map((x) => x.textContent).join(" ")); if (!/^Z-Contact% O-Contact% Whiff% Z-Swing% O-Swing%$/.test(kids)) throw new Error("under the Skills bars: " + kids); }
+      // the four Skills bars are on Stats, the last group, closed until tapped (2 Jan 2027); the xwOBA tab is the park what-if and its four folds, and Batted balls is gone
+      { const grp = (n) => pg.evaluate((n) => { const g = [...document.querySelectorAll("#xboard .svgrp")].find((x) => x.querySelector(".svsecname").textContent === n); return g ? [...g.querySelectorAll(".svrow")].map((r) => [r.querySelector(".svlbl").textContent.replace(/^[^A-Za-z]+/, ""), r.querySelector(".svvl").textContent]) : []; }, n);
+        const last = await pg.evaluate(() => [...document.querySelectorAll("#xboard .svsecname")].pop().textContent), order = (await grp("Skills")).map((r) => r[0]).join(" ");
+        if (last !== "Skills" || order !== "xISO xBABIP xK% xBB%") throw new Error(`the last group is ${last}, its bars ${order}`); if ((await grp("Skills")).some((r) => !/\d/.test(r[1]))) throw new Error("a Skills bar has no number");
+        const tabs = await pg.evaluate(() => [...document.querySelectorAll("#xboard .ptabs .btab")].map((b) => b.textContent)); if (tabs.includes("Batted balls")) throw new Error("the Batted balls tab is back");
+        const press = (k) => pg.evaluate((k) => { const g = [...document.querySelectorAll("#xboard .svgrp")].find((x) => x.querySelector(".svsecname").textContent === "Skills"); [...g.querySelectorAll(".svfold")].find((x) => x.textContent === k).dispatchEvent(new MouseEvent("click", { bubbles: true })); }, k);
+        for (const k of ["xK%", "xBB%"]) { await press(k); await pg.waitForTimeout(400); }
+        const kids = (await grp("Skills")).map((r) => r[0]).join(" "); if (kids !== "xISO xBABIP xK% Z-Contact% O-Contact% Whiff% xBB% Z-Swing% O-Swing%") throw new Error("the Skills bars opened: " + kids);
+        for (const k of ["xK%", "xBB%"]) { await press(k); await pg.waitForTimeout(400); }
+        await tabTo("xwOBA"); await count("#xboard .xwtab .pwbox tbody tr", 10, 60000); if (await pg.evaluate(() => document.querySelectorAll("#xboard .tabfold").length !== 4 || !!document.querySelector("#xboard .kbuild, #xboard .pctone"))) throw new Error("the xwOBA tab isn't the park what-if and four folds"); }
       { await tabTo("Splits"); await pg.waitForFunction(() => { const g = [...document.querySelectorAll("#xboard .svgrp")].find((x) => x.querySelector(".svsecname").textContent === "xwOBA Splits"); return g && !/–/.test(g.textContent); }, null, { timeout: 30000 }).catch(() => {});
         const h = await pg.evaluate(() => { const g = [...document.querySelectorAll("#xboard .svgrp")].find((x) => x.querySelector(".svsecname").textContent === "xwOBA Splits"); return g ? [...g.querySelectorAll(".svrow")].map((r) => [...r.querySelectorAll("text")].map((t) => t.textContent).join(" ")) : []; });   /* vs LHP / vs RHP, each with its PA (30 Dec 2026) */
-        if (h.length !== 2 || !/^vs LHP \.\d{3} \d+/.test(h[0]) || !/^vs RHP \.\d{3} \d+/.test(h[1])) throw new Error(`the xwOBA Splits bars read "${h.join(" | ")}"`); }
+        if (h.length !== 2 || !/^vs LHP \.\d{3} \d+/.test(h[0]) || !/^vs RHP \.\d{3} \d+/.test(h[1])) throw new Error(`the xwOBA Splits bars read "${h.join(" | ")}"`);
+        // and every season he's had under them: this year's row is the bars' own two numbers
+        await count("#xboard .handt tbody tr:not(.tot)", 5, 30000); const T = await pg.evaluate(() => [...document.querySelectorAll("#xboard .handt tbody tr.cur td:not(.gapc)")].map((x) => x.textContent)), b = h.map((x) => x.split(" ").slice(2, 4));
+        if (T[2] !== b[0][0] || T[1] !== b[0][1] || T[4] !== b[1][0] || T[3] !== b[1][1]) throw new Error(`the splits by season: this year's row is ${T.join(" ")}, the bars ${b.join(" ")}`); }
       await tabTo("Stats");
       // the year list opened while his files are still landing stays open (22 Dec 2026: every late file's redraw took it down)
       await pg.evaluate(() => [...document.querySelectorAll("#xboard .pgctl *")].filter((x) => /^20\d\d/.test(x.textContent.trim())).pop().click()); await count(".ddmenu", 1); await pg.waitForTimeout(1500);
@@ -407,7 +410,7 @@ function minorsId() {
       await tabTo("Stats"); await count("table.sbt tbody tr", 5);   // every tab, then back to Stats
       if (!QUICK) { await count(".sbviews .sbview", 5); await clickAll(".sbviews .sbview"); } });   // the five tables, a row of buttons on both layouts again (25 Oct 2026)
     await step("pitcher page", async () => { await hash("#player/694973"); await count("table.sbt tbody tr", 2, 60000); await topBox("Workload"); await clickAll("#xboard .btabs .btab", "tab");
-      // SIERA is worked out in two places, the build and app.js: every stored one has to be the page's own (25 Dec 2026), and each build-up has to end on the number its tab is named for
+      // SIERA is worked out in two places, the build and app.js: every stored one has to be the page's own (25 Dec 2026)
       const [n, off] = await pg.evaluate(() => window.__sieraCheck()); if (!n || off.length) throw new Error(`${off.length} of ${n} stored SIERAs differ from the page's: ${JSON.stringify(off.slice(0, 2))}`);
       // The arsenal excludes exactly the swings xWhiff excludes. Keep the headline Whiff% on its own sample.
       const wrongSwings = await pg.evaluate(() => {
@@ -416,9 +419,7 @@ function minorsId() {
           p.ctx.arsenal.reduce((n, a) => n + a[sw], 0) !== p.ctx.st[6]).map(p => p.id);
       });
       if (wrongSwings.length) throw new Error("Whiff and xWhiff swing counts differ for " + wrongSwings.slice(0, 5).join(", "));
-      { await tabTo("SIERA"); await count("#xboard .luckbox .rollname", 1, 60000);
-        const [want, end] = await pg.evaluate(() => [document.querySelector("#xboard .luckbox .rollname").textContent.split(" ").pop(), [...document.querySelectorAll("#xboard .kbuild tbody tr:not(.tot, .kkid, .knote) .krk")].map((x) => x.textContent).filter(Boolean).pop()]);
-        if (!/^[-−]?\d+\.\d\d$/.test(want) || want !== end) throw new Error(`SIERA reads ${want}, its build-up ends on ${end}`); }
+      { const tabs = await pg.evaluate(() => [...document.querySelectorAll("#xboard .ptabs .btab")].map((b) => b.textContent)); if (tabs.some((t) => /SIERA|xBB%/.test(t))) throw new Error("the SIERA or xK% / xBB% tab is back"); }   // off since 2 Jan 2027
       // the bars: every section he picked, in his order, xK% and xBB% among them (31 Dec 2026: xBB% had dropped out without a word)
       { await tabTo("Stats"); await count("#xboard .pctcols svg", 1, 60000); const T = await pg.evaluate(() => [...document.querySelectorAll("#xboard .pctcols svg text")].map((x) => x.textContent.trim())); for (const k of ["Whiffs & Strikes", "Run Prevention", "Process", "xK%", "K%", "xBB%", "BB%", "SIERA"]) if (!T.includes(k)) throw new Error(`the ${k} bar is missing`); if (T.includes("FIP")) throw new Error("the FIP bar is back (off the site since 31 Dec 2026)"); }
       // the Stuff xK% tab: the season table's stored numbers are the page's; the title, the All pitches row, the league's K% plus the points of speed and extension and of the three rates and the page's header are one number
@@ -443,7 +444,7 @@ function minorsId() {
       { await tabTo("Similar"); await count("#xboard .psimt tbody tr", 10, 60000); }
       await count("#xboard .pgctl .pgcell", 3);   // year, level, Filters: the Raw / Stuff button went with xnERA
       if (/nERA|Stuff\+/.test(await pg.evaluate(() => document.body.innerText))) throw new Error("nERA, xnERA or Stuff+ is on the page");
-      await tabTo("Stats"); });   // the next steps scroll this page: at desktop size the SIERA tab has nothing to scroll, which failed the morning's --quick run and no other (25 Dec 2026)
+      await tabTo("Stats"); });   // the next steps scroll this page: at desktop size a short tab has nothing to scroll, which failed the morning's --quick run and no other (25 Dec 2026)
     // a folded section is drawn when it's opened, with the page long back on this season: it still has to be the page's season, and must leave this season's numbers alone. Until 26 Dec 2026 a
     // 2024 page's build-ups were measured on 2026's league, and opening one put the 2024 numbers in the player's 2026 row
     // under a filter his header has a third row, In split, with the season table's own In Split numbers (Sean, 1 Jan 2027)
