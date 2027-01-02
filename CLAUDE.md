@@ -585,7 +585,7 @@ Statcast's.
 | `tools/models/pitch_heat.py` | which pitch characteristics go with strikeouts, by pitch type → `hist/pitchheat.js`; repo only, run by hand |
 | `tools/build_pitches.py` | each pitcher's pitches by season, month, half, park and side → `hist/ps/`, `hist/pn/`; repo only, run by `cloud_daily.py` |
 | `tools/build_home.cjs`, `tools/headless.cjs` | home's day-file lists → `hist/home.js`, by the site's own code in headless Chrome; repo only, run by `cloud_daily.py` |
-| `tools/build_hand.cjs` | this season's xwOBA against each side → `hist/hand.js`, by the site's own code; repo only, run by `cloud_daily.py` |
+| `tools/build_hand.cjs` | this season's xwOBA against each side → `hist/hand.js`, every finished season's → `hist/handy.js`, by the site's own code; repo only, run by `cloud_daily.py` |
 | `tools/check_site.cjs` | the page check, every page at phone and desktop size; repo only, run on pull requests (`check.yml`) and before each cloud publish |
 | `tools/build_injuries.py` | today's injured list from every club's 40-man roster → `hist/injuries.js`; repo only, run by `cloud_daily.py` |
 | `tools/pack_hist.py` | gzips a finished season's `hist/days-*.js` / `hist/ars-*.js` into `.js.gz` and removes the plain copy; run by `cloud_daily.restamp()` and the Mac's `publish.py` |
@@ -1569,6 +1569,13 @@ file; a later entry wins. New entries go at the end of this section; move a fini
   - **Scores** (2015-26 less 2020, park-neutral; five skills → this, 95% range of the gain): same season's wOBA r .791 → .816 (proven), next season .564 → .574 (−.001 to +.020), second half .440 → .436 (−.015 to +.006). With his real K% and BB% alone: .819 / .562 / .426.
   - **Paredes** 2022-26: .343 / .351 / .333 / .349 / .350 → .344 / .368 / .336 / .353 / .352. Next season's lean: soft pull hitters 1.9 → 1.6 points under, hard pull 8.0 → 4.5 over.
   - **xwOBA tab**: the step-by-step table, the plain Skills bars under it (no pills), the park what-if, and a Strikeouts and walks section among the folds. The wOBA table stays off, and the Leaderboard has no xK% / xBB% for hitters.
+
+* **Skills are back on Stats with xK% and xBB%, xwOBA splits for every season, and five things off (Sean, 2 Jan 2027)**:
+  - **Skills** (xISO, xBABIP, xK%, xBB%) is the last group of bars, after Batted-Ball Distribution; xK% and xBB% open into what is under them. His real K% and BB% still close Contact and Swing Decisions.
+  - **Off the site**: a hitter's Batted balls tab and the xwOBA build-up table ("unnecessary too"); a pitcher's SIERA and xK% / xBB% tabs. The xwOBA tab is the park what-if and its four folds. An old tab saved on a device opens Stats.
+  - **xwOBA splits by season**, under the two bars on Splits: each season's PA and xwOBA vs LHP and RHP, heat by that season's percentile among hitters against the same side, wOBA on this season's scale, whole seasons whatever the filters.
+    Finished seasons are `hist/handy.js` (456 KB, loaded on that tab only; `tools/build_hand.cjs` makes it again when a season joins `hist/`, `--past` after a rescore). **A change to the xwOBA formula needs `--past` too.**
+  - **The xwOBA model stays as it is** (his word). Tested that week against some 70 variants and 11 models with no groups at all (ridge and trees on every stat): next season r .574 for this one, .525 to .573 for those; none reliably better, and they rate soft pull hitters 3 to 6 points low.
 
 ## 9. Things only Sean can do
 

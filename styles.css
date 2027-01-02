@@ -881,11 +881,6 @@ button.pill.ddbox { font-family: inherit; text-align: left; }
 .phf .dd .ddbox { width: 100%; }
 :root[data-view="mobile"] .ptitle { padding: 12px 12px 0; }
 /* the batted-ball mix: type, Savant's bar, his rate, the league's wOBA on the type */
-.mixgrid { display: grid; grid-template-columns: 84px minmax(0, 1fr) 46px 54px; align-items: center; column-gap: 10px; row-gap: 9px; font-family: var(--body); padding-top: 2px; }
-.mixgrid .mh { font-size: 12px; color: var(--svtext); text-align: right; }
-.mixgrid .ml { font-size: 13px; color: var(--svtext); white-space: nowrap; }
-.mixgrid .mv { font-size: 13px; color: var(--ink); text-align: right; }
-.mixgrid .mv.lg { color: var(--svtext); }
 /* on the band a pressed box keeps its white (the site's hover wash is see-through, which reads as blue there) */
 .mplate .ddbox:hover, .mplate .ddbox:focus, .mplate .ddbox.ddon { background: var(--surface); border-color: var(--ddline); }
 /* the phone's plate: the Star up by the name, Filters beside "full season", and the season's title pinned at its foot */
@@ -956,16 +951,6 @@ button.pill.ddbox { font-family: inherit; text-align: left; }
 .syncrow input { flex: 1 1 220px; min-width: 0; height: 36px; padding: 0 10px; border: 1px solid var(--rule); background: var(--surface); color: var(--ink); font: inherit; font-size: 14px; }
 .syncstat { margin: 4px 0 8px; font-size: 13px; color: var(--ink-2); }
 /* the Mix tab (hitters): wider names, the league value on a heat chip, the weighted line ruled off at the bottom */
-.btabbody > .mixtab { max-width: 620px; margin-inline: auto; }
-.mixgrid.mixgrid5 { grid-template-columns: 138px minmax(0, 1fr) 48px 58px; }
-.mixtab .uchip { display: inline-block; min-width: 3.4em; padding: 2px 6px; border-radius: 0; text-align: center; font-weight: 700; box-sizing: border-box; }
-.mixtab .uchip { text-shadow: 0 0 2px rgba(0, 0, 0, 0.35); }
-.mixtab .ml.mtot { color: var(--ink); font-weight: 700; }
-.mixtab .mdiv { grid-column: 1 / -1; height: 1px; background: var(--ink); margin: 2px 0 0; }
-.mixtab .mv.mn { color: var(--svtext); font-size: 12px; }
-:root[data-view="mobile"] .mixgrid.mixgrid5 { grid-template-columns: 104px minmax(0, 1fr) 42px 50px; column-gap: 6px; }
-:root[data-view="mobile"] .mixgrid.mixgrid5 .ml { font-size: 11.5px; white-space: normal; line-height: 1.15; }
-:root[data-view="mobile"] .mixtab .uchip { min-width: 0; padding: 1px 4px; font-size: 12px; }
 /* The site's header buttons: navy with white text and a white outline, the same on every page and device */
 .modes a, :root:not([data-view="mobile"]) .modes a, :root[data-view="mobile"] .modes a, .modes a[aria-current="page"], :root:not([data-view="mobile"]) .modes a[aria-current="page"], :root[data-view="mobile"] .modes a[aria-current="page"] { background: var(--rule); color: #fff; border-color: #fff; }
 .modes a:hover, :root:not([data-view="mobile"]) .modes a:hover, :root[data-view="mobile"] .modes a:hover { background: color-mix(in srgb, var(--rule) 85%, #fff); color: #fff; }
@@ -4101,7 +4086,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._._._._._._._._._.
 /* The card tabs' tables on a phone */
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body .btabbody .brscroll { width: fit-content !important; max-width: 100% !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body .btabbody .fantbox { padding: 12px !important; }
-:root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body .btabbody .bbqtab .hrfbbox, :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body .btabbody .bbqtab .rollbox { margin-left: 0 !important; margin-right: 0 !important; }
 :root[data-view="mobile"]:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_) body .btabbody .sbt.simt td.f1 .linkbtn { white-space: nowrap; }
 body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._) .btabbody .sbt.brt:not(.kbuild) .f1 { box-shadow: inset -1px 0 0 var(--xl) !important; }
 /* 22 Dec 2026: the row band is a token, so dark mode has its own (10 Dec's fixed near-white band hid every other row's white names) */
@@ -4278,8 +4262,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 > .btabbody > * { margin-left: 0 !important; }
   :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 > .btabbody > .stuffbox { max-width: none !important; }
   :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 .stuffbox > .pcttab { max-width: 406px !important;   /* a Stats tab column's width (28 Dec 2026) */ margin-left: 0 !important; padding-left: 0 !important; }
-  :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 > .btabbody > .bbqtab { padding-left: 0 !important; padding-right: 0 !important; }
-  :root:not([data-view="mobile"]) #xboard .ptabs + .pbelow2 .bbqtab > .pctcols { max-width: 1144px !important; }
   /* Fantasy's second heading clear of the line above it */
   #xboard .btabbody .fantbox > .rollhd ~ .rollhd { margin-top: 20px !important; }
   /* the popup on a computer has the page's own margins (6% of the window, 96px at most): the name, the season table and the projections had run wider than the rest */
@@ -4296,7 +4278,6 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   /* a phone: every tab keeps Overview's margins, 12px each side (they sat 28 to 40 in); the padding is on the box itself, which clips, so a table's shadow shows */
   :root[data-view="mobile"] #xboard .ptabs + .pbelow2 { padding-left: 0 !important; padding-right: 0 !important; }
   :root[data-view="mobile"] #xboard .ptabs + .pbelow2 > .btabbody { padding-left: 12px !important; padding-right: 12px !important; }
-  :root[data-view="mobile"] #xboard .ptabs + .pbelow2 > .btabbody :is(.fantbox, .bbqtab, .bbqtab > .pctcols, .bbqtab > .rollbox) { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important; }
   /* a heading's note that drops under it starts at the left, like the notes that take two lines (it sat at the right on its own) */
   #xboard .btabbody .rollhd > .rollname { margin-right: auto !important; }
   #xboard .btabbody .rollhd > .rollname + .rollsub { margin-left: 0 !important; }
@@ -4625,23 +4606,16 @@ body:not(#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_#_._.
   #xboard#xboard .tbx > .kmarks .kmk { display: inline-flex !important; align-items: center !important; gap: 6px !important; white-space: nowrap !important; }
   #xboard#xboard .tbx > .kmarks .kmsw { display: inline-block !important; width: 13px !important; height: 13px !important; border: 1px solid rgba(0,0,0,.18) !important; box-sizing: border-box !important; }
   #xboard#xboard .tbx table.sbt.kbuild td.krk.kexp::after { content: none !important; }
-  #xboard#xboard .tbx > :is(.pcttab, .mixgrid) { margin: 0 !important; padding: 0 !important; }
   #xboard#xboard .tbx > .btn { margin: 12px 0 0 !important; }
   /* a tab's tables; two abreast from the width where both fit */
   #xboard#xboard .tbset { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 36px 32px !important; align-items: start !important; }
   :root[data-view="mobile"] #xboard#xboard .tbset { gap: 30px !important; }
-  #xboard#xboard .tbset > .note { grid-column: 1 / -1 !important; margin: 0 !important; }
-  #xboard#xboard .tbset > .bbqtab { display: contents !important; }   /* Batted balls: the mix, its bars beside it, the seasons under both */
-  #xboard#xboard .tbset > .bbqtab > .pctcols { margin: 0 !important; padding: 0 !important; }
+  #xboard#xboard .tbset > .note { grid-column: 1 / -1 !important; margin: 0 !important; }   /* Batted balls: the mix, its bars beside it, the seasons under both */
   @media (min-width: 1180px) {
     :root:not([data-view="mobile"]) #xboard#xboard .tbset.tbpair { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
     :root:not([data-view="mobile"]) #xboard#xboard .tbpair .tbwide { grid-column: 1 / -1 !important; }
     :root:not([data-view="mobile"]) #xboard#xboard .tbset:not(.tbpair) > .kbox { width: calc(50% - 16px) !important; }
-    :root:not([data-view="mobile"]) #xboard#xboard .tbpair > .bbqtab > .pctcols { grid-template-columns: minmax(0, 1fr) !important; }
     /* the xwOBA tab: the two build-ups down the left, the parks beside them */
-    :root:not([data-view="mobile"]) #xboard#xboard .xwtab { grid-template-rows: auto 1fr !important; }
-    :root:not([data-view="mobile"]) #xboard#xboard .xwtab > :is(.kbox, .pctone) { grid-column: 1 !important; }
-    :root:not([data-view="mobile"]) #xboard#xboard .xwtab > .pwbox { grid-column: 2 !important; grid-row: 1 / span 2 !important; }
   }
   /* Year over year's line, with its tables under it; Fantasy's boxes */
   #xboard#xboard .fantbox > .fanttop { margin: 0 0 14px !important; }
